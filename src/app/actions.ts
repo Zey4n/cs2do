@@ -278,6 +278,25 @@ export async function loadCurriculumPresetAction(
     .upsert(rows, { onConflict: "semester_id,code" });
   if (error) return { ok: false, error: error.message };
 
+  const presetCodes = new Set(preset.courses.map((c) => c.code));
+  const { data: existingCourses, error: fetchError } = await supabase
+    .from("courses")
+    .select("id, code")
+    .eq("semester_id", semesterId);
+  if (fetchError) return { ok: false, error: fetchError.message };
+
+  const staleIds = (existingCourses ?? [])
+    .filter((c) => !presetCodes.has(c.code))
+    .map((c) => c.id);
+
+  if (staleIds.length > 0) {
+    const { error: deleteError } = await supabase
+      .from("courses")
+      .delete()
+      .in("id", staleIds);
+    if (deleteError) return { ok: false, error: deleteError.message };
+  }
+
   revalidateTag("board-data");
   revalidatePath("/");
   revalidatePath("/admin");

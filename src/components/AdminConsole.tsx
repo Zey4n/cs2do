@@ -234,6 +234,16 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   };
 
   const handleLoadPreset = async () => {
+    const preset = UPM_CURRICULUM_PRESETS.find(
+      (p) => p.id === selectedPresetId
+    );
+    if (!preset) return;
+
+    const confirmed = window.confirm(
+      `Replace this semester's current subjects with "${preset.label}" (${preset.courses.length} major courses)? Any subjects not in this preset will be removed.`
+    );
+    if (!confirmed) return;
+
     if (isDemo && demoState) {
       setDemoState(loadCurriculumPresetIntoDemo(demoState, selectedPresetId));
       showToast("Loaded curriculum preset");
