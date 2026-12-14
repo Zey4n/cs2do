@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { UPM_CURRICULUM_PRESETS } from "@/lib/constants/curriculum";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -116,6 +116,7 @@ export async function createDeadlineAction(
     return { ok: false, error: error.message };
   }
 
+  revalidateTag("board-data");
   revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true, data: { status: data.status } };
@@ -148,6 +149,7 @@ export async function updateDeadlineAction(
 
   if (error) return { ok: false, error: error.message };
 
+  revalidateTag("board-data");
   revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true };
@@ -168,6 +170,7 @@ export async function deleteDeadlineAction(
 
   if (error) return { ok: false, error: error.message };
 
+  revalidateTag("board-data");
   revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true };
@@ -191,6 +194,7 @@ export async function reviewDeadlineAction(
 
   if (error) return { ok: false, error: error.message };
 
+  revalidateTag("board-data");
   revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true };
@@ -227,6 +231,7 @@ export async function upsertCourseAction(
 
   if (error) return { ok: false, error: error.message };
 
+  revalidateTag("board-data");
   revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true };
@@ -240,6 +245,7 @@ export async function deleteCourseAction(courseId: string): Promise<ActionResult
   const { error } = await supabase.from("courses").delete().eq("id", courseId);
   if (error) return { ok: false, error: error.message };
 
+  revalidateTag("board-data");
   revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true };
@@ -272,6 +278,7 @@ export async function loadCurriculumPresetAction(
     .upsert(rows, { onConflict: "semester_id,code" });
   if (error) return { ok: false, error: error.message };
 
+  revalidateTag("board-data");
   revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true };

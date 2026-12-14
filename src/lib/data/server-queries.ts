@@ -1,3 +1,5 @@
+import { unstable_cache } from "next/cache";
+import { cookies } from "next/headers";
 import {
   ACTIVE_SEMESTER_ID,
   ACTIVE_SEMESTER_NAME,
@@ -11,7 +13,10 @@ import {
 } from "@/lib/data/demo-store";
 import { isModerator, isUserTrusted } from "@/lib/filters";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  createSupabasePublicClient,
+  createSupabaseServerClient,
+} from "@/lib/supabase/server";
 import type {
   AllowlistEntry,
   Course,
@@ -22,6 +27,53 @@ import type {
   UserCourseEnrollment,
   UserProfile,
 } from "@/types/cs2do";
+
+const getCachedPublicBoardData = unstable_cache(
+  async (): Promise<{
+    semester: Semester;
+    courses: Course[];
+    publicDeadlines: PublicDeadline[];
+  }> => {
+    const supabase = createSupabasePublicClient();
+
+    const { data: semesterData } = await supabase
+      .from("semesters")
+      .select("*")
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle();
+
+    const semester: Semester = (semesterData as Semester | null) ?? {
+      id: ACTIVE_SEMESTER_ID,
+      name: ACTIVE_SEMESTER_NAME,
+      is_active: true,
+      starts_at: "2027-01-18",
+      ends_at: "2027-05-15",
+    };
+
+    const [{ data: coursesData }, { data: deadlinesData }] = await Promise.all([
+      supabase
+        .from("courses")
+        .select("*")
+        .eq("semester_id", semester.id)
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("public_deadlines")
+        .select("*")
+        .eq("semester_id", semester.id)
+        .order("start_at", { ascending: true, nullsFirst: false }),
+    ]);
+
+    return {
+      semester,
+      courses: (coursesData as Course[] | null) ?? [],
+      publicDeadlines: (deadlinesData as PublicDeadline[] | null) ?? [],
+    };
+  },
+  ["cs2do-public-board"],
+  { revalidate: 60, tags: ["board-data"] }
+);
 
 export async function getBoardSnapshot(
   authError?: string | null
@@ -41,74 +93,54 @@ export async function getBoardSnapshot(
     };
   }
 
-  const supabase = await createSupabaseServerClient();
+  const [{ semester, courses, publicDeadlines }, cookieStore] =
+    await Promise.all([getCachedPublicBoardData(), cookies()]);
 
-  const { data: semesterData } = await supabase
-    .from("semesters")
-    .select("*")
-    .eq("is_active", true)
-    .limit(1)
-    .maybeSingle();
-
-  const semester: Semester = (semesterData as Semester | null) ?? {
-    id: ACTIVE_SEMESTER_ID,
-    name: ACTIVE_SEMESTER_NAME,
-    is_active: true,
-    starts_at: "2027-01-18",
-    ends_at: "2027-05-15",
-  };
-
-  const [{ data: coursesData }, { data: deadlinesData }, { data: authData }] =
-    await Promise.all([
-      supabase
-        .from("courses")
-        .select("*")
-        .eq("semester_id", semester.id)
-        .eq("is_active", true)
-        .order("sort_order", { ascending: true }),
-      supabase
-        .from("public_deadlines")
-        .select("*")
-        .eq("semester_id", semester.id)
-        .order("start_at", { ascending: true, nullsFirst: false }),
-      supabase.auth.getUser(),
-    ]);
+  const hasAuthCookie = cookieStore
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
 
   let currentUser: UserProfile | null = null;
   let userCourses: UserCourseEnrollment[] = [];
   let pendingCount = 0;
 
-  if (authData.user) {
-    const [{ data: profileData }, { data: enrollmentData }] = await Promise.all([
-      supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", authData.user.id)
-        .maybeSingle(),
-      supabase
-        .from("user_courses")
-        .select("course_id, section_label")
-        .eq("user_id", authData.user.id)
-        .eq("semester_id", semester.id),
-    ]);
-    currentUser = (profileData as UserProfile | null) ?? null;
-    userCourses = (enrollmentData as UserCourseEnrollment[] | null) ?? [];
+  if (hasAuthCookie) {
+    const supabase = await createSupabaseServerClient();
+    const { data: authData } = await supabase.auth.getUser();
 
-    if (isModerator(currentUser)) {
-      const { count } = await supabase
-        .from("deadlines")
-        .select("id", { count: "exact", head: true })
-        .eq("semester_id", semester.id)
-        .eq("status", "pending");
-      pendingCount = count ?? 0;
+    if (authData.user) {
+      const [{ data: profileData }, { data: enrollmentData }] =
+        await Promise.all([
+          supabase
+            .from("profiles")
+            .select("*")
+            .eq("id", authData.user.id)
+            .maybeSingle(),
+          supabase
+            .from("user_courses")
+            .select("course_id, section_label")
+            .eq("user_id", authData.user.id)
+            .eq("semester_id", semester.id),
+        ]);
+      currentUser = (profileData as UserProfile | null) ?? null;
+      userCourses = (enrollmentData as UserCourseEnrollment[] | null) ?? [];
+
+      if (isModerator(currentUser)) {
+        const { count } = await supabase
+          .from("deadlines")
+          .select("id", { count: "exact", head: true })
+          .eq("semester_id", semester.id)
+          .eq("status", "pending");
+        pendingCount = count ?? 0;
+      }
     }
   }
 
   return {
     mode: "supabase",
     semester,
-    courses: (coursesData as Course[] | null) ?? [],
-    publicDeadlines: (deadlinesData as PublicDeadline[] | null) ?? [],
+    courses,
+    publicDeadlines,
     currentUser,
     userCourses,
     pendingCount,

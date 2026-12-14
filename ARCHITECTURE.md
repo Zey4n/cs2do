@@ -14,7 +14,7 @@ CS2DO (**BSCS | To-Dos**) is the shared major-subject deadline tracker for UP Ma
 | `src/lib/gc-formatter.ts` | Messenger announcement generator ("Steph Format" with squared Unicode prefixes & timestamp footer). |
 | `src/lib/data/` | Dual-mode data layer: `server-queries.ts` (live Supabase) + `demo-seed.ts` / `demo-store.ts` (zero-secret Local Demo Mode). |
 | `src/types/` | App domain types (`cs2do.ts`) & generated Supabase schema types (`database.ts`). |
-| `supabase/migrations/` | Numbered PostgreSQL schema, RLS, triggers, and security migrations (`001`–`004`). |
+| `supabase/migrations/` | Numbered PostgreSQL schema, RLS, triggers, and security migrations (`001`–`006`). |
 
 ---
 
@@ -39,8 +39,11 @@ CS2DO (**BSCS | To-Dos**) is the shared major-subject deadline tracker for UP Ma
    - `admin` (`private.is_admin()`): roles, `manual_trusted`, `block_allowlist`, `semesters`.
    - `block_rep` + `admin` (`private.is_moderator()`): deadline review (`review_deadline()` -> writes `public.audit_logs`), `courses`.
 5. **No `SUPABASE_SERVICE_ROLE_KEY` in client or Next.js components.** All mutations go through Server Actions + RLS + Postgres triggers (`enforce_deadline_insert_rules`, `prevent_deadline_status_tampering`, `prevent_profile_privilege_escalation`).
-6. **Sanitize external links.** Deadline `reference_url` values must be `http://` or `https://` only (enforced in Zod, DB `CHECK` constraint, and `getSafeExternalUrl`).
-7. **Keep Local Demo Mode in sync.** Whenever a feature adds/changes fields in `src/types/cs2do.ts`, update `src/lib/data/demo-seed.ts` and `demo-store.ts` so UI devs without secrets can still run `npm run dev` cleanly.
+6. **Anti-spam & quota protection:**
+   - **Database:** `enforce_deadline_insert_rules()` caps non-admins at **10 submissions per 10 minutes** (in addition to the 5-pending cap for untrusted users), `deadlines`/`courses`/`profiles`/`user_courses` enforce strict Postgres `CHECK` length limits, and `UPDATE`/`DELETE` RLS checks `private.is_email_allowlisted` as an instant kill-switch.
+   - **Next.js:** Guest visitors skip `supabase.auth.getUser()` in `src/middleware.ts` and `server-queries.ts`, and public board reads use `unstable_cache` (`revalidate: 60`, tag `"board-data"` invalidated via `revalidateTag("board-data")` on mutations).
+7. **Sanitize external links.** Deadline `reference_url` values must be `http://` or `https://` only (enforced in Zod, DB `CHECK` constraint, and `getSafeExternalUrl`).
+8. **Keep Local Demo Mode in sync.** Whenever a feature adds/changes fields in `src/types/cs2do.ts`, update `src/lib/data/demo-seed.ts` and `demo-store.ts` so UI devs without secrets can still run `npm run dev` cleanly.
 
 ---
 

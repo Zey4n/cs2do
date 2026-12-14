@@ -1,8 +1,21 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
 import type { Database } from "@/types/database";
+
+export function createSupabasePublicClient(): SupabaseClient<Database> {
+  if (!isSupabaseConfigured()) {
+    throw new Error("Supabase environment variables are not configured.");
+  }
+  const { url, anonKey } = getSupabaseConfig();
+  return createClient<Database>(url, anonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
+}
 
 export async function createSupabaseServerClient(): Promise<
   SupabaseClient<Database>
