@@ -141,10 +141,12 @@ export default function OpenGraphImage() {
                 fontSize: "28px",
                 fontWeight: 500,
                 lineHeight: 1.4,
+                maxWidth: "960px",
                 color: "#475467",
               }}
             >
-              Shared exams, deadlines, and calendar for StatComp &amp; HI.
+              Shared calendar &amp; deadlines for Health Informatics and
+              Statistical Computing.
             </div>
           </div>
 
@@ -154,7 +156,6 @@ export default function OpenGraphImage() {
               display: "flex",
               flexDirection: "row",
               alignItems: "center",
-              justifyContent: "space-between",
               borderTop: "1.5px solid #E2D9C8",
               paddingTop: "26px",
             }}
@@ -186,16 +187,6 @@ export default function OpenGraphImage() {
                 cs2do.vercel.app
               </span>
             </div>
-
-            <span
-              style={{
-                fontSize: "20px",
-                fontWeight: 500,
-                color: "#667085",
-              }}
-            >
-              StatComp · Health Informatics
-            </span>
           </div>
         </div>
       </div>

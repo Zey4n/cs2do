@@ -23,11 +23,11 @@ export const metadata: Metadata = {
     template: "%s | BSCS To-Dos",
   },
   description:
-    "Shared block deadline calendar and GC digest generator for UP Manila BS Computer Science (StatComp & HI tracks).",
+    "Shared calendar & deadlines for UP Manila BS Computer Science (Health Informatics and Statistical Computing).",
   openGraph: {
     title: "BSCS | To-Dos",
     description:
-      "Shared exams, deadlines, and academic calendar for UP Manila BSCS (StatComp & HI).",
+      "Shared calendar & deadlines for Health Informatics and Statistical Computing.",
     url: "https://cs2do.vercel.app",
     siteName: "CS2DO",
     locale: "en_PH",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "BSCS | To-Dos",
     description:
-      "Shared exams, deadlines, and academic calendar for UP Manila BSCS (StatComp & HI).",
+      "Shared calendar & deadlines for Health Informatics and Statistical Computing.",
   },
 };
 
