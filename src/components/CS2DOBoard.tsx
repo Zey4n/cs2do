@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, BookOpen, SlidersHorizontal, X } from "lucide-react";
 import {
   createDeadlineAction,
   deleteDeadlineAction,
+  saveOnboardingAction,
   updateDeadlineAction,
 } from "@/app/actions";
 import { AddDeadlineModal } from "@/components/AddDeadlineModal";
@@ -16,24 +17,33 @@ import { DeadlineDetailSheet } from "@/components/DeadlineDetailSheet";
 import { FilterBar } from "@/components/FilterBar";
 import { Header } from "@/components/Header";
 import { ListView } from "@/components/ListView";
+import { OnboardingModal } from "@/components/OnboardingModal";
 import type { DemoPersonaId, DemoState } from "@/lib/data/demo-seed";
 import {
   createDemoDeadline,
   deleteDemoDeadline,
   getActiveDemoUser,
+  getDemoUserCourses,
   loadDemoState,
   projectPublicDeadlines,
   resetDemoState,
+  saveDemoOnboarding,
   switchDemoPersona,
   updateDemoDeadline,
 } from "@/lib/data/demo-store";
-import { filterCoursesForTab, filterDeadlines } from "@/lib/filters";
+import {
+  filterCoursesForTab,
+  filterDeadlines,
+  getGreetingFirstName,
+} from "@/lib/filters";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type {
   CreateDeadlineInput,
   DataStoreSnapshot,
   DeadlineCategory,
+  GcTrackScope,
   PublicDeadline,
+  SaveOnboardingInput,
   TrackTab,
   ViewMode,
 } from "@/types/cs2do";
@@ -57,7 +67,11 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   const isDemo = initialSnapshot.mode === "demo";
 
   const [demoState, setDemoState] = useState<DemoState | null>(null);
-  const [trackTab, setTrackTab] = useState<TrackTab>("all");
+  const [trackTab, setTrackTab] = useState<TrackTab>(() =>
+    initialSnapshot.currentUser && initialSnapshot.userCourses.length > 0
+      ? "my"
+      : "all"
+  );
   const [sharedOnly, setSharedOnly] = useState(false);
   const [selectedCourseId, setSelectedCourseId] = useState<string | "all">("all");
   const [selectedCategory, setSelectedCategory] = useState<
@@ -73,6 +87,9 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     null
   );
   const [gcDrawerOpen, setGcDrawerOpen] = useState(false);
+  const [manualOnboardingOpen, setManualOnboardingOpen] = useState(false);
+  const [dismissedOnboardingForUserId, setDismissedOnboardingForUserId] =
+    useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [authBanner, setAuthBanner] = useState<string | null>(
     initialSnapshot.authError
@@ -85,11 +102,20 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     try {
       const savedTrack = window.localStorage.getItem(TRACK_STORAGE_KEY);
       if (
+        savedTrack === "my" ||
         savedTrack === "all" ||
         savedTrack === "statcomp" ||
         savedTrack === "hi"
       ) {
-        setTrackTab(savedTrack);
+        if (
+          savedTrack === "my" &&
+          !(initialSnapshot.currentUser && initialSnapshot.userCourses.length > 0) &&
+          !isDemo
+        ) {
+          setTrackTab("all");
+        } else {
+          setTrackTab(savedTrack);
+        }
       }
     } catch {
       // ignore
@@ -98,7 +124,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     if (isDemo) {
       setDemoState(loadDemoState());
     }
-  }, [isDemo]);
+  }, [isDemo, initialSnapshot.currentUser, initialSnapshot.userCourses.length]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -128,6 +154,31 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     [isDemo, demoState, initialSnapshot.currentUser]
   );
 
+  const activeUserCourses = useMemo(
+    () =>
+      isDemo && demoState
+        ? getDemoUserCourses(demoState, currentUser?.id)
+        : initialSnapshot.userCourses,
+    [isDemo, demoState, currentUser?.id, initialSnapshot.userCourses]
+  );
+
+  const hasMySubjects = Boolean(currentUser && activeUserCourses.length > 0);
+  const enrolledCourseIds = useMemo(
+    () => new Set(activeUserCourses.map((uc) => uc.course_id)),
+    [activeUserCourses]
+  );
+
+  const needsOnboarding = Boolean(
+    currentUser &&
+      currentUser.onboarding_semester_id !== initialSnapshot.semester.id
+  );
+  const onboardingOpen =
+    manualOnboardingOpen ||
+    (needsOnboarding && dismissedOnboardingForUserId !== currentUser?.id);
+
+  const effectiveTrackTab: TrackTab =
+    trackTab === "my" && !hasMySubjects ? "all" : trackTab;
+
   const pendingCount = useMemo(
     () =>
       isDemo && demoState
@@ -137,27 +188,39 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   );
 
   const visibleCourses = useMemo(
-    () => filterCoursesForTab(activeCourses, trackTab, sharedOnly),
-    [activeCourses, trackTab, sharedOnly]
+    () =>
+      filterCoursesForTab(
+        activeCourses,
+        effectiveTrackTab,
+        sharedOnly,
+        activeUserCourses
+      ),
+    [activeCourses, effectiveTrackTab, sharedOnly, activeUserCourses]
   );
 
   const visibleDeadlines = useMemo(
     () =>
-      filterDeadlines(activeDeadlines, activeCourses, {
-        trackTab,
-        sharedOnly,
-        courseId: selectedCourseId,
-        category: selectedCategory,
-        searchQuery,
-      }),
+      filterDeadlines(
+        activeDeadlines,
+        activeCourses,
+        {
+          trackTab: effectiveTrackTab,
+          sharedOnly,
+          courseId: selectedCourseId,
+          category: selectedCategory,
+          searchQuery,
+        },
+        activeUserCourses
+      ),
     [
       activeDeadlines,
       activeCourses,
-      trackTab,
+      effectiveTrackTab,
       sharedOnly,
       selectedCourseId,
       selectedCategory,
       searchQuery,
+      activeUserCourses,
     ]
   );
 
@@ -176,7 +239,35 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     if (!demoState) return;
     const next = switchDemoPersona(demoState, personaId);
     setDemoState(next);
+    setDismissedOnboardingForUserId(null);
     showToast(`Switched demo persona`);
+  };
+
+  const handleSaveOnboarding = async (
+    input: SaveOnboardingInput
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (isDemo && demoState) {
+      try {
+        const next = saveDemoOnboarding(demoState, input);
+        setDemoState(next);
+        handleTrackTabChange("my");
+        showToast(`Saved ${input.enrollments.length} subjects for ${input.first_name}`);
+        return { ok: true };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : "Unable to save.",
+        };
+      }
+    }
+
+    const res = await saveOnboardingAction(input);
+    if (res.ok) {
+      handleTrackTabChange("my");
+      showToast(`Saved ${input.enrollments.length} subjects`);
+      router.refresh();
+    }
+    return res;
   };
 
   const handleResetDemo = () => {
@@ -321,8 +412,48 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           </div>
         )}
 
+        {currentUser && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4E7EC] bg-white px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-semibold text-[#101828]">
+                Hi, {getGreetingFirstName(currentUser)}
+              </span>
+              <span className="text-[#D0D5DD]">·</span>
+              <span className="rounded-md bg-[#FDF2F2] px-2 py-0.5 text-xs font-medium text-[#7B1113]">
+                {currentUser.track === "statcomp"
+                  ? "StatComp"
+                  : currentUser.track === "hi"
+                  ? "Health Informatics"
+                  : "All Tracks"}
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs text-[#667085]">
+                <BookOpen className="h-3.5 w-3.5" />
+                {activeUserCourses.length > 0
+                  ? `${activeUserCourses.length} ${
+                      activeUserCourses.length === 1 ? "subject" : "subjects"
+                    } confirmed`
+                  : "Subjects not confirmed yet"}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setManualOnboardingOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-[#F8F9FB] px-3 py-1.5 text-xs font-medium text-[#344054] transition hover:bg-[#F2F4F7] hover:text-[#101828]"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span>
+                {activeUserCourses.length > 0
+                  ? "Edit subjects"
+                  : "Confirm subjects"}
+              </span>
+            </button>
+          </div>
+        )}
+
         <FilterBar
-          trackTab={trackTab}
+          hasMySubjects={hasMySubjects}
+          trackTab={effectiveTrackTab}
           onTrackTabChange={handleTrackTabChange}
           sharedOnly={sharedOnly}
           onSharedOnlyChange={setSharedOnly}
@@ -342,7 +473,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           <ListView
             deadlines={visibleDeadlines}
             courses={activeCourses}
-            activeTrackTab={trackTab}
+            activeTrackTab={effectiveTrackTab}
             onSelectDeadline={setSelectedDeadline}
             onOpenAddDeadline={() => {
               setEditingDeadline(null);
@@ -387,6 +518,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         open={addModalOpen}
         semesterId={initialSnapshot.semester.id}
         courses={activeCourses}
+        enrolledCourseIds={enrolledCourseIds}
         existingDeadlines={activeDeadlines}
         currentUser={currentUser}
         editingDeadline={editingDeadline}
@@ -397,11 +529,33 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         onSubmit={handleSaveDeadline}
       />
 
+      <OnboardingModal
+        open={onboardingOpen}
+        isFirstTime={needsOnboarding}
+        semester={initialSnapshot.semester}
+        courses={activeCourses}
+        currentUser={currentUser}
+        initialEnrollments={activeUserCourses}
+        onClose={() => {
+          setManualOnboardingOpen(false);
+          if (currentUser) {
+            setDismissedOnboardingForUserId(currentUser.id);
+          }
+        }}
+        onSave={handleSaveOnboarding}
+      />
+
       <CopyForGcDrawer
         open={gcDrawerOpen}
         deadlines={activeDeadlines}
         courses={activeCourses}
-        initialTrackTab={trackTab}
+        initialTrackTab={
+          (effectiveTrackTab === "my"
+            ? currentUser?.track === "statcomp" || currentUser?.track === "hi"
+              ? currentUser.track
+              : "all"
+            : effectiveTrackTab) as GcTrackScope
+        }
         onClose={() => setGcDrawerOpen(false)}
         onCopiedToast={showToast}
       />

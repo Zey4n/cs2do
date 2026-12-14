@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   filterDeadlines,
+  getGreetingFirstName,
   groupDeadlinesByUrgency,
   isUserTrusted,
   matchesTrackTab,
+  matchesUserSection,
 } from "@/lib/filters";
-import type { Course, PublicDeadline, UserProfile } from "@/types/cs2do";
+import type {
+  Course,
+  PublicDeadline,
+  UserCourseEnrollment,
+  UserProfile,
+} from "@/types/cs2do";
 
 const COURSES: Course[] = [
   {
@@ -89,11 +96,13 @@ describe("isUserTrusted", () => {
     id: "u1",
     email: "student@up.edu.ph",
     display_name: "Student",
+    first_name: "Student",
     avatar_url: null,
     track: "statcomp",
     role: "student",
     prestige_score: 20,
     manual_trusted: false,
+    onboarding_semester_id: null,
     created_at: "2026-12-15T00:00:00+08:00",
   };
 
@@ -152,5 +161,86 @@ describe("filterDeadlines & groupDeadlinesByUrgency", () => {
       "This Week",
       "Date TBA",
     ]);
+  });
+});
+
+describe("onboarding greeting & My Subjects section filtering", () => {
+  it("resolves first name greeting with fallback", () => {
+    expect(
+      getGreetingFirstName({
+        first_name: "Zeyan Amilee",
+        display_name: "Zeyan Amilee Irabagon",
+      })
+    ).toBe("Zeyan Amilee");
+    expect(
+      getGreetingFirstName({
+        first_name: null,
+        display_name: "Yani Santos",
+      })
+    ).toBe("Yani");
+  });
+
+  it("matches lab sections while keeping lecture and untagged deadlines visible", () => {
+    expect(matchesUserSection("Lab 1A", "Lab 1A")).toBe(true);
+    expect(matchesUserSection("1A", "Lab 1A")).toBe(true);
+    expect(matchesUserSection("Lab 1B", "Lab 1A")).toBe(false);
+    expect(matchesUserSection("Lec", "Lab 1A")).toBe(true);
+    expect(matchesUserSection(null, "Lab 1A")).toBe(true);
+    expect(matchesUserSection("Lab 1B", null)).toBe(true);
+  });
+
+  it("filters My Subjects by confirmed enrollments, lab sections, and UPM calendar items", () => {
+    const items = [
+      makeItem({
+        id: "web-1a",
+        course_id: "c-shared",
+        section_label: "Lab 1A",
+        title: "Web Lab 1A",
+      }),
+      makeItem({
+        id: "web-1b",
+        course_id: "c-shared",
+        section_label: "Lab 1B",
+        title: "Web Lab 1B",
+      }),
+      makeItem({
+        id: "web-lec",
+        course_id: "c-shared",
+        section_label: "Lec",
+        title: "Web Lecture Exam",
+      }),
+      makeItem({
+        id: "os-1",
+        course_id: "c-sc",
+        track: "statcomp",
+        title: "OS MP1",
+      }),
+      makeItem({
+        id: "upm-1",
+        course_id: null,
+        category: "academic",
+        title: "Mid-Semester",
+        start_at: "2027-03-16T00:00:00+08:00",
+      }),
+    ];
+
+    const enrollments: UserCourseEnrollment[] = [
+      { course_id: "c-shared", section_label: "Lab 1A" },
+    ];
+
+    const visible = filterDeadlines(
+      items,
+      COURSES,
+      {
+        trackTab: "my",
+        sharedOnly: false,
+        courseId: "all",
+        category: "all",
+        searchQuery: "",
+      },
+      enrollments
+    );
+
+    expect(visible.map((v) => v.id)).toEqual(["web-1a", "web-lec", "upm-1"]);
   });
 });

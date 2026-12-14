@@ -1,9 +1,11 @@
 import type {
   Course,
   DeadlineCategory,
+  GcTrackScope,
   PublicDeadline,
   Track,
   TrackTab,
+  UserCourseEnrollment,
   UserProfile,
 } from "@/types/cs2do";
 
@@ -29,12 +31,52 @@ export function isModerator(profile: UserProfile | null | undefined): boolean {
   return profile.role === "admin" || profile.role === "block_rep";
 }
 
+export function getGreetingFirstName(
+  profile: Pick<UserProfile, "first_name" | "display_name"> | null | undefined
+): string {
+  if (!profile) return "there";
+  const preferred = profile.first_name?.trim();
+  if (preferred) return preferred;
+  const fallback = profile.display_name.trim().split(/\s+/)[0];
+  return fallback || "there";
+}
+
+function normalizeSectionToken(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/^lab\s+/, "")
+    .replace(/\s+/g, " ");
+}
+
+export function matchesUserSection(
+  deadlineSection: string | null | undefined,
+  userSection: string | null | undefined
+): boolean {
+  if (!userSection || userSection.trim().length === 0) return true;
+  if (!deadlineSection || deadlineSection.trim().length === 0) return true;
+
+  const d = deadlineSection.trim().toLowerCase();
+  if (
+    d === "lec" ||
+    d === "lecture" ||
+    d === "all" ||
+    d === "both" ||
+    d === "general" ||
+    d.startsWith("lec ")
+  ) {
+    return true;
+  }
+
+  return normalizeSectionToken(d) === normalizeSectionToken(userSection);
+}
+
 export function matchesTrackTab(
   itemTrack: Track,
-  activeTab: TrackTab,
+  activeTab: GcTrackScope | TrackTab,
   sharedOnly = false
 ): boolean {
-  if (activeTab === "all") {
+  if (activeTab === "all" || activeTab === "my") {
     return sharedOnly ? itemTrack === "both" : true;
   }
   return itemTrack === activeTab || itemTrack === "both";
@@ -51,24 +93,44 @@ export interface DeadlineFilterState {
 export function filterCoursesForTab(
   courses: Course[],
   activeTab: TrackTab,
-  sharedOnly = false
+  sharedOnly = false,
+  userCourses: UserCourseEnrollment[] = []
 ): Course[] {
+  const enrolledIds = new Set(userCourses.map((uc) => uc.course_id));
   return courses
-    .filter((c) => c.is_active && matchesTrackTab(c.track, activeTab, sharedOnly))
+    .filter((c) => {
+      if (!c.is_active) return false;
+      if (activeTab === "my" && enrolledIds.size > 0) {
+        return enrolledIds.has(c.id);
+      }
+      return matchesTrackTab(c.track, activeTab, sharedOnly);
+    })
     .sort((a, b) => a.sort_order - b.sort_order || a.code.localeCompare(b.code));
 }
 
 export function filterDeadlines(
   deadlines: PublicDeadline[],
   courses: Course[],
-  filters: DeadlineFilterState
+  filters: DeadlineFilterState,
+  userCourses: UserCourseEnrollment[] = []
 ): PublicDeadline[] {
   const courseById = new Map(courses.map((c) => [c.id, c]));
+  const enrollmentByCourseId = new Map(
+    userCourses.map((uc) => [uc.course_id, uc])
+  );
   const q = filters.searchQuery.trim().toLowerCase();
 
   return deadlines
     .filter((d) => {
-      if (!matchesTrackTab(d.track, filters.trackTab, filters.sharedOnly)) {
+      if (filters.trackTab === "my" && enrollmentByCourseId.size > 0) {
+        if (d.course_id !== null) {
+          const enrollment = enrollmentByCourseId.get(d.course_id);
+          if (!enrollment) return false;
+          if (!matchesUserSection(d.section_label, enrollment.section_label)) {
+            return false;
+          }
+        }
+      } else if (!matchesTrackTab(d.track, filters.trackTab, filters.sharedOnly)) {
         return false;
       }
       if (filters.courseId !== "all") {

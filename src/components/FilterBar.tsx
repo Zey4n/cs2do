@@ -10,6 +10,7 @@ import type {
 } from "@/types/cs2do";
 
 interface FilterBarProps {
+  hasMySubjects: boolean;
   trackTab: TrackTab;
   onTrackTabChange: (tab: TrackTab) => void;
   sharedOnly: boolean;
@@ -26,7 +27,7 @@ interface FilterBarProps {
   totalVisibleCount: number;
 }
 
-const TRACK_TABS: Array<{ id: TrackTab; label: string; hint: string }> = [
+const BASE_TRACK_TABS: Array<{ id: TrackTab; label: string; hint: string }> = [
   { id: "all", label: "All", hint: "Both tracks + Campus" },
   { id: "statcomp", label: "StatComp", hint: "StatComp + CMSC 121 + Campus" },
   { id: "hi", label: "HI", hint: "HI + CMSC 121 + Campus" },
@@ -43,6 +44,7 @@ const CATEGORIES: Array<{ id: DeadlineCategory | "all"; label: string }> = [
 ];
 
 export function FilterBar({
+  hasMySubjects,
   trackTab,
   onTrackTabChange,
   sharedOnly,
@@ -58,6 +60,17 @@ export function FilterBar({
   onViewModeChange,
   totalVisibleCount,
 }: FilterBarProps) {
+  const tabs: Array<{ id: TrackTab; label: string; hint: string }> = hasMySubjects
+    ? [
+        {
+          id: "my",
+          label: "My Subjects",
+          hint: "Only your confirmed subjects, lab sections & UPM Calendar",
+        },
+        ...BASE_TRACK_TABS,
+      ]
+    : BASE_TRACK_TABS;
+
   return (
     <section
       aria-label="Deadline filters"
@@ -69,9 +82,9 @@ export function FilterBar({
           <div
             role="tablist"
             aria-label="BSCS Track"
-            className="inline-flex rounded-lg border border-[#E4E7EC] bg-[#F8F9FB] p-1"
+            className="inline-flex flex-wrap rounded-lg border border-[#E4E7EC] bg-[#F8F9FB] p-1"
           >
-            {TRACK_TABS.map((tab) => {
+            {tabs.map((tab) => {
               const active = trackTab === tab.id;
               return (
                 <button

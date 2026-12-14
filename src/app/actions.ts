@@ -5,7 +5,7 @@ import { z } from "zod";
 import { UPM_CURRICULUM_PRESETS } from "@/lib/constants/curriculum";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { CreateDeadlineInput } from "@/types/cs2do";
+import type { CreateDeadlineInput, SaveOnboardingInput } from "@/types/cs2do";
 
 const deadlineSchema = z
   .object({
@@ -355,5 +355,82 @@ export async function updateUserRoleAction(
 
   if (error) return { ok: false, error: error.message };
   revalidatePath("/admin");
+  return { ok: true };
+}
+
+const onboardingSchema = z.object({
+  semester_id: z.string().uuid(),
+  first_name: z.string().trim().min(1, "Enter your first name or nickname.").max(60),
+  track: z.enum(["statcomp", "hi"]),
+  enrollments: z
+    .array(
+      z.object({
+        course_id: z.string().uuid(),
+        section_label: z.string().trim().max(40).nullable(),
+      })
+    )
+    .min(1, "Select at least one subject."),
+});
+
+export async function saveOnboardingAction(
+  input: SaveOnboardingInput
+): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase is not configured in Demo Mode." };
+  }
+
+  const parsed = onboardingSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid onboarding details.",
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: authData } = await supabase.auth.getUser();
+  if (!authData.user) {
+    return { ok: false, error: "Sign in required." };
+  }
+
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .update({
+      first_name: parsed.data.first_name,
+      track: parsed.data.track,
+      onboarding_semester_id: parsed.data.semester_id,
+    })
+    .eq("id", authData.user.id);
+
+  if (profileError) {
+    return { ok: false, error: profileError.message };
+  }
+
+  const { error: deleteError } = await supabase
+    .from("user_courses")
+    .delete()
+    .eq("user_id", authData.user.id)
+    .eq("semester_id", parsed.data.semester_id);
+
+  if (deleteError) {
+    return { ok: false, error: deleteError.message };
+  }
+
+  const rows = parsed.data.enrollments.map((e) => ({
+    user_id: authData.user.id,
+    semester_id: parsed.data.semester_id,
+    course_id: e.course_id,
+    section_label: e.section_label?.trim() || null,
+  }));
+
+  const { error: insertError } = await supabase
+    .from("user_courses")
+    .insert(rows);
+
+  if (insertError) {
+    return { ok: false, error: insertError.message };
+  }
+
+  revalidatePath("/");
   return { ok: true };
 }

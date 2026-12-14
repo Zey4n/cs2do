@@ -9,6 +9,7 @@ import type {
   Course,
   Deadline,
   Semester,
+  UserCourseEnrollment,
   UserProfile,
 } from "@/types/cs2do";
 
@@ -58,6 +59,7 @@ export interface DemoState {
   profiles: UserProfile[];
   allowlist: AllowlistEntry[];
   deadlines: Deadline[];
+  userCoursesByUserId: Record<string, UserCourseEnrollment[]>;
   activePersona: DemoPersonaId;
 }
 
@@ -90,44 +92,52 @@ export function createInitialDemoState(): DemoState {
       id: "demo-user-steph",
       email: "steph.blockrep@up.edu.ph",
       display_name: "Steph (Block Rep)",
+      first_name: "Steph",
       avatar_url: null,
       track: "both",
       role: "block_rep",
       prestige_score: 120,
       manual_trusted: true,
+      onboarding_semester_id: ACTIVE_SEMESTER_ID,
       created_at: "2026-12-01T08:00:00+08:00",
     },
     {
       id: "demo-user-zeyan",
       email: "zeyan@up.edu.ph",
-      display_name: "Zeyan",
+      display_name: "Zeyan Amilee Irabagon",
+      first_name: "Zeyan Amilee",
       avatar_url: null,
-      track: "statcomp",
+      track: "hi",
       role: "admin",
       prestige_score: 150,
       manual_trusted: true,
+      onboarding_semester_id: ACTIVE_SEMESTER_ID,
       created_at: "2026-12-01T08:00:00+08:00",
     },
     {
       id: "demo-user-yani",
       email: "yani@up.edu.ph",
       display_name: "Yani",
+      first_name: "Yani",
       avatar_url: null,
       track: "hi",
       role: "student",
       prestige_score: 40,
       manual_trusted: false,
+      onboarding_semester_id: ACTIVE_SEMESTER_ID,
       created_at: "2026-12-02T09:00:00+08:00",
     },
     {
       id: "demo-user-migs",
       email: "migs@up.edu.ph",
       display_name: "Migs",
+      first_name: "Migs",
       avatar_url: null,
       track: "statcomp",
       role: "student",
       prestige_score: 20,
       manual_trusted: false,
+      onboarding_semester_id: null,
       created_at: "2026-12-10T10:00:00+08:00",
     },
   ];
@@ -496,12 +506,26 @@ export function createInitialDemoState(): DemoState {
     },
   ];
 
+  const userCoursesByUserId: Record<string, UserCourseEnrollment[]> = {
+    "demo-user-steph": courses.map((c) => ({
+      course_id: c.id,
+      section_label: null,
+    })),
+    "demo-user-yani": courses
+      .filter((c) => c.track === "hi" || c.track === "both")
+      .map((c) => ({
+        course_id: c.id,
+        section_label: c.code === "CMSC 121" ? "Lab 1B" : null,
+      })),
+  };
+
   return {
     semester,
     courses,
     profiles,
     allowlist,
     deadlines: [...courseDeadlines, ...calendarDeadlines],
+    userCoursesByUserId,
     activePersona: "block_rep",
   };
 }

@@ -5,6 +5,7 @@ import {
 import { createInitialDemoState } from "@/lib/data/demo-seed";
 import {
   getActiveDemoUser,
+  getDemoUserCourses,
   projectModerationDeadlines,
   projectPublicDeadlines,
 } from "@/lib/data/demo-store";
@@ -18,6 +19,7 @@ import type {
   ModerationDeadline,
   PublicDeadline,
   Semester,
+  UserCourseEnrollment,
   UserProfile,
 } from "@/types/cs2do";
 
@@ -33,6 +35,7 @@ export async function getBoardSnapshot(
       courses: demo.courses,
       publicDeadlines: projectPublicDeadlines(demo),
       currentUser: user,
+      userCourses: getDemoUserCourses(demo, user?.id),
       pendingCount: demo.deadlines.filter((d) => d.status === "pending").length,
       authError: authError ?? null,
     };
@@ -72,15 +75,24 @@ export async function getBoardSnapshot(
     ]);
 
   let currentUser: UserProfile | null = null;
+  let userCourses: UserCourseEnrollment[] = [];
   let pendingCount = 0;
 
   if (authData.user) {
-    const { data: profileData } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", authData.user.id)
-      .maybeSingle();
+    const [{ data: profileData }, { data: enrollmentData }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", authData.user.id)
+        .maybeSingle(),
+      supabase
+        .from("user_courses")
+        .select("course_id, section_label")
+        .eq("user_id", authData.user.id)
+        .eq("semester_id", semester.id),
+    ]);
     currentUser = (profileData as UserProfile | null) ?? null;
+    userCourses = (enrollmentData as UserCourseEnrollment[] | null) ?? [];
 
     if (isModerator(currentUser)) {
       const { count } = await supabase
@@ -98,6 +110,7 @@ export async function getBoardSnapshot(
     courses: (coursesData as Course[] | null) ?? [],
     publicDeadlines: (deadlinesData as PublicDeadline[] | null) ?? [],
     currentUser,
+    userCourses,
     pendingCount,
     authError: authError ?? null,
   };

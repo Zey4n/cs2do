@@ -21,6 +21,7 @@ interface AddDeadlineModalProps {
   open: boolean;
   semesterId: string;
   courses: Course[];
+  enrolledCourseIds?: Set<string>;
   existingDeadlines: PublicDeadline[];
   currentUser: UserProfile | null;
   editingDeadline?: PublicDeadline | null;
@@ -45,6 +46,7 @@ export function AddDeadlineModal({
   open,
   semesterId,
   courses,
+  enrolledCourseIds,
   existingDeadlines,
   currentUser,
   editingDeadline,
@@ -263,11 +265,36 @@ export function AddDeadlineModal({
                 onChange={(e) => handleCourseChange(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-[#D0D5DD] bg-white px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
               >
-                {courses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.code} — {c.title}
-                  </option>
-                ))}
+                {enrolledCourseIds && enrolledCourseIds.size > 0 ? (
+                  <>
+                    <optgroup label="My subjects">
+                      {courses
+                        .filter((c) => enrolledCourseIds.has(c.id))
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.code} — {c.title}
+                          </option>
+                        ))}
+                    </optgroup>
+                    {courses.some((c) => !enrolledCourseIds.has(c.id)) && (
+                      <optgroup label="Other BSCS subjects">
+                        {courses
+                          .filter((c) => !enrolledCourseIds.has(c.id))
+                          .map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.code} — {c.title}
+                            </option>
+                          ))}
+                      </optgroup>
+                    )}
+                  </>
+                ) : (
+                  courses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.code} — {c.title}
+                    </option>
+                  ))
+                )}
                 <option value="campus">General / UPM Academic Calendar</option>
               </select>
             </div>

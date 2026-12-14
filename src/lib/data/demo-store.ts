@@ -20,8 +20,10 @@ import type {
   Deadline,
   ModerationDeadline,
   PublicDeadline,
+  SaveOnboardingInput,
   SubmissionStatus,
   Track,
+  UserCourseEnrollment,
   UserProfile,
   UserRole,
 } from "@/types/cs2do";
@@ -479,6 +481,42 @@ export function toggleDemoManualTrust(
     profiles: state.profiles.map((p) =>
       p.id === profileId ? { ...p, manual_trusted: !p.manual_trusted } : p
     ),
+  };
+  saveDemoState(nextState);
+  return nextState;
+}
+
+export function getDemoUserCourses(
+  state: DemoState,
+  userId: string | null | undefined
+): UserCourseEnrollment[] {
+  if (!userId) return [];
+  return state.userCoursesByUserId?.[userId] ?? [];
+}
+
+export function saveDemoOnboarding(
+  state: DemoState,
+  input: SaveOnboardingInput
+): DemoState {
+  const user = getActiveDemoUser(state);
+  if (!user) throw new Error("Select a student persona first.");
+
+  const nextState: DemoState = {
+    ...state,
+    profiles: state.profiles.map((p) =>
+      p.id === user.id
+        ? {
+            ...p,
+            first_name: input.first_name.trim(),
+            track: input.track,
+            onboarding_semester_id: input.semester_id,
+          }
+        : p
+    ),
+    userCoursesByUserId: {
+      ...(state.userCoursesByUserId ?? {}),
+      [user.id]: input.enrollments,
+    },
   };
   saveDemoState(nextState);
   return nextState;

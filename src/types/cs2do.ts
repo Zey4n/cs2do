@@ -1,5 +1,6 @@
 export type Track = "statcomp" | "hi" | "both";
-export type TrackTab = "all" | "statcomp" | "hi";
+export type GcTrackScope = "all" | "statcomp" | "hi";
+export type TrackTab = "my" | GcTrackScope;
 export type ViewMode = "list" | "calendar";
 
 export type UserRole = "student" | "block_rep" | "admin";
@@ -109,12 +110,26 @@ export interface UserProfile {
   id: string;
   email: string;
   display_name: string;
+  first_name: string | null;
   avatar_url: string | null;
   track: Track;
   role: UserRole;
   prestige_score: number;
   manual_trusted: boolean;
+  onboarding_semester_id: string | null;
   created_at: string;
+}
+
+export interface UserCourseEnrollment {
+  course_id: string;
+  section_label: string | null;
+}
+
+export interface SaveOnboardingInput {
+  semester_id: string;
+  first_name: string;
+  track: Exclude<Track, "both">;
+  enrollments: UserCourseEnrollment[];
 }
 
 export interface AllowlistEntry {
@@ -146,7 +161,7 @@ export type GcTimeframe = "all_upcoming" | "next_7_days" | "next_14_days" | "thi
 
 export interface GcFormatOptions {
   style: "steph" | "plain";
-  trackScope: TrackTab;
+  trackScope: GcTrackScope;
   includeHolidays: boolean;
   greeting: string;
   signOff: string;
@@ -160,6 +175,7 @@ export interface DataStoreSnapshot {
   courses: Course[];
   publicDeadlines: PublicDeadline[];
   currentUser: UserProfile | null;
+  userCourses: UserCourseEnrollment[];
   pendingCount: number;
   authError?: string | null;
 }

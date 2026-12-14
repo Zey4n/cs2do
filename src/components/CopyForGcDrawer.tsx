@@ -11,15 +11,15 @@ import {
 import type {
   Course,
   GcTimeframe,
+  GcTrackScope,
   PublicDeadline,
-  TrackTab,
 } from "@/types/cs2do";
 
 interface CopyForGcDrawerProps {
   open: boolean;
   deadlines: PublicDeadline[];
   courses: Course[];
-  initialTrackTab: TrackTab;
+  initialTrackTab: GcTrackScope;
   onClose: () => void;
   onCopiedToast: (msg: string) => void;
 }
@@ -32,7 +32,7 @@ export function CopyForGcDrawer({
   onClose,
   onCopiedToast,
 }: CopyForGcDrawerProps) {
-  const [trackScope, setTrackScope] = useState<TrackTab>(initialTrackTab);
+  const [trackScope, setTrackScope] = useState<GcTrackScope>(initialTrackTab);
   const [timeframe, setTimeframe] = useState<GcTimeframe>("all_upcoming");
   const [style, setStyle] = useState<"steph" | "plain">("steph");
   const [includeHolidays, setIncludeHolidays] = useState(false);
@@ -150,7 +150,7 @@ export function CopyForGcDrawer({
                 value={trackScope}
                 onChange={(e) => {
                   setCustomDraft(null);
-                  setTrackScope(e.target.value as TrackTab);
+                  setTrackScope(e.target.value as GcTrackScope);
                 }}
                 className="mt-1 w-full rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs font-medium text-[#101828]"
               >
