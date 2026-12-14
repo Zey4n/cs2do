@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   description:
     "Shared block deadline calendar and GC digest generator for UP Manila BS Computer Science (StatComp & HI tracks).",
   openGraph: {
-    title: "CS2DO — UP Manila BSCS Block Deadlines",
+    title: "BSCS | To-Dos",
     description:
       "Track StatComp, HI, and shared major deadlines plus UPM 2nd Sem AY 2026–2027 academic dates.",
     url: "https://cs2do.vercel.app",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "CS2DO — UP Manila BSCS Block Deadlines",
+    title: "BSCS | To-Dos",
     description:
       "Track StatComp, HI, and shared major deadlines plus UPM 2nd Sem AY 2026–2027 academic dates.",
   },

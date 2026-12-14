@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "CS2DO — UP Manila BSCS Block Deadlines";
+export const alt = "BSCS | To-Dos";
 export const size = {
   width: 1200,
   height: 630,
