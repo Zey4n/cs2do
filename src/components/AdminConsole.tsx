@@ -81,7 +81,6 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
   // Allowlist form state
   const [rawEmails, setRawEmails] = useState("");
-  const [defaultTrack, setDefaultTrack] = useState<Track>("both");
   const [defaultRole, setDefaultRole] = useState<UserRole>("student");
 
   useEffect(() => {
@@ -270,7 +269,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       const res = importDemoAllowlist(
         demoState,
         rawEmails,
-        defaultTrack,
+        "both",
         defaultRole
       );
       setDemoState(res.nextState);
@@ -282,7 +281,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       return;
     }
 
-    const res = await importAllowlistAction(rawEmails, defaultTrack, defaultRole);
+    const res = await importAllowlistAction(rawEmails, "both", defaultRole);
     if (res.ok && res.data) {
       setRawEmails("");
       showToast(`Added ${res.data.addedCount} email(s)`);
@@ -820,7 +819,6 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                               </span>
                               <div className="flex shrink-0 items-center gap-2.5">
                                 <span className="text-[#667085]">
-                                  {getTrackLabel(entry.default_track)} ·{" "}
                                   {getRoleLabel(entry.default_role)}
                                 </span>
                                 {canRemoveEntry && (
@@ -862,32 +860,19 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       placeholder="student1@up.edu.ph&#10;student2@up.edu.ph"
                       className="w-full rounded-lg border border-[#D3C7B4] p-2.5 font-mono-tabular text-xs"
                     />
-                    <div className="grid grid-cols-2 gap-2">
-                      <select
-                        value={defaultTrack}
-                        onChange={(e) =>
-                          setDefaultTrack(e.target.value as Track)
-                        }
-                        className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs"
-                      >
-                        <option value="both">Default: Both</option>
-                        <option value="statcomp">Default: StatComp</option>
-                        <option value="hi">Default: HI</option>
-                      </select>
-                      <select
-                        disabled={!canManageAdminSettings}
-                        value={canManageAdminSettings ? defaultRole : "student"}
-                        onChange={(e) =>
-                          setDefaultRole(e.target.value as UserRole)
-                        }
-                        className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        <option value="student">Role: User</option>
-                        {canManageAdminSettings && (
-                          <option value="block_rep">Role: Moderator</option>
-                        )}
-                      </select>
-                    </div>
+                    <select
+                      disabled={!canManageAdminSettings}
+                      value={canManageAdminSettings ? defaultRole : "student"}
+                      onChange={(e) =>
+                        setDefaultRole(e.target.value as UserRole)
+                      }
+                      className="w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <option value="student">Role: User</option>
+                      {canManageAdminSettings && (
+                        <option value="block_rep">Role: Moderator</option>
+                      )}
+                    </select>
                     <button
                       type="submit"
                       className="w-full rounded-lg bg-[#7B1113] px-3 py-2 text-xs font-semibold text-white hover:bg-[#610D0F]"
