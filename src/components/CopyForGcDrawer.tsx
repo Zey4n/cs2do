@@ -41,6 +41,7 @@ export function CopyForGcDrawer({
   const [signOff, setSignOff] = useState("Thank you");
   const [excludedIds, setExcludedIds] = useState<Set<string>>(new Set());
   const [customDraft, setCustomDraft] = useState<string | null>(null);
+  const [generatedAt, setGeneratedAt] = useState<Date>(() => new Date());
   const [justCopied, setJustCopied] = useState(false);
 
   const courseById = useMemo(
@@ -52,6 +53,7 @@ export function CopyForGcDrawer({
     if (open) {
       setTrackScope(initialTrackTab);
       setCustomDraft(null);
+      setGeneratedAt(new Date());
       setJustCopied(false);
     }
   }, [open, initialTrackTab]);
@@ -79,8 +81,10 @@ export function CopyForGcDrawer({
         greeting,
         signOff,
         annotateTracksInCombined: annotateTracks,
+        siteUrl: "https://cs2do.vercel.app",
+        generatedAt,
       }),
-    [selectedItems, courses, style, trackScope, includeHolidays, greeting, signOff, annotateTracks]
+    [selectedItems, courses, style, trackScope, includeHolidays, greeting, signOff, annotateTracks, generatedAt]
   );
 
   const previewText = customDraft ?? generatedText;
@@ -99,9 +103,24 @@ export function CopyForGcDrawer({
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(previewText);
+      let textToCopy = previewText;
+      if (customDraft === null) {
+        const now = new Date();
+        setGeneratedAt(now);
+        textToCopy = formatForGc(selectedItems, courses, {
+          style,
+          trackScope,
+          includeHolidays,
+          greeting,
+          signOff,
+          annotateTracksInCombined: annotateTracks,
+          siteUrl: "https://cs2do.vercel.app",
+          generatedAt: now,
+        });
+      }
+      await navigator.clipboard.writeText(textToCopy);
       setJustCopied(true);
-      onCopiedToast("Copied GC digest to clipboard");
+      onCopiedToast("Copied GC digest with live link & timestamp");
       setTimeout(() => setJustCopied(false), 2000);
     } catch {
       onCopiedToast("Clipboard blocked — copy directly from the preview box.");

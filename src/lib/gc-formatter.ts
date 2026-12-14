@@ -31,6 +31,19 @@ export function getManilaGreeting(date: Date = new Date()): string {
   return "Good evening!";
 }
 
+export function formatManilaTimestamp(date: Date = new Date()): string {
+  const formatted = new Intl.DateTimeFormat("en-US", {
+    timeZone: MANILA_TZ,
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(date);
+  return `${formatted} PHT`;
+}
+
 export function filterDeadlinesByTimeframe(
   deadlines: PublicDeadline[],
   timeframe: GcTimeframe,
@@ -265,6 +278,14 @@ export function formatForGc(
     blocks.push(options.signOff.trim());
   }
 
+  const siteUrl = options.siteUrl?.trim() || "https://cs2do.vercel.app";
+  const timestamp = formatManilaTimestamp(
+    options.generatedAt ?? options.referenceDate ?? new Date()
+  );
+  blocks.push(
+    `📅 Full calendar & live updates: ${siteUrl}\n🕒 Updated as of ${timestamp}`
+  );
+
   return blocks.join("\n\n");
 }
 
@@ -290,6 +311,14 @@ function formatPlainTextGc(
     lines.push("");
     lines.push(options.signOff.trim());
   }
+
+  const siteUrl = options.siteUrl?.trim() || "https://cs2do.vercel.app";
+  const timestamp = formatManilaTimestamp(
+    options.generatedAt ?? options.referenceDate ?? new Date()
+  );
+  lines.push("");
+  lines.push(`Live calendar: ${siteUrl}`);
+  lines.push(`Updated as of ${timestamp}`);
 
   return lines.join("\n");
 }

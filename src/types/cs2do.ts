@@ -167,6 +167,8 @@ export interface GcFormatOptions {
   signOff: string;
   annotateTracksInCombined: boolean;
   referenceDate?: Date;
+  siteUrl?: string;
+  generatedAt?: Date;
 }
 
 export interface DataStoreSnapshot {

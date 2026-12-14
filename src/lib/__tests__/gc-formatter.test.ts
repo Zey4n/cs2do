@@ -133,6 +133,7 @@ describe("formatForGc", () => {
       greeting: "Good morning!",
       signOff: "Thank you",
       annotateTracksInCombined: true,
+      generatedAt: new Date("2027-02-01T08:15:00+08:00"),
     });
 
     expect(statcompOut).toContain("Good morning!");
@@ -147,7 +148,7 @@ describe("formatForGc", () => {
     expect(statcompOut).not.toContain("127");
     expect(statcompOut).toContain("---------------------------------------");
     expect(statcompOut).toContain("📍 May 7, 2027\n     - End of Classes");
-    expect(statcompOut.endsWith("Thank you")).toBe(true);
+    expect(statcompOut).toContain("Thank you\n\n📅 Full calendar & live updates: https://cs2do.vercel.app\n🕒 Updated as of Feb 1, 2027, 8:15 AM PHT");
   });
 
   it("annotates track-specific courses in combined mode and supports plain text", () => {
@@ -189,9 +190,12 @@ describe("formatForGc", () => {
       greeting: "Good afternoon!",
       signOff: "Thank you",
       annotateTracksInCombined: true,
+      generatedAt: new Date("2027-02-01T08:15:00+08:00"),
     });
 
     expect(plain).toContain("- [CMSC 125] MP1:");
+    expect(plain).toContain("Live calendar: https://cs2do.vercel.app");
+    expect(plain).toContain("Updated as of Feb 1, 2027, 8:15 AM PHT");
     expect(plain).not.toContain("🄲🄼🅂🄲");
   });
 });
