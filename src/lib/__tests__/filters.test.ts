@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   filterDeadlines,
   getGreetingFirstName,
+  getSafeExternalUrl,
   groupDeadlinesByUrgency,
+  isAdmin,
   isUserTrusted,
   matchesTrackTab,
   matchesUserSection,
@@ -242,5 +244,42 @@ describe("onboarding greeting & My Subjects section filtering", () => {
     );
 
     expect(visible.map((v) => v.id)).toEqual(["web-1a", "web-lec", "upm-1"]);
+  });
+});
+
+describe("isAdmin & getSafeExternalUrl", () => {
+  const baseUser: UserProfile = {
+    id: "u1",
+    email: "student@up.edu.ph",
+    display_name: "Student",
+    first_name: "Student",
+    avatar_url: null,
+    track: "hi",
+    role: "student",
+    prestige_score: 0,
+    manual_trusted: false,
+    onboarding_semester_id: null,
+    created_at: "2026-12-15T00:00:00+08:00",
+  };
+
+  it("grants admin access strictly to admin role", () => {
+    expect(isAdmin(null)).toBe(false);
+    expect(isAdmin(baseUser)).toBe(false);
+    expect(isAdmin({ ...baseUser, role: "block_rep" })).toBe(false);
+    expect(isAdmin({ ...baseUser, role: "admin" })).toBe(true);
+  });
+
+  it("allows only http and https external URLs", () => {
+    expect(getSafeExternalUrl("https://uvle.up.edu.ph/course/view.php?id=1")).toBe(
+      "https://uvle.up.edu.ph/course/view.php?id=1"
+    );
+    expect(getSafeExternalUrl("http://example.com/syllabus")).toBe(
+      "http://example.com/syllabus"
+    );
+    expect(getSafeExternalUrl("javascript:alert(1)")).toBeNull();
+    expect(getSafeExternalUrl("data:text/html,<script>alert(1)</script>")).toBeNull();
+    expect(getSafeExternalUrl("not a url")).toBeNull();
+    expect(getSafeExternalUrl("   ")).toBeNull();
+    expect(getSafeExternalUrl(null)).toBeNull();
   });
 });

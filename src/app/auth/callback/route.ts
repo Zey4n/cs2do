@@ -31,6 +31,9 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${origin}/?auth_error=not_allowlisted`);
   }
 
-  const safeNext = next.startsWith("/") ? next : "/";
+  const safeNext =
+    next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")
+      ? next
+      : "/";
   return NextResponse.redirect(`${origin}${safeNext}`);
 }

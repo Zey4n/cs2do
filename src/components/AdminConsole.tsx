@@ -48,6 +48,7 @@ import {
   PRESTIGE_REJECT_DELTA,
   formatDeadlineDateSummary,
   getTrackLabel,
+  isAdmin,
   isModerator,
 } from "@/lib/filters";
 import type { ColorToken, Track, UserRole } from "@/types/cs2do";
@@ -124,6 +125,8 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       isDemo && demoState ? demoState.allowlist : initialSnapshot.allowlist,
     [isDemo, demoState, initialSnapshot.allowlist]
   );
+
+  const canManageAdminSettings = isAdmin(currentUser);
 
   const pendingItems = useMemo(
     () => moderationDeadlines.filter((d) => d.status === "pending"),
@@ -677,141 +680,154 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
             {/* TAB 3: ALLOWLIST & TRUST */}
             {activeTab === "allowlist" && (
-              <div className="grid gap-5 lg:grid-cols-5">
-                <div className="space-y-4 lg:col-span-3">
-                  <div className="overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]">
-                    <div className="border-b border-[#E2D9C8] px-4 py-3">
-                      <h2 className="text-sm font-semibold text-[#101828]">
-                        Registered block members &amp; Prestige
-                      </h2>
-                    </div>
-                    <div className="divide-y divide-[#ECE4D5]">
-                      {profiles.map((p) => (
-                        <div
-                          key={p.id}
-                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
-                        >
-                          <div>
-                            <div className="flex items-center gap-2 text-sm font-semibold text-[#101828]">
-                              <span>{p.display_name}</span>
-                              <span className="rounded bg-[#ECE4D5] px-1.5 py-0.5 font-mono-tabular text-[11px] font-medium text-[#344054]">
-                                {p.prestige_score} pts
-                              </span>
+              <div className="space-y-4">
+                {!canManageAdminSettings && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+                    Admin role required to change user roles, manual trust, or allowlist entries.
+                  </div>
+                )}
+                <div className="grid gap-5 lg:grid-cols-5">
+                  <div className="space-y-4 lg:col-span-3">
+                    <div className="overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]">
+                      <div className="border-b border-[#E2D9C8] px-4 py-3">
+                        <h2 className="text-sm font-semibold text-[#101828]">
+                          Registered block members &amp; Prestige
+                        </h2>
+                      </div>
+                      <div className="divide-y divide-[#ECE4D5]">
+                        {profiles.map((p) => (
+                          <div
+                            key={p.id}
+                            className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+                          >
+                            <div>
+                              <div className="flex items-center gap-2 text-sm font-semibold text-[#101828]">
+                                <span>{p.display_name}</span>
+                                <span className="rounded bg-[#ECE4D5] px-1.5 py-0.5 font-mono-tabular text-[11px] font-medium text-[#344054]">
+                                  {p.prestige_score} pts
+                                </span>
+                              </div>
+                              <div className="text-xs text-[#667085]">
+                                {p.email}
+                              </div>
                             </div>
-                            <div className="text-xs text-[#667085]">
-                              {p.email}
+
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={!canManageAdminSettings}
+                                onClick={() =>
+                                  handleToggleTrust(p.id, p.manual_trusted)
+                                }
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
+                                  p.manual_trusted
+                                    ? "border-emerald-200 bg-[#ECFDF3] text-[#14532D]"
+                                    : "border-[#E2D9C8] bg-[#FAF5EB] text-[#475467]"
+                                }`}
+                              >
+                                <UserCheck className="h-3.5 w-3.5" />
+                                <span>
+                                  {p.manual_trusted ? "Manual Trusted" : "Trust"}
+                                </span>
+                              </button>
+
+                              <select
+                                value={p.role}
+                                disabled={!canManageAdminSettings}
+                                onChange={(e) =>
+                                  handleRoleChange(p.id, e.target.value as UserRole)
+                                }
+                                className="rounded-md border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs font-medium text-[#101828] disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                <option value="student">student</option>
+                                <option value="block_rep">block_rep</option>
+                                <option value="admin">admin</option>
+                              </select>
                             </div>
                           </div>
+                        ))}
+                      </div>
+                    </div>
 
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleToggleTrust(p.id, p.manual_trusted)
-                              }
-                              className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium ${
-                                p.manual_trusted
-                                  ? "border-emerald-200 bg-[#ECFDF3] text-[#14532D]"
-                                  : "border-[#E2D9C8] bg-[#FAF5EB] text-[#475467]"
-                              }`}
-                            >
-                              <UserCheck className="h-3.5 w-3.5" />
-                              <span>
-                                {p.manual_trusted ? "Manual Trusted" : "Trust"}
-                              </span>
-                            </button>
-
-                            <select
-                              value={p.role}
-                              onChange={(e) =>
-                                handleRoleChange(p.id, e.target.value as UserRole)
-                              }
-                              className="rounded-md border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs font-medium text-[#101828]"
-                            >
-                              <option value="student">student</option>
-                              <option value="block_rep">block_rep</option>
-                              <option value="admin">admin</option>
-                            </select>
+                    <div className="overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]">
+                      <div className="border-b border-[#E2D9C8] px-4 py-3">
+                        <h3 className="text-sm font-semibold text-[#101828]">
+                          Allowlisted emails ({allowlist.length})
+                        </h3>
+                      </div>
+                      <div className="divide-y divide-[#ECE4D5] text-xs">
+                        {allowlist.map((entry) => (
+                          <div
+                            key={entry.email}
+                            className="flex items-center justify-between px-4 py-2.5"
+                          >
+                            <span className="font-mono-tabular text-[#101828]">
+                              {entry.email}
+                            </span>
+                            <span className="text-[#667085]">
+                              {getTrackLabel(entry.default_track)} ·{" "}
+                              {entry.default_role}
+                            </span>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   </div>
 
-                  <div className="overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]">
-                    <div className="border-b border-[#E2D9C8] px-4 py-3">
-                      <h3 className="text-sm font-semibold text-[#101828]">
-                        Allowlisted emails ({allowlist.length})
-                      </h3>
-                    </div>
-                    <div className="divide-y divide-[#ECE4D5] text-xs">
-                      {allowlist.map((entry) => (
-                        <div
-                          key={entry.email}
-                          className="flex items-center justify-between px-4 py-2.5"
-                        >
-                          <span className="font-mono-tabular text-[#101828]">
-                            {entry.email}
-                          </span>
-                          <span className="text-[#667085]">
-                            {getTrackLabel(entry.default_track)} ·{" "}
-                            {entry.default_role}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <form
-                  onSubmit={handleImportAllowlist}
-                  className="h-fit space-y-3 rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-4 lg:col-span-2"
-                >
-                  <h3 className="text-sm font-semibold text-[#101828]">
-                    Bulk import block emails
-                  </h3>
-                  <p className="text-xs text-[#667085]">
-                    Paste comma, space, or newline-separated classmate emails
-                    (e.g. <code>@up.edu.ph</code>). Invalid formats are skipped.
-                  </p>
-                  <textarea
-                    rows={5}
-                    value={rawEmails}
-                    onChange={(e) => setRawEmails(e.target.value)}
-                    placeholder="student1@up.edu.ph&#10;student2@up.edu.ph"
-                    className="w-full rounded-lg border border-[#D3C7B4] p-2.5 font-mono-tabular text-xs"
-                  />
-                  <div className="grid grid-cols-2 gap-2">
-                    <select
-                      value={defaultTrack}
-                      onChange={(e) =>
-                        setDefaultTrack(e.target.value as Track)
-                      }
-                      className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs"
-                    >
-                      <option value="both">Default: Both</option>
-                      <option value="statcomp">Default: StatComp</option>
-                      <option value="hi">Default: HI</option>
-                    </select>
-                    <select
-                      value={defaultRole}
-                      onChange={(e) =>
-                        setDefaultRole(e.target.value as UserRole)
-                      }
-                      className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs"
-                    >
-                      <option value="student">Role: student</option>
-                      <option value="block_rep">Role: block_rep</option>
-                      <option value="admin">Role: admin</option>
-                    </select>
-                  </div>
-                  <button
-                    type="submit"
-                    className="w-full rounded-lg bg-[#7B1113] px-3 py-2 text-xs font-semibold text-white hover:bg-[#610D0F]"
+                  <form
+                    onSubmit={handleImportAllowlist}
+                    className="h-fit space-y-3 rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-4 lg:col-span-2"
                   >
-                    Import to allowlist
-                  </button>
-                </form>
+                    <h3 className="text-sm font-semibold text-[#101828]">
+                      Bulk import block emails
+                    </h3>
+                    <p className="text-xs text-[#667085]">
+                      Paste comma, space, or newline-separated classmate emails
+                      (e.g. <code>@up.edu.ph</code>). Invalid formats are skipped.
+                    </p>
+                    <textarea
+                      rows={5}
+                      disabled={!canManageAdminSettings}
+                      value={rawEmails}
+                      onChange={(e) => setRawEmails(e.target.value)}
+                      placeholder="student1@up.edu.ph&#10;student2@up.edu.ph"
+                      className="w-full rounded-lg border border-[#D3C7B4] p-2.5 font-mono-tabular text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <select
+                        disabled={!canManageAdminSettings}
+                        value={defaultTrack}
+                        onChange={(e) =>
+                          setDefaultTrack(e.target.value as Track)
+                        }
+                        className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <option value="both">Default: Both</option>
+                        <option value="statcomp">Default: StatComp</option>
+                        <option value="hi">Default: HI</option>
+                      </select>
+                      <select
+                        disabled={!canManageAdminSettings}
+                        value={defaultRole}
+                        onChange={(e) =>
+                          setDefaultRole(e.target.value as UserRole)
+                        }
+                        className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <option value="student">Role: student</option>
+                        <option value="block_rep">Role: block_rep</option>
+                        <option value="admin">Role: admin</option>
+                      </select>
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={!canManageAdminSettings}
+                      className="w-full rounded-lg bg-[#7B1113] px-3 py-2 text-xs font-semibold text-white hover:bg-[#610D0F] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Import to allowlist
+                    </button>
+                  </form>
+                </div>
               </div>
             )}
           </>
@@ -821,7 +837,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       {toastMsg && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 rounded-lg bg-[#101828] px-4 py-2.5 text-sm font-medium text-white shadow-lg"
+          className="cs2do-toast-in fixed bottom-5 right-5 z-50 rounded-lg bg-[#101828] px-4 py-2.5 text-sm font-medium text-white shadow-lg"
         >
           {toastMsg}
         </div>

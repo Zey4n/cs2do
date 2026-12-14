@@ -32,8 +32,18 @@ const deadlineSchema = z
     reference_url: z
       .string()
       .trim()
-      .url("Enter a valid URL.")
-      .or(z.literal(""))
+      .refine(
+        (val) => {
+          if (!val) return true;
+          try {
+            const parsed = new URL(val);
+            return parsed.protocol === "http:" || parsed.protocol === "https:";
+          } catch {
+            return false;
+          }
+        },
+        "Reference URL must start with http:// or https://."
+      )
       .nullable()
       .optional(),
     is_anonymous: z.boolean(),

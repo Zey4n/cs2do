@@ -189,7 +189,7 @@ export function AddDeadlineModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[1px]"
+      className="cs2do-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[1px]"
       onClick={onClose}
     >
       <div
@@ -197,7 +197,7 @@ export function AddDeadlineModal({
         aria-modal="true"
         aria-label={editingDeadline ? "Edit deadline" : "Add deadline"}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]"
+        className="cs2do-modal-in flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]"
       >
         <div className="flex items-center justify-between border-b border-[#E2D9C8] px-5 py-4">
           <div>

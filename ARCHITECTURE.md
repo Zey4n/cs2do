@@ -1,0 +1,63 @@
+# CS2DO Architecture & Team Guardrails
+
+CS2DO (**BSCS | To-Dos**) is the shared major-subject deadline tracker for UP Manila BS Computer Science (`StatComp` & `HI` tracks).
+
+---
+
+## 1. Stack & Directory Map
+
+| Path | Purpose |
+| --- | --- |
+| `src/app/` | App Router pages (`/`, `/admin`, `/auth/callback`, `/privacy`, `/terms`, `error.tsx`, `not-found.tsx`), metadata/OG card (`layout.tsx`, `opengraph-image.tsx`), Server Actions (`actions.ts`). |
+| `src/components/` | Client UI (`CS2DOBoard`, `Header`, `FilterBar`, `ListView`, `CalendarView`, `AddDeadlineModal`, `OnboardingModal`, `DeadlineDetailSheet`, `CopyForGcDrawer`, `AdminConsole`). |
+| `src/lib/filters.ts` | Shared track/course/section filters, urgency grouping, role checks (`isAdmin`, `isModerator`), and `getSafeExternalUrl`. |
+| `src/lib/gc-formatter.ts` | Messenger announcement generator ("Steph Format" with squared Unicode prefixes & timestamp footer). |
+| `src/lib/data/` | Dual-mode data layer: `server-queries.ts` (live Supabase) + `demo-seed.ts` / `demo-store.ts` (zero-secret Local Demo Mode). |
+| `src/types/` | App domain types (`cs2do.ts`) & generated Supabase schema types (`database.ts`). |
+| `supabase/migrations/` | Numbered PostgreSQL schema, RLS, triggers, and security migrations (`001`–`004`). |
+
+---
+
+## 2. Team Ownership ("Merry Christmas, i miss you")
+
+- **Zeyan** (Technical Lead & Full-Stack Security Architect): Auth, RLS policies, SQL migrations, server actions, security headers, CI & CODEOWNERS reviews.
+- **Philip** (Backend & Core Systems Engineer): New Supabase tables/queries, server actions, `.ics` feed, notification/webhook features (uses a dev/staging Supabase project, never live prod).
+- **Yani** (UI/UX Designer & Frontend Developer): Layout hierarchy, calendar/list views, filtering UX, responsive polish (can work purely in zero-secret Local Demo Mode).
+- **Sharah** (Brand Strategist & Interaction UX Designer): Visual branding, micro-interactions, palette polish, onboarding/empty-state copy (can work purely in zero-secret Local Demo Mode).
+
+---
+
+## 3. Non-Negotiable Security & Database Rules
+
+1. **Public reads ALWAYS use `public_deadlines`, never `deadlines` directly.**
+   `public.public_deadlines` intentionally stays `security_invoker = false` (`SECURITY DEFINER` view) so anonymous/block readers can view approved deadlines with `is_anonymous = true` masked to `'Anonymous'` at the database layer without ever querying `deadlines.created_by`.
+2. **Never expose helper or trigger functions in `public`.**
+   Internal RLS/trigger functions live in the `private` schema with `SET search_path = public` and `EXECUTE` revoked from `public`/`anon`.
+3. **Every new table must enable RLS on creation.**
+   Always wrap `auth.uid()` as `(select auth.uid())` inside policies (avoids per-row initplan re-evaluation), split `INSERT`/`UPDATE`/`DELETE` moderator/admin policies from `SELECT`, and add covering indexes on foreign keys.
+4. **Respect `admin` vs `block_rep` separation.**
+   - `admin` (`private.is_admin()`): roles, `manual_trusted`, `block_allowlist`, `semesters`.
+   - `block_rep` + `admin` (`private.is_moderator()`): deadline review (`review_deadline()` -> writes `public.audit_logs`), `courses`.
+5. **No `SUPABASE_SERVICE_ROLE_KEY` in client or Next.js components.** All mutations go through Server Actions + RLS + Postgres triggers (`enforce_deadline_insert_rules`, `prevent_deadline_status_tampering`, `prevent_profile_privilege_escalation`).
+6. **Sanitize external links.** Deadline `reference_url` values must be `http://` or `https://` only (enforced in Zod, DB `CHECK` constraint, and `getSafeExternalUrl`).
+7. **Keep Local Demo Mode in sync.** Whenever a feature adds/changes fields in `src/types/cs2do.ts`, update `src/lib/data/demo-seed.ts` and `demo-store.ts` so UI devs without secrets can still run `npm run dev` cleanly.
+
+---
+
+## 4. Visual Polish & Motion Convention
+
+- **Warm cream palette:** `#F4EDE1` canvas, `#FAF5EB` ivory cards/modals, `#ECE4D5` subtle oatmeal, `#E2D9C8` borders, `#7B1113` UP Maroon accent. Avoid stark `#FFFFFF` surfaces.
+- **Animations (`src/app/globals.css`):** Use or extend `.cs2do-backdrop-in`, `.cs2do-modal-in`, `.cs2do-drawer-in`, `.cs2do-toast-in`, and `.cs2do-fade-in`.
+- Keep `@media (prefers-reduced-motion: reduce)` stripping **spatial movement** (`translate`/`scale`) while retaining fast `110ms` opacity crossfades and hover color transitions so Windows PCs with Animation Effects OFF still feel crisp without motion discomfort.
+
+---
+
+## 5. Branching, PRs & Deploys
+
+1. Branch off `main` (`feat/...` or `fix/...`).
+2. Before pushing, run locally:
+   - `npm run test` (Windows: `npm.cmd run test`)
+   - `npm run typecheck`
+   - `npm run lint`
+   - `npm run build`
+3. Open a PR against `main`. Vercel automatically creates a Preview URL for design/QA review; merging to `main` deploys to `https://cs2do.vercel.app`.

@@ -1,0 +1,8 @@
+# Security-critical architecture, database migrations, auth, and CI require Tech Lead review.
+/supabase/ @Zey4n
+/src/app/actions.ts @Zey4n
+/src/middleware.ts @Zey4n
+/src/app/auth/ @Zey4n
+/src/lib/supabase/ @Zey4n
+/next.config.ts @Zey4n
+/.github/ @Zey4n

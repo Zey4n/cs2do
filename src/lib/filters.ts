@@ -31,6 +31,28 @@ export function isModerator(profile: UserProfile | null | undefined): boolean {
   return profile.role === "admin" || profile.role === "block_rep";
 }
 
+export function isAdmin(profile: UserProfile | null | undefined): boolean {
+  if (!profile) return false;
+  return profile.role === "admin";
+}
+
+export function getSafeExternalUrl(
+  raw: string | null | undefined
+): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function getGreetingFirstName(
   profile: Pick<UserProfile, "first_name" | "display_name"> | null | undefined
 ): string {

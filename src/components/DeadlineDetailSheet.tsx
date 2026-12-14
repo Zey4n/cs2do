@@ -4,6 +4,7 @@ import { ExternalLink, Pencil, Trash2, X } from "lucide-react";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
   formatDeadlineDateSummary,
+  getSafeExternalUrl,
   getTrackLabel,
   isModerator,
 } from "@/lib/filters";
@@ -32,10 +33,11 @@ export function DeadlineDetailSheet({
     ? COLOR_TOKEN_STYLES[course.color_token]
     : COLOR_TOKEN_STYLES.slate;
   const canModerate = isModerator(currentUser);
+  const safeReferenceUrl = getSafeExternalUrl(deadline.reference_url);
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/30 backdrop-blur-[1px]"
+      className="cs2do-backdrop-in fixed inset-0 z-50 flex justify-end bg-black/30 backdrop-blur-[1px]"
       onClick={onClose}
     >
       <aside
@@ -43,7 +45,7 @@ export function DeadlineDetailSheet({
         aria-modal="true"
         aria-label={deadline.title}
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-md flex-col border-l border-[#E2D9C8] bg-[#FAF5EB]"
+        className="cs2do-drawer-in flex h-full w-full max-w-md flex-col border-l border-[#E2D9C8] bg-[#FAF5EB]"
       >
         <div className="flex items-start justify-between border-b border-[#E2D9C8] px-5 py-4">
           <div className="space-y-1.5">
@@ -119,18 +121,18 @@ export function DeadlineDetailSheet({
             </div>
           )}
 
-          {deadline.reference_url && (
+          {safeReferenceUrl && (
             <div>
               <div className="text-xs font-medium text-[#667085]">
                 Submission / reference link
               </div>
               <a
-                href={deadline.reference_url}
+                href={safeReferenceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-1 inline-flex items-center gap-1.5 font-medium text-[#7B1113] underline-offset-2 hover:underline"
               >
-                <span className="truncate">{deadline.reference_url}</span>
+                <span className="truncate">{safeReferenceUrl}</span>
                 <ExternalLink className="h-3.5 w-3.5 shrink-0" />
               </a>
             </div>

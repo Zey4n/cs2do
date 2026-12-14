@@ -28,3 +28,90 @@ body {
   font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
 }
+
+@keyframes cs2do-opacity-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cs2do-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cs2do-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cs2do-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cs2do-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cs2do-backdrop-in {
+  animation: cs2do-opacity-in 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cs2do-modal-in {
+  animation: cs2do-modal-in 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cs2do-drawer-in {
+  animation: cs2do-drawer-in 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cs2do-toast-in {
+  animation: cs2do-toast-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cs2do-fade-in {
+  animation: cs2do-fade-in 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* When OS animations are disabled (e.g. Windows Animation Effects OFF),
+   remove spatial movement while preserving fast opacity crossfades and hover transitions. */
+@media (prefers-reduced-motion: reduce) {
+  .cs2do-backdrop-in,
+  .cs2do-modal-in,
+  .cs2do-drawer-in,
+  .cs2do-toast-in,
+  .cs2do-fade-in {
+    animation-name: cs2do-opacity-in;
+    animation-duration: 110ms;
+    animation-timing-function: ease-out;
+  }
+}

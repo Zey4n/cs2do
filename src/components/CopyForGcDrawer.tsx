@@ -129,7 +129,7 @@ export function CopyForGcDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/35 backdrop-blur-[1px]"
+      className="cs2do-backdrop-in fixed inset-0 z-50 flex justify-end bg-black/35 backdrop-blur-[1px]"
       onClick={onClose}
     >
       <aside
@@ -137,7 +137,7 @@ export function CopyForGcDrawer({
         aria-modal="true"
         aria-label="Copy for GC"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-2xl flex-col border-l border-[#E2D9C8] bg-[#FAF5EB]"
+        className="cs2do-drawer-in flex h-full w-full max-w-2xl flex-col border-l border-[#E2D9C8] bg-[#FAF5EB]"
       >
         <div className="flex items-center justify-between border-b border-[#E2D9C8] px-5 py-4">
           <div>

@@ -469,24 +469,26 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           totalVisibleCount={visibleDeadlines.length}
         />
 
-        {viewMode === "list" ? (
-          <ListView
-            deadlines={visibleDeadlines}
-            courses={activeCourses}
-            activeTrackTab={effectiveTrackTab}
-            onSelectDeadline={setSelectedDeadline}
-            onOpenAddDeadline={() => {
-              setEditingDeadline(null);
-              setAddModalOpen(true);
-            }}
-          />
-        ) : (
-          <CalendarView
-            deadlines={visibleDeadlines}
-            courses={activeCourses}
-            onSelectDeadline={setSelectedDeadline}
-          />
-        )}
+        <div key={viewMode} className="cs2do-fade-in">
+          {viewMode === "list" ? (
+            <ListView
+              deadlines={visibleDeadlines}
+              courses={activeCourses}
+              activeTrackTab={effectiveTrackTab}
+              onSelectDeadline={setSelectedDeadline}
+              onOpenAddDeadline={() => {
+                setEditingDeadline(null);
+                setAddModalOpen(true);
+              }}
+            />
+          ) : (
+            <CalendarView
+              deadlines={visibleDeadlines}
+              courses={activeCourses}
+              onSelectDeadline={setSelectedDeadline}
+            />
+          )}
+        </div>
       </main>
 
       <footer className="mx-auto flex max-w-6xl items-center justify-between border-t border-[#E2D9C8] px-4 py-5 text-xs text-[#667085] sm:px-6">
@@ -563,7 +565,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
       {toastMsg && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 rounded-lg bg-[#101828] px-4 py-2.5 text-sm font-medium text-white shadow-lg"
+          className="cs2do-toast-in fixed bottom-5 right-5 z-50 rounded-lg bg-[#101828] px-4 py-2.5 text-sm font-medium text-white shadow-lg"
         >
           {toastMsg}
         </div>

@@ -283,7 +283,7 @@ export function OnboardingModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
+      className="cs2do-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
@@ -291,7 +291,7 @@ export function OnboardingModal({
         aria-modal="true"
         aria-label="Personalize your CS2DO board"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#E2D9C8] bg-[#FAF5EB]"
+        className="cs2do-modal-in flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#E2D9C8] bg-[#FAF5EB]"
       >
         {/* Top bar */}
         <div className="flex items-center justify-between border-b border-[#E2D9C8] px-6 py-4">
