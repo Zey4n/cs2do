@@ -16,8 +16,8 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "CS2DO",
-    template: "%s · CS2DO",
+    default: "BSCS | To-Dos",
+    template: "%s | BSCS To-Dos",
   },
   description:
     "Shared block deadline calendar and GC digest generator for UP Manila BS Computer Science (StatComp & HI tracks).",
