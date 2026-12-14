@@ -205,14 +205,16 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
   const profiles = (profilesData as UserProfile[] | null) ?? [];
   const profileMap = new Map(profiles.map((p) => [p.id, p]));
   const rawDeadlines = (deadlinesData ?? []) as Array<
-    ModerationDeadline & { created_by: string }
+    ModerationDeadline & { created_by: string | null }
   >;
 
   const moderationDeadlines: ModerationDeadline[] = rawDeadlines.map((d) => {
-    const author = profileMap.get(d.created_by);
+    const author = d.created_by ? profileMap.get(d.created_by) : null;
     return {
       ...d,
-      author_display_name: author?.display_name ?? "Unknown",
+      author_display_name:
+        author?.display_name ??
+        (d.created_by ? "Unknown" : "UPM Academic Calendar"),
       author_email: author?.email ?? "",
       author_prestige: author?.prestige_score ?? 0,
       author_is_trusted: isUserTrusted(author),

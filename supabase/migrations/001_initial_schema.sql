@@ -86,7 +86,7 @@ create table if not exists public.deadlines (
   is_anonymous boolean not null default false,
   status submission_status not null default 'pending',
   rejection_reason text,
-  created_by uuid not null references public.profiles(id) on delete cascade,
+  created_by uuid references public.profiles(id) on delete cascade,
   reviewed_by uuid references public.profiles(id) on delete set null,
   reviewed_at timestamptz,
   created_at timestamptz not null default now(),
@@ -123,10 +123,14 @@ select
   d.is_anonymous,
   d.created_at,
   d.updated_at,
-  case when d.is_anonymous then 'Anonymous' else p.display_name end as author_display_name,
+  case
+    when d.is_anonymous then 'Anonymous'
+    when d.created_by is null then 'UPM Academic Calendar'
+    else p.display_name
+  end as author_display_name,
   case when d.is_anonymous then null else p.avatar_url end as author_avatar_url
 from public.deadlines d
-join public.profiles p on p.id = d.created_by
+left join public.profiles p on p.id = d.created_by
 where d.status = 'approved';
 
 grant select on public.public_deadlines to anon, authenticated;
@@ -272,6 +276,13 @@ declare
   v_pending_count integer;
   v_trusted boolean;
 begin
+  -- Allow system/SQL seeding when auth.uid() and created_by are both null
+  if auth.uid() is null and new.created_by is null then
+    new.status := 'approved';
+    new.rejection_reason := null;
+    return new;
+  end if;
+
   -- Force ownership to authenticated user unless service role is seeding
   if auth.uid() is not null then
     new.created_by := auth.uid();

@@ -84,7 +84,7 @@ export function projectPublicDeadlines(state: DemoState): PublicDeadline[] {
   return state.deadlines
     .filter((d) => d.status === "approved")
     .map((d) => {
-      const author = profilesById.get(d.created_by);
+      const author = d.created_by ? profilesById.get(d.created_by) : null;
       return {
         id: d.id,
         semester_id: d.semester_id,
@@ -106,7 +106,8 @@ export function projectPublicDeadlines(state: DemoState): PublicDeadline[] {
         updated_at: d.updated_at,
         author_display_name: d.is_anonymous
           ? "Anonymous"
-          : (author?.display_name ?? "Blockmate"),
+          : (author?.display_name ??
+              (d.created_by ? "Blockmate" : "UPM Academic Calendar")),
         author_avatar_url: d.is_anonymous ? null : (author?.avatar_url ?? null),
       };
     });
@@ -116,10 +117,12 @@ export function projectModerationDeadlines(state: DemoState): ModerationDeadline
   const profilesById = new Map(state.profiles.map((p) => [p.id, p]));
   return state.deadlines
     .map((d) => {
-      const author = profilesById.get(d.created_by);
+      const author = d.created_by ? profilesById.get(d.created_by) : null;
       return {
         ...d,
-        author_display_name: author?.display_name ?? "Unknown",
+        author_display_name:
+          author?.display_name ??
+          (d.created_by ? "Unknown" : "UPM Academic Calendar"),
         author_email: author?.email ?? "",
         author_prestige: author?.prestige_score ?? 0,
         author_is_trusted: isUserTrusted(author),

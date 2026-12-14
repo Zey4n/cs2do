@@ -68,7 +68,7 @@ export interface Deadline {
   is_anonymous: boolean;
   status: SubmissionStatus;
   rejection_reason: string | null;
-  created_by: string;
+  created_by: string | null;
   reviewed_by: string | null;
   reviewed_at: string | null;
   created_at: string;
