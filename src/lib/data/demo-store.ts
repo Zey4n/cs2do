@@ -445,7 +445,12 @@ export function importDemoAllowlist(
   const newEntries: AllowlistEntry[] = [];
   const skipped: string[] = [];
 
-  const effectiveRole: UserRole = isAdmin(reviewer) ? defaultRole : "student";
+  if (defaultRole === "admin") {
+    throw new Error("Admin role can only be granted directly in Supabase.");
+  }
+
+  const effectiveRole: UserRole =
+    isAdmin(reviewer) && defaultRole === "block_rep" ? "block_rep" : "student";
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   for (const email of tokens) {
@@ -568,8 +573,11 @@ export function updateDemoUserRole(
   if (!isAdmin(reviewer)) {
     throw new Error("Only Admins can update member roles.");
   }
+  if (role === "admin") {
+    throw new Error("Admin role can only be granted directly in Supabase.");
+  }
   const target = state.profiles.find((p) => p.id === profileId);
-  if (target?.role === "admin" && role !== "admin") {
+  if (target?.role === "admin") {
     throw new Error("Admin accounts are locked and cannot be demoted.");
   }
   const nextState: DemoState = {

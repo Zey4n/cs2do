@@ -786,7 +786,6 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                 >
                                   <option value="student">User</option>
                                   <option value="block_rep">Moderator</option>
-                                  <option value="admin">Admin</option>
                                 </select>
                               )}
                             </div>
@@ -885,10 +884,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       >
                         <option value="student">Role: User</option>
                         {canManageAdminSettings && (
-                          <>
-                            <option value="block_rep">Role: Moderator</option>
-                            <option value="admin">Role: Admin</option>
-                          </>
+                          <option value="block_rep">Role: Moderator</option>
                         )}
                       </select>
                     </div>

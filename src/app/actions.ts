@@ -340,6 +340,13 @@ export async function importAllowlistAction(
     };
   }
 
+  if (defaultRole === "admin") {
+    return {
+      ok: false,
+      error: "Admin role can only be granted directly in Supabase.",
+    };
+  }
+
   const supabase = await createSupabaseServerClient();
   const { data: authData } = await supabase.auth.getUser();
   if (!authData.user) {
@@ -352,8 +359,10 @@ export async function importAllowlistAction(
     .eq("id", authData.user.id)
     .maybeSingle();
 
-  const effectiveRole: "student" | "block_rep" | "admin" =
-    actorProfile?.role === "admin" ? defaultRole : "student";
+  const effectiveRole: "student" | "block_rep" =
+    actorProfile?.role === "admin" && defaultRole === "block_rep"
+      ? "block_rep"
+      : "student";
 
   const rows = valid.map((email) => ({
     email,
@@ -446,6 +455,12 @@ export async function updateUserRoleAction(
   if (!isSupabaseConfigured()) {
     return { ok: false, error: "Supabase is not configured in Demo Mode." };
   }
+  if (role === "admin") {
+    return {
+      ok: false,
+      error: "Admin role can only be granted directly in Supabase.",
+    };
+  }
   const supabase = await createSupabaseServerClient();
   const { data: targetProfile } = await supabase
     .from("profiles")
@@ -453,7 +468,7 @@ export async function updateUserRoleAction(
     .eq("id", profileId)
     .maybeSingle();
 
-  if (targetProfile?.role === "admin" && role !== "admin") {
+  if (targetProfile?.role === "admin") {
     return {
       ok: false,
       error: "Admin accounts are locked and cannot be demoted.",

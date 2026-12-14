@@ -14,7 +14,7 @@ CS2DO (**BSCS | To-Dos**) is the shared major-subject deadline tracker for UP Ma
 | `src/lib/gc-formatter.ts` | Messenger announcement generator ("Steph Format" with squared Unicode prefixes & timestamp footer). |
 | `src/lib/data/` | Dual-mode data layer: `server-queries.ts` (live Supabase) + `demo-seed.ts` / `demo-store.ts` (zero-secret Local Demo Mode). |
 | `src/types/` | App domain types (`cs2do.ts`) & generated Supabase schema types (`database.ts`). |
-| `supabase/migrations/` | Numbered PostgreSQL schema, RLS, triggers, and security migrations (`001`–`007`). |
+| `supabase/migrations/` | Numbered PostgreSQL schema, RLS, triggers, and security migrations (`001`–`008`). |
 
 ---
 
@@ -36,7 +36,7 @@ CS2DO (**BSCS | To-Dos**) is the shared major-subject deadline tracker for UP Ma
 3. **Every new table must enable RLS on creation.**
    Always wrap `auth.uid()` as `(select auth.uid())` inside policies (avoids per-row initplan re-evaluation), split `INSERT`/`UPDATE`/`DELETE` moderator/admin policies from `SELECT`, and add covering indexes on foreign keys.
 4. **Respect `User` / `Moderator` / `Admin` role separation.**
-   - `Admin` (`role = 'admin'`, `private.is_admin()`): permanently locked against demotion in Postgres (`prevent_profile_privilege_escalation`); manages roles, `manual_trusted`, `Moderator` allowlist entries, `semesters`, and bypasses rate limits.
+   - `Admin` (`role = 'admin'`, `private.is_admin()`): strictly out-of-band (granted/revoked only directly in Supabase — never promoted or demoted via the web app/API); manages `User` ↔ `Moderator` promotions, `manual_trusted`, `Moderator` allowlist entries, `semesters`, and bypasses rate limits.
    - `Moderator` (`role = 'block_rep'`, `private.is_moderator()`): deadline moderation (`review_deadline()` -> `audit_logs`), `courses`, and adding/removing `User`-level (`default_role = 'student'`) allowlist emails.
    - `User` (`role = 'student'`): deadline submissions (`pending` until `30` Prestige or `manual_trusted`).
 5. **No `SUPABASE_SERVICE_ROLE_KEY` in client or Next.js components.** All mutations go through Server Actions + RLS + Postgres triggers (`enforce_deadline_insert_rules`, `prevent_deadline_status_tampering`, `prevent_profile_privilege_escalation`).

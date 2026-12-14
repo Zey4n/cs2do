@@ -34,6 +34,7 @@ Open [http://localhost:3000](http://localhost:3000). When `NEXT_PUBLIC_SUPABASE_
    - [`supabase/migrations/005_allowlist_profile_guard.sql`](supabase/migrations/005_allowlist_profile_guard.sql)
    - [`supabase/migrations/006_anti_spam_guards.sql`](supabase/migrations/006_anti_spam_guards.sql)
    - [`supabase/migrations/007_role_guards_and_mod_allowlist.sql`](supabase/migrations/007_role_guards_and_mod_allowlist.sql)
+   - [`supabase/migrations/008_lock_admin_promotion.sql`](supabase/migrations/008_lock_admin_promotion.sql)
    - [`supabase/seed.sql`](supabase/seed.sql)
 2. Enable **Google OAuth** in Supabase Auth and add `<your-domain>/auth/callback` to Redirect URLs.
 3. Copy `.env.example` to `.env.local` and set:
