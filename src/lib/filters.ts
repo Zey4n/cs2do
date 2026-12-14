@@ -1,6 +1,6 @@
 import type {
+  CategoryFilter,
   Course,
-  DeadlineCategory,
   GcTrackScope,
   PublicDeadline,
   Track,
@@ -108,7 +108,7 @@ export interface DeadlineFilterState {
   trackTab: TrackTab;
   sharedOnly: boolean;
   courseId: string | "all";
-  category: DeadlineCategory | "all";
+  category: CategoryFilter;
   searchQuery: string;
 }
 
@@ -163,7 +163,15 @@ export function filterDeadlines(
         }
       }
       if (filters.category !== "all") {
-        if (filters.category === "task") {
+        if (filters.category === "exams_deadlines") {
+          if (
+            d.category !== "exam" &&
+            d.category !== "task" &&
+            d.category !== "activity"
+          ) {
+            return false;
+          }
+        } else if (filters.category === "task") {
           if (d.category !== "task" && d.category !== "activity") return false;
         } else if (filters.category === "academic") {
           if (d.category !== "academic" && d.category !== "suspension") {

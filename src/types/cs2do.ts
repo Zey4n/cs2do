@@ -13,6 +13,8 @@ export type DeadlineCategory =
   | "holiday"
   | "suspension";
 
+export type CategoryFilter = DeadlineCategory | "all" | "exams_deadlines";
+
 export type DatePrecision = "exact" | "range" | "approximate" | "tba";
 
 export type SubmissionStatus = "pending" | "approved" | "rejected";

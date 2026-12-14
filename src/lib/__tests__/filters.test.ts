@@ -245,6 +245,25 @@ describe("onboarding greeting & My Subjects section filtering", () => {
 
     expect(visible.map((v) => v.id)).toEqual(["web-1a", "web-lec", "upm-1"]);
   });
+
+  it("filters Exams + Deadlines only while excluding UPM Calendar and Holiday", () => {
+    const items = [
+      makeItem({ id: "ex-1", category: "exam", title: "Midterm" }),
+      makeItem({ id: "dl-1", category: "task", title: "MP1" }),
+      makeItem({ id: "ac-1", category: "academic", title: "Mid-Sem", course_id: null }),
+      makeItem({ id: "hol-1", category: "holiday", title: "Holiday", course_id: null }),
+    ];
+
+    const filtered = filterDeadlines(items, COURSES, {
+      trackTab: "all",
+      sharedOnly: false,
+      courseId: "all",
+      category: "exams_deadlines",
+      searchQuery: "",
+    });
+
+    expect(filtered.map((i) => i.id)).toEqual(["ex-1", "dl-1"]);
+  });
 });
 
 describe("isAdmin & getSafeExternalUrl", () => {

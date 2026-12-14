@@ -3,8 +3,8 @@
 import { CalendarDays, List, Search, X } from "lucide-react";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import type {
+  CategoryFilter,
   Course,
-  DeadlineCategory,
   TrackTab,
   ViewMode,
 } from "@/types/cs2do";
@@ -18,8 +18,8 @@ interface FilterBarProps {
   courses: Course[];
   selectedCourseId: string | "all";
   onCourseChange: (courseId: string | "all") => void;
-  selectedCategory: DeadlineCategory | "all";
-  onCategoryChange: (cat: DeadlineCategory | "all") => void;
+  selectedCategory: CategoryFilter;
+  onCategoryChange: (cat: CategoryFilter) => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   viewMode: ViewMode;
@@ -33,7 +33,8 @@ const BASE_TRACK_TABS: Array<{ id: TrackTab; label: string; hint: string }> = [
   { id: "hi", label: "HI", hint: "HI + CMSC 121 + Campus" },
 ];
 
-const CATEGORIES: Array<{ id: DeadlineCategory | "all"; label: string }> = [
+const CATEGORIES: Array<{ id: CategoryFilter; label: string }> = [
+  { id: "exams_deadlines", label: "Exams + Deadlines" },
   { id: "all", label: "All types" },
   { id: "exam", label: "Exams" },
   { id: "task", label: "Deadlines" },

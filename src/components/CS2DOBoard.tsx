@@ -38,9 +38,9 @@ import {
 } from "@/lib/filters";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type {
+  CategoryFilter,
   CreateDeadlineInput,
   DataStoreSnapshot,
-  DeadlineCategory,
   GcTrackScope,
   PublicDeadline,
   SaveOnboardingInput,
@@ -74,9 +74,8 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   );
   const [sharedOnly, setSharedOnly] = useState(false);
   const [selectedCourseId, setSelectedCourseId] = useState<string | "all">("all");
-  const [selectedCategory, setSelectedCategory] = useState<
-    DeadlineCategory | "all"
-  >("all");
+  const [selectedCategory, setSelectedCategory] =
+    useState<CategoryFilter>("exams_deadlines");
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("list");
 
@@ -459,7 +458,17 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           onSharedOnlyChange={setSharedOnly}
           courses={visibleCourses}
           selectedCourseId={selectedCourseId}
-          onCourseChange={setSelectedCourseId}
+          onCourseChange={(nextCourseId) => {
+            setSelectedCourseId(nextCourseId);
+            if (
+              nextCourseId === "campus" &&
+              (selectedCategory === "exams_deadlines" ||
+                selectedCategory === "exam" ||
+                selectedCategory === "task")
+            ) {
+              setSelectedCategory("all");
+            }
+          }}
           selectedCategory={selectedCategory}
           onCategoryChange={setSelectedCategory}
           searchQuery={searchQuery}
