@@ -442,8 +442,9 @@ export function importDemoAllowlist(
   const newEntries: AllowlistEntry[] = [];
   const skipped: string[] = [];
 
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   for (const email of tokens) {
-    if (!email.endsWith("@up.edu.ph") || !email.includes("@")) {
+    if (!emailRegex.test(email)) {
       skipped.push(email);
       continue;
     }

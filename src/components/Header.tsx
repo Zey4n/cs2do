@@ -191,7 +191,7 @@ export function Header({
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-white px-3 py-2 text-sm font-medium text-[#101828] hover:bg-[#F8F9FB]"
             >
               <LogIn className="h-4 w-4 text-[#475467]" />
-              <span>Sign in with UP Google</span>
+              <span>Sign in with Google</span>
             </button>
           ) : null}
         </div>

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { UPM_CURRICULUM_PRESETS } from "@/lib/constants/curriculum";
-import { ALLOWED_EMAIL_DOMAIN, isSupabaseConfigured } from "@/lib/supabase/config";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { CreateDeadlineInput } from "@/types/cs2do";
 
@@ -285,11 +285,12 @@ export async function importAllowlistAction(
     )
   );
 
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const valid: string[] = [];
   const skipped: string[] = [];
 
   for (const email of tokens) {
-    if (!email.endsWith(`@${ALLOWED_EMAIL_DOMAIN}`) || !email.includes("@")) {
+    if (!emailRegex.test(email)) {
       skipped.push(email);
     } else {
       valid.push(email);
@@ -299,7 +300,7 @@ export async function importAllowlistAction(
   if (valid.length === 0) {
     return {
       ok: false,
-      error: `No valid @${ALLOWED_EMAIL_DOMAIN} emails found.`,
+      error: "No valid email addresses found.",
     };
   }
 

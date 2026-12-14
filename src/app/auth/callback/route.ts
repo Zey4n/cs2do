@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  isAllowedSchoolEmail,
-  isSupabaseConfigured,
-} from "@/lib/supabase/config";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function GET(request: Request) {
@@ -22,10 +19,6 @@ export async function GET(request: Request) {
   }
 
   const email = (data.user.email ?? "").trim().toLowerCase();
-  if (!isAllowedSchoolEmail(email)) {
-    await supabase.auth.signOut();
-    return NextResponse.redirect(`${origin}/?auth_error=domain_not_allowed`);
-  }
 
   const { data: allowRow } = await supabase
     .from("block_allowlist")

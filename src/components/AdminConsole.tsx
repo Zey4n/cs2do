@@ -741,7 +741,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                   <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
                     <div className="border-b border-[#E4E7EC] px-4 py-3">
                       <h3 className="text-sm font-semibold text-[#101828]">
-                        Allowlisted @up.edu.ph emails ({allowlist.length})
+                        Allowlisted emails ({allowlist.length})
                       </h3>
                     </div>
                     <div className="divide-y divide-[#F2F4F7] text-xs">
@@ -771,9 +771,8 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     Bulk import block emails
                   </h3>
                   <p className="text-xs text-[#667085]">
-                    Paste comma, space, or newline-separated{" "}
-                    <code>@up.edu.ph</code> emails. Non-UP emails are automatically
-                    rejected.
+                    Paste comma, space, or newline-separated classmate emails
+                    (e.g. <code>@up.edu.ph</code>). Invalid formats are skipped.
                   </p>
                   <textarea
                     rows={5}
