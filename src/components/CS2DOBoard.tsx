@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, X } from "lucide-react";
 import {
@@ -356,6 +357,18 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           />
         )}
       </main>
+
+      <footer className="mx-auto flex max-w-6xl items-center justify-between border-t border-[#E4E7EC] px-4 py-5 text-xs text-[#667085] sm:px-6">
+        <span>CS2DO · UP Manila BSCS</span>
+        <div className="flex items-center gap-4">
+          <Link href="/privacy" className="hover:text-[#101828]">
+            Privacy
+          </Link>
+          <Link href="/terms" className="hover:text-[#101828]">
+            Terms
+          </Link>
+        </div>
+      </footer>
 
       <DeadlineDetailSheet
         deadline={selectedDeadline}
