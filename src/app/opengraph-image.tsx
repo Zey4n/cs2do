@@ -7,37 +7,6 @@ export const size = {
 };
 export const contentType = "image/png";
 
-const PREVIEW_ROWS = [
-  {
-    code: "CMSC 121",
-    title: "Web Programming · Shared",
-    tag: "Shared",
-    color: "#7B1113",
-    bg: "#FDF2F2",
-  },
-  {
-    code: "CMSC 125",
-    title: "Operating Systems · StatComp",
-    tag: "StatComp",
-    color: "#4338CA",
-    bg: "#EEF2FF",
-  },
-  {
-    code: "CMSC 127",
-    title: "Database Systems · HI",
-    tag: "HI",
-    color: "#1D4ED8",
-    bg: "#EFF6FF",
-  },
-  {
-    code: "UPM",
-    title: "2nd Sem AY 2026–2027 Calendar",
-    tag: "Calendar",
-    color: "#475467",
-    bg: "#ECE4D5",
-  },
-];
-
 export default function OpenGraphImage() {
   return new ImageResponse(
     (
@@ -56,31 +25,29 @@ export default function OpenGraphImage() {
         <div
           style={{
             width: "1200px",
-            height: "12px",
+            height: "10px",
             backgroundColor: "#7B1113",
             display: "flex",
           }}
         />
 
-        {/* Main Content */}
+        {/* Inner Frame */}
         <div
           style={{
             flex: 1,
             display: "flex",
-            flexDirection: "row",
-            alignItems: "center",
+            flexDirection: "column",
             justifyContent: "space-between",
-            padding: "56px 64px",
-            gap: "48px",
+            padding: "68px 88px 60px",
           }}
         >
-          {/* Left Column */}
+          {/* Top Row */}
           <div
             style={{
               display: "flex",
-              flexDirection: "column",
-              width: "540px",
-              gap: "22px",
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
             }}
           >
             <div
@@ -93,9 +60,9 @@ export default function OpenGraphImage() {
             >
               <div
                 style={{
-                  width: "54px",
-                  height: "54px",
-                  borderRadius: "12px",
+                  width: "56px",
+                  height: "56px",
+                  borderRadius: "14px",
                   backgroundColor: "#7B1113",
                   color: "#FFFFFF",
                   display: "flex",
@@ -107,98 +74,40 @@ export default function OpenGraphImage() {
               >
                 CS
               </div>
-              <div
+              <span
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
+                  fontSize: "26px",
+                  fontWeight: 800,
+                  letterSpacing: "-0.02em",
+                  color: "#101828",
                 }}
               >
-                <span
-                  style={{
-                    fontSize: "28px",
-                    fontWeight: 800,
-                    letterSpacing: "-0.02em",
-                    color: "#101828",
-                  }}
-                >
-                  CS2DO
-                </span>
-                <span
-                  style={{
-                    fontSize: "16px",
-                    fontWeight: 500,
-                    color: "#667085",
-                  }}
-                >
-                  2nd Sem AY 2026–2027
-                </span>
-              </div>
+                CS2DO
+              </span>
             </div>
 
             <div
               style={{
                 display: "flex",
-                flexDirection: "column",
-                fontSize: "52px",
-                fontWeight: 800,
-                lineHeight: 1.12,
-                letterSpacing: "-0.03em",
-                color: "#101828",
-              }}
-            >
-              <span>UP Manila BSCS</span>
-              <span>Block Deadlines</span>
-            </div>
-
-            <div
-              style={{
-                fontSize: "22px",
-                lineHeight: 1.45,
+                backgroundColor: "#FAF5EB",
+                border: "1.5px solid #E2D9C8",
+                borderRadius: "999px",
+                padding: "10px 22px",
+                fontSize: "18px",
+                fontWeight: 600,
                 color: "#475467",
               }}
             >
-              Shared calendar, list board, and GC digest for major subjects.
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                gap: "10px",
-                marginTop: "4px",
-              }}
-            >
-              {["My Subjects", "StatComp", "HI", "Copy for GC"].map((pill) => (
-                <div
-                  key={pill}
-                  style={{
-                    display: "flex",
-                    backgroundColor: "#FAF5EB",
-                    border: "1px solid #D3C7B4",
-                    borderRadius: "8px",
-                    padding: "8px 14px",
-                    fontSize: "16px",
-                    fontWeight: 600,
-                    color: "#344054",
-                  }}
-                >
-                  {pill}
-                </div>
-              ))}
+              UP Manila · 2nd Sem AY 2026–2027
             </div>
           </div>
 
-          {/* Right Column: Miniature Board Card */}
+          {/* Center Hero */}
           <div
             style={{
-              width: "480px",
               display: "flex",
               flexDirection: "column",
-              backgroundColor: "#FAF5EB",
-              border: "2px solid #E2D9C8",
-              borderRadius: "20px",
-              padding: "24px",
-              gap: "14px",
+              gap: "22px",
             }}
           >
             <div
@@ -206,80 +115,87 @@ export default function OpenGraphImage() {
                 display: "flex",
                 flexDirection: "row",
                 alignItems: "center",
-                justifyContent: "space-between",
-                borderBottom: "1px solid #E2D9C8",
-                paddingBottom: "14px",
+                gap: "24px",
+                fontSize: "88px",
+                fontWeight: 800,
+                letterSpacing: "-0.04em",
+                lineHeight: 1.05,
+                color: "#101828",
               }}
             >
+              <span>BSCS</span>
               <span
                 style={{
-                  fontSize: "18px",
-                  fontWeight: 700,
-                  color: "#101828",
+                  color: "#7B1113",
+                  fontWeight: 300,
                 }}
               >
-                Upcoming Board
+                |
               </span>
+              <span>To-Dos</span>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                fontSize: "28px",
+                fontWeight: 500,
+                lineHeight: 1.4,
+                color: "#475467",
+              }}
+            >
+              Shared exams, deadlines, and calendar for StatComp &amp; HI.
+            </div>
+          </div>
+
+          {/* Bottom Bar */}
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              borderTop: "1.5px solid #E2D9C8",
+              paddingTop: "26px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "center",
+                gap: "12px",
+              }}
+            >
+              <div
+                style={{
+                  width: "10px",
+                  height: "10px",
+                  borderRadius: "999px",
+                  backgroundColor: "#7B1113",
+                  display: "flex",
+                }}
+              />
               <span
                 style={{
-                  fontSize: "14px",
-                  fontWeight: 600,
+                  fontSize: "22px",
+                  fontWeight: 700,
                   color: "#7B1113",
-                  backgroundColor: "#FDF2F2",
-                  padding: "4px 10px",
-                  borderRadius: "6px",
                 }}
               >
                 cs2do.vercel.app
               </span>
             </div>
 
-            {PREVIEW_ROWS.map((row) => (
-              <div
-                key={row.code}
-                style={{
-                  display: "flex",
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  backgroundColor: "#F4EDE1",
-                  border: "1px solid #E2D9C8",
-                  borderRadius: "12px",
-                  padding: "14px 16px",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: "12px",
-                  }}
-                >
-                  <span
-                    style={{
-                      backgroundColor: row.bg,
-                      color: row.color,
-                      padding: "4px 10px",
-                      borderRadius: "6px",
-                      fontSize: "14px",
-                      fontWeight: 700,
-                    }}
-                  >
-                    {row.code}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: "16px",
-                      fontWeight: 600,
-                      color: "#101828",
-                    }}
-                  >
-                    {row.title}
-                  </span>
-                </div>
-              </div>
-            ))}
+            <span
+              style={{
+                fontSize: "20px",
+                fontWeight: 500,
+                color: "#667085",
+              }}
+            >
+              StatComp · Health Informatics
+            </span>
           </div>
         </div>
       </div>

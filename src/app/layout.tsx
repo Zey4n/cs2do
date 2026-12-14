@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "BSCS | To-Dos",
     description:
-      "Track StatComp, HI, and shared major deadlines plus UPM 2nd Sem AY 2026–2027 academic dates.",
+      "Shared exams, deadlines, and academic calendar for UP Manila BSCS (StatComp & HI).",
     url: "https://cs2do.vercel.app",
     siteName: "CS2DO",
     locale: "en_PH",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "BSCS | To-Dos",
     description:
-      "Track StatComp, HI, and shared major deadlines plus UPM 2nd Sem AY 2026–2027 academic dates.",
+      "Shared exams, deadlines, and academic calendar for UP Manila BSCS (StatComp & HI).",
   },
 };
 
