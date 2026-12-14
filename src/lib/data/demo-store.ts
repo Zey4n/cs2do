@@ -445,6 +445,8 @@ export function importDemoAllowlist(
   const newEntries: AllowlistEntry[] = [];
   const skipped: string[] = [];
 
+  const effectiveRole: UserRole = isAdmin(reviewer) ? defaultRole : "student";
+
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   for (const email of tokens) {
     if (!emailRegex.test(email)) {
@@ -456,7 +458,7 @@ export function importDemoAllowlist(
     newEntries.push({
       email,
       default_track: defaultTrack,
-      default_role: defaultRole,
+      default_role: effectiveRole,
       created_at: new Date().toISOString(),
     });
   }
@@ -474,13 +476,23 @@ export function removeDemoAllowlistEntry(
   email: string
 ): DemoState {
   const reviewer = getActiveDemoUser(state);
-  if (!isAdmin(reviewer)) {
-    throw new Error("Only admins can remove allowlist entries.");
+  if (!isModerator(reviewer)) {
+    throw new Error("Only Moderators and Admins can remove allowlist entries.");
   }
 
   const normalized = email.trim().toLowerCase();
   if (reviewer && normalized === reviewer.email.trim().toLowerCase()) {
     throw new Error("You cannot remove your own allowlist entry.");
+  }
+
+  const target = state.allowlist.find(
+    (entry) => entry.email.toLowerCase() === normalized
+  );
+  if (target?.default_role === "admin") {
+    throw new Error("Admin allowlist entries are locked and cannot be removed.");
+  }
+  if (!isAdmin(reviewer) && target?.default_role !== "student") {
+    throw new Error("Moderators can only remove User-level allowlist entries.");
   }
 
   const nextState: DemoState = {
@@ -553,8 +565,12 @@ export function updateDemoUserRole(
   role: UserRole
 ): DemoState {
   const reviewer = getActiveDemoUser(state);
-  if (!isModerator(reviewer)) {
-    throw new Error("Only admins and block reps can update roles.");
+  if (!isAdmin(reviewer)) {
+    throw new Error("Only Admins can update member roles.");
+  }
+  const target = state.profiles.find((p) => p.id === profileId);
+  if (target?.role === "admin" && role !== "admin") {
+    throw new Error("Admin accounts are locked and cannot be demoted.");
   }
   const nextState: DemoState = {
     ...state,

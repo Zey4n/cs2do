@@ -7,6 +7,7 @@ import type {
   TrackTab,
   UserCourseEnrollment,
   UserProfile,
+  UserRole,
 } from "@/types/cs2do";
 
 export const PRESTIGE_AUTO_APPROVE_THRESHOLD = 30;
@@ -409,4 +410,10 @@ export function getTrackLabel(track: Track): string {
   if (track === "statcomp") return "StatComp";
   if (track === "hi") return "HI";
   return "Shared";
+}
+
+export function getRoleLabel(role: UserRole): string {
+  if (role === "admin") return "Admin";
+  if (role === "block_rep") return "Moderator";
+  return "User";
 }

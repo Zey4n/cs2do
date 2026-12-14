@@ -43,7 +43,7 @@ export default function TermsPage() {
             </h2>
             <p>
               Contributors agree to submit accurate academic deadlines, exams,
-              and class schedules. Block Reps and Admins may approve, edit, or
+              and class schedules. Moderators and Admins may approve, edit, or
               remove submissions, which adjusts contributor Prestige scores
               accordingly.
             </p>

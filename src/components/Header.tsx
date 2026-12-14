@@ -147,7 +147,7 @@ export function Header({
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-2 text-sm font-medium text-[#101828] transition hover:bg-[#F4EDE1]"
             >
               <ShieldCheck className="h-4 w-4 text-[#7B1113]" />
-              <span>Admin</span>
+              <span>{currentUser?.role === "admin" ? "Admin" : "Moderator"}</span>
               {pendingCount > 0 && (
                 <span className="rounded-full bg-[#7B1113] px-1.5 py-0.5 font-mono-tabular text-[11px] font-semibold leading-none text-white">
                   {pendingCount}

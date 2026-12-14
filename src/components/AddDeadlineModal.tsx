@@ -254,7 +254,7 @@ export function AddDeadlineModal({
                 <>
                   <ShieldAlert className="h-4 w-4 shrink-0" />
                   <span>
-                    Goes to Block Rep approval queue ({currentUser.prestige_score}/{PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige to unlock auto-approve).
+                    Goes to Moderator approval queue ({currentUser.prestige_score}/{PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige to unlock auto-approve).
                   </span>
                 </>
               )}
@@ -522,7 +522,7 @@ export function AddDeadlineModal({
                     <span>Post anonymously</span>
                   </div>
                   <p className="text-[11px] text-[#667085]">
-                    Hides your name publicly. Block Reps still see it for moderation, and you still earn Prestige.
+                    Hides your name publicly. Moderators still see it for review, and you still earn Prestige.
                   </p>
                 </div>
               </label>

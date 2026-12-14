@@ -43,10 +43,10 @@ export default function PrivacyPage() {
               2. How Your Data Is Used
             </h2>
             <p>
-              Your email is checked against the block allowlist managed by Block
-              Reps and Admins to restrict deadline posting to our block. Your
-              account ID is linked to deadlines you submit so moderation and the
-              Prestige reliability score work accurately.
+              Your email is checked against the block allowlist managed by Moderators
+              and Admins to restrict deadline posting to our block. Your account
+              ID is linked to deadlines you submit so moderation and the Prestige
+              reliability score work accurately.
             </p>
           </section>
 
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
             <p>
               When you toggle &ldquo;Post anonymously,&rdquo; your display name
               and avatar are masked at the database view level and never exposed
-              to public visitors. Block Reps and Admins can still view the
+              to public visitors. Moderators and Admins can still view the
               submitter inside the private moderation queue to prevent spam or
               incorrect dates.
             </p>

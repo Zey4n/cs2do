@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   filterDeadlines,
   getGreetingFirstName,
+  getRoleLabel,
   getSafeExternalUrl,
   groupDeadlinesByUrgency,
   isAdmin,
@@ -286,6 +287,12 @@ describe("isAdmin & getSafeExternalUrl", () => {
     expect(isAdmin(baseUser)).toBe(false);
     expect(isAdmin({ ...baseUser, role: "block_rep" })).toBe(false);
     expect(isAdmin({ ...baseUser, role: "admin" })).toBe(true);
+  });
+
+  it("maps internal roles to User, Moderator, and Admin display labels", () => {
+    expect(getRoleLabel("student")).toBe("User");
+    expect(getRoleLabel("block_rep")).toBe("Moderator");
+    expect(getRoleLabel("admin")).toBe("Admin");
   });
 
   it("allows only http and https external URLs", () => {

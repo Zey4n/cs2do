@@ -35,19 +35,19 @@ export const DEMO_PERSONAS: DemoPersonaOption[] = [
   },
   {
     id: "student_new",
-    label: "Migs (New Student)",
+    label: "Migs (New User)",
     subtitle: "20/30 Prestige · Needs approval",
     profileId: "demo-user-migs",
   },
   {
     id: "student_trusted",
-    label: "Yani (Trusted)",
+    label: "Yani (Trusted User)",
     subtitle: "40 Prestige · Auto-approves",
     profileId: "demo-user-yani",
   },
   {
     id: "block_rep",
-    label: "Steph (Block Rep)",
+    label: "Steph (Moderator)",
     subtitle: "Moderator & Admin Console",
     profileId: "demo-user-steph",
   },
@@ -91,7 +91,7 @@ export function createInitialDemoState(): DemoState {
     {
       id: "demo-user-steph",
       email: "steph.blockrep@up.edu.ph",
-      display_name: "Steph (Block Rep)",
+      display_name: "Steph (Moderator)",
       first_name: "Steph",
       avatar_url: null,
       track: "both",

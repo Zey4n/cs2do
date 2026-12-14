@@ -49,6 +49,7 @@ import {
   PRESTIGE_AUTO_APPROVE_THRESHOLD,
   PRESTIGE_REJECT_DELTA,
   formatDeadlineDateSummary,
+  getRoleLabel,
   getTrackLabel,
   isAdmin,
   isModerator,
@@ -350,7 +351,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
           <div className="border-b border-[#E2D9C8] bg-[#ECE4D5] px-4 py-1.5 text-xs text-[#475467]">
             <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
               <span className="font-medium text-[#101828]">
-                Demo mode · Admin &amp; Block Rep Console
+                Demo mode · Moderator &amp; Admin Console
               </span>
               <div className="flex items-center gap-2">
                 <select
@@ -393,7 +394,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
             <div>
               <h1 className="flex items-center gap-2 text-base font-bold text-[#101828]">
                 <ShieldCheck className="h-4 w-4 text-[#7B1113]" />
-                <span>Block Rep &amp; Admin Console</span>
+                <span>Moderator &amp; Admin Console</span>
               </h1>
               <p className="text-xs text-[#667085]">
                 {initialSnapshot.semester.name}
@@ -403,7 +404,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
           {currentUser && (
             <span className="rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] px-3 py-1.5 text-xs font-medium text-[#101828]">
-              {currentUser.display_name} ({currentUser.role})
+              {currentUser.display_name} ({getRoleLabel(currentUser.role)})
             </span>
           )}
         </div>
@@ -417,9 +418,9 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
               Moderator access required
             </h2>
             <p className="mx-auto mt-1 max-w-md text-sm text-[#667085]">
-              Only accounts with the <code>block_rep</code> or <code>admin</code>{" "}
-              role can review anonymous submissions, manage courses, or edit the
-              block allowlist.
+              Only accounts with the <strong>Moderator</strong> or{" "}
+              <strong>Admin</strong> role can review anonymous submissions,
+              manage courses, or edit the block allowlist.
             </p>
             <Link
               href="/"
@@ -715,7 +716,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
               <div className="space-y-4">
                 {!canManageAdminSettings && (
                   <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-950">
-                    Admin role required to change user roles, manual trust, or allowlist entries.
+                    You can add or remove <strong>User</strong> emails in the allowlist. Only Admins can change member roles or manual trust.
                   </div>
                 )}
                 <div className="grid gap-5 lg:grid-cols-5">
@@ -763,18 +764,31 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                 </span>
                               </button>
 
-                              <select
-                                value={p.role}
-                                disabled={!canManageAdminSettings}
-                                onChange={(e) =>
-                                  handleRoleChange(p.id, e.target.value as UserRole)
-                                }
-                                className="rounded-md border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs font-medium text-[#101828] disabled:cursor-not-allowed disabled:opacity-50"
-                              >
-                                <option value="student">student</option>
-                                <option value="block_rep">block_rep</option>
-                                <option value="admin">admin</option>
-                              </select>
+                              {p.role === "admin" ? (
+                                <span
+                                  title="Admin accounts are locked and cannot be demoted"
+                                  className="inline-flex items-center gap-1 rounded-md border border-[#7B1113]/25 bg-[#FDF2F2] px-2.5 py-1 text-xs font-semibold text-[#7B1113]"
+                                >
+                                  <ShieldCheck className="h-3.5 w-3.5" />
+                                  <span>Admin · Locked</span>
+                                </span>
+                              ) : (
+                                <select
+                                  value={p.role}
+                                  disabled={!canManageAdminSettings}
+                                  onChange={(e) =>
+                                    handleRoleChange(
+                                      p.id,
+                                      e.target.value as UserRole
+                                    )
+                                  }
+                                  className="rounded-md border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs font-medium text-[#101828] disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                  <option value="student">User</option>
+                                  <option value="block_rep">Moderator</option>
+                                  <option value="admin">Admin</option>
+                                </select>
+                              )}
                             </div>
                           </div>
                         ))}
@@ -792,6 +806,11 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                           const isSelf =
                             entry.email.toLowerCase() ===
                             currentUser?.email.toLowerCase();
+                          const canRemoveEntry =
+                            !isSelf &&
+                            entry.default_role !== "admin" &&
+                            (canManageAdminSettings ||
+                              (authorized && entry.default_role === "student"));
                           return (
                             <div
                               key={entry.email}
@@ -803,24 +822,17 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                               <div className="flex shrink-0 items-center gap-2.5">
                                 <span className="text-[#667085]">
                                   {getTrackLabel(entry.default_track)} ·{" "}
-                                  {entry.default_role}
+                                  {getRoleLabel(entry.default_role)}
                                 </span>
-                                {canManageAdminSettings && (
+                                {canRemoveEntry && (
                                   <button
                                     type="button"
-                                    disabled={isSelf}
-                                    onClick={() => handleRemoveAllowlist(entry.email)}
-                                    title={
-                                      isSelf
-                                        ? "Cannot remove your own email"
-                                        : `Remove ${entry.email}`
+                                    onClick={() =>
+                                      handleRemoveAllowlist(entry.email)
                                     }
-                                    aria-label={
-                                      isSelf
-                                        ? "Cannot remove your own email"
-                                        : `Remove ${entry.email}`
-                                    }
-                                    className="rounded p-1 text-[#667085] hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                    title={`Remove ${entry.email}`}
+                                    aria-label={`Remove ${entry.email}`}
+                                    className="rounded p-1 text-[#667085] hover:bg-rose-50 hover:text-rose-700"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
@@ -846,20 +858,18 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     </p>
                     <textarea
                       rows={5}
-                      disabled={!canManageAdminSettings}
                       value={rawEmails}
                       onChange={(e) => setRawEmails(e.target.value)}
                       placeholder="student1@up.edu.ph&#10;student2@up.edu.ph"
-                      className="w-full rounded-lg border border-[#D3C7B4] p-2.5 font-mono-tabular text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                      className="w-full rounded-lg border border-[#D3C7B4] p-2.5 font-mono-tabular text-xs"
                     />
                     <div className="grid grid-cols-2 gap-2">
                       <select
-                        disabled={!canManageAdminSettings}
                         value={defaultTrack}
                         onChange={(e) =>
                           setDefaultTrack(e.target.value as Track)
                         }
-                        className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs"
                       >
                         <option value="both">Default: Both</option>
                         <option value="statcomp">Default: StatComp</option>
@@ -867,21 +877,24 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       </select>
                       <select
                         disabled={!canManageAdminSettings}
-                        value={defaultRole}
+                        value={canManageAdminSettings ? defaultRole : "student"}
                         onChange={(e) =>
                           setDefaultRole(e.target.value as UserRole)
                         }
-                        className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-60"
                       >
-                        <option value="student">Role: student</option>
-                        <option value="block_rep">Role: block_rep</option>
-                        <option value="admin">Role: admin</option>
+                        <option value="student">Role: User</option>
+                        {canManageAdminSettings && (
+                          <>
+                            <option value="block_rep">Role: Moderator</option>
+                            <option value="admin">Role: Admin</option>
+                          </>
+                        )}
                       </select>
                     </div>
                     <button
                       type="submit"
-                      disabled={!canManageAdminSettings}
-                      className="w-full rounded-lg bg-[#7B1113] px-3 py-2 text-xs font-semibold text-white hover:bg-[#610D0F] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="w-full rounded-lg bg-[#7B1113] px-3 py-2 text-xs font-semibold text-white hover:bg-[#610D0F]"
                     >
                       Import to allowlist
                     </button>

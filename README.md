@@ -9,7 +9,7 @@ A shared block deadline calendar, list board, moderation queue, and one-click Me
 - **Smart Track Tabs & Streamlined Categories:** `My Subjects`, `All` (`Shared only`), `StatComp`, and `HI` tabs, plus 5 focused categories (`All types`, `Exams`, `Deadlines`, `UPM Calendar`, `Holiday`). Pre-seeded with verified 2nd Year 2nd Sem major subjects (no GEs/PEs) and the official UPM AY 2026–2027 academic calendar.
 - **Copy for GC (Steph Format):** Defaults to **Exams and Deadlines only** (with opt-in toggles for UPM Calendar and Holiday), squared Unicode course codes (`🄲🄼🅂🄲 121`), grouped lab sections, live link, and `PHT` timestamp footer.
 - **Pseudonymous Posting + Prestige System:** Allowlisted block members can mask their identity publicly (`public_deadlines` view in Postgres) while earning Prestige (`+10` approved, `-15` rejected, auto-approve at `30` Prestige).
-- **Hardened Security & Admin Console (`/admin`):** Internal RLS/trigger functions isolated in the `private` schema, `admin` vs `block_rep` role split, deadline anti-tampering triggers, `audit_logs`, HTTP security headers, and bulk `@up.edu.ph` allowlist management.
+- **Hardened Security & Moderator/Admin Console (`/admin`):** Internal RLS/trigger functions isolated in the `private` schema, `User` / `Moderator` / `Admin` role split with permanent Admin role lock, `audit_logs`, HTTP security headers, and allowlist management (`Moderator` can manage `User` entries; `Admin` manages all non-admin roles).
 
 ## Zero-Secret Quick Start (Demo Mode)
 
@@ -33,6 +33,7 @@ Open [http://localhost:3000](http://localhost:3000). When `NEXT_PUBLIC_SUPABASE_
    - [`supabase/migrations/004_security_hardening.sql`](supabase/migrations/004_security_hardening.sql)
    - [`supabase/migrations/005_allowlist_profile_guard.sql`](supabase/migrations/005_allowlist_profile_guard.sql)
    - [`supabase/migrations/006_anti_spam_guards.sql`](supabase/migrations/006_anti_spam_guards.sql)
+   - [`supabase/migrations/007_role_guards_and_mod_allowlist.sql`](supabase/migrations/007_role_guards_and_mod_allowlist.sql)
    - [`supabase/seed.sql`](supabase/seed.sql)
 2. Enable **Google OAuth** in Supabase Auth and add `<your-domain>/auth/callback` to Redirect URLs.
 3. Copy `.env.example` to `.env.local` and set:

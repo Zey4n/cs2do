@@ -59,7 +59,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   domain_not_allowed:
     "Sign-in is restricted to UP Mail (@up.edu.ph) accounts.",
   not_allowlisted:
-    "Your email is not on the block allowlist yet. Ask Zeyan or a Block Rep to add your email in /admin.",
+    "Your email is not on the block allowlist yet. Ask Zeyan or a Moderator to add your email in /admin.",
 };
 
 export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
@@ -313,7 +313,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         showToast(
           created.status === "approved"
             ? "Deadline published to board"
-            : "Submitted for Block Rep approval"
+            : "Submitted for Moderator approval"
         );
         return { ok: true, status: created.status };
       } catch (err) {
@@ -338,7 +338,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
       showToast(
         res.data?.status === "approved"
           ? "Deadline published to board"
-          : "Submitted for Block Rep approval"
+          : "Submitted for Moderator approval"
       );
       router.refresh();
     }

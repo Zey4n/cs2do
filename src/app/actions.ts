@@ -342,10 +342,23 @@ export async function importAllowlistAction(
 
   const supabase = await createSupabaseServerClient();
   const { data: authData } = await supabase.auth.getUser();
+  if (!authData.user) {
+    return { ok: false, error: "Sign in required." };
+  }
+
+  const { data: actorProfile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", authData.user.id)
+    .maybeSingle();
+
+  const effectiveRole: "student" | "block_rep" | "admin" =
+    actorProfile?.role === "admin" ? defaultRole : "student";
+
   const rows = valid.map((email) => ({
     email,
     default_track: defaultTrack,
-    default_role: defaultRole,
+    default_role: effectiveRole,
     added_by: authData.user?.id ?? null,
   }));
 
@@ -381,6 +394,19 @@ export async function removeAllowlistAction(
     return {
       ok: false,
       error: "You cannot remove your own allowlist entry.",
+    };
+  }
+
+  const { data: targetEntry } = await supabase
+    .from("block_allowlist")
+    .select("default_role")
+    .eq("email", normalized)
+    .maybeSingle();
+
+  if (targetEntry?.default_role === "admin") {
+    return {
+      ok: false,
+      error: "Admin allowlist entries are locked and cannot be removed.",
     };
   }
 
@@ -421,6 +447,19 @@ export async function updateUserRoleAction(
     return { ok: false, error: "Supabase is not configured in Demo Mode." };
   }
   const supabase = await createSupabaseServerClient();
+  const { data: targetProfile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", profileId)
+    .maybeSingle();
+
+  if (targetProfile?.role === "admin" && role !== "admin") {
+    return {
+      ok: false,
+      error: "Admin accounts are locked and cannot be demoted.",
+    };
+  }
+
   const { error } = await supabase
     .from("profiles")
     .update({ role })
