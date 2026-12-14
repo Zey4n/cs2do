@@ -18,7 +18,7 @@ CS2DO (**BSCS | To-Dos**) is the shared major-subject deadline tracker for UP Ma
 
 ---
 
-## 2. Team Ownership ("Merry Christmas, i miss you")
+## 2. Team Ownership
 
 - **Zeyan** (Technical Lead & Full-Stack Security Architect): Auth, RLS policies, SQL migrations, server actions, security headers, CI & CODEOWNERS reviews.
 - **Philip** (Backend & Core Systems Engineer): New Supabase tables/queries, server actions, `.ics` feed, notification/webhook features (uses a dev/staging Supabase project, never live prod).
