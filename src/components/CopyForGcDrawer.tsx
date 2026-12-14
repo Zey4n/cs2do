@@ -137,9 +137,9 @@ export function CopyForGcDrawer({
         aria-modal="true"
         aria-label="Copy for GC"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-2xl flex-col border-l border-[#E4E7EC] bg-white"
+        className="flex h-full w-full max-w-2xl flex-col border-l border-[#E2D9C8] bg-[#FAF5EB]"
       >
-        <div className="flex items-center justify-between border-b border-[#E4E7EC] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[#E2D9C8] px-5 py-4">
           <div>
             <h2 className="text-base font-bold text-[#101828]">
               Copy for GC (Steph Format)
@@ -152,7 +152,7 @@ export function CopyForGcDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            className="rounded-lg p-1.5 text-[#667085] hover:bg-[#F2F4F7] hover:text-[#101828]"
+            className="rounded-lg p-1.5 text-[#667085] hover:bg-[#ECE4D5] hover:text-[#101828]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -160,7 +160,7 @@ export function CopyForGcDrawer({
 
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
           {/* Controls */}
-          <div className="grid gap-3 rounded-xl border border-[#E4E7EC] bg-[#F8F9FB] p-3.5 sm:grid-cols-3">
+          <div className="grid gap-3 rounded-xl border border-[#E2D9C8] bg-[#F4EDE1] p-3.5 sm:grid-cols-3">
             <div>
               <label className="block text-xs font-semibold text-[#344054]">
                 Track scope
@@ -171,7 +171,7 @@ export function CopyForGcDrawer({
                   setCustomDraft(null);
                   setTrackScope(e.target.value as GcTrackScope);
                 }}
-                className="mt-1 w-full rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs font-medium text-[#101828]"
+                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs font-medium text-[#101828]"
               >
                 <option value="all">Combined (StatComp + HI)</option>
                 <option value="statcomp">StatComp + Shared</option>
@@ -189,7 +189,7 @@ export function CopyForGcDrawer({
                   setCustomDraft(null);
                   setTimeframe(e.target.value as GcTimeframe);
                 }}
-                className="mt-1 w-full rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs font-medium text-[#101828]"
+                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs font-medium text-[#101828]"
               >
                 <option value="all_upcoming">All upcoming</option>
                 <option value="next_7_days">Next 7 days</option>
@@ -208,7 +208,7 @@ export function CopyForGcDrawer({
                   setCustomDraft(null);
                   setStyle(e.target.value as "steph" | "plain");
                 }}
-                className="mt-1 w-full rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs font-medium text-[#101828]"
+                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs font-medium text-[#101828]"
               >
                 <option value="steph">Steph GC Format (🄲🄼🅂🄲)</option>
                 <option value="plain">Clean Plain Text</option>
@@ -226,7 +226,7 @@ export function CopyForGcDrawer({
                   setCustomDraft(null);
                   setGreeting(e.target.value);
                 }}
-                className="mt-1 w-full rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs text-[#101828]"
+                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs text-[#101828]"
               />
             </div>
 
@@ -241,7 +241,7 @@ export function CopyForGcDrawer({
                   setCustomDraft(null);
                   setSignOff(e.target.value);
                 }}
-                className="mt-1 w-full rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs text-[#101828]"
+                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs text-[#101828]"
               />
             </div>
 
@@ -292,7 +292,7 @@ export function CopyForGcDrawer({
                 </button>
               )}
             </div>
-            <div className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-lg border border-[#E4E7EC] p-2">
+            <div className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-lg border border-[#E2D9C8] p-2">
               {candidateItems.length === 0 ? (
                 <p className="p-2 text-xs text-[#667085]">
                   No upcoming items match this timeframe and track.
@@ -306,7 +306,7 @@ export function CopyForGcDrawer({
                   return (
                     <label
                       key={item.id}
-                      className="flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1 text-xs hover:bg-[#F8F9FB]"
+                      className="flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1 text-xs hover:bg-[#F4EDE1]"
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         <input
@@ -349,12 +349,12 @@ export function CopyForGcDrawer({
               rows={13}
               value={previewText}
               onChange={(e) => setCustomDraft(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#D0D5DD] bg-[#FAFAFB] p-3 font-sans text-sm leading-relaxed text-[#101828] focus:border-[#7B1113] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#D3C7B4] bg-[#ECE4D5] p-3 font-sans text-sm leading-relaxed text-[#101828] focus:border-[#7B1113] focus:bg-[#FAF5EB] focus:outline-none"
             />
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#E4E7EC] px-5 py-3.5">
+        <div className="flex items-center justify-between border-t border-[#E2D9C8] px-5 py-3.5">
           <span className="text-xs text-[#667085]">
             Ready for Messenger / Discord
           </span>

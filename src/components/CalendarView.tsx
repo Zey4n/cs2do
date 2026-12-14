@@ -114,9 +114,9 @@ export function CalendarView({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
+      <div className="overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]">
         {/* Calendar Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E7EC] px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2D9C8] px-4 py-3">
           <div className="flex items-center gap-2">
             <h2 className="text-base font-semibold text-[#101828]">
               {formatMonthLabel(year, monthIndex)}
@@ -130,7 +130,7 @@ export function CalendarView({
                 setMonthKey("2027-01");
                 setSelectedDayKey("2027-01-18");
               }}
-              className="rounded-md border border-[#E4E7EC] bg-white px-2.5 py-1 text-xs font-medium text-[#475467] hover:bg-[#F8F9FB]"
+              className="rounded-md border border-[#E2D9C8] bg-[#FAF5EB] px-2.5 py-1 text-xs font-medium text-[#475467] hover:bg-[#F4EDE1]"
             >
               Start of Sem
             </button>
@@ -141,7 +141,7 @@ export function CalendarView({
                 setMonthKey(tk.slice(0, 7));
                 setSelectedDayKey(tk);
               }}
-              className="rounded-md border border-[#E4E7EC] bg-white px-2.5 py-1 text-xs font-medium text-[#475467] hover:bg-[#F8F9FB]"
+              className="rounded-md border border-[#E2D9C8] bg-[#FAF5EB] px-2.5 py-1 text-xs font-medium text-[#475467] hover:bg-[#F4EDE1]"
             >
               Today
             </button>
@@ -149,7 +149,7 @@ export function CalendarView({
               type="button"
               onClick={() => shiftMonth(-1)}
               aria-label="Previous month"
-              className="rounded-md border border-[#E4E7EC] bg-white p-1.5 text-[#475467] hover:bg-[#F8F9FB]"
+              className="rounded-md border border-[#E2D9C8] bg-[#FAF5EB] p-1.5 text-[#475467] hover:bg-[#F4EDE1]"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -157,7 +157,7 @@ export function CalendarView({
               type="button"
               onClick={() => shiftMonth(1)}
               aria-label="Next month"
-              className="rounded-md border border-[#E4E7EC] bg-white p-1.5 text-[#475467] hover:bg-[#F8F9FB]"
+              className="rounded-md border border-[#E2D9C8] bg-[#FAF5EB] p-1.5 text-[#475467] hover:bg-[#F4EDE1]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -165,7 +165,7 @@ export function CalendarView({
         </div>
 
         {/* Weekday Row */}
-        <div className="grid grid-cols-7 border-b border-[#E4E7EC] bg-[#F8F9FB]">
+        <div className="grid grid-cols-7 border-b border-[#E2D9C8] bg-[#F4EDE1]">
           {WEEKDAYS.map((day) => (
             <div
               key={day}
@@ -177,11 +177,11 @@ export function CalendarView({
         </div>
 
         {/* Month Grid */}
-        <div className="grid grid-cols-7 divide-x divide-y divide-[#F2F4F7]">
+        <div className="grid grid-cols-7 divide-x divide-y divide-[#ECE4D5]">
           {Array.from({ length: leadingBlanks }).map((_, idx) => (
             <div
               key={`blank-${idx}`}
-              className="min-h-[56px] bg-[#FAFAFB] sm:min-h-[108px]"
+              className="min-h-[56px] bg-[#ECE4D5] sm:min-h-[108px]"
             />
           ))}
 
@@ -197,7 +197,7 @@ export function CalendarView({
                 key={dayKey}
                 onClick={() => setSelectedDayKey(dayKey)}
                 className={`min-h-[56px] cursor-pointer p-1.5 transition sm:min-h-[108px] sm:p-2 ${
-                  isSelected ? "bg-[#FDF2F2]/60" : "hover:bg-[#F8F9FB]"
+                  isSelected ? "bg-[#FDF2F2]/60" : "hover:bg-[#F4EDE1]"
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -281,7 +281,7 @@ export function CalendarView({
         </div>
 
         {/* Selected Day Agenda (helpful on both mobile & dense desktop days) */}
-        <div className="border-t border-[#E4E7EC] bg-[#F8F9FB] px-4 py-3">
+        <div className="border-t border-[#E2D9C8] bg-[#F4EDE1] px-4 py-3">
           <div className="flex items-center justify-between">
             <h3 className="font-mono-tabular text-xs font-semibold text-[#101828]">
               Agenda for {selectedDayKey}
@@ -306,7 +306,7 @@ export function CalendarView({
                     key={ev.id}
                     type="button"
                     onClick={() => onSelectDeadline(ev)}
-                    className="flex w-full items-center justify-between rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-left text-xs hover:border-[#7B1113]"
+                    className="flex w-full items-center justify-between rounded-lg border border-[#E2D9C8] bg-[#FAF5EB] px-3 py-2 text-left text-xs hover:border-[#7B1113]"
                   >
                     <span className="truncate font-medium text-[#101828]">
                       {course ? `${course.code} — ` : "UPM — "}
@@ -326,7 +326,7 @@ export function CalendarView({
 
       {/* Date TBA Tray */}
       {tbaDeadlines.length > 0 && (
-        <div className="rounded-xl border border-[#E4E7EC] bg-white p-4">
+        <div className="rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-4">
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-[#7B1113]" />
             <h3 className="text-sm font-semibold text-[#101828]">
@@ -346,7 +346,7 @@ export function CalendarView({
                   key={ev.id}
                   type="button"
                   onClick={() => onSelectDeadline(ev)}
-                  className="flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-lg border border-[#E4E7EC] bg-[#F8F9FB] px-3 py-2.5 text-left transition hover:border-[#7B1113]"
+                  className="flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] px-3 py-2.5 text-left transition hover:border-[#7B1113]"
                 >
                   <div className="min-w-0 flex-1">
                     <span

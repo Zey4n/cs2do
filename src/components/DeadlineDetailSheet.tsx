@@ -43,9 +43,9 @@ export function DeadlineDetailSheet({
         aria-modal="true"
         aria-label={deadline.title}
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-md flex-col border-l border-[#E4E7EC] bg-white"
+        className="flex h-full w-full max-w-md flex-col border-l border-[#E2D9C8] bg-[#FAF5EB]"
       >
-        <div className="flex items-start justify-between border-b border-[#E4E7EC] px-5 py-4">
+        <div className="flex items-start justify-between border-b border-[#E2D9C8] px-5 py-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5">
               <span
@@ -53,11 +53,11 @@ export function DeadlineDetailSheet({
               >
                 {course ? course.code : "UPM Calendar"}
               </span>
-              <span className="rounded border border-[#E4E7EC] bg-[#F8F9FB] px-2 py-0.5 text-xs font-medium text-[#475467]">
+              <span className="rounded border border-[#E2D9C8] bg-[#F4EDE1] px-2 py-0.5 text-xs font-medium text-[#475467]">
                 {getTrackLabel(deadline.track)}
               </span>
               {deadline.section_label && (
-                <span className="rounded border border-[#E4E7EC] bg-[#F8F9FB] px-2 py-0.5 font-mono-tabular text-xs font-medium text-[#344054]">
+                <span className="rounded border border-[#E2D9C8] bg-[#F4EDE1] px-2 py-0.5 font-mono-tabular text-xs font-medium text-[#344054]">
                   {deadline.section_label}
                 </span>
               )}
@@ -71,7 +71,7 @@ export function DeadlineDetailSheet({
             type="button"
             onClick={onClose}
             aria-label="Close details"
-            className="rounded-lg p-1.5 text-[#667085] hover:bg-[#F2F4F7] hover:text-[#101828]"
+            className="rounded-lg p-1.5 text-[#667085] hover:bg-[#ECE4D5] hover:text-[#101828]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -136,7 +136,7 @@ export function DeadlineDetailSheet({
             </div>
           )}
 
-          <div className="rounded-lg border border-[#E4E7EC] bg-[#F8F9FB] p-3 text-xs text-[#475467]">
+          <div className="rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] p-3 text-xs text-[#475467]">
             Posted by{" "}
             <span className="font-semibold text-[#101828]">
               {deadline.author_display_name}
@@ -150,12 +150,12 @@ export function DeadlineDetailSheet({
         </div>
 
         {canModerate && (onEdit || onDelete) && (
-          <div className="flex items-center justify-end gap-2 border-t border-[#E4E7EC] px-5 py-3.5">
+          <div className="flex items-center justify-end gap-2 border-t border-[#E2D9C8] px-5 py-3.5">
             {onEdit && (
               <button
                 type="button"
                 onClick={() => onEdit(deadline)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-white px-3 py-2 text-xs font-medium text-[#101828] hover:bg-[#F8F9FB]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-2 text-xs font-medium text-[#101828] hover:bg-[#F4EDE1]"
               >
                 <Pencil className="h-3.5 w-3.5" />
                 <span>Edit</span>

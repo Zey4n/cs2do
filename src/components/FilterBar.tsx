@@ -74,7 +74,7 @@ export function FilterBar({
   return (
     <section
       aria-label="Deadline filters"
-      className="rounded-xl border border-[#E4E7EC] bg-white p-3.5 sm:p-4"
+      className="rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-3.5 sm:p-4"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {/* Track Tabs */}
@@ -82,7 +82,7 @@ export function FilterBar({
           <div
             role="tablist"
             aria-label="BSCS Track"
-            className="inline-flex flex-wrap rounded-lg border border-[#E4E7EC] bg-[#F8F9FB] p-1"
+            className="inline-flex flex-wrap rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] p-1"
           >
             {tabs.map((tab) => {
               const active = trackTab === tab.id;
@@ -113,7 +113,7 @@ export function FilterBar({
               className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                 sharedOnly
                   ? "border-[#7B1113] bg-[#FDF2F2] text-[#7B1113]"
-                  : "border-[#E4E7EC] bg-white text-[#475467] hover:bg-[#F8F9FB]"
+                  : "border-[#E2D9C8] bg-[#FAF5EB] text-[#475467] hover:bg-[#F4EDE1]"
               }`}
             >
               Shared only
@@ -134,7 +134,7 @@ export function FilterBar({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search tasks..."
-              className="w-full min-w-0 rounded-lg border border-[#D0D5DD] bg-white py-1.5 pl-8 pr-7 text-sm text-[#101828] placeholder:text-[#98A2B3] focus:border-[#7B1113] focus:outline-none"
+              className="w-full min-w-0 rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] py-1.5 pl-8 pr-7 text-sm text-[#101828] placeholder:text-[#98A2B3] focus:border-[#7B1113] focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -148,13 +148,13 @@ export function FilterBar({
             )}
           </div>
 
-          <div className="inline-flex rounded-lg border border-[#E4E7EC] bg-[#F8F9FB] p-1">
+          <div className="inline-flex rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] p-1">
             <button
               type="button"
               onClick={() => onViewModeChange("list")}
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
                 viewMode === "list"
-                  ? "bg-white text-[#101828] ring-1 ring-[#E4E7EC]"
+                  ? "bg-[#FAF5EB] text-[#101828] ring-1 ring-[#E2D9C8]"
                   : "text-[#667085] hover:text-[#101828]"
               }`}
             >
@@ -166,7 +166,7 @@ export function FilterBar({
               onClick={() => onViewModeChange("calendar")}
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
                 viewMode === "calendar"
-                  ? "bg-white text-[#101828] ring-1 ring-[#E4E7EC]"
+                  ? "bg-[#FAF5EB] text-[#101828] ring-1 ring-[#E2D9C8]"
                   : "text-[#667085] hover:text-[#101828]"
               }`}
             >
@@ -178,14 +178,14 @@ export function FilterBar({
       </div>
 
       {/* Course Chips */}
-      <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#F2F4F7] pt-3">
+      <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#ECE4D5] pt-3">
         <button
           type="button"
           onClick={() => onCourseChange("all")}
           className={`rounded-md border px-2.5 py-1 text-xs font-medium transition ${
             selectedCourseId === "all"
               ? "border-[#101828] bg-[#101828] text-white"
-              : "border-[#E4E7EC] bg-white text-[#475467] hover:bg-[#F8F9FB]"
+              : "border-[#E2D9C8] bg-[#FAF5EB] text-[#475467] hover:bg-[#F4EDE1]"
           }`}
         >
           All subjects
@@ -205,7 +205,7 @@ export function FilterBar({
               className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition ${
                 active
                   ? "border-[#7B1113] bg-[#FDF2F2] text-[#7B1113]"
-                  : "border-[#E4E7EC] bg-white text-[#344054] hover:bg-[#F8F9FB]"
+                  : "border-[#E2D9C8] bg-[#FAF5EB] text-[#344054] hover:bg-[#F4EDE1]"
               }`}
             >
               <span className={`h-2 w-2 rounded-full ${token.dot}`} />
@@ -222,7 +222,7 @@ export function FilterBar({
           className={`rounded-md border px-2.5 py-1 text-xs font-medium transition ${
             selectedCourseId === "campus"
               ? "border-[#7B1113] bg-[#FDF2F2] text-[#7B1113]"
-              : "border-[#E4E7EC] bg-white text-[#475467] hover:bg-[#F8F9FB]"
+              : "border-[#E2D9C8] bg-[#FAF5EB] text-[#475467] hover:bg-[#F4EDE1]"
           }`}
         >
           UPM Calendar
@@ -240,8 +240,8 @@ export function FilterBar({
               onClick={() => onCategoryChange(cat.id)}
               className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
                 active
-                  ? "bg-[#F2F4F7] text-[#101828] ring-1 ring-[#D0D5DD]"
-                  : "text-[#667085] hover:bg-[#F8F9FB] hover:text-[#101828]"
+                  ? "bg-[#ECE4D5] text-[#101828] ring-1 ring-[#D3C7B4]"
+                  : "text-[#667085] hover:bg-[#F4EDE1] hover:text-[#101828]"
               }`}
             >
               {cat.label}

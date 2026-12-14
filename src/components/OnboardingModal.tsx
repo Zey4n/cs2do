@@ -210,7 +210,7 @@ export function OnboardingModal({
         className={`rounded-xl border p-3 transition ${
           checked
             ? "border-[#7B1113]/40 bg-[#FDF2F2]/30"
-            : "border-[#E4E7EC] bg-white"
+            : "border-[#E2D9C8] bg-[#FAF5EB]"
         }`}
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -219,7 +219,7 @@ export function OnboardingModal({
               type="checkbox"
               checked={checked}
               onChange={() => toggleCourse(course.id)}
-              className="mt-1 h-4 w-4 rounded border-[#D0D5DD] accent-[#7B1113]"
+              className="mt-1 h-4 w-4 rounded border-[#D3C7B4] accent-[#7B1113]"
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -229,7 +229,7 @@ export function OnboardingModal({
                   {course.code}
                 </span>
                 {course.track === "both" && (
-                  <span className="rounded border border-[#E4E7EC] bg-white px-1.5 py-0.5 text-[11px] font-medium text-[#475467]">
+                  <span className="rounded border border-[#E2D9C8] bg-[#FAF5EB] px-1.5 py-0.5 text-[11px] font-medium text-[#475467]">
                     Shared
                   </span>
                 )}
@@ -254,7 +254,7 @@ export function OnboardingModal({
                   else if (val === "Custom") setCourseSection(course.id, "Lab ");
                   else setCourseSection(course.id, val);
                 }}
-                className="rounded-lg border border-[#D0D5DD] bg-white px-2 py-1 text-xs font-medium text-[#101828] focus:border-[#7B1113] focus:outline-none"
+                className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs font-medium text-[#101828] focus:border-[#7B1113] focus:outline-none"
               >
                 {SECTION_PRESETS.map((p) => (
                   <option key={p} value={p}>
@@ -271,7 +271,7 @@ export function OnboardingModal({
                     setCourseSection(course.id, e.target.value)
                   }
                   placeholder="e.g. Lab 2A"
-                  className="w-24 rounded-lg border border-[#D0D5DD] bg-white px-2 py-1 text-xs text-[#101828] focus:border-[#7B1113] focus:outline-none"
+                  className="w-24 rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs text-[#101828] focus:border-[#7B1113] focus:outline-none"
                 />
               )}
             </div>
@@ -291,10 +291,10 @@ export function OnboardingModal({
         aria-modal="true"
         aria-label="Personalize your CS2DO board"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#E4E7EC] bg-white"
+        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#E2D9C8] bg-[#FAF5EB]"
       >
         {/* Top bar */}
-        <div className="flex items-center justify-between border-b border-[#E4E7EC] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#E2D9C8] px-6 py-4">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#FDF2F2] text-[#7B1113]">
               <Sparkles className="h-3.5 w-3.5" />
@@ -307,7 +307,7 @@ export function OnboardingModal({
             type="button"
             onClick={onClose}
             aria-label="Close setup"
-            className="rounded-lg p-1.5 text-[#667085] hover:bg-[#F2F4F7] hover:text-[#101828]"
+            className="rounded-lg p-1.5 text-[#667085] hover:bg-[#ECE4D5] hover:text-[#101828]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -340,7 +340,7 @@ export function OnboardingModal({
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="First name or nickname"
-                  className="mt-1.5 w-full rounded-xl border border-[#D0D5DD] px-3.5 py-2.5 text-sm font-medium text-[#101828] focus:border-[#7B1113] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#D3C7B4] px-3.5 py-2.5 text-sm font-medium text-[#101828] focus:border-[#7B1113] focus:outline-none"
                 />
               </div>
 
@@ -374,7 +374,7 @@ export function OnboardingModal({
                         className={`rounded-xl border p-4 text-left transition ${
                           active
                             ? "border-[#7B1113] bg-[#FDF2F2]/60 ring-1 ring-[#7B1113]"
-                            : "border-[#E4E7EC] bg-white hover:border-[#D0D5DD] hover:bg-[#F8F9FB]"
+                            : "border-[#E2D9C8] bg-[#FAF5EB] hover:border-[#D3C7B4] hover:bg-[#F4EDE1]"
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -385,7 +385,7 @@ export function OnboardingModal({
                             className={`flex h-5 w-5 items-center justify-center rounded-full border ${
                               active
                                 ? "border-[#7B1113] bg-[#7B1113] text-white"
-                                : "border-[#D0D5DD] bg-white"
+                                : "border-[#D3C7B4] bg-[#FAF5EB]"
                             }`}
                           >
                             {active && <Check className="h-3 w-3" />}
@@ -451,7 +451,7 @@ export function OnboardingModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-[#E4E7EC] px-6 py-4">
+        <div className="flex items-center justify-between border-t border-[#E2D9C8] px-6 py-4">
           {step === 1 ? (
             <>
               <button
@@ -485,7 +485,7 @@ export function OnboardingModal({
                   setErrorMsg(null);
                   setStep(1);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-white px-3.5 py-2 text-sm font-medium text-[#344054] hover:bg-[#F8F9FB]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3.5 py-2 text-sm font-medium text-[#344054] hover:bg-[#F4EDE1]"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Back</span>

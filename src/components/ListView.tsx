@@ -48,7 +48,7 @@ export function ListView({
 
   if (grouped.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-[#D0D5DD] bg-white px-6 py-12 text-center">
+      <div className="rounded-xl border border-dashed border-[#D3C7B4] bg-[#FAF5EB] px-6 py-12 text-center">
         <CalendarClock className="mx-auto h-8 w-8 text-[#98A2B3]" />
         <h3 className="mt-3 text-base font-semibold text-[#101828]">
           No deadlines match these filters
@@ -81,7 +81,7 @@ export function ListView({
             </span>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white divide-y divide-[#F2F4F7]">
+          <div className="overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] divide-y divide-[#ECE4D5]">
             {group.items.map((item) => {
               const course = item.course_id ? courseById.get(item.course_id) : null;
               const token = course
@@ -102,7 +102,7 @@ export function ListView({
                       onSelectDeadline(item);
                     }
                   }}
-                  className={`flex cursor-pointer flex-col gap-2 border-l-4 px-4 py-3.5 transition hover:bg-[#F8F9FB] sm:flex-row sm:items-center sm:justify-between ${token.border}`}
+                  className={`flex cursor-pointer flex-col gap-2 border-l-4 px-4 py-3.5 transition hover:bg-[#F4EDE1] sm:flex-row sm:items-center sm:justify-between ${token.border}`}
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -113,7 +113,7 @@ export function ListView({
                           {course.code}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded border border-[#E4E7EC] bg-[#F8F9FB] px-2 py-0.5 font-mono-tabular text-xs font-medium text-[#475467]">
+                        <span className="inline-flex items-center rounded border border-[#E2D9C8] bg-[#F4EDE1] px-2 py-0.5 font-mono-tabular text-xs font-medium text-[#475467]">
                           UPM
                         </span>
                       )}
@@ -125,13 +125,13 @@ export function ListView({
                       </span>
 
                       {item.section_label && (
-                        <span className="inline-flex items-center rounded border border-[#E4E7EC] bg-[#F8F9FB] px-2 py-0.5 font-mono-tabular text-[11px] font-medium text-[#344054]">
+                        <span className="inline-flex items-center rounded border border-[#E2D9C8] bg-[#F4EDE1] px-2 py-0.5 font-mono-tabular text-[11px] font-medium text-[#344054]">
                           {item.section_label}
                         </span>
                       )}
 
                       {activeTrackTab === "all" && item.track !== "both" && (
-                        <span className="inline-flex items-center rounded border border-[#E4E7EC] bg-white px-2 py-0.5 text-[11px] font-medium text-[#475467]">
+                        <span className="inline-flex items-center rounded border border-[#E2D9C8] bg-[#FAF5EB] px-2 py-0.5 text-[11px] font-medium text-[#475467]">
                           {getTrackLabel(item.track)}
                         </span>
                       )}

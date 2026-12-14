@@ -376,7 +376,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     : null;
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB]">
+    <div className="min-h-screen bg-[#F4EDE1]">
       <Header
         mode={initialSnapshot.mode}
         semesterName={initialSnapshot.semester.name}
@@ -413,12 +413,12 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         )}
 
         {currentUser && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4E7EC] bg-white px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] px-4 py-3">
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="font-semibold text-[#101828]">
                 Hi, {getGreetingFirstName(currentUser)}
               </span>
-              <span className="text-[#D0D5DD]">·</span>
+              <span className="text-[#D3C7B4]">·</span>
               <span className="rounded-md bg-[#FDF2F2] px-2 py-0.5 text-xs font-medium text-[#7B1113]">
                 {currentUser.track === "statcomp"
                   ? "StatComp"
@@ -439,7 +439,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
             <button
               type="button"
               onClick={() => setManualOnboardingOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-[#F8F9FB] px-3 py-1.5 text-xs font-medium text-[#344054] transition hover:bg-[#F2F4F7] hover:text-[#101828]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D3C7B4] bg-[#F4EDE1] px-3 py-1.5 text-xs font-medium text-[#344054] transition hover:bg-[#ECE4D5] hover:text-[#101828]"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>
@@ -489,7 +489,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         )}
       </main>
 
-      <footer className="mx-auto flex max-w-6xl items-center justify-between border-t border-[#E4E7EC] px-4 py-5 text-xs text-[#667085] sm:px-6">
+      <footer className="mx-auto flex max-w-6xl items-center justify-between border-t border-[#E2D9C8] px-4 py-5 text-xs text-[#667085] sm:px-6">
         <span>CS2DO · UP Manila BSCS</span>
         <div className="flex items-center gap-4">
           <Link href="/privacy" className="hover:text-[#101828]">

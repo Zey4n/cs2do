@@ -6,10 +6,10 @@
 }
 
 :root {
-  --cs2do-canvas: #f8f9fb;
-  --cs2do-surface: #ffffff;
-  --cs2do-subtle: #f2f4f7;
-  --cs2do-border: #e4e7ec;
+  --cs2do-canvas: #f4ede1;
+  --cs2do-surface: #faf5eb;
+  --cs2do-subtle: #ece4d5;
+  --cs2do-border: #e2d9c8;
   --cs2do-ink: #101828;
   --cs2do-ink-secondary: #475467;
   --cs2do-maroon: #7b1113;

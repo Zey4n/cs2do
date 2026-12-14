@@ -8,18 +8,18 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#F8F9FB] px-4 py-10 sm:px-6">
+    <div className="min-h-screen bg-[#F4EDE1] px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-2xl space-y-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-medium text-[#344054] hover:bg-[#F8F9FB]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-1.5 text-xs font-medium text-[#344054] hover:bg-[#F4EDE1]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to CS2DO</span>
         </Link>
 
-        <article className="space-y-5 rounded-xl border border-[#E4E7EC] bg-white p-6 sm:p-8">
-          <header className="border-b border-[#E4E7EC] pb-4">
+        <article className="space-y-5 rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-6 sm:p-8">
+          <header className="border-b border-[#E2D9C8] pb-4">
             <h1 className="text-xl font-bold text-[#101828]">Privacy Policy</h1>
             <p className="mt-1 text-xs text-[#667085]">
               CS2DO · UP Manila BS Computer Science Block Tracker

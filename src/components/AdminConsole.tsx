@@ -309,10 +309,10 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   const authorized = isModerator(currentUser);
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB]">
-      <header className="border-b border-[#E4E7EC] bg-white">
+    <div className="min-h-screen bg-[#F4EDE1]">
+      <header className="border-b border-[#E2D9C8] bg-[#FAF5EB]">
         {isDemo && (
-          <div className="border-b border-[#E4E7EC] bg-[#F2F4F7] px-4 py-1.5 text-xs text-[#475467]">
+          <div className="border-b border-[#E2D9C8] bg-[#ECE4D5] px-4 py-1.5 text-xs text-[#475467]">
             <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
               <span className="font-medium text-[#101828]">
                 Demo mode · Admin &amp; Block Rep Console
@@ -323,7 +323,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                   onChange={(e) =>
                     handlePersonaChange(e.target.value as DemoPersonaId)
                   }
-                  className="rounded-md border border-[#D0D5DD] bg-white px-2 py-1 text-xs font-medium text-[#101828]"
+                  className="rounded-md border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs font-medium text-[#101828]"
                 >
                   {DEMO_PERSONAS.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -337,7 +337,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     setDemoState(resetDemoState());
                     showToast("Demo data reset");
                   }}
-                  className="rounded-md border border-[#D0D5DD] bg-white px-2 py-1 text-xs font-medium text-[#475467]"
+                  className="rounded-md border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs font-medium text-[#475467]"
                 >
                   Reset
                 </button>
@@ -350,7 +350,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-medium text-[#344054] hover:bg-[#F8F9FB]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-1.5 text-xs font-medium text-[#344054] hover:bg-[#F4EDE1]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Board</span>
@@ -367,7 +367,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
           </div>
 
           {currentUser && (
-            <span className="rounded-lg border border-[#E4E7EC] bg-[#F8F9FB] px-3 py-1.5 text-xs font-medium text-[#101828]">
+            <span className="rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] px-3 py-1.5 text-xs font-medium text-[#101828]">
               {currentUser.display_name} ({currentUser.role})
             </span>
           )}
@@ -376,7 +376,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
         {!authorized ? (
-          <div className="rounded-xl border border-[#E4E7EC] bg-white p-8 text-center">
+          <div className="rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-8 text-center">
             <ShieldCheck className="mx-auto h-8 w-8 text-[#7B1113]" />
             <h2 className="mt-3 text-base font-bold text-[#101828]">
               Moderator access required
@@ -396,7 +396,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
         ) : (
           <>
             {/* Admin Tabs */}
-            <div className="inline-flex rounded-xl border border-[#E4E7EC] bg-white p-1">
+            <div className="inline-flex rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-1">
               {(
                 [
                   ["queue", `Pending Queue (${pendingItems.length})`],
@@ -423,7 +423,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
             {activeTab === "queue" && (
               <div className="space-y-4">
                 {pendingItems.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#D0D5DD] bg-white p-10 text-center">
+                  <div className="rounded-xl border border-dashed border-[#D3C7B4] bg-[#FAF5EB] p-10 text-center">
                     <CheckCircle2 className="mx-auto h-7 w-7 text-[#14532D]" />
                     <p className="mt-2 text-sm font-semibold text-[#101828]">
                       Approval queue is clear
@@ -441,24 +441,24 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       return (
                         <div
                           key={item.id}
-                          className="rounded-xl border border-[#E4E7EC] bg-white p-4"
+                          className="rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-4"
                         >
                           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                             <div className="space-y-1.5">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="rounded border border-[#E4E7EC] bg-[#F8F9FB] px-2 py-0.5 font-mono-tabular text-xs font-semibold text-[#101828]">
+                                <span className="rounded border border-[#E2D9C8] bg-[#F4EDE1] px-2 py-0.5 font-mono-tabular text-xs font-semibold text-[#101828]">
                                   {course ? course.code : "UPM Calendar"}
                                 </span>
                                 <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
                                   Pending review
                                 </span>
                                 {item.is_anonymous && (
-                                  <span className="inline-flex items-center gap-1 rounded border border-[#E4E7EC] bg-[#F8F9FB] px-2 py-0.5 text-xs font-medium text-[#475467]">
+                                  <span className="inline-flex items-center gap-1 rounded border border-[#E2D9C8] bg-[#F4EDE1] px-2 py-0.5 text-xs font-medium text-[#475467]">
                                     <EyeOff className="h-3 w-3" />
                                     Anonymous publicly
                                   </span>
                                 )}
-                                <span className="rounded border border-[#E4E7EC] bg-white px-2 py-0.5 text-xs text-[#475467]">
+                                <span className="rounded border border-[#E2D9C8] bg-[#FAF5EB] px-2 py-0.5 text-xs text-[#475467]">
                                   {getTrackLabel(item.track)}
                                 </span>
                               </div>
@@ -528,13 +528,13 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
             {activeTab === "courses" && (
               <div className="grid gap-5 lg:grid-cols-5">
                 <div className="space-y-4 lg:col-span-3">
-                  <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
-                    <div className="border-b border-[#E4E7EC] px-4 py-3">
+                  <div className="overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]">
+                    <div className="border-b border-[#E2D9C8] px-4 py-3">
                       <h2 className="text-sm font-semibold text-[#101828]">
                         Active major subjects
                       </h2>
                     </div>
-                    <div className="divide-y divide-[#F2F4F7]">
+                    <div className="divide-y divide-[#ECE4D5]">
                       {courses.map((c) => {
                         const token = COLOR_TOKEN_STYLES[c.color_token];
                         return (
@@ -554,7 +554,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                     ({c.nickname})
                                   </span>
                                 )}
-                                <span className="rounded border border-[#E4E7EC] bg-[#F8F9FB] px-2 py-0.5 text-[11px] font-medium text-[#475467]">
+                                <span className="rounded border border-[#E2D9C8] bg-[#F4EDE1] px-2 py-0.5 text-[11px] font-medium text-[#475467]">
                                   {getTrackLabel(c.track)}
                                 </span>
                               </div>
@@ -580,7 +580,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                 <div className="space-y-4 lg:col-span-2">
                   <form
                     onSubmit={handleAddCourse}
-                    className="space-y-3 rounded-xl border border-[#E4E7EC] bg-white p-4"
+                    className="space-y-3 rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-4"
                   >
                     <h3 className="text-sm font-semibold text-[#101828]">
                       Add or update major subject
@@ -592,14 +592,14 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                         placeholder="Code (e.g. CMSC 125)"
                         value={courseCode}
                         onChange={(e) => setCourseCode(e.target.value)}
-                        className="rounded-lg border border-[#D0D5DD] px-2.5 py-1.5 text-xs"
+                        className="rounded-lg border border-[#D3C7B4] px-2.5 py-1.5 text-xs"
                       />
                       <input
                         type="text"
                         placeholder="Nickname (e.g. OS)"
                         value={courseNickname}
                         onChange={(e) => setCourseNickname(e.target.value)}
-                        className="rounded-lg border border-[#D0D5DD] px-2.5 py-1.5 text-xs"
+                        className="rounded-lg border border-[#D3C7B4] px-2.5 py-1.5 text-xs"
                       />
                     </div>
                     <input
@@ -608,7 +608,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       placeholder="Full course title"
                       value={courseTitle}
                       onChange={(e) => setCourseTitle(e.target.value)}
-                      className="w-full rounded-lg border border-[#D0D5DD] px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-[#D3C7B4] px-2.5 py-1.5 text-xs"
                     />
                     <div className="grid grid-cols-2 gap-2">
                       <select
@@ -616,7 +616,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                         onChange={(e) =>
                           setCourseTrack(e.target.value as Track)
                         }
-                        className="rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs"
+                        className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs"
                       >
                         <option value="both">Both tracks</option>
                         <option value="statcomp">StatComp</option>
@@ -627,7 +627,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                         onChange={(e) =>
                           setCourseColor(e.target.value as ColorToken)
                         }
-                        className="rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs"
+                        className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs"
                       >
                         {Object.keys(COLOR_TOKEN_STYLES).map((token) => (
                           <option key={token} value={token}>
@@ -645,7 +645,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     </button>
                   </form>
 
-                  <div className="space-y-2.5 rounded-xl border border-[#E4E7EC] bg-white p-4">
+                  <div className="space-y-2.5 rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-4">
                     <h3 className="text-sm font-semibold text-[#101828]">
                       Load UPM BSCS Curriculum Preset
                     </h3>
@@ -655,7 +655,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     <select
                       value={selectedPresetId}
                       onChange={(e) => setSelectedPresetId(e.target.value)}
-                      className="w-full rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs"
                     >
                       {UPM_CURRICULUM_PRESETS.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -666,7 +666,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     <button
                       type="button"
                       onClick={handleLoadPreset}
-                      className="w-full rounded-lg border border-[#D0D5DD] bg-[#F8F9FB] px-3 py-2 text-xs font-semibold text-[#101828] hover:bg-[#F2F4F7]"
+                      className="w-full rounded-lg border border-[#D3C7B4] bg-[#F4EDE1] px-3 py-2 text-xs font-semibold text-[#101828] hover:bg-[#ECE4D5]"
                     >
                       Apply curriculum preset
                     </button>
@@ -679,13 +679,13 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
             {activeTab === "allowlist" && (
               <div className="grid gap-5 lg:grid-cols-5">
                 <div className="space-y-4 lg:col-span-3">
-                  <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
-                    <div className="border-b border-[#E4E7EC] px-4 py-3">
+                  <div className="overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]">
+                    <div className="border-b border-[#E2D9C8] px-4 py-3">
                       <h2 className="text-sm font-semibold text-[#101828]">
                         Registered block members &amp; Prestige
                       </h2>
                     </div>
-                    <div className="divide-y divide-[#F2F4F7]">
+                    <div className="divide-y divide-[#ECE4D5]">
                       {profiles.map((p) => (
                         <div
                           key={p.id}
@@ -694,7 +694,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                           <div>
                             <div className="flex items-center gap-2 text-sm font-semibold text-[#101828]">
                               <span>{p.display_name}</span>
-                              <span className="rounded bg-[#F2F4F7] px-1.5 py-0.5 font-mono-tabular text-[11px] font-medium text-[#344054]">
+                              <span className="rounded bg-[#ECE4D5] px-1.5 py-0.5 font-mono-tabular text-[11px] font-medium text-[#344054]">
                                 {p.prestige_score} pts
                               </span>
                             </div>
@@ -712,7 +712,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                               className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium ${
                                 p.manual_trusted
                                   ? "border-emerald-200 bg-[#ECFDF3] text-[#14532D]"
-                                  : "border-[#E4E7EC] bg-white text-[#475467]"
+                                  : "border-[#E2D9C8] bg-[#FAF5EB] text-[#475467]"
                               }`}
                             >
                               <UserCheck className="h-3.5 w-3.5" />
@@ -726,7 +726,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                               onChange={(e) =>
                                 handleRoleChange(p.id, e.target.value as UserRole)
                               }
-                              className="rounded-md border border-[#D0D5DD] bg-white px-2 py-1 text-xs font-medium text-[#101828]"
+                              className="rounded-md border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs font-medium text-[#101828]"
                             >
                               <option value="student">student</option>
                               <option value="block_rep">block_rep</option>
@@ -738,13 +738,13 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     </div>
                   </div>
 
-                  <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
-                    <div className="border-b border-[#E4E7EC] px-4 py-3">
+                  <div className="overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]">
+                    <div className="border-b border-[#E2D9C8] px-4 py-3">
                       <h3 className="text-sm font-semibold text-[#101828]">
                         Allowlisted emails ({allowlist.length})
                       </h3>
                     </div>
-                    <div className="divide-y divide-[#F2F4F7] text-xs">
+                    <div className="divide-y divide-[#ECE4D5] text-xs">
                       {allowlist.map((entry) => (
                         <div
                           key={entry.email}
@@ -765,7 +765,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
                 <form
                   onSubmit={handleImportAllowlist}
-                  className="h-fit space-y-3 rounded-xl border border-[#E4E7EC] bg-white p-4 lg:col-span-2"
+                  className="h-fit space-y-3 rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-4 lg:col-span-2"
                 >
                   <h3 className="text-sm font-semibold text-[#101828]">
                     Bulk import block emails
@@ -779,7 +779,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     value={rawEmails}
                     onChange={(e) => setRawEmails(e.target.value)}
                     placeholder="student1@up.edu.ph&#10;student2@up.edu.ph"
-                    className="w-full rounded-lg border border-[#D0D5DD] p-2.5 font-mono-tabular text-xs"
+                    className="w-full rounded-lg border border-[#D3C7B4] p-2.5 font-mono-tabular text-xs"
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <select
@@ -787,7 +787,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       onChange={(e) =>
                         setDefaultTrack(e.target.value as Track)
                       }
-                      className="rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs"
+                      className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs"
                     >
                       <option value="both">Default: Both</option>
                       <option value="statcomp">Default: StatComp</option>
@@ -798,7 +798,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       onChange={(e) =>
                         setDefaultRole(e.target.value as UserRole)
                       }
-                      className="rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs"
+                      className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs"
                     >
                       <option value="student">Role: student</option>
                       <option value="block_rep">Role: block_rep</option>

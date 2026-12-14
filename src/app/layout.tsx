@@ -39,7 +39,7 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${plexMono.variable}`}
     >
-      <body className="min-h-screen bg-[#F8F9FB] text-[#101828] antialiased">
+      <body className="min-h-screen bg-[#F4EDE1] text-[#101828] antialiased">
         {children}
       </body>
     </html>

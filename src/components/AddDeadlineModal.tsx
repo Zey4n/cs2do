@@ -197,9 +197,9 @@ export function AddDeadlineModal({
         aria-modal="true"
         aria-label={editingDeadline ? "Edit deadline" : "Add deadline"}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[#E4E7EC] bg-white"
+        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]"
       >
-        <div className="flex items-center justify-between border-b border-[#E4E7EC] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[#E2D9C8] px-5 py-4">
           <div>
             <h2 className="text-base font-bold text-[#101828]">
               {editingDeadline ? "Edit deadline" : "Add deadline"}
@@ -212,7 +212,7 @@ export function AddDeadlineModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-[#667085] hover:bg-[#F2F4F7] hover:text-[#101828]"
+            className="rounded-lg p-1.5 text-[#667085] hover:bg-[#ECE4D5] hover:text-[#101828]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -263,7 +263,7 @@ export function AddDeadlineModal({
               <select
                 value={courseId}
                 onChange={(e) => handleCourseChange(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#D0D5DD] bg-white px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
               >
                 {enrolledCourseIds && enrolledCourseIds.size > 0 ? (
                   <>
@@ -306,7 +306,7 @@ export function AddDeadlineModal({
               <select
                 value={track}
                 onChange={(e) => setTrack(e.target.value as Track)}
-                className="mt-1 w-full rounded-lg border border-[#D0D5DD] bg-white px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
               >
                 <option value="both">Both tracks (Shared)</option>
                 <option value="statcomp">StatComp only</option>
@@ -325,12 +325,12 @@ export function AddDeadlineModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Final Lab Exam, MP1 Submission, First Long Exam"
-              className="mt-1 w-full rounded-lg border border-[#D0D5DD] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-[#D3C7B4] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
             />
           </div>
 
           {duplicateHints.length > 0 && !editingDeadline && (
-            <div className="rounded-lg border border-[#E4E7EC] bg-[#F8F9FB] p-2.5 text-xs">
+            <div className="rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] p-2.5 text-xs">
               <div className="font-medium text-[#475467]">
                 Already on the board for this subject (avoid duplicates):
               </div>
@@ -352,7 +352,7 @@ export function AddDeadlineModal({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as DeadlineCategory)}
-                className="mt-1 w-full rounded-lg border border-[#D0D5DD] bg-white px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
               >
                 <option value="task">Task / MP</option>
                 <option value="exam">Exam / Quiz</option>
@@ -372,7 +372,7 @@ export function AddDeadlineModal({
                 value={sectionLabel}
                 onChange={(e) => setSectionLabel(e.target.value)}
                 placeholder="Lab 1A, Lab 1B, Lec"
-                className="mt-1 w-full rounded-lg border border-[#D0D5DD] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#D3C7B4] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
               />
             </div>
 
@@ -385,17 +385,17 @@ export function AddDeadlineModal({
                 value={groupLabel}
                 onChange={(e) => setGroupLabel(e.target.value)}
                 placeholder="e.g., Final Lab Exam"
-                className="mt-1 w-full rounded-lg border border-[#D0D5DD] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#D3C7B4] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="space-y-3 rounded-lg border border-[#E4E7EC] bg-[#F8F9FB] p-3">
+          <div className="space-y-3 rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[#344054]">
                 Date format
               </span>
-              <div className="inline-flex rounded-md border border-[#E4E7EC] bg-white p-0.5 text-xs">
+              <div className="inline-flex rounded-md border border-[#E2D9C8] bg-[#FAF5EB] p-0.5 text-xs">
                 {(
                   [
                     ["exact", "Exact"],
@@ -431,7 +431,7 @@ export function AddDeadlineModal({
                     required
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 font-mono-tabular text-sm text-[#101828]"
+                    className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-1.5 font-mono-tabular text-sm text-[#101828]"
                   />
                 </div>
 
@@ -445,7 +445,7 @@ export function AddDeadlineModal({
                       required
                       value={endDate}
                       onChange={(e) => setEndDate(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 font-mono-tabular text-sm text-[#101828]"
+                      className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-1.5 font-mono-tabular text-sm text-[#101828]"
                     />
                   </div>
                 ) : (
@@ -459,14 +459,14 @@ export function AddDeadlineModal({
                         disabled={isAllDay}
                         value={startTime}
                         onChange={(e) => setStartTime(e.target.value)}
-                        className="w-full rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 font-mono-tabular text-sm text-[#101828] disabled:bg-[#F2F4F7] disabled:text-[#98A2B3]"
+                        className="w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-1.5 font-mono-tabular text-sm text-[#101828] disabled:bg-[#ECE4D5] disabled:text-[#98A2B3]"
                       />
                       <label className="flex shrink-0 items-center gap-1.5 text-xs text-[#475467]">
                         <input
                           type="checkbox"
                           checked={isAllDay}
                           onChange={(e) => setIsAllDay(e.target.checked)}
-                          className="rounded border-[#D0D5DD]"
+                          className="rounded border-[#D3C7B4]"
                         />
                         All day
                       </label>
@@ -485,7 +485,7 @@ export function AddDeadlineModal({
                 value={customDateText}
                 onChange={(e) => setCustomDateText(e.target.value)}
                 placeholder="Leave blank to auto-format"
-                className="mt-1 w-full rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs text-[#101828]"
+                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-1.5 text-xs text-[#101828]"
               />
             </div>
           </div>
@@ -500,17 +500,17 @@ export function AddDeadlineModal({
                 value={referenceUrl}
                 onChange={(e) => setReferenceUrl(e.target.value)}
                 placeholder="https://uvle.up.edu.ph/..."
-                className="mt-1 w-full rounded-lg border border-[#D0D5DD] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[#D3C7B4] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
               />
             </div>
 
             <div className="flex items-end">
-              <label className="flex w-full cursor-pointer items-start gap-2.5 rounded-lg border border-[#E4E7EC] bg-[#F8F9FB] p-2.5">
+              <label className="flex w-full cursor-pointer items-start gap-2.5 rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] p-2.5">
                 <input
                   type="checkbox"
                   checked={isAnonymous}
                   onChange={(e) => setIsAnonymous(e.target.checked)}
-                  className="mt-0.5 rounded border-[#D0D5DD]"
+                  className="mt-0.5 rounded border-[#D3C7B4]"
                 />
                 <div className="text-xs">
                   <div className="flex items-center gap-1 font-semibold text-[#101828]">
@@ -534,7 +534,7 @@ export function AddDeadlineModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Exam coverage, room number, or submission instructions..."
-              className="mt-1 w-full rounded-lg border border-[#D0D5DD] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-[#D3C7B4] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
             />
           </div>
 
@@ -544,11 +544,11 @@ export function AddDeadlineModal({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 border-t border-[#E4E7EC] pt-3">
+          <div className="flex items-center justify-end gap-2 border-t border-[#E2D9C8] pt-3">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-[#D0D5DD] bg-white px-4 py-2 text-sm font-medium text-[#344054] hover:bg-[#F8F9FB]"
+              className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-4 py-2 text-sm font-medium text-[#344054] hover:bg-[#F4EDE1]"
             >
               Cancel
             </button>
