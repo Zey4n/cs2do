@@ -1,0 +1,165 @@
+export type Track = "statcomp" | "hi" | "both";
+export type TrackTab = "all" | "statcomp" | "hi";
+export type ViewMode = "list" | "calendar";
+
+export type UserRole = "student" | "block_rep" | "admin";
+
+export type DeadlineCategory =
+  | "task"
+  | "exam"
+  | "activity"
+  | "academic"
+  | "holiday"
+  | "suspension";
+
+export type DatePrecision = "exact" | "range" | "approximate" | "tba";
+
+export type SubmissionStatus = "pending" | "approved" | "rejected";
+
+export type ColorToken =
+  | "maroon"
+  | "slate"
+  | "amber"
+  | "indigo"
+  | "teal"
+  | "emerald"
+  | "cyan"
+  | "violet"
+  | "blue"
+  | "orange"
+  | "rose";
+
+export interface Semester {
+  id: string;
+  name: string;
+  is_active: boolean;
+  starts_at: string | null;
+  ends_at: string | null;
+}
+
+export interface Course {
+  id: string;
+  semester_id: string;
+  code: string;
+  nickname: string | null;
+  title: string;
+  track: Track;
+  color_token: ColorToken;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export interface Deadline {
+  id: string;
+  semester_id: string;
+  course_id: string | null;
+  title: string;
+  group_label: string | null;
+  section_label: string | null;
+  description: string | null;
+  category: DeadlineCategory;
+  track: Track;
+  date_precision: DatePrecision;
+  start_at: string | null;
+  end_at: string | null;
+  is_all_day: boolean;
+  custom_date_text: string | null;
+  reference_url: string | null;
+  is_anonymous: boolean;
+  status: SubmissionStatus;
+  rejection_reason: string | null;
+  created_by: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PublicDeadline {
+  id: string;
+  semester_id: string;
+  course_id: string | null;
+  title: string;
+  group_label: string | null;
+  section_label: string | null;
+  description: string | null;
+  category: DeadlineCategory;
+  track: Track;
+  date_precision: DatePrecision;
+  start_at: string | null;
+  end_at: string | null;
+  is_all_day: boolean;
+  custom_date_text: string | null;
+  reference_url: string | null;
+  is_anonymous: boolean;
+  created_at: string;
+  updated_at: string;
+  author_display_name: string;
+  author_avatar_url: string | null;
+}
+
+export interface ModerationDeadline extends Deadline {
+  author_display_name: string;
+  author_email: string;
+  author_prestige: number;
+  author_is_trusted: boolean;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  display_name: string;
+  avatar_url: string | null;
+  track: Track;
+  role: UserRole;
+  prestige_score: number;
+  manual_trusted: boolean;
+  created_at: string;
+}
+
+export interface AllowlistEntry {
+  email: string;
+  default_track: Track;
+  default_role: UserRole;
+  created_at: string;
+}
+
+export interface CreateDeadlineInput {
+  semester_id: string;
+  course_id: string | null;
+  title: string;
+  group_label?: string | null;
+  section_label?: string | null;
+  description?: string | null;
+  category: DeadlineCategory;
+  track: Track;
+  date_precision: DatePrecision;
+  start_at?: string | null;
+  end_at?: string | null;
+  is_all_day: boolean;
+  custom_date_text?: string | null;
+  reference_url?: string | null;
+  is_anonymous: boolean;
+}
+
+export type GcTimeframe = "all_upcoming" | "next_7_days" | "next_14_days" | "this_month";
+
+export interface GcFormatOptions {
+  style: "steph" | "plain";
+  trackScope: TrackTab;
+  includeHolidays: boolean;
+  greeting: string;
+  signOff: string;
+  annotateTracksInCombined: boolean;
+  referenceDate?: Date;
+}
+
+export interface DataStoreSnapshot {
+  mode: "supabase" | "demo";
+  semester: Semester;
+  courses: Course[];
+  publicDeadlines: PublicDeadline[];
+  currentUser: UserProfile | null;
+  pendingCount: number;
+  authError?: string | null;
+}

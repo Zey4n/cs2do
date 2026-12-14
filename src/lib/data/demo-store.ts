@@ -1,0 +1,500 @@
+import {
+  MAX_PENDING_PER_USER,
+  PRESTIGE_APPROVE_DELTA,
+  PRESTIGE_REJECT_DELTA,
+  isModerator,
+  isUserTrusted,
+} from "@/lib/filters";
+import { UPM_CURRICULUM_PRESETS } from "@/lib/constants/curriculum";
+import {
+  DEMO_PERSONAS,
+  type DemoPersonaId,
+  type DemoState,
+  createInitialDemoState,
+} from "@/lib/data/demo-seed";
+import type {
+  AllowlistEntry,
+  ColorToken,
+  Course,
+  CreateDeadlineInput,
+  Deadline,
+  ModerationDeadline,
+  PublicDeadline,
+  SubmissionStatus,
+  Track,
+  UserProfile,
+  UserRole,
+} from "@/types/cs2do";
+
+const DEMO_STORAGE_KEY = "cs2do_demo_state_v1";
+
+export function loadDemoState(): DemoState {
+  if (typeof window === "undefined") {
+    return createInitialDemoState();
+  }
+  try {
+    const raw = window.localStorage.getItem(DEMO_STORAGE_KEY);
+    if (!raw) {
+      const initial = createInitialDemoState();
+      saveDemoState(initial);
+      return initial;
+    }
+    const parsed = JSON.parse(raw) as DemoState;
+    if (!parsed.semester || !Array.isArray(parsed.deadlines)) {
+      return createInitialDemoState();
+    }
+    return parsed;
+  } catch {
+    return createInitialDemoState();
+  }
+}
+
+export function saveDemoState(state: DemoState): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota errors in restricted browsing modes.
+  }
+}
+
+export function resetDemoState(): DemoState {
+  const initial = createInitialDemoState();
+  saveDemoState(initial);
+  return initial;
+}
+
+export function getActiveDemoUser(state: DemoState): UserProfile | null {
+  const persona = DEMO_PERSONAS.find((p) => p.id === state.activePersona);
+  if (!persona?.profileId) return null;
+  return state.profiles.find((u) => u.id === persona.profileId) ?? null;
+}
+
+export function switchDemoPersona(
+  state: DemoState,
+  personaId: DemoPersonaId
+): DemoState {
+  const next: DemoState = { ...state, activePersona: personaId };
+  saveDemoState(next);
+  return next;
+}
+
+export function projectPublicDeadlines(state: DemoState): PublicDeadline[] {
+  const profilesById = new Map(state.profiles.map((p) => [p.id, p]));
+  return state.deadlines
+    .filter((d) => d.status === "approved")
+    .map((d) => {
+      const author = profilesById.get(d.created_by);
+      return {
+        id: d.id,
+        semester_id: d.semester_id,
+        course_id: d.course_id,
+        title: d.title,
+        group_label: d.group_label,
+        section_label: d.section_label,
+        description: d.description,
+        category: d.category,
+        track: d.track,
+        date_precision: d.date_precision,
+        start_at: d.start_at,
+        end_at: d.end_at,
+        is_all_day: d.is_all_day,
+        custom_date_text: d.custom_date_text,
+        reference_url: d.reference_url,
+        is_anonymous: d.is_anonymous,
+        created_at: d.created_at,
+        updated_at: d.updated_at,
+        author_display_name: d.is_anonymous
+          ? "Anonymous"
+          : (author?.display_name ?? "Blockmate"),
+        author_avatar_url: d.is_anonymous ? null : (author?.avatar_url ?? null),
+      };
+    });
+}
+
+export function projectModerationDeadlines(state: DemoState): ModerationDeadline[] {
+  const profilesById = new Map(state.profiles.map((p) => [p.id, p]));
+  return state.deadlines
+    .map((d) => {
+      const author = profilesById.get(d.created_by);
+      return {
+        ...d,
+        author_display_name: author?.display_name ?? "Unknown",
+        author_email: author?.email ?? "",
+        author_prestige: author?.prestige_score ?? 0,
+        author_is_trusted: isUserTrusted(author),
+      };
+    })
+    .sort((a, b) => {
+      if (a.status === "pending" && b.status !== "pending") return -1;
+      if (b.status === "pending" && a.status !== "pending") return 1;
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
+}
+
+export function createDemoDeadline(
+  state: DemoState,
+  input: CreateDeadlineInput
+): { nextState: DemoState; created: Deadline } {
+  const user = getActiveDemoUser(state);
+  if (!user) {
+    throw new Error("Sign in (or select a student persona) to submit a deadline.");
+  }
+
+  const isAllowlisted = state.allowlist.some(
+    (entry) => entry.email.toLowerCase() === user.email.toLowerCase()
+  );
+  if (!isAllowlisted) {
+    throw new Error("Your email is not on the block allowlist.");
+  }
+
+  const trusted = isUserTrusted(user);
+  if (!trusted) {
+    const openPending = state.deadlines.filter(
+      (d) => d.created_by === user.id && d.status === "pending"
+    ).length;
+    if (openPending >= MAX_PENDING_PER_USER) {
+      throw new Error(
+        `Pending submission limit reached (max ${MAX_PENDING_PER_USER} pending deadlines).`
+      );
+    }
+  }
+
+  const now = new Date().toISOString();
+  const created: Deadline = {
+    id: `dl-${crypto.randomUUID()}`,
+    semester_id: input.semester_id,
+    course_id: input.course_id,
+    title: input.title.trim(),
+    group_label: input.group_label?.trim() || null,
+    section_label: input.section_label?.trim() || null,
+    description: input.description?.trim() || null,
+    category: input.category,
+    track: input.track,
+    date_precision: input.date_precision,
+    start_at: input.start_at || null,
+    end_at: input.end_at || null,
+    is_all_day: input.is_all_day,
+    custom_date_text: input.custom_date_text?.trim() || null,
+    reference_url: input.reference_url?.trim() || null,
+    is_anonymous: input.is_anonymous,
+    status: trusted ? "approved" : "pending",
+    rejection_reason: null,
+    created_by: user.id,
+    reviewed_by: trusted ? user.id : null,
+    reviewed_at: trusted ? now : null,
+    created_at: now,
+    updated_at: now,
+  };
+
+  const nextState: DemoState = {
+    ...state,
+    deadlines: [created, ...state.deadlines],
+  };
+  saveDemoState(nextState);
+  return { nextState, created };
+}
+
+export function updateDemoDeadline(
+  state: DemoState,
+  deadlineId: string,
+  input: CreateDeadlineInput
+): DemoState {
+  const user = getActiveDemoUser(state);
+  if (!user) throw new Error("Sign in required.");
+
+  const target = state.deadlines.find((d) => d.id === deadlineId);
+  if (!target) throw new Error("Deadline not found.");
+
+  const canEdit =
+    isModerator(user) ||
+    (target.created_by === user.id &&
+      (target.status === "pending" || isUserTrusted(user)));
+
+  if (!canEdit) {
+    throw new Error("You do not have permission to edit this deadline.");
+  }
+
+  const now = new Date().toISOString();
+  const nextState: DemoState = {
+    ...state,
+    deadlines: state.deadlines.map((d) =>
+      d.id === deadlineId
+        ? {
+            ...d,
+            course_id: input.course_id,
+            title: input.title.trim(),
+            group_label: input.group_label?.trim() || null,
+            section_label: input.section_label?.trim() || null,
+            description: input.description?.trim() || null,
+            category: input.category,
+            track: input.track,
+            date_precision: input.date_precision,
+            start_at: input.start_at || null,
+            end_at: input.end_at || null,
+            is_all_day: input.is_all_day,
+            custom_date_text: input.custom_date_text?.trim() || null,
+            reference_url: input.reference_url?.trim() || null,
+            is_anonymous: input.is_anonymous,
+            updated_at: now,
+          }
+        : d
+    ),
+  };
+  saveDemoState(nextState);
+  return nextState;
+}
+
+export function deleteDemoDeadline(state: DemoState, deadlineId: string): DemoState {
+  const user = getActiveDemoUser(state);
+  if (!user) throw new Error("Sign in required.");
+
+  const target = state.deadlines.find((d) => d.id === deadlineId);
+  if (!target) throw new Error("Deadline not found.");
+
+  const canDelete =
+    isModerator(user) ||
+    (target.created_by === user.id &&
+      (target.status === "pending" || isUserTrusted(user)));
+
+  if (!canDelete) {
+    throw new Error("You do not have permission to delete this deadline.");
+  }
+
+  const nextState: DemoState = {
+    ...state,
+    deadlines: state.deadlines.filter((d) => d.id !== deadlineId),
+  };
+  saveDemoState(nextState);
+  return nextState;
+}
+
+export function reviewDemoDeadline(
+  state: DemoState,
+  deadlineId: string,
+  decision: Extract<SubmissionStatus, "approved" | "rejected">,
+  reason?: string
+): DemoState {
+  const reviewer = getActiveDemoUser(state);
+  if (!isModerator(reviewer)) {
+    throw new Error("Only admins and block reps can moderate deadlines.");
+  }
+
+  const target = state.deadlines.find((d) => d.id === deadlineId);
+  if (!target) throw new Error("Deadline not found.");
+
+  let delta = 0;
+  if (target.status === "pending" && decision === "approved") {
+    delta = PRESTIGE_APPROVE_DELTA;
+  } else if (
+    (target.status === "pending" || target.status === "approved") &&
+    decision === "rejected"
+  ) {
+    delta = PRESTIGE_REJECT_DELTA;
+  }
+
+  const now = new Date().toISOString();
+  const nextState: DemoState = {
+    ...state,
+    deadlines: state.deadlines.map((d) =>
+      d.id === deadlineId
+        ? {
+            ...d,
+            status: decision,
+            rejection_reason: decision === "rejected" ? reason?.trim() || null : null,
+            reviewed_by: reviewer?.id ?? null,
+            reviewed_at: now,
+            updated_at: now,
+          }
+        : d
+    ),
+    profiles: state.profiles.map((p) =>
+      p.id === target.created_by
+        ? { ...p, prestige_score: Math.max(0, p.prestige_score + delta) }
+        : p
+    ),
+  };
+
+  saveDemoState(nextState);
+  return nextState;
+}
+
+export function upsertDemoCourse(
+  state: DemoState,
+  course: {
+    id?: string;
+    code: string;
+    nickname: string | null;
+    title: string;
+    track: Track;
+    color_token: ColorToken;
+  }
+): DemoState {
+  const reviewer = getActiveDemoUser(state);
+  if (!isModerator(reviewer)) {
+    throw new Error("Only admins and block reps can manage courses.");
+  }
+
+  const normalizedCode = course.code.trim();
+  const existingIdx = course.id
+    ? state.courses.findIndex((c) => c.id === course.id)
+    : state.courses.findIndex(
+        (c) => c.code.toLowerCase() === normalizedCode.toLowerCase()
+      );
+
+  let nextCourses: Course[];
+  if (existingIdx >= 0) {
+    nextCourses = state.courses.map((c, idx) =>
+      idx === existingIdx
+        ? {
+            ...c,
+            code: normalizedCode,
+            nickname: course.nickname?.trim() || null,
+            title: course.title.trim(),
+            track: course.track,
+            color_token: course.color_token,
+          }
+        : c
+    );
+  } else {
+    nextCourses = [
+      ...state.courses,
+      {
+        id: `course-${normalizedCode.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        semester_id: state.semester.id,
+        code: normalizedCode,
+        nickname: course.nickname?.trim() || null,
+        title: course.title.trim(),
+        track: course.track,
+        color_token: course.color_token,
+        sort_order: state.courses.length + 1,
+        is_active: true,
+      },
+    ];
+  }
+
+  const nextState = { ...state, courses: nextCourses };
+  saveDemoState(nextState);
+  return nextState;
+}
+
+export function deleteDemoCourse(state: DemoState, courseId: string): DemoState {
+  const reviewer = getActiveDemoUser(state);
+  if (!isModerator(reviewer)) {
+    throw new Error("Only admins and block reps can manage courses.");
+  }
+  const nextState: DemoState = {
+    ...state,
+    courses: state.courses.filter((c) => c.id !== courseId),
+  };
+  saveDemoState(nextState);
+  return nextState;
+}
+
+export function loadCurriculumPresetIntoDemo(
+  state: DemoState,
+  presetId: string
+): DemoState {
+  const reviewer = getActiveDemoUser(state);
+  if (!isModerator(reviewer)) {
+    throw new Error("Only admins and block reps can import curriculum presets.");
+  }
+  const preset = UPM_CURRICULUM_PRESETS.find((p) => p.id === presetId);
+  if (!preset) throw new Error("Preset not found.");
+
+  const nextCourses: Course[] = preset.courses.map((c, idx) => ({
+    id: `course-${c.code.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    semester_id: state.semester.id,
+    code: c.code,
+    nickname: c.nickname,
+    title: c.title,
+    track: c.track,
+    color_token: c.color_token,
+    sort_order: idx + 1,
+    is_active: true,
+  }));
+
+  const nextState: DemoState = { ...state, courses: nextCourses };
+  saveDemoState(nextState);
+  return nextState;
+}
+
+export function importDemoAllowlist(
+  state: DemoState,
+  rawEmails: string,
+  defaultTrack: Track,
+  defaultRole: UserRole
+): { nextState: DemoState; addedCount: number; skipped: string[] } {
+  const reviewer = getActiveDemoUser(state);
+  if (!isModerator(reviewer)) {
+    throw new Error("Only admins and block reps can manage the block allowlist.");
+  }
+
+  const tokens = rawEmails
+    .split(/[\s,;]+/)
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+
+  const existing = new Set(state.allowlist.map((a) => a.email.toLowerCase()));
+  const newEntries: AllowlistEntry[] = [];
+  const skipped: string[] = [];
+
+  for (const email of tokens) {
+    if (!email.endsWith("@up.edu.ph") || !email.includes("@")) {
+      skipped.push(email);
+      continue;
+    }
+    if (existing.has(email)) continue;
+    existing.add(email);
+    newEntries.push({
+      email,
+      default_track: defaultTrack,
+      default_role: defaultRole,
+      created_at: new Date().toISOString(),
+    });
+  }
+
+  const nextState: DemoState = {
+    ...state,
+    allowlist: [...newEntries, ...state.allowlist],
+  };
+  saveDemoState(nextState);
+  return { nextState, addedCount: newEntries.length, skipped };
+}
+
+export function toggleDemoManualTrust(
+  state: DemoState,
+  profileId: string
+): DemoState {
+  const reviewer = getActiveDemoUser(state);
+  if (!isModerator(reviewer)) {
+    throw new Error("Only admins and block reps can update trust status.");
+  }
+  const nextState: DemoState = {
+    ...state,
+    profiles: state.profiles.map((p) =>
+      p.id === profileId ? { ...p, manual_trusted: !p.manual_trusted } : p
+    ),
+  };
+  saveDemoState(nextState);
+  return nextState;
+}
+
+export function updateDemoUserRole(
+  state: DemoState,
+  profileId: string,
+  role: UserRole
+): DemoState {
+  const reviewer = getActiveDemoUser(state);
+  if (!isModerator(reviewer)) {
+    throw new Error("Only admins and block reps can update roles.");
+  }
+  const nextState: DemoState = {
+    ...state,
+    profiles: state.profiles.map((p) =>
+      p.id === profileId ? { ...p, role } : p
+    ),
+  };
+  saveDemoState(nextState);
+  return nextState;
+}

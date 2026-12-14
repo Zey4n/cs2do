@@ -1,0 +1,832 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  EyeOff,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  UserCheck,
+  XCircle,
+} from "lucide-react";
+import {
+  deleteCourseAction,
+  importAllowlistAction,
+  loadCurriculumPresetAction,
+  reviewDeadlineAction,
+  toggleManualTrustAction,
+  updateUserRoleAction,
+  upsertCourseAction,
+} from "@/app/actions";
+import {
+  COLOR_TOKEN_STYLES,
+  UPM_CURRICULUM_PRESETS,
+} from "@/lib/constants/curriculum";
+import type { DemoPersonaId, DemoState } from "@/lib/data/demo-seed";
+import {
+  deleteDemoCourse,
+  getActiveDemoUser,
+  importDemoAllowlist,
+  loadCurriculumPresetIntoDemo,
+  loadDemoState,
+  projectModerationDeadlines,
+  resetDemoState,
+  reviewDemoDeadline,
+  switchDemoPersona,
+  toggleDemoManualTrust,
+  updateDemoUserRole,
+  upsertDemoCourse,
+} from "@/lib/data/demo-store";
+import type { AdminSnapshot } from "@/lib/data/server-queries";
+import {
+  PRESTIGE_APPROVE_DELTA,
+  PRESTIGE_AUTO_APPROVE_THRESHOLD,
+  PRESTIGE_REJECT_DELTA,
+  formatDeadlineDateSummary,
+  getTrackLabel,
+  isModerator,
+} from "@/lib/filters";
+import type { ColorToken, Track, UserRole } from "@/types/cs2do";
+import { DEMO_PERSONAS } from "@/lib/data/demo-seed";
+
+interface AdminConsoleProps {
+  initialSnapshot: AdminSnapshot;
+}
+
+type AdminTab = "queue" | "courses" | "allowlist";
+
+export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
+  const router = useRouter();
+  const isDemo = initialSnapshot.mode === "demo";
+
+  const [demoState, setDemoState] = useState<DemoState | null>(null);
+  const [activeTab, setActiveTab] = useState<AdminTab>("queue");
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  // Course form state
+  const [courseCode, setCourseCode] = useState("");
+  const [courseNickname, setCourseNickname] = useState("");
+  const [courseTitle, setCourseTitle] = useState("");
+  const [courseTrack, setCourseTrack] = useState<Track>("both");
+  const [courseColor, setCourseColor] = useState<ColorToken>("maroon");
+  const [selectedPresetId, setSelectedPresetId] = useState("2y2s");
+
+  // Allowlist form state
+  const [rawEmails, setRawEmails] = useState("");
+  const [defaultTrack, setDefaultTrack] = useState<Track>("both");
+  const [defaultRole, setDefaultRole] = useState<UserRole>("student");
+
+  useEffect(() => {
+    if (isDemo) {
+      setDemoState(loadDemoState());
+    }
+  }, [isDemo]);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => {
+      setToastMsg((prev) => (prev === msg ? null : prev));
+    }, 3200);
+  };
+
+  const currentUser = useMemo(
+    () =>
+      isDemo && demoState
+        ? getActiveDemoUser(demoState)
+        : initialSnapshot.currentUser,
+    [isDemo, demoState, initialSnapshot.currentUser]
+  );
+
+  const moderationDeadlines = useMemo(
+    () =>
+      isDemo && demoState
+        ? projectModerationDeadlines(demoState)
+        : initialSnapshot.moderationDeadlines,
+    [isDemo, demoState, initialSnapshot.moderationDeadlines]
+  );
+
+  const courses = useMemo(
+    () => (isDemo && demoState ? demoState.courses : initialSnapshot.courses),
+    [isDemo, demoState, initialSnapshot.courses]
+  );
+
+  const profiles = useMemo(
+    () => (isDemo && demoState ? demoState.profiles : initialSnapshot.profiles),
+    [isDemo, demoState, initialSnapshot.profiles]
+  );
+
+  const allowlist = useMemo(
+    () =>
+      isDemo && demoState ? demoState.allowlist : initialSnapshot.allowlist,
+    [isDemo, demoState, initialSnapshot.allowlist]
+  );
+
+  const pendingItems = useMemo(
+    () => moderationDeadlines.filter((d) => d.status === "pending"),
+    [moderationDeadlines]
+  );
+
+  const courseById = useMemo(
+    () => new Map(courses.map((c) => [c.id, c])),
+    [courses]
+  );
+
+  const handlePersonaChange = (personaId: DemoPersonaId) => {
+    if (!demoState) return;
+    setDemoState(switchDemoPersona(demoState, personaId));
+  };
+
+  const handleReview = async (
+    deadlineId: string,
+    decision: "approved" | "rejected"
+  ) => {
+    if (isDemo && demoState) {
+      try {
+        const next = reviewDemoDeadline(demoState, deadlineId, decision);
+        setDemoState(next);
+        showToast(
+          decision === "approved"
+            ? `Approved (+${PRESTIGE_APPROVE_DELTA} Prestige to author)`
+            : `Rejected (${PRESTIGE_REJECT_DELTA} Prestige)`
+        );
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "Action failed.");
+      }
+      return;
+    }
+
+    const res = await reviewDeadlineAction(deadlineId, decision);
+    if (res.ok) {
+      showToast(
+        decision === "approved" ? "Approved submission" : "Rejected submission"
+      );
+      router.refresh();
+    } else {
+      showToast(res.error ?? "Review failed.");
+    }
+  };
+
+  const handleAddCourse = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!courseCode.trim() || !courseTitle.trim()) return;
+
+    if (isDemo && demoState) {
+      try {
+        const next = upsertDemoCourse(demoState, {
+          code: courseCode,
+          nickname: courseNickname || null,
+          title: courseTitle,
+          track: courseTrack,
+          color_token: courseColor,
+        });
+        setDemoState(next);
+        setCourseCode("");
+        setCourseNickname("");
+        setCourseTitle("");
+        showToast("Course saved");
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "Save failed.");
+      }
+      return;
+    }
+
+    const res = await upsertCourseAction({
+      semester_id: initialSnapshot.semester.id,
+      code: courseCode,
+      nickname: courseNickname || null,
+      title: courseTitle,
+      track: courseTrack,
+      color_token: courseColor,
+    });
+    if (res.ok) {
+      setCourseCode("");
+      setCourseNickname("");
+      setCourseTitle("");
+      showToast("Course saved");
+      router.refresh();
+    } else {
+      showToast(res.error ?? "Save failed.");
+    }
+  };
+
+  const handleDeleteCourse = async (id: string) => {
+    if (isDemo && demoState) {
+      setDemoState(deleteDemoCourse(demoState, id));
+      showToast("Course removed");
+      return;
+    }
+    const res = await deleteCourseAction(id);
+    if (res.ok) {
+      showToast("Course removed");
+      router.refresh();
+    } else {
+      showToast(res.error ?? "Delete failed.");
+    }
+  };
+
+  const handleLoadPreset = async () => {
+    if (isDemo && demoState) {
+      setDemoState(loadCurriculumPresetIntoDemo(demoState, selectedPresetId));
+      showToast("Loaded curriculum preset");
+      return;
+    }
+    const res = await loadCurriculumPresetAction(
+      initialSnapshot.semester.id,
+      selectedPresetId
+    );
+    if (res.ok) {
+      showToast("Loaded curriculum preset");
+      router.refresh();
+    } else {
+      showToast(res.error ?? "Preset import failed.");
+    }
+  };
+
+  const handleImportAllowlist = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rawEmails.trim()) return;
+
+    if (isDemo && demoState) {
+      const res = importDemoAllowlist(
+        demoState,
+        rawEmails,
+        defaultTrack,
+        defaultRole
+      );
+      setDemoState(res.nextState);
+      setRawEmails("");
+      showToast(
+        `Added ${res.addedCount} email(s)` +
+          (res.skipped.length ? ` · Skipped ${res.skipped.length} non-UP` : "")
+      );
+      return;
+    }
+
+    const res = await importAllowlistAction(rawEmails, defaultTrack, defaultRole);
+    if (res.ok && res.data) {
+      setRawEmails("");
+      showToast(`Added ${res.data.addedCount} email(s)`);
+      router.refresh();
+    } else {
+      showToast(res.error ?? "Import failed.");
+    }
+  };
+
+  const handleToggleTrust = async (profileId: string, currentVal: boolean) => {
+    if (isDemo && demoState) {
+      setDemoState(toggleDemoManualTrust(demoState, profileId));
+      showToast("Updated manual trust status");
+      return;
+    }
+    const res = await toggleManualTrustAction(profileId, !currentVal);
+    if (res.ok) {
+      showToast("Updated manual trust status");
+      router.refresh();
+    } else {
+      showToast(res.error ?? "Update failed.");
+    }
+  };
+
+  const handleRoleChange = async (profileId: string, role: UserRole) => {
+    if (isDemo && demoState) {
+      setDemoState(updateDemoUserRole(demoState, profileId, role));
+      showToast("Updated member role");
+      return;
+    }
+    const res = await updateUserRoleAction(profileId, role);
+    if (res.ok) {
+      showToast("Updated member role");
+      router.refresh();
+    } else {
+      showToast(res.error ?? "Update failed.");
+    }
+  };
+
+  const authorized = isModerator(currentUser);
+
+  return (
+    <div className="min-h-screen bg-[#F8F9FB]">
+      <header className="border-b border-[#E4E7EC] bg-white">
+        {isDemo && (
+          <div className="border-b border-[#E4E7EC] bg-[#F2F4F7] px-4 py-1.5 text-xs text-[#475467]">
+            <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
+              <span className="font-medium text-[#101828]">
+                Demo mode · Admin &amp; Block Rep Console
+              </span>
+              <div className="flex items-center gap-2">
+                <select
+                  value={demoState?.activePersona ?? "block_rep"}
+                  onChange={(e) =>
+                    handlePersonaChange(e.target.value as DemoPersonaId)
+                  }
+                  className="rounded-md border border-[#D0D5DD] bg-white px-2 py-1 text-xs font-medium text-[#101828]"
+                >
+                  {DEMO_PERSONAS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.label}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDemoState(resetDemoState());
+                    showToast("Demo data reset");
+                  }}
+                  className="rounded-md border border-[#D0D5DD] bg-white px-2 py-1 text-xs font-medium text-[#475467]"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-medium text-[#344054] hover:bg-[#F8F9FB]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Board</span>
+            </Link>
+            <div>
+              <h1 className="flex items-center gap-2 text-base font-bold text-[#101828]">
+                <ShieldCheck className="h-4 w-4 text-[#7B1113]" />
+                <span>Block Rep &amp; Admin Console</span>
+              </h1>
+              <p className="text-xs text-[#667085]">
+                {initialSnapshot.semester.name}
+              </p>
+            </div>
+          </div>
+
+          {currentUser && (
+            <span className="rounded-lg border border-[#E4E7EC] bg-[#F8F9FB] px-3 py-1.5 text-xs font-medium text-[#101828]">
+              {currentUser.display_name} ({currentUser.role})
+            </span>
+          )}
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
+        {!authorized ? (
+          <div className="rounded-xl border border-[#E4E7EC] bg-white p-8 text-center">
+            <ShieldCheck className="mx-auto h-8 w-8 text-[#7B1113]" />
+            <h2 className="mt-3 text-base font-bold text-[#101828]">
+              Moderator access required
+            </h2>
+            <p className="mx-auto mt-1 max-w-md text-sm text-[#667085]">
+              Only accounts with the <code>block_rep</code> or <code>admin</code>{" "}
+              role can review anonymous submissions, manage courses, or edit the
+              block allowlist.
+            </p>
+            <Link
+              href="/"
+              className="mt-4 inline-flex items-center rounded-lg bg-[#7B1113] px-4 py-2 text-sm font-medium text-white"
+            >
+              Return to board
+            </Link>
+          </div>
+        ) : (
+          <>
+            {/* Admin Tabs */}
+            <div className="inline-flex rounded-xl border border-[#E4E7EC] bg-white p-1">
+              {(
+                [
+                  ["queue", `Pending Queue (${pendingItems.length})`],
+                  ["courses", `Courses (${courses.length})`],
+                  ["allowlist", `Allowlist & Trust (${allowlist.length})`],
+                ] as Array<[AdminTab, string]>
+              ).map(([tabId, label]) => (
+                <button
+                  key={tabId}
+                  type="button"
+                  onClick={() => setActiveTab(tabId)}
+                  className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                    activeTab === tabId
+                      ? "bg-[#7B1113] text-white"
+                      : "text-[#475467] hover:text-[#101828]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/* TAB 1: PENDING QUEUE */}
+            {activeTab === "queue" && (
+              <div className="space-y-4">
+                {pendingItems.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-[#D0D5DD] bg-white p-10 text-center">
+                    <CheckCircle2 className="mx-auto h-7 w-7 text-[#14532D]" />
+                    <p className="mt-2 text-sm font-semibold text-[#101828]">
+                      Approval queue is clear
+                    </p>
+                    <p className="mt-1 text-xs text-[#667085]">
+                      Submissions from classmates under {PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige will appear here.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {pendingItems.map((item) => {
+                      const course = item.course_id
+                        ? courseById.get(item.course_id)
+                        : null;
+                      return (
+                        <div
+                          key={item.id}
+                          className="rounded-xl border border-[#E4E7EC] bg-white p-4"
+                        >
+                          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                            <div className="space-y-1.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="rounded border border-[#E4E7EC] bg-[#F8F9FB] px-2 py-0.5 font-mono-tabular text-xs font-semibold text-[#101828]">
+                                  {course ? course.code : "UPM Calendar"}
+                                </span>
+                                <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
+                                  Pending review
+                                </span>
+                                {item.is_anonymous && (
+                                  <span className="inline-flex items-center gap-1 rounded border border-[#E4E7EC] bg-[#F8F9FB] px-2 py-0.5 text-xs font-medium text-[#475467]">
+                                    <EyeOff className="h-3 w-3" />
+                                    Anonymous publicly
+                                  </span>
+                                )}
+                                <span className="rounded border border-[#E4E7EC] bg-white px-2 py-0.5 text-xs text-[#475467]">
+                                  {getTrackLabel(item.track)}
+                                </span>
+                              </div>
+
+                              <h3 className="text-base font-bold text-[#101828]">
+                                {item.title}
+                              </h3>
+
+                              <div className="font-mono-tabular text-xs text-[#344054]">
+                                {formatDeadlineDateSummary(item)}
+                                {item.section_label
+                                  ? ` · ${item.section_label}`
+                                  : ""}
+                              </div>
+
+                              {item.description && (
+                                <p className="text-xs text-[#475467]">
+                                  {item.description}
+                                </p>
+                              )}
+
+                              <div className="pt-1 text-xs text-[#667085]">
+                                Real submitter:{" "}
+                                <span className="font-semibold text-[#101828]">
+                                  {item.author_display_name}
+                                </span>{" "}
+                                ({item.author_email}) ·{" "}
+                                <span className="font-mono-tabular font-medium text-[#7B1113]">
+                                  {item.author_prestige}/
+                                  {PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex shrink-0 items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleReview(item.id, "approved")
+                                }
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-[#14532D] px-3 py-2 text-xs font-semibold text-white hover:bg-[#114224]"
+                              >
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                <span>Approve (+{PRESTIGE_APPROVE_DELTA})</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleReview(item.id, "rejected")
+                                }
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100"
+                              >
+                                <XCircle className="h-3.5 w-3.5" />
+                                <span>Reject ({PRESTIGE_REJECT_DELTA})</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 2: COURSES */}
+            {activeTab === "courses" && (
+              <div className="grid gap-5 lg:grid-cols-5">
+                <div className="space-y-4 lg:col-span-3">
+                  <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
+                    <div className="border-b border-[#E4E7EC] px-4 py-3">
+                      <h2 className="text-sm font-semibold text-[#101828]">
+                        Active major subjects
+                      </h2>
+                    </div>
+                    <div className="divide-y divide-[#F2F4F7]">
+                      {courses.map((c) => {
+                        const token = COLOR_TOKEN_STYLES[c.color_token];
+                        return (
+                          <div
+                            key={c.id}
+                            className="flex items-center justify-between px-4 py-3"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={`rounded border px-2 py-0.5 font-mono-tabular text-xs font-semibold ${token.badge}`}
+                                >
+                                  {c.code}
+                                </span>
+                                {c.nickname && (
+                                  <span className="text-xs text-[#667085]">
+                                    ({c.nickname})
+                                  </span>
+                                )}
+                                <span className="rounded border border-[#E4E7EC] bg-[#F8F9FB] px-2 py-0.5 text-[11px] font-medium text-[#475467]">
+                                  {getTrackLabel(c.track)}
+                                </span>
+                              </div>
+                              <p className="mt-1 truncate text-xs text-[#475467]">
+                                {c.title}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteCourse(c.id)}
+                              aria-label={`Delete ${c.code}`}
+                              className="rounded p-1.5 text-[#667085] hover:bg-rose-50 hover:text-rose-700"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4 lg:col-span-2">
+                  <form
+                    onSubmit={handleAddCourse}
+                    className="space-y-3 rounded-xl border border-[#E4E7EC] bg-white p-4"
+                  >
+                    <h3 className="text-sm font-semibold text-[#101828]">
+                      Add or update major subject
+                    </h3>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        required
+                        placeholder="Code (e.g. CMSC 125)"
+                        value={courseCode}
+                        onChange={(e) => setCourseCode(e.target.value)}
+                        className="rounded-lg border border-[#D0D5DD] px-2.5 py-1.5 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Nickname (e.g. OS)"
+                        value={courseNickname}
+                        onChange={(e) => setCourseNickname(e.target.value)}
+                        className="rounded-lg border border-[#D0D5DD] px-2.5 py-1.5 text-xs"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Full course title"
+                      value={courseTitle}
+                      onChange={(e) => setCourseTitle(e.target.value)}
+                      className="w-full rounded-lg border border-[#D0D5DD] px-2.5 py-1.5 text-xs"
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <select
+                        value={courseTrack}
+                        onChange={(e) =>
+                          setCourseTrack(e.target.value as Track)
+                        }
+                        className="rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs"
+                      >
+                        <option value="both">Both tracks</option>
+                        <option value="statcomp">StatComp</option>
+                        <option value="hi">HI</option>
+                      </select>
+                      <select
+                        value={courseColor}
+                        onChange={(e) =>
+                          setCourseColor(e.target.value as ColorToken)
+                        }
+                        className="rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs"
+                      >
+                        {Object.keys(COLOR_TOKEN_STYLES).map((token) => (
+                          <option key={token} value={token}>
+                            {token}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <button
+                      type="submit"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#7B1113] px-3 py-2 text-xs font-semibold text-white hover:bg-[#610D0F]"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Save subject</span>
+                    </button>
+                  </form>
+
+                  <div className="space-y-2.5 rounded-xl border border-[#E4E7EC] bg-white p-4">
+                    <h3 className="text-sm font-semibold text-[#101828]">
+                      Load UPM BSCS Curriculum Preset
+                    </h3>
+                    <p className="text-xs text-[#667085]">
+                      Pre-verified major courses from UP Manila BSCS 2018 &amp; StatComp tracks (no GEs/PEs).
+                    </p>
+                    <select
+                      value={selectedPresetId}
+                      onChange={(e) => setSelectedPresetId(e.target.value)}
+                      className="w-full rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs"
+                    >
+                      {UPM_CURRICULUM_PRESETS.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.label}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleLoadPreset}
+                      className="w-full rounded-lg border border-[#D0D5DD] bg-[#F8F9FB] px-3 py-2 text-xs font-semibold text-[#101828] hover:bg-[#F2F4F7]"
+                    >
+                      Apply curriculum preset
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: ALLOWLIST & TRUST */}
+            {activeTab === "allowlist" && (
+              <div className="grid gap-5 lg:grid-cols-5">
+                <div className="space-y-4 lg:col-span-3">
+                  <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
+                    <div className="border-b border-[#E4E7EC] px-4 py-3">
+                      <h2 className="text-sm font-semibold text-[#101828]">
+                        Registered block members &amp; Prestige
+                      </h2>
+                    </div>
+                    <div className="divide-y divide-[#F2F4F7]">
+                      {profiles.map((p) => (
+                        <div
+                          key={p.id}
+                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+                        >
+                          <div>
+                            <div className="flex items-center gap-2 text-sm font-semibold text-[#101828]">
+                              <span>{p.display_name}</span>
+                              <span className="rounded bg-[#F2F4F7] px-1.5 py-0.5 font-mono-tabular text-[11px] font-medium text-[#344054]">
+                                {p.prestige_score} pts
+                              </span>
+                            </div>
+                            <div className="text-xs text-[#667085]">
+                              {p.email}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleToggleTrust(p.id, p.manual_trusted)
+                              }
+                              className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium ${
+                                p.manual_trusted
+                                  ? "border-emerald-200 bg-[#ECFDF3] text-[#14532D]"
+                                  : "border-[#E4E7EC] bg-white text-[#475467]"
+                              }`}
+                            >
+                              <UserCheck className="h-3.5 w-3.5" />
+                              <span>
+                                {p.manual_trusted ? "Manual Trusted" : "Trust"}
+                              </span>
+                            </button>
+
+                            <select
+                              value={p.role}
+                              onChange={(e) =>
+                                handleRoleChange(p.id, e.target.value as UserRole)
+                              }
+                              className="rounded-md border border-[#D0D5DD] bg-white px-2 py-1 text-xs font-medium text-[#101828]"
+                            >
+                              <option value="student">student</option>
+                              <option value="block_rep">block_rep</option>
+                              <option value="admin">admin</option>
+                            </select>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
+                    <div className="border-b border-[#E4E7EC] px-4 py-3">
+                      <h3 className="text-sm font-semibold text-[#101828]">
+                        Allowlisted @up.edu.ph emails ({allowlist.length})
+                      </h3>
+                    </div>
+                    <div className="divide-y divide-[#F2F4F7] text-xs">
+                      {allowlist.map((entry) => (
+                        <div
+                          key={entry.email}
+                          className="flex items-center justify-between px-4 py-2.5"
+                        >
+                          <span className="font-mono-tabular text-[#101828]">
+                            {entry.email}
+                          </span>
+                          <span className="text-[#667085]">
+                            {getTrackLabel(entry.default_track)} ·{" "}
+                            {entry.default_role}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <form
+                  onSubmit={handleImportAllowlist}
+                  className="h-fit space-y-3 rounded-xl border border-[#E4E7EC] bg-white p-4 lg:col-span-2"
+                >
+                  <h3 className="text-sm font-semibold text-[#101828]">
+                    Bulk import block emails
+                  </h3>
+                  <p className="text-xs text-[#667085]">
+                    Paste comma, space, or newline-separated{" "}
+                    <code>@up.edu.ph</code> emails. Non-UP emails are automatically
+                    rejected.
+                  </p>
+                  <textarea
+                    rows={5}
+                    value={rawEmails}
+                    onChange={(e) => setRawEmails(e.target.value)}
+                    placeholder="student1@up.edu.ph&#10;student2@up.edu.ph"
+                    className="w-full rounded-lg border border-[#D0D5DD] p-2.5 font-mono-tabular text-xs"
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      value={defaultTrack}
+                      onChange={(e) =>
+                        setDefaultTrack(e.target.value as Track)
+                      }
+                      className="rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs"
+                    >
+                      <option value="both">Default: Both</option>
+                      <option value="statcomp">Default: StatComp</option>
+                      <option value="hi">Default: HI</option>
+                    </select>
+                    <select
+                      value={defaultRole}
+                      onChange={(e) =>
+                        setDefaultRole(e.target.value as UserRole)
+                      }
+                      className="rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1.5 text-xs"
+                    >
+                      <option value="student">Role: student</option>
+                      <option value="block_rep">Role: block_rep</option>
+                      <option value="admin">Role: admin</option>
+                    </select>
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full rounded-lg bg-[#7B1113] px-3 py-2 text-xs font-semibold text-white hover:bg-[#610D0F]"
+                  >
+                    Import to allowlist
+                  </button>
+                </form>
+              </div>
+            )}
+          </>
+        )}
+      </main>
+
+      {toastMsg && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-50 rounded-lg bg-[#101828] px-4 py-2.5 text-sm font-medium text-white shadow-lg"
+        >
+          {toastMsg}
+        </div>
+      )}
+    </div>
+  );
+}

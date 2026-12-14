@@ -1,0 +1,409 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AlertTriangle, X } from "lucide-react";
+import {
+  createDeadlineAction,
+  deleteDeadlineAction,
+  updateDeadlineAction,
+} from "@/app/actions";
+import { AddDeadlineModal } from "@/components/AddDeadlineModal";
+import { CalendarView } from "@/components/CalendarView";
+import { CopyForGcDrawer } from "@/components/CopyForGcDrawer";
+import { DeadlineDetailSheet } from "@/components/DeadlineDetailSheet";
+import { FilterBar } from "@/components/FilterBar";
+import { Header } from "@/components/Header";
+import { ListView } from "@/components/ListView";
+import type { DemoPersonaId, DemoState } from "@/lib/data/demo-seed";
+import {
+  createDemoDeadline,
+  deleteDemoDeadline,
+  getActiveDemoUser,
+  loadDemoState,
+  projectPublicDeadlines,
+  resetDemoState,
+  switchDemoPersona,
+  updateDemoDeadline,
+} from "@/lib/data/demo-store";
+import { filterCoursesForTab, filterDeadlines } from "@/lib/filters";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import type {
+  CreateDeadlineInput,
+  DataStoreSnapshot,
+  DeadlineCategory,
+  PublicDeadline,
+  TrackTab,
+  ViewMode,
+} from "@/types/cs2do";
+
+interface CS2DOBoardProps {
+  initialSnapshot: DataStoreSnapshot;
+}
+
+const TRACK_STORAGE_KEY = "cs2do_track_tab";
+
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  oauth_failed: "Google sign-in could not be completed. Please try again.",
+  domain_not_allowed:
+    "Sign-in is restricted to UP Mail (@up.edu.ph) accounts.",
+  not_allowlisted:
+    "Your UP Mail is not on the block allowlist yet. Ask Zeyan or a Block Rep to add your email in /admin.",
+};
+
+export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
+  const router = useRouter();
+  const isDemo = initialSnapshot.mode === "demo";
+
+  const [demoState, setDemoState] = useState<DemoState | null>(null);
+  const [trackTab, setTrackTab] = useState<TrackTab>("all");
+  const [sharedOnly, setSharedOnly] = useState(false);
+  const [selectedCourseId, setSelectedCourseId] = useState<string | "all">("all");
+  const [selectedCategory, setSelectedCategory] = useState<
+    DeadlineCategory | "all"
+  >("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<ViewMode>("list");
+
+  const [selectedDeadline, setSelectedDeadline] =
+    useState<PublicDeadline | null>(null);
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [editingDeadline, setEditingDeadline] = useState<PublicDeadline | null>(
+    null
+  );
+  const [gcDrawerOpen, setGcDrawerOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [authBanner, setAuthBanner] = useState<string | null>(
+    initialSnapshot.authError
+      ? AUTH_ERROR_MESSAGES[initialSnapshot.authError] ??
+          "Sign-in was blocked."
+      : null
+  );
+
+  useEffect(() => {
+    try {
+      const savedTrack = window.localStorage.getItem(TRACK_STORAGE_KEY);
+      if (
+        savedTrack === "all" ||
+        savedTrack === "statcomp" ||
+        savedTrack === "hi"
+      ) {
+        setTrackTab(savedTrack);
+      }
+    } catch {
+      // ignore
+    }
+
+    if (isDemo) {
+      setDemoState(loadDemoState());
+    }
+  }, [isDemo]);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => {
+      setToastMsg((prev) => (prev === msg ? null : prev));
+    }, 3200);
+  };
+
+  const activeCourses = useMemo(
+    () => (isDemo && demoState ? demoState.courses : initialSnapshot.courses),
+    [isDemo, demoState, initialSnapshot.courses]
+  );
+
+  const activeDeadlines = useMemo(
+    () =>
+      isDemo && demoState
+        ? projectPublicDeadlines(demoState)
+        : initialSnapshot.publicDeadlines,
+    [isDemo, demoState, initialSnapshot.publicDeadlines]
+  );
+
+  const currentUser = useMemo(
+    () =>
+      isDemo && demoState
+        ? getActiveDemoUser(demoState)
+        : initialSnapshot.currentUser,
+    [isDemo, demoState, initialSnapshot.currentUser]
+  );
+
+  const pendingCount = useMemo(
+    () =>
+      isDemo && demoState
+        ? demoState.deadlines.filter((d) => d.status === "pending").length
+        : initialSnapshot.pendingCount,
+    [isDemo, demoState, initialSnapshot.pendingCount]
+  );
+
+  const visibleCourses = useMemo(
+    () => filterCoursesForTab(activeCourses, trackTab, sharedOnly),
+    [activeCourses, trackTab, sharedOnly]
+  );
+
+  const visibleDeadlines = useMemo(
+    () =>
+      filterDeadlines(activeDeadlines, activeCourses, {
+        trackTab,
+        sharedOnly,
+        courseId: selectedCourseId,
+        category: selectedCategory,
+        searchQuery,
+      }),
+    [
+      activeDeadlines,
+      activeCourses,
+      trackTab,
+      sharedOnly,
+      selectedCourseId,
+      selectedCategory,
+      searchQuery,
+    ]
+  );
+
+  const handleTrackTabChange = (nextTab: TrackTab) => {
+    setTrackTab(nextTab);
+    setSelectedCourseId("all");
+    if (nextTab !== "all") setSharedOnly(false);
+    try {
+      window.localStorage.setItem(TRACK_STORAGE_KEY, nextTab);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handlePersonaChange = (personaId: DemoPersonaId) => {
+    if (!demoState) return;
+    const next = switchDemoPersona(demoState, personaId);
+    setDemoState(next);
+    showToast(`Switched demo persona`);
+  };
+
+  const handleResetDemo = () => {
+    const next = resetDemoState();
+    setDemoState(next);
+    showToast("Demo data reset to initial 2nd Sem state");
+  };
+
+  const handleSignInGoogle = async () => {
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const redirectTo = `${window.location.origin}/auth/callback`;
+      await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo,
+          queryParams: {
+            hd: "up.edu.ph",
+          },
+        },
+      });
+    } catch {
+      showToast("Unable to start Google sign-in.");
+    }
+  };
+
+  const handleSignOut = async () => {
+    const supabase = createSupabaseBrowserClient();
+    await supabase.auth.signOut();
+    router.refresh();
+  };
+
+  const handleSaveDeadline = async (
+    input: CreateDeadlineInput,
+    editingId?: string
+  ): Promise<{ ok: boolean; error?: string; status?: string }> => {
+    if (isDemo && demoState) {
+      try {
+        if (editingId) {
+          const next = updateDemoDeadline(demoState, editingId, input);
+          setDemoState(next);
+          showToast("Deadline updated");
+          return { ok: true };
+        }
+        const { nextState, created } = createDemoDeadline(demoState, input);
+        setDemoState(nextState);
+        showToast(
+          created.status === "approved"
+            ? "Deadline published to board"
+            : "Submitted for Block Rep approval"
+        );
+        return { ok: true, status: created.status };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : "Unable to save deadline.",
+        };
+      }
+    }
+
+    if (editingId) {
+      const res = await updateDeadlineAction(editingId, input);
+      if (res.ok) {
+        showToast("Deadline updated");
+        router.refresh();
+      }
+      return res;
+    }
+
+    const res = await createDeadlineAction(input);
+    if (res.ok) {
+      showToast(
+        res.data?.status === "approved"
+          ? "Deadline published to board"
+          : "Submitted for Block Rep approval"
+      );
+      router.refresh();
+    }
+    return { ok: res.ok, error: res.error, status: res.data?.status };
+  };
+
+  const handleDeleteDeadline = async (deadline: PublicDeadline) => {
+    if (isDemo && demoState) {
+      try {
+        const next = deleteDemoDeadline(demoState, deadline.id);
+        setDemoState(next);
+        setSelectedDeadline(null);
+        showToast("Deadline removed");
+      } catch (err) {
+        showToast(
+          err instanceof Error ? err.message : "Cannot delete deadline."
+        );
+      }
+      return;
+    }
+
+    const res = await deleteDeadlineAction(deadline.id);
+    if (res.ok) {
+      setSelectedDeadline(null);
+      showToast("Deadline removed");
+      router.refresh();
+    } else {
+      showToast(res.error ?? "Cannot delete deadline.");
+    }
+  };
+
+  const selectedCourse = selectedDeadline?.course_id
+    ? activeCourses.find((c) => c.id === selectedDeadline.course_id) ?? null
+    : null;
+
+  return (
+    <div className="min-h-screen bg-[#F8F9FB]">
+      <Header
+        mode={initialSnapshot.mode}
+        semesterName={initialSnapshot.semester.name}
+        currentUser={currentUser}
+        pendingCount={pendingCount}
+        activePersona={demoState?.activePersona ?? "block_rep"}
+        onPersonaChange={handlePersonaChange}
+        onResetDemo={handleResetDemo}
+        onOpenAddDeadline={() => {
+          setEditingDeadline(null);
+          setAddModalOpen(true);
+        }}
+        onOpenCopyForGc={() => setGcDrawerOpen(true)}
+        onSignInGoogle={handleSignInGoogle}
+        onSignOut={handleSignOut}
+      />
+
+      <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
+        {authBanner && (
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+              <span>{authBanner}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAuthBanner(null)}
+              aria-label="Dismiss alert"
+              className="text-amber-700 hover:text-amber-950"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        <FilterBar
+          trackTab={trackTab}
+          onTrackTabChange={handleTrackTabChange}
+          sharedOnly={sharedOnly}
+          onSharedOnlyChange={setSharedOnly}
+          courses={visibleCourses}
+          selectedCourseId={selectedCourseId}
+          onCourseChange={setSelectedCourseId}
+          selectedCategory={selectedCategory}
+          onCategoryChange={setSelectedCategory}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          totalVisibleCount={visibleDeadlines.length}
+        />
+
+        {viewMode === "list" ? (
+          <ListView
+            deadlines={visibleDeadlines}
+            courses={activeCourses}
+            activeTrackTab={trackTab}
+            onSelectDeadline={setSelectedDeadline}
+            onOpenAddDeadline={() => {
+              setEditingDeadline(null);
+              setAddModalOpen(true);
+            }}
+          />
+        ) : (
+          <CalendarView
+            deadlines={visibleDeadlines}
+            courses={activeCourses}
+            onSelectDeadline={setSelectedDeadline}
+          />
+        )}
+      </main>
+
+      <DeadlineDetailSheet
+        deadline={selectedDeadline}
+        course={selectedCourse}
+        currentUser={currentUser}
+        onClose={() => setSelectedDeadline(null)}
+        onEdit={(d) => {
+          setSelectedDeadline(null);
+          setEditingDeadline(d);
+          setAddModalOpen(true);
+        }}
+        onDelete={handleDeleteDeadline}
+      />
+
+      <AddDeadlineModal
+        open={addModalOpen}
+        semesterId={initialSnapshot.semester.id}
+        courses={activeCourses}
+        existingDeadlines={activeDeadlines}
+        currentUser={currentUser}
+        editingDeadline={editingDeadline}
+        onClose={() => {
+          setAddModalOpen(false);
+          setEditingDeadline(null);
+        }}
+        onSubmit={handleSaveDeadline}
+      />
+
+      <CopyForGcDrawer
+        open={gcDrawerOpen}
+        deadlines={activeDeadlines}
+        courses={activeCourses}
+        initialTrackTab={trackTab}
+        onClose={() => setGcDrawerOpen(false)}
+        onCopiedToast={showToast}
+      />
+
+      {toastMsg && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-50 rounded-lg bg-[#101828] px-4 py-2.5 text-sm font-medium text-white shadow-lg"
+        >
+          {toastMsg}
+        </div>
+      )}
+    </div>
+  );
+}
