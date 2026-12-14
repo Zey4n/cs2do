@@ -186,7 +186,7 @@ export async function reviewDeadlineAction(
   const { error } = await supabase.rpc("review_deadline", {
     p_deadline_id: deadlineId,
     p_decision: decision,
-    p_reason: reason ?? null,
+    p_reason: reason ?? undefined,
   });
 
   if (error) return { ok: false, error: error.message };
@@ -330,6 +330,43 @@ export async function importAllowlistAction(
 
   revalidatePath("/admin");
   return { ok: true, data: { addedCount: valid.length, skipped } };
+}
+
+export async function removeAllowlistAction(
+  email: string
+): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase is not configured in Demo Mode." };
+  }
+
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) {
+    return { ok: false, error: "Email is required." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: authData } = await supabase.auth.getUser();
+  if (!authData.user) {
+    return { ok: false, error: "Sign in required." };
+  }
+
+  const currentEmail = (authData.user.email ?? "").trim().toLowerCase();
+  if (normalized === currentEmail) {
+    return {
+      ok: false,
+      error: "You cannot remove your own allowlist entry.",
+    };
+  }
+
+  const { error } = await supabase
+    .from("block_allowlist")
+    .delete()
+    .eq("email", normalized);
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath("/admin");
+  return { ok: true };
 }
 
 export async function toggleManualTrustAction(

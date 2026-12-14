@@ -2,6 +2,7 @@ import {
   MAX_PENDING_PER_USER,
   PRESTIGE_APPROVE_DELTA,
   PRESTIGE_REJECT_DELTA,
+  isAdmin,
   isModerator,
   isUserTrusted,
 } from "@/lib/filters";
@@ -466,6 +467,30 @@ export function importDemoAllowlist(
   };
   saveDemoState(nextState);
   return { nextState, addedCount: newEntries.length, skipped };
+}
+
+export function removeDemoAllowlistEntry(
+  state: DemoState,
+  email: string
+): DemoState {
+  const reviewer = getActiveDemoUser(state);
+  if (!isAdmin(reviewer)) {
+    throw new Error("Only admins can remove allowlist entries.");
+  }
+
+  const normalized = email.trim().toLowerCase();
+  if (reviewer && normalized === reviewer.email.trim().toLowerCase()) {
+    throw new Error("You cannot remove your own allowlist entry.");
+  }
+
+  const nextState: DemoState = {
+    ...state,
+    allowlist: state.allowlist.filter(
+      (entry) => entry.email.toLowerCase() !== normalized
+    ),
+  };
+  saveDemoState(nextState);
+  return nextState;
 }
 
 export function toggleDemoManualTrust(

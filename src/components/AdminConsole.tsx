@@ -17,6 +17,7 @@ import {
   deleteCourseAction,
   importAllowlistAction,
   loadCurriculumPresetAction,
+  removeAllowlistAction,
   reviewDeadlineAction,
   toggleManualTrustAction,
   updateUserRoleAction,
@@ -34,6 +35,7 @@ import {
   loadCurriculumPresetIntoDemo,
   loadDemoState,
   projectModerationDeadlines,
+  removeDemoAllowlistEntry,
   resetDemoState,
   reviewDemoDeadline,
   switchDemoPersona,
@@ -276,6 +278,26 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       router.refresh();
     } else {
       showToast(res.error ?? "Import failed.");
+    }
+  };
+
+  const handleRemoveAllowlist = async (email: string) => {
+    if (isDemo && demoState) {
+      try {
+        setDemoState(removeDemoAllowlistEntry(demoState, email));
+        showToast(`Removed ${email}`);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "Remove failed.");
+      }
+      return;
+    }
+
+    const res = await removeAllowlistAction(email);
+    if (res.ok) {
+      showToast(`Removed ${email}`);
+      router.refresh();
+    } else {
+      showToast(res.error ?? "Remove failed.");
     }
   };
 
@@ -756,20 +778,47 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                         </h3>
                       </div>
                       <div className="divide-y divide-[#ECE4D5] text-xs">
-                        {allowlist.map((entry) => (
-                          <div
-                            key={entry.email}
-                            className="flex items-center justify-between px-4 py-2.5"
-                          >
-                            <span className="font-mono-tabular text-[#101828]">
-                              {entry.email}
-                            </span>
-                            <span className="text-[#667085]">
-                              {getTrackLabel(entry.default_track)} ·{" "}
-                              {entry.default_role}
-                            </span>
-                          </div>
-                        ))}
+                        {allowlist.map((entry) => {
+                          const isSelf =
+                            entry.email.toLowerCase() ===
+                            currentUser?.email.toLowerCase();
+                          return (
+                            <div
+                              key={entry.email}
+                              className="flex items-center justify-between gap-2 px-4 py-2.5"
+                            >
+                              <span className="truncate font-mono-tabular text-[#101828]">
+                                {entry.email}
+                              </span>
+                              <div className="flex shrink-0 items-center gap-2.5">
+                                <span className="text-[#667085]">
+                                  {getTrackLabel(entry.default_track)} ·{" "}
+                                  {entry.default_role}
+                                </span>
+                                {canManageAdminSettings && (
+                                  <button
+                                    type="button"
+                                    disabled={isSelf}
+                                    onClick={() => handleRemoveAllowlist(entry.email)}
+                                    title={
+                                      isSelf
+                                        ? "Cannot remove your own email"
+                                        : `Remove ${entry.email}`
+                                    }
+                                    aria-label={
+                                      isSelf
+                                        ? "Cannot remove your own email"
+                                        : `Remove ${entry.email}`
+                                    }
+                                    className="rounded p-1 text-[#667085] hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
