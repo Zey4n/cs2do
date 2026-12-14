@@ -37,7 +37,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). When `NEXT_PUBLIC_SUPABASE_URL` is unset, CS2DO boots in **Local Demo Mode** backed by `localStorage` with a Persona switcher (`Guest`, `Migs · New User`, `Yani · Trusted User`, `Steph · Moderator`).
+Open [http://localhost:3000](http://localhost:3000). When `NEXT_PUBLIC_SUPABASE_URL` is unset, CS2DO boots in **Local Demo Mode** backed by `localStorage` with a Persona switcher (`Guest`, `New User`, `Trusted User`, `Moderator`).
 
 > **Windows PowerShell:** If `npm` script execution is restricted, use `npm.cmd install` and `npm.cmd run dev`.
 
@@ -77,14 +77,5 @@ Open [http://localhost:3000](http://localhost:3000). When `NEXT_PUBLIC_SUPABASE_
 
 ## Documentation & Contributing
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — Directory map, team ownership, RLS/security invariants, and motion conventions
+- [ARCHITECTURE.md](ARCHITECTURE.md) — Directory map, role ownership, RLS/security invariants, and motion conventions
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Branching, PR workflow, and post-launch feature backlog
-
----
-
-## Maintainers
-
-- **Zeyan** — Technical Lead & Full-Stack Security Architect
-- **Philip** — Backend & Core Systems Engineer
-- **Yani** — UI/UX Designer & Frontend Developer
-- **Sharah** — Brand Strategist & Frontend Developer

@@ -11,7 +11,7 @@ CS2DO (**BSCS | To-Dos**) is the shared major-subject deadline tracker for UP Ma
 | `src/app/` | App Router pages (`/`, `/admin`, `/auth/callback`, `/privacy`, `/terms`, `error.tsx`, `not-found.tsx`), metadata/OG card (`layout.tsx`, `opengraph-image.tsx`), Server Actions (`actions.ts`). |
 | `src/components/` | Client UI (`CS2DOBoard`, `Header`, `FilterBar`, `ListView`, `CalendarView`, `AddDeadlineModal`, `OnboardingModal`, `DeadlineDetailSheet`, `CopyForGcDrawer`, `AdminConsole`). |
 | `src/lib/filters.ts` | Shared track/course/section filters, urgency grouping, role checks (`isAdmin`, `isModerator`), and `getSafeExternalUrl`. |
-| `src/lib/gc-formatter.ts` | Messenger announcement generator ("Steph Format" with squared Unicode prefixes & timestamp footer). |
+| `src/lib/gc-formatter.ts` | Messenger announcement generator (squared Unicode prefixes & timestamp footer). |
 | `src/lib/data/` | Dual-mode data layer: `server-queries.ts` (live Supabase) + `demo-seed.ts` / `demo-store.ts` (zero-secret Local Demo Mode). |
 | `src/types/` | App domain types (`cs2do.ts`) & generated Supabase schema types (`database.ts`). |
 | `supabase/migrations/` | Numbered PostgreSQL schema, RLS, triggers, and security migrations (`001`–`008`). |
@@ -20,10 +20,10 @@ CS2DO (**BSCS | To-Dos**) is the shared major-subject deadline tracker for UP Ma
 
 ## 2. Team Ownership
 
-- **Zeyan** (Technical Lead & Full-Stack Security Architect): Auth, RLS policies, SQL migrations, server actions, security headers, CI & CODEOWNERS reviews.
-- **Philip** (Backend & Core Systems Engineer): New Supabase tables/queries, server actions, `.ics` feed, notification/webhook features (uses a dev/staging Supabase project, never live prod).
-- **Yani** (UI/UX Designer & Frontend Developer): Layout hierarchy, calendar/list views, filtering UX, responsive polish (can work purely in zero-secret Local Demo Mode).
-- **Sharah** (Brand Strategist & Interaction UX Designer): Visual branding, micro-interactions, palette polish, onboarding/empty-state copy (can work purely in zero-secret Local Demo Mode).
+- **Technical Lead & Security Architecture:** Auth, RLS policies, SQL migrations, server actions, security headers, CI & CODEOWNERS reviews.
+- **Backend & Core Systems:** New Supabase tables/queries, server actions, `.ics` feed, notification/webhook features (uses a dev/staging Supabase project, never live prod).
+- **UI/UX Systems & Frontend:** Layout hierarchy, calendar/list views, filtering UX, responsive polish (can work purely in zero-secret Local Demo Mode).
+- **Brand & Interaction UX:** Visual branding, micro-interactions, palette polish, onboarding/empty-state copy (can work purely in zero-secret Local Demo Mode).
 
 ---
 
