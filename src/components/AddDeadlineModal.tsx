@@ -79,7 +79,13 @@ export function AddDeadlineModal({
       setTitle(editingDeadline.title);
       setGroupLabel(editingDeadline.group_label ?? "");
       setSectionLabel(editingDeadline.section_label ?? "");
-      setCategory(editingDeadline.category);
+      setCategory(
+        editingDeadline.category === "activity"
+          ? "task"
+          : editingDeadline.category === "suspension"
+          ? "academic"
+          : editingDeadline.category
+      );
       setTrack(editingDeadline.track);
       setDatePrecision(editingDeadline.date_precision);
       setStartDate(isoToLocalDateInput(editingDeadline.start_at));
@@ -354,12 +360,10 @@ export function AddDeadlineModal({
                 onChange={(e) => setCategory(e.target.value as DeadlineCategory)}
                 className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-2 text-sm text-[#101828] focus:border-[#7B1113] focus:outline-none"
               >
-                <option value="task">Task / MP</option>
-                <option value="exam">Exam / Quiz</option>
-                <option value="activity">Class Activity</option>
-                <option value="academic">UPM Academic</option>
+                <option value="task">Deadline</option>
+                <option value="exam">Exam</option>
+                <option value="academic">UPM Calendar</option>
                 <option value="holiday">Holiday</option>
-                <option value="suspension">Suspension</option>
               </select>
             </div>
 

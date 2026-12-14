@@ -36,11 +36,9 @@ const BASE_TRACK_TABS: Array<{ id: TrackTab; label: string; hint: string }> = [
 const CATEGORIES: Array<{ id: DeadlineCategory | "all"; label: string }> = [
   { id: "all", label: "All types" },
   { id: "exam", label: "Exams" },
-  { id: "task", label: "Tasks & MPs" },
-  { id: "activity", label: "Activities" },
+  { id: "task", label: "Deadlines" },
   { id: "academic", label: "UPM Calendar" },
-  { id: "holiday", label: "Holidays" },
-  { id: "suspension", label: "Suspensions" },
+  { id: "holiday", label: "Holiday" },
 ];
 
 export function FilterBar({

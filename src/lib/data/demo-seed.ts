@@ -487,7 +487,7 @@ export function createInitialDemoState(): DemoState {
       group_label: null,
       section_label: "Lab 1A",
       description: "Bring laptop for in-lab checkoff.",
-      category: "activity",
+      category: "task",
       track: "both",
       date_precision: "exact",
       start_at: "2027-02-15T16:00:00+08:00",

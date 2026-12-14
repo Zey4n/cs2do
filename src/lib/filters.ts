@@ -162,8 +162,16 @@ export function filterDeadlines(
           return false;
         }
       }
-      if (filters.category !== "all" && d.category !== filters.category) {
-        return false;
+      if (filters.category !== "all") {
+        if (filters.category === "task") {
+          if (d.category !== "task" && d.category !== "activity") return false;
+        } else if (filters.category === "academic") {
+          if (d.category !== "academic" && d.category !== "suspension") {
+            return false;
+          }
+        } else if (d.category !== filters.category) {
+          return false;
+        }
       }
       if (q.length > 0) {
         const course = d.course_id ? courseById.get(d.course_id) : null;

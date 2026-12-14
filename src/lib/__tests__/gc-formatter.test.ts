@@ -130,6 +130,7 @@ describe("formatForGc", () => {
       style: "steph",
       trackScope: "statcomp",
       includeHolidays: false,
+      includeUpmCalendar: true,
       greeting: "Good morning!",
       signOff: "Thank you",
       annotateTracksInCombined: true,
@@ -197,5 +198,60 @@ describe("formatForGc", () => {
     expect(plain).toContain("Live calendar: https://cs2do.vercel.app");
     expect(plain).toContain("Updated as of Feb 1, 2027, 8:15 AM PHT");
     expect(plain).not.toContain("🄲🄼🅂🄲");
+  });
+
+  it("defaults to exams and deadlines only unless UPM Calendar or Holiday are opted in", () => {
+    const deadlines: PublicDeadline[] = [
+      makeDeadline({
+        id: "exam-1",
+        course_id: "c-cmsc121",
+        title: "Midterm Exam",
+        category: "exam",
+        start_at: "2027-03-10T09:00:00+08:00",
+      }),
+      makeDeadline({
+        id: "task-1",
+        course_id: "c-cmsc121",
+        title: "MP1 Submission",
+        category: "task",
+        start_at: "2027-02-20T23:59:00+08:00",
+      }),
+      makeDeadline({
+        id: "acad-1",
+        course_id: null,
+        title: "Start of Classes",
+        category: "academic",
+        start_at: "2027-01-18T00:00:00+08:00",
+      }),
+      makeDeadline({
+        id: "hol-1",
+        course_id: null,
+        title: "EDSA Anniversary",
+        category: "holiday",
+        start_at: "2027-02-25T00:00:00+08:00",
+      }),
+      makeDeadline({
+        id: "susp-1",
+        course_id: null,
+        title: "Typhoon Suspension",
+        category: "suspension",
+        start_at: "2027-02-12T00:00:00+08:00",
+      }),
+    ];
+
+    const defaultOut = formatForGc(deadlines, SAMPLE_COURSES, {
+      style: "steph",
+      trackScope: "all",
+      includeHolidays: false,
+      greeting: "Good morning!",
+      signOff: "Thank you",
+      annotateTracksInCombined: true,
+    });
+
+    expect(defaultOut).toContain("Midterm Exam");
+    expect(defaultOut).toContain("MP1 Submission");
+    expect(defaultOut).not.toContain("Start of Classes");
+    expect(defaultOut).not.toContain("EDSA Anniversary");
+    expect(defaultOut).not.toContain("Typhoon Suspension");
   });
 });

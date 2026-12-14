@@ -36,6 +36,7 @@ export function CopyForGcDrawer({
   const [timeframe, setTimeframe] = useState<GcTimeframe>("all_upcoming");
   const [style, setStyle] = useState<"steph" | "plain">("steph");
   const [includeHolidays, setIncludeHolidays] = useState(false);
+  const [includeUpmCalendar, setIncludeUpmCalendar] = useState(false);
   const [annotateTracks, setAnnotateTracks] = useState(true);
   const [greeting, setGreeting] = useState(() => getManilaGreeting());
   const [signOff, setSignOff] = useState("Thank you");
@@ -62,10 +63,22 @@ export function CopyForGcDrawer({
     const byTime = filterDeadlinesByTimeframe(deadlines, timeframe);
     return byTime.filter((d) => {
       if (d.category === "holiday" && !includeHolidays) return false;
+      if (
+        (d.category === "academic" || d.category === "suspension") &&
+        !includeUpmCalendar
+      ) {
+        return false;
+      }
       if (trackScope === "all") return true;
       return d.track === trackScope || d.track === "both";
     });
-  }, [deadlines, timeframe, includeHolidays, trackScope]);
+  }, [
+    deadlines,
+    timeframe,
+    includeHolidays,
+    includeUpmCalendar,
+    trackScope,
+  ]);
 
   const selectedItems = useMemo(
     () => candidateItems.filter((d) => !excludedIds.has(d.id)),
@@ -78,13 +91,25 @@ export function CopyForGcDrawer({
         style,
         trackScope,
         includeHolidays,
+        includeUpmCalendar,
         greeting,
         signOff,
         annotateTracksInCombined: annotateTracks,
         siteUrl: "https://cs2do.vercel.app",
         generatedAt,
       }),
-    [selectedItems, courses, style, trackScope, includeHolidays, greeting, signOff, annotateTracks, generatedAt]
+    [
+      selectedItems,
+      courses,
+      style,
+      trackScope,
+      includeHolidays,
+      includeUpmCalendar,
+      greeting,
+      signOff,
+      annotateTracks,
+      generatedAt,
+    ]
   );
 
   const previewText = customDraft ?? generatedText;
@@ -249,13 +274,24 @@ export function CopyForGcDrawer({
               <label className="flex items-center gap-1.5">
                 <input
                   type="checkbox"
+                  checked={includeUpmCalendar}
+                  onChange={(e) => {
+                    setCustomDraft(null);
+                    setIncludeUpmCalendar(e.target.checked);
+                  }}
+                />
+                Include UPM Calendar
+              </label>
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="checkbox"
                   checked={includeHolidays}
                   onChange={(e) => {
                     setCustomDraft(null);
                     setIncludeHolidays(e.target.checked);
                   }}
                 />
-                Include holidays
+                Include Holiday
               </label>
               {trackScope === "all" && (
                 <label className="flex items-center gap-1.5">
@@ -295,7 +331,9 @@ export function CopyForGcDrawer({
             <div className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-lg border border-[#E2D9C8] p-2">
               {candidateItems.length === 0 ? (
                 <p className="p-2 text-xs text-[#667085]">
-                  No upcoming items match this timeframe and track.
+                  {!includeUpmCalendar && !includeHolidays
+                    ? "No upcoming exams or deadlines match this timeframe and track."
+                    : "No upcoming items match this timeframe and track."}
                 </p>
               ) : (
                 candidateItems.map((item) => {

@@ -21,11 +21,11 @@ interface ListViewProps {
 
 const CATEGORY_BADGE: Record<DeadlineCategory, { label: string; style: string }> = {
   exam: { label: "Exam", style: "bg-rose-50 text-rose-800 border-rose-200" },
-  task: { label: "Task", style: "bg-slate-100 text-slate-700 border-slate-200" },
-  activity: { label: "Activity", style: "bg-sky-50 text-sky-800 border-sky-200" },
+  task: { label: "Deadline", style: "bg-slate-100 text-slate-700 border-slate-200" },
+  activity: { label: "Deadline", style: "bg-slate-100 text-slate-700 border-slate-200" },
   academic: { label: "UPM Calendar", style: "bg-stone-100 text-stone-700 border-stone-200" },
   holiday: { label: "Holiday", style: "bg-emerald-50 text-emerald-800 border-emerald-200" },
-  suspension: { label: "Suspension", style: "bg-red-100 text-red-900 border-red-300" },
+  suspension: { label: "UPM Calendar", style: "bg-red-100 text-red-900 border-red-300" },
 };
 
 export function ListView({

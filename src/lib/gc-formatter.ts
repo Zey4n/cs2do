@@ -206,11 +206,18 @@ export function formatForGc(
   options: GcFormatOptions
 ): string {
   const courseById = new Map(courses.map((c) => [c.id, c]));
+  const includeUpmCalendar = options.includeUpmCalendar ?? false;
 
   const scoped = deadlines
     .filter((d) => {
       if (!matchesTrackTab(d.track, options.trackScope, false)) return false;
       if (d.category === "holiday" && !options.includeHolidays) return false;
+      if (
+        (d.category === "academic" || d.category === "suspension") &&
+        !includeUpmCalendar
+      ) {
+        return false;
+      }
       return true;
     })
     .sort(compareDeadlinesChronologically);

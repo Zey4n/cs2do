@@ -163,6 +163,7 @@ export interface GcFormatOptions {
   style: "steph" | "plain";
   trackScope: GcTrackScope;
   includeHolidays: boolean;
+  includeUpmCalendar?: boolean;
   greeting: string;
   signOff: string;
   annotateTracksInCombined: boolean;
