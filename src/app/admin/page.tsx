@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import { AdminConsole } from "@/components/AdminConsole";
 import { getAdminSnapshot } from "@/lib/data/server-queries";
+
+export const metadata: Metadata = {
+  title: "Admin",
+};
 
 export const dynamic = "force-dynamic";
 

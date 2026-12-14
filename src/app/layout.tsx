@@ -16,7 +16,7 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "CS2DO | UPM BSCS",
+    default: "CS2DO",
     template: "%s · CS2DO",
   },
   description:
