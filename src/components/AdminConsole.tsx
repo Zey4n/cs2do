@@ -140,6 +140,11 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     [courses]
   );
 
+  const profileByEmail = useMemo(
+    () => new Map(profiles.map((p) => [p.email.toLowerCase(), p])),
+    [profiles]
+  );
+
   const handlePersonaChange = (personaId: DemoPersonaId) => {
     if (!demoState) return;
     setDemoState(switchDemoPersona(demoState, personaId));
@@ -801,25 +806,48 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       </div>
                       <div className="divide-y divide-[#ECE4D5] text-xs">
                         {allowlist.map((entry) => {
+                          const matchedProfile = profileByEmail.get(
+                            entry.email.toLowerCase()
+                          );
+                          const effectiveRole =
+                            matchedProfile?.role ?? entry.default_role;
                           const isSelf =
                             entry.email.toLowerCase() ===
                             currentUser?.email.toLowerCase();
                           const canRemoveEntry =
                             !isSelf &&
-                            entry.default_role !== "admin" &&
+                            effectiveRole !== "admin" &&
                             (canManageAdminSettings ||
-                              (authorized && entry.default_role === "student"));
+                              (authorized && effectiveRole === "student"));
                           return (
                             <div
                               key={entry.email}
                               className="flex items-center justify-between gap-2 px-4 py-2.5"
                             >
-                              <span className="truncate font-mono-tabular text-[#101828]">
-                                {entry.email}
-                              </span>
+                              <div className="min-w-0">
+                                {matchedProfile ? (
+                                  <>
+                                    <div className="truncate font-semibold text-[#101828]">
+                                      {matchedProfile.display_name}
+                                    </div>
+                                    <div className="truncate font-mono-tabular text-[11px] text-[#667085]">
+                                      {entry.email}
+                                    </div>
+                                  </>
+                                ) : (
+                                  <>
+                                    <div className="truncate font-mono-tabular font-medium text-[#101828]">
+                                      {entry.email}
+                                    </div>
+                                    <div className="text-[11px] text-[#98A2B3]">
+                                      Not signed in yet
+                                    </div>
+                                  </>
+                                )}
+                              </div>
                               <div className="flex shrink-0 items-center gap-2.5">
                                 <span className="text-[#667085]">
-                                  {getRoleLabel(entry.default_role)}
+                                  {getRoleLabel(effectiveRole)}
                                 </span>
                                 {canRemoveEntry && (
                                   <button
