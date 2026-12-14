@@ -420,7 +420,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
               <span className="text-[#D3C7B4]">·</span>
               <span className="rounded-md bg-[#FDF2F2] px-2 py-0.5 text-xs font-medium text-[#7B1113]">
                 {currentUser.track === "statcomp"
-                  ? "StatComp"
+                  ? "Statistical Computing"
                   : currentUser.track === "hi"
                   ? "Health Informatics"
                   : "All Tracks"}

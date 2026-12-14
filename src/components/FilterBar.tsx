@@ -29,8 +29,16 @@ interface FilterBarProps {
 
 const BASE_TRACK_TABS: Array<{ id: TrackTab; label: string; hint: string }> = [
   { id: "all", label: "All", hint: "Both tracks + Campus" },
-  { id: "statcomp", label: "StatComp", hint: "StatComp + CMSC 121 + Campus" },
-  { id: "hi", label: "HI", hint: "HI + CMSC 121 + Campus" },
+  {
+    id: "statcomp",
+    label: "Statistical Computing",
+    hint: "Statistical Computing + CMSC 121 + Campus",
+  },
+  {
+    id: "hi",
+    label: "Health Informatics",
+    hint: "Health Informatics + CMSC 121 + Campus",
+  },
 ];
 
 const CATEGORIES: Array<{ id: CategoryFilter; label: string }> = [

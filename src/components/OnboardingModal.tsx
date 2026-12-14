@@ -454,7 +454,10 @@ export function OnboardingModal({
                     )}
                     <span>
                       Other subjects offered this sem ({otherCourses.length} from{" "}
-                      {selectedTrack === "hi" ? "StatComp" : "HI"})
+                      {selectedTrack === "hi"
+                        ? "Statistical Computing"
+                        : "Health Informatics"}
+                      )
                     </span>
                   </button>
 
