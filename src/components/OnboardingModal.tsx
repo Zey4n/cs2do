@@ -5,6 +5,8 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ChevronDown,
+  ChevronUp,
   Sparkles,
   X,
 } from "lucide-react";
@@ -52,6 +54,7 @@ export function OnboardingModal({
   const [selectedMap, setSelectedMap] = useState<Map<string, string | null>>(
     new Map()
   );
+  const [showOtherCourses, setShowOtherCourses] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -86,23 +89,29 @@ export function OnboardingModal({
     setSelectedTrack(initialTrack);
 
     if (initialEnrollments.length > 0) {
-      const allowedIds = new Set(
-        activeCourses
-          .filter((c) => c.track === initialTrack || c.track === "both")
-          .map((c) => c.id)
-      );
+      const activeIds = new Set(activeCourses.map((c) => c.id));
       const map = new Map<string, string | null>();
       for (const e of initialEnrollments) {
-        if (allowedIds.has(e.course_id)) {
+        if (activeIds.has(e.course_id)) {
           map.set(e.course_id, e.section_label ?? null);
         }
       }
       if (map.size === 0) {
-        for (const id of allowedIds) {
-          map.set(id, null);
+        for (const c of activeCourses) {
+          if (c.track === initialTrack || c.track === "both") {
+            map.set(c.id, null);
+          }
         }
       }
       setSelectedMap(map);
+
+      const hasOtherTrack = Array.from(map.keys()).some((courseId) => {
+        const course = activeCourses.find((c) => c.id === courseId);
+        return (
+          course && course.track !== initialTrack && course.track !== "both"
+        );
+      });
+      setShowOtherCourses(hasOtherTrack);
     } else {
       const map = new Map<string, string | null>();
       for (const c of activeCourses) {
@@ -111,6 +120,7 @@ export function OnboardingModal({
         }
       }
       setSelectedMap(map);
+      setShowOtherCourses(false);
     }
   }, [open, currentUser, initialEnrollments, activeCourses]);
 
@@ -125,6 +135,9 @@ export function OnboardingModal({
 
   const primaryCourses = activeCourses.filter(
     (c) => c.track === selectedTrack || c.track === "both"
+  );
+  const otherCourses = activeCourses.filter(
+    (c) => c.track !== selectedTrack && c.track !== "both"
   );
 
   const handleSelectTrack = (nextTrack: Exclude<Track, "both">) => {
@@ -172,11 +185,11 @@ export function OnboardingModal({
 
     setErrorMsg(null);
     setSaving(true);
-    const primaryCourseIds = new Set(primaryCourses.map((c) => c.id));
+    const activeIds = new Set(activeCourses.map((c) => c.id));
     const enrollments: UserCourseEnrollment[] = Array.from(
       selectedMap.entries()
     )
-      .filter(([course_id]) => primaryCourseIds.has(course_id))
+      .filter(([course_id]) => activeIds.has(course_id))
       .map(([course_id, section_label]) => ({
         course_id,
         section_label: section_label?.trim() || null,
@@ -426,6 +439,32 @@ export function OnboardingModal({
               </div>
 
               <div className="space-y-2">{primaryCourses.map(renderCourseRow)}</div>
+
+              {otherCourses.length > 0 && (
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowOtherCourses((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7B1113] hover:underline"
+                  >
+                    {showOtherCourses ? (
+                      <ChevronUp className="h-3.5 w-3.5" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    )}
+                    <span>
+                      Other subjects offered this sem ({otherCourses.length} from{" "}
+                      {selectedTrack === "hi" ? "StatComp" : "HI"})
+                    </span>
+                  </button>
+
+                  {showOtherCourses && (
+                    <div className="mt-2.5 space-y-2">
+                      {otherCourses.map(renderCourseRow)}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
