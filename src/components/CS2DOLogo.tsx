@@ -69,14 +69,18 @@ export function CS2DOLogo({
   size = "md",
   surfaceColor = "#F8F6F1",
 }: CS2DOLogoProps) {
-  const iconClass = size === "sm" ? "h-7 w-7 shrink-0" : "h-8 w-8 shrink-0";
+  const iconClass =
+    size === "sm"
+      ? "h-7 w-7 shrink-0"
+      : "h-6 w-6 shrink-0 sm:h-8 sm:w-8";
   const textClass =
     size === "sm"
       ? "text-[19px] font-extrabold tracking-[-0.03em] leading-none"
-      : "text-[22px] font-extrabold tracking-[-0.03em] leading-none";
+      : "text-[17px] font-extrabold tracking-[-0.03em] leading-none sm:text-[22px]";
+  const gapClass = size === "sm" ? "gap-2" : "gap-1.5 sm:gap-2";
 
   return (
-    <span className="inline-flex items-center gap-2">
+    <span className={`inline-flex items-center ${gapClass}`}>
       <CS2DOIcon className={iconClass} surfaceColor={surfaceColor} />
       <span className={`font-sans ${textClass}`}>
         <span className="text-[#1D1D24]">CS</span>

@@ -107,14 +107,14 @@ export function Header({
         </div>
       )}
 
-      <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
-        {/* Left: Mobile Drawer Button + Wordmark + Semester Stamp */}
-        <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex h-14 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
+        {/* Left: Mobile Drawer Button + Desktop Sidebar Toggle + Logo */}
+        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={onOpenMobileNav}
             aria-label="Open track and subject filters"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#171B1F] transition-colors hover:bg-[#F3F0E8] lg:hidden"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#171B1F] transition-colors hover:bg-[#F3F0E8] lg:hidden"
           >
             <Menu className="h-4 w-4" />
           </button>
@@ -148,12 +148,13 @@ export function Header({
         </div>
 
         {/* Right: Copy for Announcement, + Add deadline, User */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <button
             type="button"
             onClick={onOpenCopyForGc}
             title="Copy for Announcement"
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-[13px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8] sm:px-3.5"
+            aria-label="Copy for Announcement"
+            className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[13px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8] sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5"
           >
             <ClipboardCopy className="h-3.5 w-3.5 text-[#5A626A]" />
             <span className="hidden sm:inline">Copy for Announcement</span>
@@ -162,7 +163,7 @@ export function Header({
           <button
             type="button"
             onClick={onOpenAddDeadline}
-            className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#7B1113] px-2.5 py-1.5 text-[13px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F] sm:px-3.5"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[#7B1113] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-[#FFFFFF] transition-colors hover:bg-[#610D0F] sm:h-auto sm:px-3.5 sm:py-1.5 sm:text-[13px]"
           >
             <Plus className="h-3.5 w-3.5" />
             <span className="sm:hidden">Add</span>
@@ -175,7 +176,7 @@ export function Header({
           />
 
           {currentUser ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={onOpenEditProfile}
@@ -185,7 +186,7 @@ export function Header({
                     ? "Trusted contributor"
                     : `${currentUser.prestige_score}/${PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige`
                 }`}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E1DDD3] bg-[#EFECE4] py-1 pl-1 pr-3 text-[12.5px] font-medium text-[#171B1F] transition-colors hover:border-[#7B1113]/40 hover:bg-[#FFFFFF]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E1DDD3] bg-[#EFECE4] p-0.5 text-[12.5px] font-medium text-[#171B1F] transition-colors hover:border-[#7B1113]/40 hover:bg-[#FFFFFF] sm:py-1 sm:pl-1 sm:pr-3"
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#7B1113] font-mono-tabular text-[11px] font-semibold text-[#FFFFFF]">
                   {initial}
@@ -200,7 +201,7 @@ export function Header({
                   type="button"
                   onClick={onSignOut}
                   title="Log out"
-                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-[12px] font-medium text-[#5A626A] transition-colors hover:border-[#7B1113]/40 hover:bg-[#FDF1F1] hover:text-[#7B1113] sm:px-3 sm:text-[13px]"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 text-[12px] font-medium whitespace-nowrap text-[#5A626A] transition-colors hover:border-[#7B1113]/40 hover:bg-[#FDF1F1] hover:text-[#7B1113] sm:h-auto sm:px-3 sm:py-1.5 sm:text-[13px]"
                 >
                   <LogOut className="hidden h-3.5 w-3.5 sm:inline-block" />
                   <span>Log out</span>

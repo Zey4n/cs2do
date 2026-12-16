@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
-import { Check, SlidersHorizontal, X } from "lucide-react";
+import { Check, UserCog, X } from "lucide-react";
 import { CS2DOLogo } from "@/components/CS2DOLogo";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import type { Course, TrackTab } from "@/types/cs2do";
@@ -290,7 +290,7 @@ function SidebarContent({
             }}
             className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-[13px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#5A626A]" />
+            <UserCog className="h-3.5 w-3.5 text-[#5A626A]" />
             <span>Edit Profile &amp; Subjects</span>
           </button>
         </div>

@@ -129,7 +129,7 @@ export function FilterBar({
           role="tab"
           aria-selected={viewMode === "list"}
           onClick={() => onViewModeChange("list")}
-          className={`relative inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
+          className={`relative inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
             viewMode === "list"
               ? "text-[#171B1F]"
               : "text-[#5A626A] hover:text-[#171B1F]"
@@ -151,7 +151,7 @@ export function FilterBar({
           role="tab"
           aria-selected={viewMode === "calendar"}
           onClick={() => onViewModeChange("calendar")}
-          className={`relative inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
+          className={`relative inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
             viewMode === "calendar"
               ? "text-[#171B1F]"
               : "text-[#5A626A] hover:text-[#171B1F]"
@@ -183,7 +183,7 @@ export function FilterBar({
             aria-expanded={mobileFiltersOpen}
             aria-controls="mobile-filters-panel"
             onClick={() => setMobileFiltersOpen((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1.5 text-[12.5px] font-medium transition-colors ${
+            className={`inline-flex h-[34px] items-center gap-1.5 rounded-[4px] border px-2.5 text-[12.5px] font-medium transition-colors ${
               mobileFiltersOpen || activeFilterCount > 0
                 ? "border-[#7B1113]/40 bg-[#FDF1F1] text-[#7B1113]"
                 : "border-[#E1DDD3] bg-[#FFFFFF] text-[#171B1F] hover:bg-[#F3F0E8]"

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
-import { AlertTriangle, ShieldCheck, SlidersHorizontal, X } from "lucide-react";
+import { AlertTriangle, ShieldCheck, UserCog, X } from "lucide-react";
 import {
   createDeadlineAction,
   deleteDeadlineAction,
@@ -466,7 +466,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         />
 
         <main className="min-w-0 flex-1 bg-[#F8F6F1]">
-          <div className="mx-auto flex min-h-full max-w-5xl flex-col justify-between px-4 py-6 sm:px-8">
+          <div className="mx-auto flex min-h-full max-w-5xl flex-col justify-between px-4 pt-5 pb-8 sm:px-8 sm:py-6">
             <div className="space-y-5">
               <AnimatePresence>
                 {authBanner && (
@@ -499,8 +499,8 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
               />
 
               {/* Ledger Masthead */}
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2.5">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start sm:gap-2.5">
                   <h1 className="font-serif-display text-[26px] font-semibold leading-tight tracking-tight text-[#171B1F] sm:text-[28px]">
                     {mastheadTitle}
                   </h1>
@@ -510,7 +510,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                       onClick={() => setManualOnboardingOpen(true)}
                       className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#171B1F] transition-colors hover:border-[#7B1113]/40 hover:bg-[#F3F0E8] hover:text-[#7B1113]"
                     >
-                      <SlidersHorizontal className="h-3.5 w-3.5" />
+                      <UserCog className="h-3.5 w-3.5" />
                       <span>
                         {activeUserCourses.length === 0
                           ? "Set up Profile & Subjects"
@@ -520,7 +520,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] text-[#5A626A]">
-                  <span className="font-mono-tabular text-[12.5px]">
+                  <span className="font-mono-tabular text-[11.5px] tracking-[-0.01em] sm:text-[12.5px] sm:tracking-normal">
                     {mastheadSummary}
                   </span>
                 </div>
@@ -566,7 +566,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
               </AnimatePresence>
             </div>
 
-            <footer className="mt-10 grid grid-cols-1 items-center gap-3 border-t border-[#E1DDD3] pt-4 text-xs text-[#5A626A] sm:grid-cols-3">
+            <footer className="mt-8 grid grid-cols-1 items-center gap-3 border-t border-[#E1DDD3] pt-4 text-xs text-[#5A626A] sm:mt-10 sm:grid-cols-3">
               <div className="hidden sm:block" aria-hidden="true" />
               <nav
                 aria-label="Footer links"
