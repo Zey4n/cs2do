@@ -142,10 +142,11 @@ describe("formatForGc", () => {
     expect(statcompOut).toContain(
       "📍 February 1 to 3, 2027\n     - Government suspension [Walang pasok]"
     );
-    expect(statcompOut).toContain("📍 🄲🄼🅂🄲 121 (Web)");
+    expect(statcompOut).toContain("📍 🄲🄼🅂🄲 121");
+    expect(statcompOut).not.toContain("(Web)");
     expect(statcompOut).toContain(" - [Lab 1A] February 10, 2027");
     expect(statcompOut).toContain(" - [Lab 1B] February 12, 2027");
-    expect(statcompOut).toContain("📍 🄲🄼🅂🄲 125 (OS)\n(Machine Problem Submission)");
+    expect(statcompOut).toContain("📍 🄲🄼🅂🄲 125\n(Machine Problem Submission)");
     expect(statcompOut).not.toContain("127");
     expect(statcompOut).toContain("---------------------------------------");
     expect(statcompOut).toContain("📍 May 7, 2027\n     - End of Classes");
@@ -181,8 +182,8 @@ describe("formatForGc", () => {
       annotateTracksInCombined: true,
     });
 
-    expect(combined).toContain("📍 🄲🄼🅂🄲 125 (OS) [StatComp]");
-    expect(combined).toContain("📍 🄲🄼🅂🄲 127 (DB) [HI]");
+    expect(combined).toContain("📍 🄲🄼🅂🄲 125 [StatComp]");
+    expect(combined).toContain("📍 🄲🄼🅂🄲 127 [HI]");
 
     const plain = formatForGc(deadlines, SAMPLE_COURSES, {
       style: "plain",

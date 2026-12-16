@@ -40,7 +40,7 @@ export function CopyForGcDrawer({
   const [includeUpmCalendar, setIncludeUpmCalendar] = useState(false);
   const [annotateTracks, setAnnotateTracks] = useState(true);
   const [greeting, setGreeting] = useState(() => getManilaGreeting());
-  const [signOff, setSignOff] = useState("Thank you");
+  const [signOff, setSignOff] = useState("Thank you!");
   const [excludedIds, setExcludedIds] = useState<Set<string>>(new Set());
   const [customDraft, setCustomDraft] = useState<string | null>(null);
   const [generatedAt, setGeneratedAt] = useState<Date>(() => new Date());
@@ -419,10 +419,7 @@ export function CopyForGcDrawer({
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-[#E1DDD3] bg-[#FAF8F4] px-5 py-3.5">
-              <span className="text-xs text-[#5A626A]">
-                Ready for Messenger / Discord
-              </span>
+            <div className="flex items-center justify-end border-t border-[#E1DDD3] bg-[#FAF8F4] px-5 py-3.5">
               <button
                 type="button"
                 onClick={handleCopy}

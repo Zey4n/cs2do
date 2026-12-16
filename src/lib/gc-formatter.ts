@@ -144,13 +144,12 @@ function formatCourseHeader(
   const squaredPrefix = toSquaredUnicode(parts[0] ?? course.code);
   const remainder = parts.slice(1).join(" ");
   const codeText = remainder ? `${squaredPrefix} ${remainder}` : squaredPrefix;
-  const nicknameText = course.nickname ? ` (${course.nickname})` : "";
   const trackTag =
     options.trackScope === "all" && options.annotateTracksInCombined && course.track !== "both"
       ? ` [${course.track === "statcomp" ? "StatComp" : "HI"}]`
       : "";
 
-  return `📍 ${codeText}${nicknameText}${trackTag}`;
+  return `📍 ${codeText}${trackTag}`;
 }
 
 function formatStephCourseItems(items: PublicDeadline[]): string[] {
