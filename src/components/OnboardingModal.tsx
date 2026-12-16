@@ -381,7 +381,7 @@ export function OnboardingModal({
                       <p className="mt-1 text-sm text-[#5A626A]">
                         {isFirstTime
                           ? "Personalize your block ledger so you only see deadlines for your enrolled subjects."
-                          : "Update your greeting name, BSCS track, or enrolled subjects anytime."}
+                          : "Update your display name, BSCS track, or enrolled subjects anytime."}
                       </p>
                     </div>
 
