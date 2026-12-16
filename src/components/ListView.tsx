@@ -129,7 +129,12 @@ export function ListView({
                   const token = course
                     ? COLOR_TOKEN_STYLES[course.color_token]
                     : COLOR_TOKEN_STYLES.slate;
+                  const isExam = item.category === "exam";
                   const cat = CATEGORY_BADGE[item.category];
+                  const courseBadgeClass =
+                    isExam && course?.color_token === "maroon"
+                      ? "border-[#7B1113]/35 bg-[#FFFFFF] text-[#7B1113]"
+                      : token.badge;
                   const dateLabel = formatListRowDate(item);
                   const timeLabel = formatListRowTime(item);
                   const requirementTitle = formatRequirementTitle(
@@ -166,7 +171,11 @@ export function ListView({
                           onSelectDeadline(item);
                         }
                       }}
-                      className="group grid cursor-pointer grid-cols-1 gap-2 px-4 py-3.5 transition-colors hover:bg-[#F3F0E8] md:grid-cols-[200px_124px_1fr_auto] md:items-center md:gap-4"
+                      className={`group grid cursor-pointer grid-cols-1 gap-2 px-4 py-3.5 transition-colors md:grid-cols-[200px_124px_1fr_auto] md:items-center md:gap-4 ${
+                        isExam
+                          ? "border-l-[4px] border-l-[#7B1113] bg-[#FCE4E4] hover:bg-[#F9D6D6]"
+                          : "bg-[#FFFFFF] hover:bg-[#F3F0E8]"
+                      }`}
                     >
                       {/* Column 1: Due Date + Relative Countdown */}
                       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 md:block">
@@ -190,7 +199,7 @@ export function ListView({
                       <div className="flex items-center justify-between md:block">
                         {course ? (
                           <span
-                            className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold whitespace-nowrap ${token.badge}`}
+                            className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold whitespace-nowrap ${courseBadgeClass}`}
                           >
                             {course.code}
                           </span>

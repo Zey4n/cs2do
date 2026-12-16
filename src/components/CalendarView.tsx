@@ -207,6 +207,7 @@ export function CalendarView({
               const dayNum = idx + 1;
               const dayKey = `${year}-${pad2(monthOneBased)}-${pad2(dayNum)}`;
               const dayEvents = eventsByDay.get(dayKey) ?? [];
+              const hasExam = dayEvents.some((ev) => ev.category === "exam");
               const isSelected = selectedDayKey === dayKey;
               const isToday = todayKey === dayKey;
 
@@ -215,7 +216,13 @@ export function CalendarView({
                   key={dayKey}
                   onClick={() => setSelectedDayKey(dayKey)}
                   className={`min-h-[58px] cursor-pointer p-1.5 transition-colors sm:min-h-[106px] sm:p-2 ${
-                    isSelected ? "bg-[#F8F6F1]" : "bg-[#FFFFFF] hover:bg-[#F3F0E8]"
+                    hasExam
+                      ? isSelected
+                        ? "bg-[#F8D4D4]"
+                        : "bg-[#FCE8E8] hover:bg-[#F9D8D8]"
+                      : isSelected
+                      ? "bg-[#F8F6F1]"
+                      : "bg-[#FFFFFF] hover:bg-[#F3F0E8]"
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -343,20 +350,26 @@ export function CalendarView({
                 const token = course
                   ? COLOR_TOKEN_STYLES[course.color_token]
                   : COLOR_TOKEN_STYLES.slate;
+                const isExam = ev.category === "exam";
+                const courseBadgeClass = !course
+                  ? "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
+                  : isExam && course.color_token === "maroon"
+                  ? "border-[#7B1113]/35 bg-[#FFFFFF] text-[#7B1113]"
+                  : token.badge;
                 return (
                   <button
                     key={ev.id}
                     type="button"
                     onClick={() => onSelectDeadline(ev)}
-                    className="flex w-full flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-left transition-colors hover:border-[#7B1113] hover:bg-[#F3F0E8]"
+                    className={`flex w-full flex-wrap items-center justify-between gap-2 rounded-[4px] border px-3 py-2 text-left transition-colors ${
+                      isExam
+                        ? "border-[#E5B8B8] border-l-[4px] border-l-[#7B1113] bg-[#FCE4E4] hover:bg-[#F9D6D6]"
+                        : "border-[#E1DDD3] bg-[#FFFFFF] hover:border-[#7B1113] hover:bg-[#F3F0E8]"
+                    }`}
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       <span
-                        className={`shrink-0 rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${
-                          course
-                            ? token.badge
-                            : "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
-                        }`}
+                        className={`shrink-0 rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${courseBadgeClass}`}
                       >
                         {course ? course.code : "UPM"}
                       </span>
@@ -403,16 +416,25 @@ export function CalendarView({
               const token = course
                 ? COLOR_TOKEN_STYLES[course.color_token]
                 : COLOR_TOKEN_STYLES.slate;
+              const isExam = ev.category === "exam";
+              const courseBadgeClass =
+                isExam && course?.color_token === "maroon"
+                  ? "border-[#7B1113]/35 bg-[#FFFFFF] text-[#7B1113]"
+                  : token.badge;
               return (
                 <button
                   key={ev.id}
                   type="button"
                   onClick={() => onSelectDeadline(ev)}
-                  className="flex w-full items-center justify-between gap-3 py-2.5 text-left transition-colors hover:bg-[#F3F0E8] px-2 rounded-[4px]"
+                  className={`flex w-full items-center justify-between gap-3 rounded-[4px] px-2 py-2.5 text-left transition-colors ${
+                    isExam
+                      ? "border-l-[4px] border-l-[#7B1113] bg-[#FCE4E4] hover:bg-[#F9D6D6]"
+                      : "hover:bg-[#F3F0E8]"
+                  }`}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className={`inline-block shrink-0 rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${token.badge}`}
+                      className={`inline-block shrink-0 rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${courseBadgeClass}`}
                     >
                       {course ? course.code : "UPM"}
                     </span>
