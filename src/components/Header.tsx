@@ -8,6 +8,8 @@ import {
   LogIn,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   RotateCcw,
   Search,
@@ -36,6 +38,8 @@ interface HeaderProps {
   onPersonaChange?: (personaId: DemoPersonaId) => void;
   onResetDemo?: () => void;
   onOpenMobileNav: () => void;
+  desktopSidebarOpen?: boolean;
+  onToggleDesktopSidebar?: () => void;
   onOpenAddDeadline: () => void;
   onOpenCopyForGc: () => void;
   onOpenEditProfile?: () => void;
@@ -53,6 +57,8 @@ export function Header({
   onPersonaChange,
   onResetDemo,
   onOpenMobileNav,
+  desktopSidebarOpen = true,
+  onToggleDesktopSidebar,
   onOpenAddDeadline,
   onOpenCopyForGc,
   onOpenEditProfile,
@@ -144,6 +150,25 @@ export function Header({
           >
             <Menu className="h-4 w-4" />
           </button>
+
+          {onToggleDesktopSidebar && (
+            <button
+              type="button"
+              onClick={onToggleDesktopSidebar}
+              aria-expanded={desktopSidebarOpen}
+              aria-label={
+                desktopSidebarOpen ? "Collapse sidebar" : "Expand sidebar"
+              }
+              title={desktopSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+              className="hidden h-8 w-8 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F] lg:inline-flex"
+            >
+              {desktopSidebarOpen ? (
+                <PanelLeftClose className="h-4 w-4" />
+              ) : (
+                <PanelLeftOpen className="h-4 w-4" />
+              )}
+            </button>
+          )}
 
           <Link
             href="/"

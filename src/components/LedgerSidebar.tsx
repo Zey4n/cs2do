@@ -10,6 +10,7 @@ import type { Course, TrackTab } from "@/types/cs2do";
 interface LedgerSidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  desktopOpen: boolean;
   hasMySubjects: boolean;
   mySubjectsCount: number;
   trackTab: TrackTab;
@@ -27,7 +28,8 @@ interface LedgerSidebarProps {
   onOpenManageSubjects: () => void;
 }
 
-interface SidebarContentProps extends Omit<LedgerSidebarProps, "mobileOpen" | "onCloseMobile"> {
+interface SidebarContentProps
+  extends Omit<LedgerSidebarProps, "mobileOpen" | "onCloseMobile" | "desktopOpen"> {
   idPrefix: string;
   onAfterSelect?: () => void;
 }
@@ -298,7 +300,7 @@ function SidebarContent({
 }
 
 export function LedgerSidebar(props: LedgerSidebarProps) {
-  const { mobileOpen, onCloseMobile, ...rest } = props;
+  const { mobileOpen, onCloseMobile, desktopOpen, ...rest } = props;
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -311,12 +313,25 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
 
   return (
     <>
-      {/* Persistent Desktop Limestone Rail */}
-      <aside className="hidden w-[264px] shrink-0 border-r border-[#E1DDD3] bg-[#EFECE4] lg:block">
-        <div className="sticky top-[60px] max-h-[calc(var(--cs2do-vh)-60px)] overflow-y-auto">
+      {/* Persistent Collapsible Desktop Limestone Rail */}
+      <m.aside
+        initial={false}
+        animate={{
+          width: desktopOpen ? 264 : 0,
+          opacity: desktopOpen ? 1 : 0,
+        }}
+        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+        aria-hidden={!desktopOpen}
+        className={`hidden shrink-0 overflow-hidden bg-[#EFECE4] lg:block ${
+          desktopOpen
+            ? "border-r border-[#E1DDD3]"
+            : "pointer-events-none border-r-0"
+        }`}
+      >
+        <div className="sticky top-[60px] w-[264px] max-h-[calc(var(--cs2do-vh)-60px)] overflow-y-auto">
           <SidebarContent idPrefix="desktop" {...rest} />
         </div>
-      </aside>
+      </m.aside>
 
       {/* Animated Mobile Slide-Over Drawer */}
       <AnimatePresence>

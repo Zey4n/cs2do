@@ -92,6 +92,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
 
   const [selectedDeadline, setSelectedDeadline] =
     useState<PublicDeadline | null>(null);
@@ -431,6 +432,8 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         onPersonaChange={handlePersonaChange}
         onResetDemo={handleResetDemo}
         onOpenMobileNav={() => setMobileNavOpen(true)}
+        desktopSidebarOpen={desktopSidebarOpen}
+        onToggleDesktopSidebar={() => setDesktopSidebarOpen((prev) => !prev)}
         onOpenAddDeadline={() => {
           setEditingDeadline(null);
           setAddModalOpen(true);
@@ -445,6 +448,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         <LedgerSidebar
           mobileOpen={mobileNavOpen}
           onCloseMobile={() => setMobileNavOpen(false)}
+          desktopOpen={desktopSidebarOpen}
           hasMySubjects={hasMySubjects}
           mySubjectsCount={myActiveSubjectsCount}
           trackTab={effectiveTrackTab}
