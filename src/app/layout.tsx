@@ -1,17 +1,27 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
+import { MotionProvider } from "@/components/MotionProvider";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
-  variable: "--font-jakarta",
+  variable: "--font-serif",
+  weight: ["500", "600", "700"],
+  display: "swap",
+});
+
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans-ui",
   weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   variable: "--font-plex-mono",
   weight: ["400", "500", "600"],
+  display: "swap",
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://cs2do.vercel.app";
@@ -19,13 +29,13 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://cs2do.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "BSCS | To-Dos",
-    template: "%s | BSCS To-Dos",
+    default: "CS2DO — BSCS | To-Dos",
+    template: "%s | CS2DO",
   },
   description:
     "Shared calendar & deadlines for UP Manila BS Computer Science (Health Informatics and Statistical Computing).",
   openGraph: {
-    title: "BSCS | To-Dos",
+    title: "CS2DO — BSCS | To-Dos",
     description:
       "Shared calendar & deadlines for Health Informatics and Statistical Computing.",
     url: "https://cs2do.vercel.app",
@@ -35,7 +45,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "BSCS | To-Dos",
+    title: "CS2DO — BSCS | To-Dos",
     description:
       "Shared calendar & deadlines for Health Informatics and Statistical Computing.",
   },
@@ -49,10 +59,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${plexMono.variable}`}
+      className={`${sourceSerif.variable} ${ibmPlexSans.variable} ${plexMono.variable}`}
     >
-      <body className="min-h-screen bg-[#F4EDE1] text-[#101828] antialiased">
-        {children}
+      <body className="min-h-screen bg-[#F8F6F1] text-[#171B1F] antialiased">
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

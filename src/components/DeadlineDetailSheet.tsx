@@ -1,9 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
+import { AnimatePresence, m } from "motion/react";
 import { ExternalLink, Pencil, Trash2, X } from "lucide-react";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
   formatDeadlineDateSummary,
+  formatEntryTimestamp,
+  formatRelativeCountdown,
   getSafeExternalUrl,
   getTrackLabel,
   isModerator,
@@ -27,155 +31,214 @@ export function DeadlineDetailSheet({
   onEdit,
   onDelete,
 }: DeadlineDetailSheetProps) {
-  if (!deadline) return null;
+  useEffect(() => {
+    if (!deadline) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [deadline, onClose]);
 
   const token = course
     ? COLOR_TOKEN_STYLES[course.color_token]
     : COLOR_TOKEN_STYLES.slate;
   const canModerate = isModerator(currentUser);
-  const safeReferenceUrl = getSafeExternalUrl(deadline.reference_url);
+  const safeReferenceUrl = deadline
+    ? getSafeExternalUrl(deadline.reference_url)
+    : null;
+  const countdown = deadline ? formatRelativeCountdown(deadline) : null;
 
   return (
-    <div
-      className="cs2do-backdrop-in fixed inset-0 z-50 flex justify-end bg-black/30 backdrop-blur-[1px]"
-      onClick={onClose}
-    >
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label={deadline.title}
-        onClick={(e) => e.stopPropagation()}
-        className="cs2do-drawer-in flex h-full w-full max-w-md flex-col border-l border-[#E2D9C8] bg-[#FAF5EB]"
-      >
-        <div className="flex items-start justify-between border-b border-[#E2D9C8] px-5 py-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span
-                className={`inline-flex items-center rounded border px-2 py-0.5 font-mono-tabular text-xs font-semibold ${token.badge}`}
-              >
-                {course ? course.code : "UPM Calendar"}
-              </span>
-              <span className="rounded border border-[#E2D9C8] bg-[#F4EDE1] px-2 py-0.5 text-xs font-medium text-[#475467]">
-                {getTrackLabel(deadline.track)}
-              </span>
-              {deadline.section_label && (
-                <span className="rounded border border-[#E2D9C8] bg-[#F4EDE1] px-2 py-0.5 font-mono-tabular text-xs font-medium text-[#344054]">
-                  {deadline.section_label}
-                </span>
-              )}
-            </div>
-            <h2 className="text-lg font-bold text-[#101828]">
-              {deadline.title}
-            </h2>
-          </div>
-
-          <button
-            type="button"
+    <AnimatePresence>
+      {deadline && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <m.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
             onClick={onClose}
-            aria-label="Close details"
-            className="rounded-lg p-1.5 text-[#667085] hover:bg-[#ECE4D5] hover:text-[#101828]"
+            className="fixed inset-0 bg-[#171B1F]/30"
+            aria-hidden="true"
+          />
+
+          <m.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={deadline.title}
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 420, damping: 38 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#E1DDD3] bg-[#FFFFFF]"
           >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 text-sm">
-          {course && (
-            <div>
-              <div className="text-xs font-medium text-[#667085]">Subject</div>
-              <div className="mt-1 font-medium text-[#101828]">
-                {course.code} — {course.title}
+            <div className="flex items-start justify-between border-b border-[#E1DDD3] bg-[#FAF8F4] px-5 py-4">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span
+                    className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${
+                      course
+                        ? token.badge
+                        : "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
+                    }`}
+                  >
+                    {course ? course.code : "UPM Calendar"}
+                  </span>
+                  <span className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-0.5 text-xs font-medium text-[#5A626A]">
+                    {getTrackLabel(deadline.track)}
+                  </span>
+                  {deadline.section_label && (
+                    <span className="rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-2 py-0.5 font-mono-tabular text-xs font-medium text-[#171B1F]">
+                      {deadline.section_label.toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <h2 className="font-serif-display text-xl font-semibold leading-snug text-[#171B1F]">
+                  {deadline.title}
+                </h2>
               </div>
-            </div>
-          )}
 
-          {deadline.group_label && (
-            <div>
-              <div className="text-xs font-medium text-[#667085]">Group</div>
-              <div className="mt-1 font-medium text-[#101828]">
-                {deadline.group_label}
-              </div>
-            </div>
-          )}
-
-          <div>
-            <div className="text-xs font-medium text-[#667085]">
-              Date &amp; schedule
-            </div>
-            <div className="mt-1 font-mono-tabular text-sm font-semibold text-[#101828]">
-              {formatDeadlineDateSummary(deadline)}
-            </div>
-            {deadline.date_precision === "approximate" && (
-              <p className="mt-0.5 text-xs text-amber-700">
-                Marked as approximate — confirm exact date with prof/GC.
-              </p>
-            )}
-          </div>
-
-          {deadline.description && (
-            <div>
-              <div className="text-xs font-medium text-[#667085]">Notes</div>
-              <p className="mt-1 whitespace-pre-wrap leading-relaxed text-[#344054]">
-                {deadline.description}
-              </p>
-            </div>
-          )}
-
-          {safeReferenceUrl && (
-            <div>
-              <div className="text-xs font-medium text-[#667085]">
-                Submission / reference link
-              </div>
-              <a
-                href={safeReferenceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-1 inline-flex items-center gap-1.5 font-medium text-[#7B1113] underline-offset-2 hover:underline"
-              >
-                <span className="truncate">{safeReferenceUrl}</span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-              </a>
-            </div>
-          )}
-
-          <div className="rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] p-3 text-xs text-[#475467]">
-            Posted by{" "}
-            <span className="font-semibold text-[#101828]">
-              {deadline.author_display_name}
-            </span>
-            {deadline.is_anonymous && (
-              <span className="ml-1 text-[#667085]">
-                (identity masked at database layer)
-              </span>
-            )}
-          </div>
-        </div>
-
-        {canModerate && (onEdit || onDelete) && (
-          <div className="flex items-center justify-end gap-2 border-t border-[#E2D9C8] px-5 py-3.5">
-            {onEdit && (
               <button
                 type="button"
-                onClick={() => onEdit(deadline)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-2 text-xs font-medium text-[#101828] hover:bg-[#F4EDE1]"
+                onClick={onClose}
+                aria-label="Close details"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
               >
-                <Pencil className="h-3.5 w-3.5" />
-                <span>Edit</span>
+                <X className="h-4 w-4" />
               </button>
+            </div>
+
+            <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 text-sm">
+              {course && (
+                <div>
+                  <div className="text-xs font-medium text-[#5A626A]">
+                    Subject
+                  </div>
+                  <div className="mt-1 font-medium text-[#171B1F]">
+                    {course.code} — {course.title}
+                  </div>
+                </div>
+              )}
+
+              {deadline.group_label && (
+                <div>
+                  <div className="text-xs font-medium text-[#5A626A]">Group</div>
+                  <div className="mt-1 font-medium text-[#171B1F]">
+                    {deadline.group_label}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <div className="text-xs font-medium text-[#5A626A]">
+                  Date &amp; schedule (PHT)
+                </div>
+                <div className="mt-1 flex flex-wrap items-baseline gap-2 font-mono-tabular text-sm font-medium text-[#171B1F]">
+                  <span>{formatDeadlineDateSummary(deadline)}</span>
+                  {countdown && (
+                    <span
+                      className={`text-xs ${
+                        countdown.isImminent
+                          ? "font-semibold text-[#7B1113]"
+                          : "text-[#5A626A]"
+                      }`}
+                    >
+                      {countdown.label}
+                    </span>
+                  )}
+                </div>
+                {deadline.date_precision === "approximate" && (
+                  <p className="mt-1 text-xs text-[#7B1113]">
+                    Marked as tentative — confirm exact date with prof or GC.
+                  </p>
+                )}
+              </div>
+
+              {deadline.description && (
+                <div>
+                  <div className="text-xs font-medium text-[#5A626A]">
+                    Notes
+                  </div>
+                  <p className="mt-1 whitespace-pre-wrap leading-relaxed text-[#171B1F]">
+                    {deadline.description}
+                  </p>
+                </div>
+              )}
+
+              {safeReferenceUrl && (
+                <div>
+                  <div className="text-xs font-medium text-[#5A626A]">
+                    Submission / reference link
+                  </div>
+                  <a
+                    href={safeReferenceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-flex max-w-full items-center gap-1.5 font-medium text-[#7B1113] underline-offset-2 hover:underline"
+                  >
+                    <span className="truncate">{safeReferenceUrl}</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                  </a>
+                </div>
+              )}
+
+              {/* Entry History Archival Box */}
+              <div className="space-y-2.5 rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] p-3.5">
+                <div className="text-xs font-semibold text-[#171B1F]">
+                  Entry History
+                </div>
+                <div className="space-y-2 text-xs">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-[#5A626A]">Added by</span>
+                    <span className="font-mono-tabular text-right text-[#171B1F]">
+                      {deadline.author_display_name} ·{" "}
+                      {formatEntryTimestamp(deadline.created_at)}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3 border-t border-[#E1DDD3] pt-2">
+                    <span className="text-[#5A626A]">Last updated</span>
+                    <span className="font-mono-tabular text-right text-[#171B1F]">
+                      {formatEntryTimestamp(deadline.updated_at)}
+                    </span>
+                  </div>
+                </div>
+                {deadline.is_anonymous && (
+                  <p className="border-t border-[#E1DDD3] pt-2 text-[11.5px] text-[#5A626A]">
+                    Submitted anonymously (author identity masked at the database layer).
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {canModerate && (onEdit || onDelete) && (
+              <div className="flex items-center justify-end gap-2 border-t border-[#E1DDD3] bg-[#FAF8F4] px-5 py-3.5">
+                {onEdit && (
+                  <button
+                    type="button"
+                    onClick={() => onEdit(deadline)}
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    <span>Edit</span>
+                  </button>
+                )}
+                {onDelete && (
+                  <button
+                    type="button"
+                    onClick={() => onDelete(deadline)}
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-3 py-1.5 text-xs font-medium text-[#7B1113] transition-colors hover:bg-[#FBECEB]"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Delete</span>
+                  </button>
+                )}
+              </div>
             )}
-            {onDelete && (
-              <button
-                type="button"
-                onClick={() => onDelete(deadline)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800 hover:bg-rose-100"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                <span>Delete</span>
-              </button>
-            )}
-          </div>
-        )}
-      </aside>
-    </div>
+          </m.aside>
+        </div>
+      )}
+    </AnimatePresence>
   );
 }

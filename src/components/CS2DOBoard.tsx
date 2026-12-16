@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, BookOpen, SlidersHorizontal, X } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
+import { AlertTriangle, X } from "lucide-react";
 import {
   createDeadlineAction,
   deleteDeadlineAction,
@@ -16,7 +17,9 @@ import { CopyForGcDrawer } from "@/components/CopyForGcDrawer";
 import { DeadlineDetailSheet } from "@/components/DeadlineDetailSheet";
 import { FilterBar } from "@/components/FilterBar";
 import { Header } from "@/components/Header";
+import { LedgerSidebar } from "@/components/LedgerSidebar";
 import { ListView } from "@/components/ListView";
+import { LiveDateplate } from "@/components/LiveDateplate";
 import { OnboardingModal } from "@/components/OnboardingModal";
 import type { DemoPersonaId, DemoState } from "@/lib/data/demo-seed";
 import {
@@ -35,6 +38,7 @@ import {
   filterCoursesForTab,
   filterDeadlines,
   getGreetingFirstName,
+  groupDeadlinesByUrgency,
 } from "@/lib/filters";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type {
@@ -62,6 +66,13 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
     "This account doesn't have sign-in access yet. Please make sure you're using your UP Mail (@up.edu.ph), or contact an Admin or Moderator to request access.",
 };
 
+const TRACK_HEADINGS: Record<TrackTab, string> = {
+  my: "My Subjects",
+  all: "All Tracks",
+  statcomp: "Statistical Computing",
+  hi: "Health Informatics",
+};
+
 export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   const router = useRouter();
   const isDemo = initialSnapshot.mode === "demo";
@@ -76,8 +87,11 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   const [selectedCourseId, setSelectedCourseId] = useState<string | "all">("all");
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryFilter>("exams_deadlines");
+  const [includeUpmCalendar, setIncludeUpmCalendar] = useState(false);
+  const [includeHolidays, setIncludeHolidays] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("list");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [selectedDeadline, setSelectedDeadline] =
     useState<PublicDeadline | null>(null);
@@ -208,6 +222,8 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           courseId: selectedCourseId,
           category: selectedCategory,
           searchQuery,
+          includeUpmCalendar,
+          includeHolidays,
         },
         activeUserCourses
       ),
@@ -219,8 +235,34 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
       selectedCourseId,
       selectedCategory,
       searchQuery,
+      includeUpmCalendar,
+      includeHolidays,
       activeUserCourses,
     ]
+  );
+
+  const mastheadSummary = useMemo(() => {
+    const grouped = groupDeadlinesByUrgency(visibleDeadlines);
+    const dueThisWeek = grouped
+      .filter(
+        (g) => g.bucket === "Urgent / Today" || g.bucket === "This Week"
+      )
+      .reduce((acc, g) => acc + g.items.length, 0);
+    const upcomingExams = visibleDeadlines.filter(
+      (d) => d.category === "exam"
+    ).length;
+
+    return `${dueThisWeek} due this week · ${upcomingExams} upcoming ${
+      upcomingExams === 1 ? "exam" : "exams"
+    } · ${visibleDeadlines.length} active`;
+  }, [visibleDeadlines]);
+
+  const selectedCourseObj = useMemo(
+    () =>
+      selectedCourseId !== "all"
+        ? activeCourses.find((c) => c.id === selectedCourseId) ?? null
+        : null,
+    [selectedCourseId, activeCourses]
   );
 
   const handleTrackTabChange = (nextTab: TrackTab) => {
@@ -239,7 +281,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     const next = switchDemoPersona(demoState, personaId);
     setDemoState(next);
     setDismissedOnboardingForUserId(null);
-    showToast(`Switched demo persona`);
+    showToast("Switched demo persona");
   };
 
   const handleSaveOnboarding = async (
@@ -250,7 +292,9 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         const next = saveDemoOnboarding(demoState, input);
         setDemoState(next);
         handleTrackTabChange("my");
-        showToast(`Saved ${input.enrollments.length} subjects for ${input.first_name}`);
+        showToast(
+          `Saved ${input.enrollments.length} subjects for ${input.first_name}`
+        );
         return { ok: true };
       } catch (err) {
         return {
@@ -363,16 +407,25 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     ? activeCourses.find((c) => c.id === selectedDeadline.course_id) ?? null
     : null;
 
+  const mastheadTitle = selectedCourseObj
+    ? `${selectedCourseObj.code}${
+        selectedCourseObj.nickname ? ` · ${selectedCourseObj.nickname}` : ""
+      }`
+    : TRACK_HEADINGS[effectiveTrackTab];
+
   return (
-    <div className="min-h-screen bg-[#F4EDE1]">
+    <div className="flex min-h-screen flex-col bg-[#F8F6F1]">
       <Header
         mode={initialSnapshot.mode}
         semesterName={initialSnapshot.semester.name}
         currentUser={currentUser}
         pendingCount={pendingCount}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
         activePersona={demoState?.activePersona ?? "block_rep"}
         onPersonaChange={handlePersonaChange}
         onResetDemo={handleResetDemo}
+        onOpenMobileNav={() => setMobileNavOpen(true)}
         onOpenAddDeadline={() => {
           setEditingDeadline(null);
           setAddModalOpen(true);
@@ -382,124 +435,140 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         onSignOut={handleSignOut}
       />
 
-      <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
-        {authBanner && (
-          <div className="flex items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-            <div className="flex items-start gap-2.5">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-              <span>{authBanner}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setAuthBanner(null)}
-              aria-label="Dismiss alert"
-              className="text-amber-700 hover:text-amber-950"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        )}
-
-        {currentUser && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] px-4 py-3">
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="font-semibold text-[#101828]">
-                Hi, {getGreetingFirstName(currentUser)}
-              </span>
-              <span className="text-[#D3C7B4]">·</span>
-              <span className="rounded-md bg-[#FDF2F2] px-2 py-0.5 text-xs font-medium text-[#7B1113]">
-                {currentUser.track === "statcomp"
-                  ? "Statistical Computing"
-                  : currentUser.track === "hi"
-                  ? "Health Informatics"
-                  : "All Tracks"}
-              </span>
-              <span className="inline-flex items-center gap-1 text-xs text-[#667085]">
-                <BookOpen className="h-3.5 w-3.5" />
-                {activeUserCourses.length > 0
-                  ? `${activeUserCourses.length} ${
-                      activeUserCourses.length === 1 ? "subject" : "subjects"
-                    } confirmed`
-                  : "Subjects not confirmed yet"}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setManualOnboardingOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D3C7B4] bg-[#F4EDE1] px-3 py-1.5 text-xs font-medium text-[#344054] transition hover:bg-[#ECE4D5] hover:text-[#101828]"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>
-                {activeUserCourses.length > 0
-                  ? "Edit subjects"
-                  : "Confirm subjects"}
-              </span>
-            </button>
-          </div>
-        )}
-
-        <FilterBar
+      <div className="flex flex-1 min-h-0">
+        <LedgerSidebar
+          mobileOpen={mobileNavOpen}
+          onCloseMobile={() => setMobileNavOpen(false)}
           hasMySubjects={hasMySubjects}
+          mySubjectsCount={activeUserCourses.length}
           trackTab={effectiveTrackTab}
           onTrackTabChange={handleTrackTabChange}
           sharedOnly={sharedOnly}
           onSharedOnlyChange={setSharedOnly}
           courses={visibleCourses}
           selectedCourseId={selectedCourseId}
-          onCourseChange={(nextCourseId) => {
-            setSelectedCourseId(nextCourseId);
-            if (
-              nextCourseId === "campus" &&
-              (selectedCategory === "exams_deadlines" ||
-                selectedCategory === "exam" ||
-                selectedCategory === "task")
-            ) {
-              setSelectedCategory("all");
-            }
-          }}
-          selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          totalVisibleCount={visibleDeadlines.length}
+          onCourseChange={setSelectedCourseId}
+          includeUpmCalendar={includeUpmCalendar}
+          onIncludeUpmCalendarChange={setIncludeUpmCalendar}
+          includeHolidays={includeHolidays}
+          onIncludeHolidaysChange={setIncludeHolidays}
+          canManageSubjects={Boolean(currentUser)}
+          onOpenManageSubjects={() => setManualOnboardingOpen(true)}
         />
 
-        <div key={viewMode} className="cs2do-fade-in">
-          {viewMode === "list" ? (
-            <ListView
-              deadlines={visibleDeadlines}
-              courses={activeCourses}
-              activeTrackTab={effectiveTrackTab}
-              onSelectDeadline={setSelectedDeadline}
-              onOpenAddDeadline={() => {
-                setEditingDeadline(null);
-                setAddModalOpen(true);
-              }}
-            />
-          ) : (
-            <CalendarView
-              deadlines={visibleDeadlines}
-              courses={activeCourses}
-              onSelectDeadline={setSelectedDeadline}
-            />
-          )}
-        </div>
-      </main>
+        <main className="min-w-0 flex-1 bg-[#F8F6F1]">
+          <div className="mx-auto flex min-h-full max-w-5xl flex-col justify-between px-4 py-6 sm:px-8">
+            <div className="space-y-5">
+              <AnimatePresence>
+                {authBanner && (
+                  <m.div
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    className="flex items-start justify-between gap-3 rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-4 py-3 text-sm text-[#6E1D1E]"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#7B1113]" />
+                      <span>{authBanner}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setAuthBanner(null)}
+                      aria-label="Dismiss alert"
+                      className="text-[#7B1113] hover:text-[#171B1F]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </m.div>
+                )}
+              </AnimatePresence>
 
-      <footer className="mx-auto flex max-w-6xl items-center justify-between border-t border-[#E2D9C8] px-4 py-5 text-xs text-[#667085] sm:px-6">
-        <span>CS2DO · UP Manila BSCS</span>
-        <div className="flex items-center gap-4">
-          <Link href="/privacy" className="hover:text-[#101828]">
-            Privacy
-          </Link>
-          <Link href="/terms" className="hover:text-[#101828]">
-            Terms
-          </Link>
-        </div>
-      </footer>
+              {/* Ledger Masthead */}
+              <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                <div className="space-y-1">
+                  <h1 className="font-serif-display text-[26px] font-semibold leading-tight tracking-tight text-[#171B1F] sm:text-[28px]">
+                    {mastheadTitle}
+                  </h1>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] text-[#5A626A]">
+                    <span className="font-mono-tabular text-[12.5px]">
+                      {mastheadSummary}
+                    </span>
+                    {currentUser && activeUserCourses.length === 0 && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <button
+                          type="button"
+                          onClick={() => setManualOnboardingOpen(true)}
+                          className="font-medium text-[#7B1113] hover:underline"
+                        >
+                          Confirm subjects for {getGreetingFirstName(currentUser)}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="shrink-0">
+                  <LiveDateplate compact />
+                </div>
+              </div>
+
+              <FilterBar
+                hasMySubjects={hasMySubjects}
+                trackTab={effectiveTrackTab}
+                onTrackTabChange={handleTrackTabChange}
+                selectedCategory={selectedCategory}
+                onCategoryChange={setSelectedCategory}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+              />
+
+              <AnimatePresence mode="wait" initial={false}>
+                <m.div
+                  key={viewMode}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {viewMode === "list" ? (
+                    <ListView
+                      deadlines={visibleDeadlines}
+                      courses={activeCourses}
+                      activeTrackTab={effectiveTrackTab}
+                      onSelectDeadline={setSelectedDeadline}
+                      onOpenAddDeadline={() => {
+                        setEditingDeadline(null);
+                        setAddModalOpen(true);
+                      }}
+                    />
+                  ) : (
+                    <CalendarView
+                      deadlines={visibleDeadlines}
+                      courses={activeCourses}
+                      onSelectDeadline={setSelectedDeadline}
+                    />
+                  )}
+                </m.div>
+              </AnimatePresence>
+            </div>
+
+            <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-[#E1DDD3] pt-4 text-xs text-[#5A626A]">
+              <span>CS2DO · UP Manila BSCS</span>
+              <div className="flex items-center gap-4">
+                <Link href="/privacy" className="hover:text-[#171B1F]">
+                  Privacy
+                </Link>
+                <Link href="/terms" className="hover:text-[#171B1F]">
+                  Terms
+                </Link>
+              </div>
+            </footer>
+          </div>
+        </main>
+      </div>
 
       <DeadlineDetailSheet
         deadline={selectedDeadline}
@@ -560,14 +629,20 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         onCopiedToast={showToast}
       />
 
-      {toastMsg && (
-        <div
-          role="status"
-          className="cs2do-toast-in fixed bottom-5 right-5 z-50 rounded-lg bg-[#101828] px-4 py-2.5 text-sm font-medium text-white shadow-lg"
-        >
-          {toastMsg}
-        </div>
-      )}
+      <AnimatePresence>
+        {toastMsg && (
+          <m.div
+            role="status"
+            initial={{ opacity: 0, y: 14, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 460, damping: 32 }}
+            className="fixed bottom-5 right-5 z-50 rounded-[4px] border border-[#E1DDD3] bg-[#171B1F] px-4 py-2.5 text-[13px] font-medium text-[#FFFFFF]"
+          >
+            {toastMsg}
+          </m.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

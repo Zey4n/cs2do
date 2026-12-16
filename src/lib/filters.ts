@@ -116,6 +116,8 @@ export interface DeadlineFilterState {
   courseId: string | "all";
   category: CategoryFilter;
   searchQuery: string;
+  includeUpmCalendar?: boolean;
+  includeHolidays?: boolean;
 }
 
 export function filterCoursesForTab(
@@ -169,18 +171,39 @@ export function filterDeadlines(
         }
       }
       if (filters.category !== "all") {
+        const isUpmCalItem =
+          d.category === "academic" || d.category === "suspension";
+        const isHolidayItem = d.category === "holiday";
+        const courseUnfilteredOrCampus =
+          filters.courseId === "all" || filters.courseId === "campus";
+
         if (filters.category === "exams_deadlines") {
-          if (
-            d.category !== "exam" &&
-            d.category !== "task" &&
-            d.category !== "activity"
-          ) {
+          const isCourseItem =
+            d.category === "exam" ||
+            d.category === "task" ||
+            d.category === "activity";
+          const allowedByToggle =
+            courseUnfilteredOrCampus &&
+            ((filters.includeUpmCalendar && isUpmCalItem) ||
+              (filters.includeHolidays && isHolidayItem));
+          if (!isCourseItem && !allowedByToggle) {
             return false;
           }
         } else if (filters.category === "task") {
-          if (d.category !== "task" && d.category !== "activity") return false;
+          const isTaskItem = d.category === "task" || d.category === "activity";
+          const allowedByToggle =
+            courseUnfilteredOrCampus &&
+            ((filters.includeUpmCalendar && isUpmCalItem) ||
+              (filters.includeHolidays && isHolidayItem));
+          if (!isTaskItem && !allowedByToggle) return false;
+        } else if (filters.category === "exam") {
+          const allowedByToggle =
+            courseUnfilteredOrCampus &&
+            ((filters.includeUpmCalendar && isUpmCalItem) ||
+              (filters.includeHolidays && isHolidayItem));
+          if (d.category !== "exam" && !allowedByToggle) return false;
         } else if (filters.category === "academic") {
-          if (d.category !== "academic" && d.category !== "suspension") {
+          if (!isUpmCalItem) {
             return false;
           }
         } else if (d.category !== filters.category) {
@@ -421,4 +444,70 @@ export function getRoleLabel(role: UserRole): string {
   if (role === "admin") return "Admin";
   if (role === "block_rep") return "Moderator";
   return "User";
+}
+
+export function formatRelativeCountdown(
+  deadline: Pick<PublicDeadline, "date_precision" | "start_at" | "end_at" | "is_all_day">,
+  referenceDate: Date = new Date()
+): { label: string; isImminent: boolean } | null {
+  if (deadline.date_precision === "tba" || !deadline.start_at) return null;
+
+  const targetMs = new Date(deadline.start_at).getTime();
+  const refMs = referenceDate.getTime();
+  if (Number.isNaN(targetMs)) return null;
+
+  const startKey = getManilaDateKey(deadline.start_at);
+  const refKey = getManilaDateKey(referenceDate);
+
+  if (startKey === refKey && deadline.is_all_day) {
+    return { label: "(today)", isImminent: true };
+  }
+
+  const diffMs = targetMs - refMs;
+  if (diffMs <= 0) {
+    if (deadline.end_at) {
+      const endMs = new Date(deadline.end_at).getTime();
+      if (endMs > refMs) {
+        return { label: "(ongoing)", isImminent: true };
+      }
+    }
+    return null;
+  }
+
+  const hours = Math.ceil(diffMs / 3_600_000);
+  if (hours <= 24) {
+    return {
+      label: hours === 1 ? "(in 1 hr)" : `(in ${hours} hrs)`,
+      isImminent: true,
+    };
+  }
+
+  const refMidnight = new Date(`${refKey}T00:00:00+08:00`).getTime();
+  const startMidnight = new Date(`${startKey}T00:00:00+08:00`).getTime();
+  const diffDays = Math.round((startMidnight - refMidnight) / 86_400_000);
+
+  if (diffDays <= 1) {
+    return { label: "(tomorrow)", isImminent: true };
+  }
+
+  return { label: `(in ${diffDays} days)`, isImminent: false };
+}
+
+export function formatEntryTimestamp(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  const datePart = new Intl.DateTimeFormat("en-US", {
+    timeZone: MANILA_TZ,
+    month: "short",
+    day: "numeric",
+    weekday: "short",
+  }).format(date);
+  const timePart = new Intl.DateTimeFormat("en-US", {
+    timeZone: MANILA_TZ,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(date);
+  return `${datePart} · ${timePart}`;
 }

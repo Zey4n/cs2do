@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AnimatePresence, m } from "motion/react";
 import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
@@ -36,6 +37,17 @@ function formatMonthLabel(year: number, monthIndex: number): string {
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(Date.UTC(year, monthIndex, 1)));
+}
+
+function formatAgendaDateHeading(dayKey: string): string {
+  const [y, m, d] = dayKey.split("-").map(Number);
+  if (!y || !m || !d) return dayKey;
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
 export function CalendarView({
@@ -113,15 +125,13 @@ export function CalendarView({
   const selectedDayEvents = eventsByDay.get(selectedDayKey) ?? [];
 
   return (
-    <div className="space-y-4">
-      <div className="overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]">
+    <div className="space-y-5">
+      <div className="overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]">
         {/* Calendar Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2D9C8] px-4 py-3">
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-semibold text-[#101828]">
-              {formatMonthLabel(year, monthIndex)}
-            </h2>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E1DDD3] px-4 py-3.5">
+          <h2 className="font-serif-display text-[22px] font-semibold tracking-tight text-[#171B1F]">
+            {formatMonthLabel(year, monthIndex)}
+          </h2>
 
           <div className="flex items-center gap-1.5">
             <button
@@ -130,7 +140,7 @@ export function CalendarView({
                 setMonthKey("2027-01");
                 setSelectedDayKey("2027-01-18");
               }}
-              className="rounded-md border border-[#E2D9C8] bg-[#FAF5EB] px-2.5 py-1 text-xs font-medium text-[#475467] hover:bg-[#F4EDE1]"
+              className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
             >
               Start of Sem
             </button>
@@ -141,7 +151,7 @@ export function CalendarView({
                 setMonthKey(tk.slice(0, 7));
                 setSelectedDayKey(tk);
               }}
-              className="rounded-md border border-[#E2D9C8] bg-[#FAF5EB] px-2.5 py-1 text-xs font-medium text-[#475467] hover:bg-[#F4EDE1]"
+              className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
             >
               Today
             </button>
@@ -149,7 +159,7 @@ export function CalendarView({
               type="button"
               onClick={() => shiftMonth(-1)}
               aria-label="Previous month"
-              className="rounded-md border border-[#E2D9C8] bg-[#FAF5EB] p-1.5 text-[#475467] hover:bg-[#F4EDE1]"
+              className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] p-1.5 text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -157,7 +167,7 @@ export function CalendarView({
               type="button"
               onClick={() => shiftMonth(1)}
               aria-label="Next month"
-              className="rounded-md border border-[#E2D9C8] bg-[#FAF5EB] p-1.5 text-[#475467] hover:bg-[#F4EDE1]"
+              className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] p-1.5 text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -165,11 +175,11 @@ export function CalendarView({
         </div>
 
         {/* Weekday Row */}
-        <div className="grid grid-cols-7 border-b border-[#E2D9C8] bg-[#F4EDE1]">
+        <div className="grid grid-cols-7 border-b border-[#E1DDD3] bg-[#EFECE4]">
           {WEEKDAYS.map((day) => (
             <div
               key={day}
-              className="px-2 py-2 text-center text-xs font-medium text-[#667085]"
+              className="px-2 py-2 text-center font-mono-tabular text-xs font-medium text-[#5A626A]"
             >
               {day}
             </div>
@@ -177,88 +187,64 @@ export function CalendarView({
         </div>
 
         {/* Month Grid */}
-        <div className="grid grid-cols-7 divide-x divide-y divide-[#ECE4D5]">
-          {Array.from({ length: leadingBlanks }).map((_, idx) => (
-            <div
-              key={`blank-${idx}`}
-              className="min-h-[56px] bg-[#ECE4D5] sm:min-h-[108px]"
-            />
-          ))}
-
-          {Array.from({ length: daysInMonth }).map((_, idx) => {
-            const dayNum = idx + 1;
-            const dayKey = `${year}-${pad2(monthOneBased)}-${pad2(dayNum)}`;
-            const dayEvents = eventsByDay.get(dayKey) ?? [];
-            const isSelected = selectedDayKey === dayKey;
-            const isToday = todayKey === dayKey;
-
-            return (
+        <AnimatePresence mode="wait" initial={false}>
+          <m.div
+            key={monthKey}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="grid grid-cols-7 divide-x divide-y divide-[#E1DDD3]"
+          >
+            {Array.from({ length: leadingBlanks }).map((_, idx) => (
               <div
-                key={dayKey}
-                onClick={() => setSelectedDayKey(dayKey)}
-                className={`min-h-[56px] cursor-pointer p-1.5 transition sm:min-h-[108px] sm:p-2 ${
-                  isSelected ? "bg-[#FDF2F2]/60" : "hover:bg-[#F4EDE1]"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedDayKey(dayKey);
-                    }}
-                    aria-label={`Select ${dayKey}`}
-                    className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-mono-tabular text-xs font-medium ${
-                      isToday
-                        ? "bg-[#7B1113] text-white"
-                        : isSelected
-                        ? "bg-[#101828] text-white"
-                        : "text-[#344054]"
-                    }`}
-                  >
-                    {dayNum}
-                  </button>
-                  {dayEvents.length > 0 && (
-                    <span className="font-mono-tabular text-[10px] font-semibold text-[#7B1113] sm:hidden">
-                      {dayEvents.length}
-                    </span>
-                  )}
-                </div>
+                key={`blank-${idx}`}
+                className="min-h-[58px] bg-[#FAF8F4] sm:min-h-[106px]"
+              />
+            ))}
 
-                {/* Desktop Pills */}
-                <div className="mt-1 hidden space-y-1 sm:block">
-                  {dayEvents.slice(0, 3).map((ev) => {
-                    const course = ev.course_id
-                      ? courseById.get(ev.course_id)
-                      : null;
-                    const token = course
-                      ? COLOR_TOKEN_STYLES[course.color_token]
-                      : COLOR_TOKEN_STYLES.slate;
-                    return (
-                      <button
-                        key={ev.id}
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSelectDeadline(ev);
-                        }}
-                        className={`block w-full truncate rounded border px-1.5 py-0.5 text-left text-[11px] font-medium transition hover:opacity-85 ${token.badge}`}
-                      >
-                        {course ? `${course.code}: ` : ""}
-                        {ev.title}
-                      </button>
-                    );
-                  })}
-                  {dayEvents.length > 3 && (
-                    <span className="block px-1 text-[11px] font-medium text-[#667085]">
-                      +{dayEvents.length - 3} more
-                    </span>
-                  )}
-                </div>
+            {Array.from({ length: daysInMonth }).map((_, idx) => {
+              const dayNum = idx + 1;
+              const dayKey = `${year}-${pad2(monthOneBased)}-${pad2(dayNum)}`;
+              const dayEvents = eventsByDay.get(dayKey) ?? [];
+              const isSelected = selectedDayKey === dayKey;
+              const isToday = todayKey === dayKey;
 
-                {/* Mobile Dots */}
-                {dayEvents.length > 0 && (
-                  <div className="mt-1.5 flex flex-wrap gap-1 sm:hidden">
+              return (
+                <div
+                  key={dayKey}
+                  onClick={() => setSelectedDayKey(dayKey)}
+                  className={`min-h-[58px] cursor-pointer p-1.5 transition-colors sm:min-h-[106px] sm:p-2 ${
+                    isSelected ? "bg-[#F8F6F1]" : "bg-[#FFFFFF] hover:bg-[#F3F0E8]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedDayKey(dayKey);
+                      }}
+                      aria-label={`Select ${dayKey}`}
+                      className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-mono-tabular text-xs font-medium transition-colors ${
+                        isToday
+                          ? "bg-[#7B1113] text-[#FFFFFF]"
+                          : isSelected
+                          ? "bg-[#171B1F] text-[#FFFFFF]"
+                          : "text-[#171B1F]"
+                      }`}
+                    >
+                      {dayNum}
+                    </button>
+                    {dayEvents.length > 0 && (
+                      <span className="font-mono-tabular text-[10px] font-semibold text-[#7B1113] sm:hidden">
+                        {dayEvents.length}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Desktop Event Pills */}
+                  <div className="mt-1.5 hidden space-y-1 sm:block">
                     {dayEvents.slice(0, 3).map((ev) => {
                       const course = ev.course_id
                         ? courseById.get(ev.course_id)
@@ -266,54 +252,124 @@ export function CalendarView({
                       const token = course
                         ? COLOR_TOKEN_STYLES[course.color_token]
                         : COLOR_TOKEN_STYLES.slate;
+                      const isExam = ev.category === "exam";
+                      const isUpmCalOrHoliday =
+                        ev.category === "academic" ||
+                        ev.category === "holiday" ||
+                        ev.category === "suspension";
+
+                      const pillClass = isExam
+                        ? "border-[#7B1113] bg-[#7B1113] text-[#FFFFFF]"
+                        : isUpmCalOrHoliday
+                        ? "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
+                        : token.badge;
+
                       return (
-                        <span
+                        <button
                           key={ev.id}
-                          className={`h-1.5 w-1.5 rounded-full ${token.dot}`}
-                        />
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectDeadline(ev);
+                          }}
+                          className={`block w-full truncate rounded-[3px] border px-1.5 py-0.5 text-left font-mono-tabular text-[11px] font-medium transition-opacity hover:opacity-85 ${pillClass}`}
+                        >
+                          {course ? `${course.code} · ` : "UPM · "}
+                          {ev.title}
+                        </button>
                       );
                     })}
+                    {dayEvents.length > 3 && (
+                      <span className="block px-1 font-mono-tabular text-[11px] font-medium text-[#5A626A]">
+                        +{dayEvents.length - 3} more
+                      </span>
+                    )}
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
 
-        {/* Selected Day Agenda (helpful on both mobile & dense desktop days) */}
-        <div className="border-t border-[#E2D9C8] bg-[#F4EDE1] px-4 py-3">
+                  {/* Mobile Dots */}
+                  {dayEvents.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap justify-center gap-1 sm:hidden">
+                      {dayEvents.slice(0, 4).map((ev) => {
+                        const course = ev.course_id
+                          ? courseById.get(ev.course_id)
+                          : null;
+                        const token = course
+                          ? COLOR_TOKEN_STYLES[course.color_token]
+                          : COLOR_TOKEN_STYLES.slate;
+                        const dotClass =
+                          ev.category === "exam"
+                            ? "bg-[#7B1113]"
+                            : ev.category === "academic" ||
+                              ev.category === "holiday"
+                            ? "bg-[#0F5132]"
+                            : token.dot;
+                        return (
+                          <span
+                            key={ev.id}
+                            className={`h-1.5 w-1.5 rounded-full ${dotClass}`}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </m.div>
+        </AnimatePresence>
+
+        {/* Selected Day Agenda */}
+        <div className="border-t border-[#E1DDD3] bg-[#FAF8F4] px-4 py-3.5">
           <div className="flex items-center justify-between">
-            <h3 className="font-mono-tabular text-xs font-semibold text-[#101828]">
-              Agenda for {selectedDayKey}
+            <h3 className="text-[13.5px] font-semibold text-[#171B1F]">
+              Agenda — {formatAgendaDateHeading(selectedDayKey)}
             </h3>
-            <span className="text-xs text-[#667085]">
+            <span className="font-mono-tabular text-xs text-[#5A626A]">
               {selectedDayEvents.length}{" "}
               {selectedDayEvents.length === 1 ? "item" : "items"}
             </span>
           </div>
+
           {selectedDayEvents.length === 0 ? (
-            <p className="mt-1 text-xs text-[#667085]">
+            <p className="mt-1 text-xs text-[#5A626A]">
               No deadlines scheduled on this date.
             </p>
           ) : (
-            <div className="mt-2 space-y-1.5">
+            <div className="mt-2.5 space-y-1.5">
               {selectedDayEvents.map((ev) => {
                 const course = ev.course_id
                   ? courseById.get(ev.course_id)
                   : null;
+                const token = course
+                  ? COLOR_TOKEN_STYLES[course.color_token]
+                  : COLOR_TOKEN_STYLES.slate;
                 return (
                   <button
                     key={ev.id}
                     type="button"
                     onClick={() => onSelectDeadline(ev)}
-                    className="flex w-full items-center justify-between rounded-lg border border-[#E2D9C8] bg-[#FAF5EB] px-3 py-2 text-left text-xs hover:border-[#7B1113]"
+                    className="flex w-full flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-left transition-colors hover:border-[#7B1113] hover:bg-[#F3F0E8]"
                   >
-                    <span className="truncate font-medium text-[#101828]">
-                      {course ? `${course.code} — ` : "UPM — "}
-                      {ev.title}
-                      {ev.section_label ? ` (${ev.section_label})` : ""}
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span
+                        className={`shrink-0 rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${
+                          course
+                            ? token.badge
+                            : "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
+                        }`}
+                      >
+                        {course ? course.code : "UPM"}
+                      </span>
+                      <span className="truncate text-[13.5px] font-medium text-[#171B1F]">
+                        {ev.title}
+                      </span>
+                      {ev.section_label && (
+                        <span className="font-mono-tabular text-xs text-[#5A626A]">
+                          · {ev.section_label.toUpperCase()}
+                        </span>
+                      )}
                     </span>
-                    <span className="ml-2 shrink-0 font-mono-tabular text-[#667085]">
+                    <span className="shrink-0 font-mono-tabular text-xs text-[#5A626A]">
                       {formatDeadlineDateSummary(ev)}
                     </span>
                   </button>
@@ -324,16 +380,22 @@ export function CalendarView({
         </div>
       </div>
 
-      {/* Date TBA Tray */}
+      {/* Date TBA Ledger Tray */}
       {tbaDeadlines.length > 0 && (
-        <div className="rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-4">
-          <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-[#7B1113]" />
-            <h3 className="text-sm font-semibold text-[#101828]">
-              Date TBA / Unscheduled ({tbaDeadlines.length})
-            </h3>
+        <div className="rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-4">
+          <div className="flex items-center justify-between border-b border-[#E1DDD3] pb-2.5">
+            <div className="flex items-center gap-2">
+              <Clock className="h-4 w-4 text-[#7B1113]" />
+              <h3 className="font-serif-display text-lg font-semibold text-[#171B1F]">
+                Date TBA
+              </h3>
+            </div>
+            <span className="font-mono-tabular text-xs text-[#5A626A]">
+              {tbaDeadlines.length} {tbaDeadlines.length === 1 ? "item" : "items"}
+            </span>
           </div>
-          <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+
+          <div className="mt-3 divide-y divide-[#E1DDD3]">
             {tbaDeadlines.map((ev) => {
               const course = ev.course_id
                 ? courseById.get(ev.course_id)
@@ -346,20 +408,25 @@ export function CalendarView({
                   key={ev.id}
                   type="button"
                   onClick={() => onSelectDeadline(ev)}
-                  className="flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] px-3 py-2.5 text-left transition hover:border-[#7B1113]"
+                  className="flex w-full items-center justify-between gap-3 py-2.5 text-left transition-colors hover:bg-[#F3F0E8] px-2 rounded-[4px]"
                 >
-                  <div className="min-w-0 flex-1">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className={`inline-block rounded border px-1.5 py-0.5 font-mono-tabular text-[11px] font-semibold ${token.badge}`}
+                      className={`inline-block shrink-0 rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${token.badge}`}
                     >
                       {course ? course.code : "UPM"}
                     </span>
-                    <p className="mt-1 truncate text-sm font-medium text-[#101828]">
+                    <span className="truncate text-[13.5px] font-medium text-[#171B1F]">
                       {ev.title}
-                    </p>
+                    </span>
+                    {ev.section_label && (
+                      <span className="hidden font-mono-tabular text-xs text-[#5A626A] sm:inline">
+                        · {ev.section_label.toUpperCase()}
+                      </span>
+                    )}
                   </div>
-                  <span className="shrink-0 font-mono-tabular text-xs text-[#667085]">
-                    TBA
+                  <span className="shrink-0 font-mono-tabular text-xs text-[#5A626A]">
+                    Unscheduled
                   </span>
                 </button>
               );

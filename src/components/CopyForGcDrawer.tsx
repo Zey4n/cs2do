@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, m } from "motion/react";
 import { Check, ClipboardCopy, X } from "lucide-react";
 import { formatDeadlineDateSummary } from "@/lib/filters";
 import {
@@ -59,6 +60,15 @@ export function CopyForGcDrawer({
     }
   }, [open, initialTrackTab]);
 
+  useEffect(() => {
+    if (!open) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [open, onClose]);
+
   const candidateItems = useMemo(() => {
     const byTime = filterDeadlinesByTimeframe(deadlines, timeframe);
     return byTime.filter((d) => {
@@ -114,8 +124,6 @@ export function CopyForGcDrawer({
 
   const previewText = customDraft ?? generatedText;
 
-  if (!open) return null;
-
   const toggleItem = (id: string) => {
     setCustomDraft(null);
     setExcludedIds((prev) => {
@@ -136,6 +144,7 @@ export function CopyForGcDrawer({
           style,
           trackScope,
           includeHolidays,
+          includeUpmCalendar,
           greeting,
           signOff,
           annotateTracksInCombined: annotateTracks,
@@ -145,7 +154,7 @@ export function CopyForGcDrawer({
       }
       await navigator.clipboard.writeText(textToCopy);
       setJustCopied(true);
-      onCopiedToast("Copied GC digest with live link & timestamp");
+      onCopiedToast("Copied announcement digest with live link & timestamp");
       setTimeout(() => setJustCopied(false), 2000);
     } catch {
       onCopiedToast("Clipboard blocked — copy directly from the preview box.");
@@ -153,268 +162,288 @@ export function CopyForGcDrawer({
   };
 
   return (
-    <div
-      className="cs2do-backdrop-in fixed inset-0 z-50 flex justify-end bg-black/35 backdrop-blur-[1px]"
-      onClick={onClose}
-    >
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label="Copy for GC"
-        onClick={(e) => e.stopPropagation()}
-        className="cs2do-drawer-in flex h-full w-full max-w-2xl flex-col border-l border-[#E2D9C8] bg-[#FAF5EB]"
-      >
-        <div className="flex items-center justify-between border-b border-[#E2D9C8] px-5 py-4">
-          <div>
-            <h2 className="text-base font-bold text-[#101828]">
-              Copy for GC (Steph Format)
-            </h2>
-            <p className="text-xs text-[#667085]">
-              One-click Messenger announcement with squared course codes &amp; UPM calendar divider
-            </p>
-          </div>
-          <button
-            type="button"
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <m.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
             onClick={onClose}
-            aria-label="Close drawer"
-            className="rounded-lg p-1.5 text-[#667085] hover:bg-[#ECE4D5] hover:text-[#101828]"
+            className="fixed inset-0 bg-[#171B1F]/30"
+            aria-hidden="true"
+          />
+
+          <m.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Copy for Announcement"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 420, damping: 38 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-[#E1DDD3] bg-[#FFFFFF]"
           >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          {/* Controls */}
-          <div className="grid gap-3 rounded-xl border border-[#E2D9C8] bg-[#F4EDE1] p-3.5 sm:grid-cols-3">
-            <div>
-              <label className="block text-xs font-semibold text-[#344054]">
-                Track scope
-              </label>
-              <select
-                value={trackScope}
-                onChange={(e) => {
-                  setCustomDraft(null);
-                  setTrackScope(e.target.value as GcTrackScope);
-                }}
-                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs font-medium text-[#101828]"
+            <div className="flex items-center justify-between border-b border-[#E1DDD3] bg-[#FAF8F4] px-5 py-4">
+              <div>
+                <h2 className="font-serif-display text-lg font-semibold text-[#171B1F]">
+                  Copy for Announcement
+                </h2>
+                <p className="text-xs text-[#5A626A]">
+                  Messenger-ready update with squared course codes &amp; UPM calendar divider
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close drawer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
               >
-                <option value="all">Combined (StatComp + HI)</option>
-                <option value="statcomp">StatComp + Shared</option>
-                <option value="hi">HI + Shared</option>
-              </select>
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#344054]">
-                Timeframe
-              </label>
-              <select
-                value={timeframe}
-                onChange={(e) => {
-                  setCustomDraft(null);
-                  setTimeframe(e.target.value as GcTimeframe);
-                }}
-                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs font-medium text-[#101828]"
-              >
-                <option value="all_upcoming">All upcoming</option>
-                <option value="next_7_days">Next 7 days</option>
-                <option value="next_14_days">Next 14 days</option>
-                <option value="this_month">This month</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#344054]">
-                Template style
-              </label>
-              <select
-                value={style}
-                onChange={(e) => {
-                  setCustomDraft(null);
-                  setStyle(e.target.value as "steph" | "plain");
-                }}
-                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs font-medium text-[#101828]"
-              >
-                <option value="steph">Steph GC Format (🄲🄼🅂🄲)</option>
-                <option value="plain">Clean Plain Text</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[#475467]">
-                Greeting
-              </label>
-              <input
-                type="text"
-                value={greeting}
-                onChange={(e) => {
-                  setCustomDraft(null);
-                  setGreeting(e.target.value);
-                }}
-                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs text-[#101828]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[#475467]">
-                Sign-off
-              </label>
-              <input
-                type="text"
-                value={signOff}
-                onChange={(e) => {
-                  setCustomDraft(null);
-                  setSignOff(e.target.value);
-                }}
-                className="mt-1 w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs text-[#101828]"
-              />
-            </div>
-
-            <div className="flex flex-col justify-end gap-1.5 text-xs text-[#344054]">
-              <label className="flex items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  checked={includeUpmCalendar}
-                  onChange={(e) => {
-                    setCustomDraft(null);
-                    setIncludeUpmCalendar(e.target.checked);
-                  }}
-                />
-                Include UPM Calendar
-              </label>
-              <label className="flex items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  checked={includeHolidays}
-                  onChange={(e) => {
-                    setCustomDraft(null);
-                    setIncludeHolidays(e.target.checked);
-                  }}
-                />
-                Include Holiday
-              </label>
-              {trackScope === "all" && (
-                <label className="flex items-center gap-1.5">
-                  <input
-                    type="checkbox"
-                    checked={annotateTracks}
+            <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+              {/* Controls */}
+              <div className="grid gap-3 rounded-[6px] border border-[#E1DDD3] bg-[#F8F6F1] p-3.5 sm:grid-cols-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#5A626A]">
+                    Track scope
+                  </label>
+                  <select
+                    value={trackScope}
                     onChange={(e) => {
                       setCustomDraft(null);
-                      setAnnotateTracks(e.target.checked);
+                      setTrackScope(e.target.value as GcTrackScope);
                     }}
+                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                  >
+                    <option value="all">Combined (StatComp + HI)</option>
+                    <option value="statcomp">StatComp + Shared</option>
+                    <option value="hi">HI + Shared</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#5A626A]">
+                    Timeframe
+                  </label>
+                  <select
+                    value={timeframe}
+                    onChange={(e) => {
+                      setCustomDraft(null);
+                      setTimeframe(e.target.value as GcTimeframe);
+                    }}
+                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                  >
+                    <option value="all_upcoming">All upcoming</option>
+                    <option value="next_7_days">Next 7 days</option>
+                    <option value="next_14_days">Next 14 days</option>
+                    <option value="this_month">This month</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#5A626A]">
+                    Template style
+                  </label>
+                  <select
+                    value={style}
+                    onChange={(e) => {
+                      setCustomDraft(null);
+                      setStyle(e.target.value as "steph" | "plain");
+                    }}
+                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                  >
+                    <option value="steph">Steph GC Format (🄲🄼🅂🄲)</option>
+                    <option value="plain">Clean Plain Text</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#5A626A]">
+                    Greeting
+                  </label>
+                  <input
+                    type="text"
+                    value={greeting}
+                    onChange={(e) => {
+                      setCustomDraft(null);
+                      setGreeting(e.target.value);
+                    }}
+                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
                   />
-                  Tag [StatComp] / [HI]
-                </label>
-              )}
-            </div>
-          </div>
+                </div>
 
-          {/* Item Selector */}
-          <div>
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-[#344054]">
-                Included items ({selectedItems.length} of {candidateItems.length})
-              </h3>
-              {excludedIds.size > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExcludedIds(new Set());
-                    setCustomDraft(null);
-                  }}
-                  className="text-xs font-medium text-[#7B1113] hover:underline"
-                >
-                  Select all
-                </button>
-              )}
-            </div>
-            <div className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-lg border border-[#E2D9C8] p-2">
-              {candidateItems.length === 0 ? (
-                <p className="p-2 text-xs text-[#667085]">
-                  {!includeUpmCalendar && !includeHolidays
-                    ? "No upcoming exams or deadlines match this timeframe and track."
-                    : "No upcoming items match this timeframe and track."}
-                </p>
-              ) : (
-                candidateItems.map((item) => {
-                  const course = item.course_id
-                    ? courseById.get(item.course_id)
-                    : null;
-                  const checked = !excludedIds.has(item.id);
-                  return (
-                    <label
-                      key={item.id}
-                      className="flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1 text-xs hover:bg-[#F4EDE1]"
-                    >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleItem(item.id)}
-                        />
-                        <span className="truncate font-medium text-[#101828]">
-                          {course ? `${course.code}: ` : "UPM: "}
-                          {item.title}
-                        </span>
-                      </span>
-                      <span className="shrink-0 font-mono-tabular text-[11px] text-[#667085]">
-                        {formatDeadlineDateSummary(item)}
-                      </span>
+                <div>
+                  <label className="block text-xs font-medium text-[#5A626A]">
+                    Sign-off
+                  </label>
+                  <input
+                    type="text"
+                    value={signOff}
+                    onChange={(e) => {
+                      setCustomDraft(null);
+                      setSignOff(e.target.value);
+                    }}
+                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex flex-col justify-end gap-1.5 text-xs text-[#171B1F]">
+                  <label className="flex cursor-pointer items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={includeUpmCalendar}
+                      onChange={(e) => {
+                        setCustomDraft(null);
+                        setIncludeUpmCalendar(e.target.checked);
+                      }}
+                      className="accent-[#0F5132]"
+                    />
+                    Include UPM Calendar
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={includeHolidays}
+                      onChange={(e) => {
+                        setCustomDraft(null);
+                        setIncludeHolidays(e.target.checked);
+                      }}
+                      className="accent-[#0F5132]"
+                    />
+                    Include Holiday
+                  </label>
+                  {trackScope === "all" && (
+                    <label className="flex cursor-pointer items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={annotateTracks}
+                        onChange={(e) => {
+                          setCustomDraft(null);
+                          setAnnotateTracks(e.target.checked);
+                        }}
+                        className="accent-[#7B1113]"
+                      />
+                      Tag [StatComp] / [HI]
                     </label>
-                  );
-                })
-              )}
-            </div>
-          </div>
+                  )}
+                </div>
+              </div>
 
-          {/* Editable Preview */}
-          <div>
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-[#344054]">
-                Live message preview (editable before copying)
-              </label>
-              {customDraft !== null && (
-                <button
-                  type="button"
-                  onClick={() => setCustomDraft(null)}
-                  className="text-xs font-medium text-[#7B1113] hover:underline"
-                >
-                  Reset to auto-generated
-                </button>
-              )}
-            </div>
-            <textarea
-              rows={13}
-              value={previewText}
-              onChange={(e) => setCustomDraft(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#D3C7B4] bg-[#ECE4D5] p-3 font-sans text-sm leading-relaxed text-[#101828] focus:border-[#7B1113] focus:bg-[#FAF5EB] focus:outline-none"
-            />
-          </div>
-        </div>
+              {/* Item Selector */}
+              <div>
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-semibold text-[#171B1F]">
+                    Included items ({selectedItems.length} of{" "}
+                    {candidateItems.length})
+                  </h3>
+                  {excludedIds.size > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExcludedIds(new Set());
+                        setCustomDraft(null);
+                      }}
+                      className="text-xs font-medium text-[#7B1113] hover:underline"
+                    >
+                      Select all
+                    </button>
+                  )}
+                </div>
+                <div className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-[4px] border border-[#E1DDD3] bg-[#FAF8F4] p-2">
+                  {candidateItems.length === 0 ? (
+                    <p className="p-2 text-xs text-[#5A626A]">
+                      {!includeUpmCalendar && !includeHolidays
+                        ? "No upcoming exams or deadlines match this timeframe and track."
+                        : "No upcoming items match this timeframe and track."}
+                    </p>
+                  ) : (
+                    candidateItems.map((item) => {
+                      const course = item.course_id
+                        ? courseById.get(item.course_id)
+                        : null;
+                      const checked = !excludedIds.has(item.id);
+                      return (
+                        <label
+                          key={item.id}
+                          className="flex cursor-pointer items-center justify-between gap-2 rounded-[4px] px-2 py-1 text-xs transition-colors hover:bg-[#F3F0E8]"
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleItem(item.id)}
+                              className="accent-[#7B1113]"
+                            />
+                            <span className="truncate font-medium text-[#171B1F]">
+                              {course ? `${course.code}: ` : "UPM: "}
+                              {item.title}
+                            </span>
+                          </span>
+                          <span className="shrink-0 font-mono-tabular text-[11px] text-[#5A626A]">
+                            {formatDeadlineDateSummary(item)}
+                          </span>
+                        </label>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
 
-        <div className="flex items-center justify-between border-t border-[#E2D9C8] px-5 py-3.5">
-          <span className="text-xs text-[#667085]">
-            Ready for Messenger / Discord
-          </span>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#7B1113] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#610D0F]"
-          >
-            {justCopied ? (
-              <>
-                <Check className="h-4 w-4" />
-                <span>Copied</span>
-              </>
-            ) : (
-              <>
-                <ClipboardCopy className="h-4 w-4" />
-                <span>Copy to clipboard</span>
-              </>
-            )}
-          </button>
+              {/* Editable Preview */}
+              <div>
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-[#171B1F]">
+                    Live message preview (editable before copying)
+                  </label>
+                  {customDraft !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setCustomDraft(null)}
+                      className="text-xs font-medium text-[#7B1113] hover:underline"
+                    >
+                      Reset to auto-generated
+                    </button>
+                  )}
+                </div>
+                <textarea
+                  rows={13}
+                  value={previewText}
+                  onChange={(e) => setCustomDraft(e.target.value)}
+                  className="mt-1.5 w-full rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] p-3 text-sm leading-relaxed text-[#171B1F] transition-colors focus:border-[#7B1113] focus:bg-[#FFFFFF] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-[#E1DDD3] bg-[#FAF8F4] px-5 py-3.5">
+              <span className="text-xs text-[#5A626A]">
+                Ready for Messenger / Discord
+              </span>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#7B1113] px-4 py-2 text-[13px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F]"
+              >
+                {justCopied ? (
+                  <>
+                    <Check className="h-4 w-4" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <ClipboardCopy className="h-4 w-4" />
+                    <span>Copy to clipboard</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </m.aside>
         </div>
-      </aside>
-    </div>
+      )}
+    </AnimatePresence>
   );
 }

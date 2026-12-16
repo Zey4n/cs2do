@@ -16,9 +16,9 @@ export default function OpenGraphImage() {
           height: "630px",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "#F4EDE1",
+          backgroundColor: "#F8F6F1",
           fontFamily: "sans-serif",
-          color: "#101828",
+          color: "#171B1F",
         }}
       >
         {/* Top UP Maroon Accent Strip */}
@@ -79,7 +79,7 @@ export default function OpenGraphImage() {
                   fontSize: "26px",
                   fontWeight: 800,
                   letterSpacing: "-0.02em",
-                  color: "#101828",
+                  color: "#171B1F",
                 }}
               >
                 CS2DO
@@ -89,13 +89,13 @@ export default function OpenGraphImage() {
             <div
               style={{
                 display: "flex",
-                backgroundColor: "#FAF5EB",
-                border: "1.5px solid #E2D9C8",
-                borderRadius: "999px",
+                backgroundColor: "#FFFFFF",
+                border: "1.5px solid #E1DDD3",
+                borderRadius: "6px",
                 padding: "10px 22px",
                 fontSize: "18px",
                 fontWeight: 600,
-                color: "#475467",
+                color: "#5A626A",
               }}
             >
               UP Manila · 2nd Sem AY 2026–2027
@@ -120,7 +120,7 @@ export default function OpenGraphImage() {
                 fontWeight: 800,
                 letterSpacing: "-0.04em",
                 lineHeight: 1.05,
-                color: "#101828",
+                color: "#171B1F",
               }}
             >
               <span>BSCS</span>
@@ -142,7 +142,7 @@ export default function OpenGraphImage() {
                 fontWeight: 500,
                 lineHeight: 1.4,
                 maxWidth: "960px",
-                color: "#475467",
+                color: "#5A626A",
               }}
             >
               Shared calendar &amp; deadlines for Health Informatics and
@@ -156,7 +156,7 @@ export default function OpenGraphImage() {
               display: "flex",
               flexDirection: "row",
               alignItems: "center",
-              borderTop: "1.5px solid #E2D9C8",
+              borderTop: "1.5px solid #E1DDD3",
               paddingTop: "26px",
             }}
           >

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -27,7 +28,7 @@ import {
   COLOR_TOKEN_STYLES,
   UPM_CURRICULUM_PRESETS,
 } from "@/lib/constants/curriculum";
-import type { DemoPersonaId, DemoState } from "@/lib/data/demo-seed";
+import { DEMO_PERSONAS, type DemoPersonaId, type DemoState } from "@/lib/data/demo-seed";
 import {
   deleteDemoCourse,
   getActiveDemoUser,
@@ -55,7 +56,6 @@ import {
   isModerator,
 } from "@/lib/filters";
 import type { ColorToken, Track, UserRole } from "@/types/cs2do";
-import { DEMO_PERSONAS } from "@/lib/data/demo-seed";
 
 interface AdminConsoleProps {
   initialSnapshot: AdminSnapshot;
@@ -377,12 +377,13 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   const authorized = isModerator(currentUser);
 
   return (
-    <div className="min-h-screen bg-[#F4EDE1]">
-      <header className="border-b border-[#E2D9C8] bg-[#FAF5EB]">
+    <div className="min-h-screen bg-[#F8F6F1]">
+      <header className="border-b border-[#E1DDD3] bg-[#F8F6F1]">
+        <div className="h-[3px] w-full bg-[#7B1113]" aria-hidden="true" />
         {isDemo && (
-          <div className="border-b border-[#E2D9C8] bg-[#ECE4D5] px-4 py-1.5 text-xs text-[#475467]">
+          <div className="border-b border-[#E1DDD3] bg-[#EFECE4] px-4 py-1.5 text-xs text-[#5A626A] sm:px-6">
             <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
-              <span className="font-medium text-[#101828]">
+              <span className="font-medium text-[#171B1F]">
                 Demo mode · Moderator &amp; Admin Console
               </span>
               <div className="flex items-center gap-2">
@@ -391,7 +392,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                   onChange={(e) =>
                     handlePersonaChange(e.target.value as DemoPersonaId)
                   }
-                  className="rounded-md border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs font-medium text-[#101828]"
+                  className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-1 text-xs font-medium text-[#171B1F]"
                 >
                   {DEMO_PERSONAS.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -405,7 +406,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     setDemoState(resetDemoState());
                     showToast("Demo data reset");
                   }}
-                  className="rounded-md border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs font-medium text-[#475467]"
+                  className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-1 text-xs font-medium text-[#5A626A] hover:bg-[#F3F0E8] hover:text-[#171B1F]"
                 >
                   Reset
                 </button>
@@ -414,28 +415,28 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
           </div>
         )}
 
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3 py-1.5 text-xs font-medium text-[#344054] hover:bg-[#F4EDE1]"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Board</span>
             </Link>
             <div>
-              <h1 className="flex items-center gap-2 text-base font-bold text-[#101828]">
+              <h1 className="font-serif-display flex items-center gap-2 text-xl font-semibold text-[#171B1F]">
                 <ShieldCheck className="h-4 w-4 text-[#7B1113]" />
                 <span>Moderator &amp; Admin Console</span>
               </h1>
-              <p className="text-xs text-[#667085]">
+              <p className="font-mono-tabular text-xs text-[#5A626A]">
                 {initialSnapshot.semester.name}
               </p>
             </div>
           </div>
 
           {currentUser && (
-            <span className="rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] px-3 py-1.5 text-xs font-medium text-[#101828]">
+            <span className="rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-3 py-1.5 text-xs font-medium text-[#171B1F]">
               {currentUser.display_name} ({getRoleLabel(currentUser.role)})
             </span>
           )}
@@ -444,19 +445,19 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
         {!authorized ? (
-          <div className="rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-8 text-center">
+          <div className="rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-8 text-center">
             <ShieldCheck className="mx-auto h-8 w-8 text-[#7B1113]" />
-            <h2 className="mt-3 text-base font-bold text-[#101828]">
+            <h2 className="font-serif-display mt-3 text-xl font-semibold text-[#171B1F]">
               Moderator access required
             </h2>
-            <p className="mx-auto mt-1 max-w-md text-sm text-[#667085]">
+            <p className="mx-auto mt-1 max-w-md text-sm text-[#5A626A]">
               Only accounts with the <strong>Moderator</strong> or{" "}
               <strong>Admin</strong> role can review anonymous submissions,
               manage courses, or edit the block allowlist.
             </p>
             <Link
               href="/"
-              className="mt-4 inline-flex items-center rounded-lg bg-[#7B1113] px-4 py-2 text-sm font-medium text-white"
+              className="mt-4 inline-flex items-center rounded-[4px] bg-[#7B1113] px-4 py-2 text-sm font-medium text-[#FFFFFF] hover:bg-[#610D0F]"
             >
               Return to board
             </Link>
@@ -464,129 +465,166 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
         ) : (
           <>
             {/* Admin Tabs */}
-            <div className="inline-flex rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-1">
-              {(
-                [
-                  ["queue", `Pending Queue (${pendingItems.length})`],
-                  ["courses", `Courses (${courses.length})`],
-                  ["allowlist", `Allowlist & Trust (${allowlist.length})`],
-                ] as Array<[AdminTab, string]>
-              ).map(([tabId, label]) => (
-                <button
-                  key={tabId}
-                  type="button"
-                  onClick={() => setActiveTab(tabId)}
-                  className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
-                    activeTab === tabId
-                      ? "bg-[#7B1113] text-white"
-                      : "text-[#475467] hover:text-[#101828]"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <LayoutGroup id="admin-tabs">
+              <div className="inline-flex flex-wrap rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] p-1">
+                {(
+                  [
+                    ["queue", `Pending Queue (${pendingItems.length})`],
+                    ["courses", `Courses (${courses.length})`],
+                    ["allowlist", `Allowlist & Trust (${allowlist.length})`],
+                  ] as Array<[AdminTab, string]>
+                ).map(([tabId, label]) => {
+                  const active = activeTab === tabId;
+                  return (
+                    <button
+                      key={tabId}
+                      type="button"
+                      onClick={() => setActiveTab(tabId)}
+                      className={`relative rounded-[2px] px-3.5 py-1.5 text-[13.5px] font-medium transition-colors ${
+                        active
+                          ? "text-[#FFFFFF]"
+                          : "text-[#5A626A] hover:text-[#171B1F]"
+                      }`}
+                    >
+                      {active && (
+                        <m.span
+                          layoutId="admin-tab-pill"
+                          className="pointer-events-none absolute inset-0 rounded-[2px] bg-[#7B1113]"
+                          transition={{ type: "spring", stiffness: 460, damping: 36 }}
+                        />
+                      )}
+                      <span className="relative z-10">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </LayoutGroup>
 
             {/* TAB 1: PENDING QUEUE */}
             {activeTab === "queue" && (
               <div className="space-y-4">
                 {pendingItems.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#D3C7B4] bg-[#FAF5EB] p-10 text-center">
-                    <CheckCircle2 className="mx-auto h-7 w-7 text-[#14532D]" />
-                    <p className="mt-2 text-sm font-semibold text-[#101828]">
+                  <div className="rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-10 text-center">
+                    <CheckCircle2 className="mx-auto h-7 w-7 text-[#0F5132]" />
+                    <p className="font-serif-display mt-2 text-lg font-semibold text-[#171B1F]">
                       Approval queue is clear
                     </p>
-                    <p className="mt-1 text-xs text-[#667085]">
-                      Submissions from classmates under {PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige will appear here.
+                    <p className="mt-1 text-xs text-[#5A626A]">
+                      Submissions from classmates under{" "}
+                      {PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige will appear
+                      here.
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {pendingItems.map((item) => {
-                      const course = item.course_id
-                        ? courseById.get(item.course_id)
-                        : null;
-                      return (
-                        <div
-                          key={item.id}
-                          className="rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-4"
-                        >
-                          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                            <div className="space-y-1.5">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="rounded border border-[#E2D9C8] bg-[#F4EDE1] px-2 py-0.5 font-mono-tabular text-xs font-semibold text-[#101828]">
-                                  {course ? course.code : "UPM Calendar"}
-                                </span>
-                                <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
-                                  Pending review
-                                </span>
-                                {item.is_anonymous && (
-                                  <span className="inline-flex items-center gap-1 rounded border border-[#E2D9C8] bg-[#F4EDE1] px-2 py-0.5 text-xs font-medium text-[#475467]">
-                                    <EyeOff className="h-3 w-3" />
-                                    Anonymous publicly
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      {pendingItems.map((item) => {
+                        const course = item.course_id
+                          ? courseById.get(item.course_id)
+                          : null;
+                        const token = course
+                          ? COLOR_TOKEN_STYLES[course.color_token]
+                          : COLOR_TOKEN_STYLES.slate;
+                        return (
+                          <m.div
+                            layout="position"
+                            key={item.id}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, x: -16 }}
+                            transition={{
+                              duration: 0.2,
+                              ease: [0.16, 1, 0.3, 1],
+                            }}
+                            className="rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-4"
+                          >
+                            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                              <div className="space-y-1.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span
+                                    className={`rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${
+                                      course
+                                        ? token.badge
+                                        : "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
+                                    }`}
+                                  >
+                                    {course ? course.code : "UPM Calendar"}
                                   </span>
+                                  <span className="rounded-[4px] border border-[#E4D5B8] bg-[#FAF4E8] px-2 py-0.5 text-xs font-medium text-[#5C3D0E]">
+                                    Pending review
+                                  </span>
+                                  {item.is_anonymous && (
+                                    <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-2 py-0.5 text-xs font-medium text-[#5A626A]">
+                                      <EyeOff className="h-3 w-3" />
+                                      Anonymous publicly
+                                    </span>
+                                  )}
+                                  <span className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-0.5 text-xs text-[#5A626A]">
+                                    {getTrackLabel(item.track)}
+                                  </span>
+                                </div>
+
+                                <h3 className="text-[15px] font-semibold text-[#171B1F]">
+                                  {item.title}
+                                </h3>
+
+                                <div className="font-mono-tabular text-xs text-[#5A626A]">
+                                  {formatDeadlineDateSummary(item)}
+                                  {item.section_label
+                                    ? ` · ${item.section_label}`
+                                    : ""}
+                                </div>
+
+                                {item.description && (
+                                  <p className="text-xs text-[#5A626A]">
+                                    {item.description}
+                                  </p>
                                 )}
-                                <span className="rounded border border-[#E2D9C8] bg-[#FAF5EB] px-2 py-0.5 text-xs text-[#475467]">
-                                  {getTrackLabel(item.track)}
-                                </span>
+
+                                <div className="pt-1 text-xs text-[#5A626A]">
+                                  Real submitter:{" "}
+                                  <span className="font-semibold text-[#171B1F]">
+                                    {item.author_display_name}
+                                  </span>{" "}
+                                  ({item.author_email}) ·{" "}
+                                  <span className="font-mono-tabular font-medium text-[#7B1113]">
+                                    {item.author_prestige}/
+                                    {PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige
+                                  </span>
+                                </div>
                               </div>
 
-                              <h3 className="text-base font-bold text-[#101828]">
-                                {item.title}
-                              </h3>
-
-                              <div className="font-mono-tabular text-xs text-[#344054]">
-                                {formatDeadlineDateSummary(item)}
-                                {item.section_label
-                                  ? ` · ${item.section_label}`
-                                  : ""}
-                              </div>
-
-                              {item.description && (
-                                <p className="text-xs text-[#475467]">
-                                  {item.description}
-                                </p>
-                              )}
-
-                              <div className="pt-1 text-xs text-[#667085]">
-                                Real submitter:{" "}
-                                <span className="font-semibold text-[#101828]">
-                                  {item.author_display_name}
-                                </span>{" "}
-                                ({item.author_email}) ·{" "}
-                                <span className="font-mono-tabular font-medium text-[#7B1113]">
-                                  {item.author_prestige}/
-                                  {PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige
-                                </span>
+                              <div className="flex shrink-0 items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleReview(item.id, "approved")
+                                  }
+                                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#0F5132] px-3 py-2 text-xs font-medium text-[#FFFFFF] transition-colors hover:bg-[#0B3D25]"
+                                >
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                  <span>
+                                    Approve (+{PRESTIGE_APPROVE_DELTA})
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleReview(item.id, "rejected")
+                                  }
+                                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-3 py-2 text-xs font-medium text-[#7B1113] transition-colors hover:bg-[#FBECEB]"
+                                >
+                                  <XCircle className="h-3.5 w-3.5" />
+                                  <span>
+                                    Reject ({PRESTIGE_REJECT_DELTA})
+                                  </span>
+                                </button>
                               </div>
                             </div>
-
-                            <div className="flex shrink-0 items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleReview(item.id, "approved")
-                                }
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-[#14532D] px-3 py-2 text-xs font-semibold text-white hover:bg-[#114224]"
-                              >
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                <span>Approve (+{PRESTIGE_APPROVE_DELTA})</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleReview(item.id, "rejected")
-                                }
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100"
-                              >
-                                <XCircle className="h-3.5 w-3.5" />
-                                <span>Reject ({PRESTIGE_REJECT_DELTA})</span>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
+                          </m.div>
+                        );
+                      })}
+                    </AnimatePresence>
                   </div>
                 )}
               </div>
@@ -596,37 +634,37 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
             {activeTab === "courses" && (
               <div className="grid gap-5 lg:grid-cols-5">
                 <div className="space-y-4 lg:col-span-3">
-                  <div className="overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]">
-                    <div className="border-b border-[#E2D9C8] px-4 py-3">
-                      <h2 className="text-sm font-semibold text-[#101828]">
+                  <div className="overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]">
+                    <div className="border-b border-[#E1DDD3] bg-[#FAF8F4] px-4 py-3">
+                      <h2 className="font-serif-display text-base font-semibold text-[#171B1F]">
                         Active major subjects
                       </h2>
                     </div>
-                    <div className="divide-y divide-[#ECE4D5]">
+                    <div className="divide-y divide-[#E1DDD3]">
                       {courses.map((c) => {
                         const token = COLOR_TOKEN_STYLES[c.color_token];
                         return (
                           <div
                             key={c.id}
-                            className="flex items-center justify-between px-4 py-3"
+                            className="flex items-center justify-between px-4 py-3 transition-colors hover:bg-[#F3F0E8]"
                           >
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
                                 <span
-                                  className={`rounded border px-2 py-0.5 font-mono-tabular text-xs font-semibold ${token.badge}`}
+                                  className={`rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${token.badge}`}
                                 >
                                   {c.code}
                                 </span>
                                 {c.nickname && (
-                                  <span className="text-xs text-[#667085]">
+                                  <span className="text-xs text-[#5A626A]">
                                     ({c.nickname})
                                   </span>
                                 )}
-                                <span className="rounded border border-[#E2D9C8] bg-[#F4EDE1] px-2 py-0.5 text-[11px] font-medium text-[#475467]">
+                                <span className="rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-2 py-0.5 text-[11px] font-medium text-[#5A626A]">
                                   {getTrackLabel(c.track)}
                                 </span>
                               </div>
-                              <p className="mt-1 truncate text-xs text-[#475467]">
+                              <p className="mt-1 truncate text-xs text-[#5A626A]">
                                 {c.title}
                               </p>
                             </div>
@@ -634,7 +672,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                               type="button"
                               onClick={() => handleDeleteCourse(c.id)}
                               aria-label={`Delete ${c.code}`}
-                              className="rounded p-1.5 text-[#667085] hover:bg-rose-50 hover:text-rose-700"
+                              className="rounded-[4px] p-1.5 text-[#5A626A] transition-colors hover:bg-[#FDF1F1] hover:text-[#7B1113]"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -648,9 +686,9 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                 <div className="space-y-4 lg:col-span-2">
                   <form
                     onSubmit={handleAddCourse}
-                    className="space-y-3 rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-4"
+                    className="space-y-3 rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-4"
                   >
-                    <h3 className="text-sm font-semibold text-[#101828]">
+                    <h3 className="font-serif-display text-base font-semibold text-[#171B1F]">
                       Add or update major subject
                     </h3>
                     <div className="grid grid-cols-2 gap-2">
@@ -660,14 +698,14 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                         placeholder="Code (e.g. CMSC 125)"
                         value={courseCode}
                         onChange={(e) => setCourseCode(e.target.value)}
-                        className="rounded-lg border border-[#D3C7B4] px-2.5 py-1.5 text-xs"
+                        className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
                       />
                       <input
                         type="text"
                         placeholder="Nickname (e.g. OS)"
                         value={courseNickname}
                         onChange={(e) => setCourseNickname(e.target.value)}
-                        className="rounded-lg border border-[#D3C7B4] px-2.5 py-1.5 text-xs"
+                        className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
                       />
                     </div>
                     <input
@@ -676,7 +714,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       placeholder="Full course title"
                       value={courseTitle}
                       onChange={(e) => setCourseTitle(e.target.value)}
-                      className="w-full rounded-lg border border-[#D3C7B4] px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
                     />
                     <div className="grid grid-cols-2 gap-2">
                       <select
@@ -684,7 +722,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                         onChange={(e) =>
                           setCourseTrack(e.target.value as Track)
                         }
-                        className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs"
+                        className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F]"
                       >
                         <option value="both">Both tracks</option>
                         <option value="statcomp">StatComp</option>
@@ -695,7 +733,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                         onChange={(e) =>
                           setCourseColor(e.target.value as ColorToken)
                         }
-                        className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs"
+                        className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F]"
                       >
                         {Object.keys(COLOR_TOKEN_STYLES).map((token) => (
                           <option key={token} value={token}>
@@ -706,24 +744,25 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     </div>
                     <button
                       type="submit"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#7B1113] px-3 py-2 text-xs font-semibold text-white hover:bg-[#610D0F]"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] bg-[#7B1113] px-3 py-2 text-xs font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F]"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Save subject</span>
                     </button>
                   </form>
 
-                  <div className="space-y-2.5 rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-4">
-                    <h3 className="text-sm font-semibold text-[#101828]">
+                  <div className="space-y-2.5 rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-4">
+                    <h3 className="font-serif-display text-base font-semibold text-[#171B1F]">
                       Load UPM BSCS Curriculum Preset
                     </h3>
-                    <p className="text-xs text-[#667085]">
-                      Pre-verified major courses from UP Manila BSCS 2018 &amp; StatComp tracks (no GEs/PEs).
+                    <p className="text-xs text-[#5A626A]">
+                      Pre-verified major courses from UP Manila BSCS 2018 &amp;
+                      StatComp tracks (no GEs/PEs).
                     </p>
                     <select
                       value={selectedPresetId}
                       onChange={(e) => setSelectedPresetId(e.target.value)}
-                      className="w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F]"
                     >
                       {UPM_CURRICULUM_PRESETS.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -734,7 +773,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     <button
                       type="button"
                       onClick={handleLoadPreset}
-                      className="w-full rounded-lg border border-[#D3C7B4] bg-[#F4EDE1] px-3 py-2 text-xs font-semibold text-[#101828] hover:bg-[#ECE4D5]"
+                      className="w-full rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-3 py-2 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
                     >
                       Apply curriculum preset
                     </button>
@@ -747,32 +786,34 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
             {activeTab === "allowlist" && (
               <div className="space-y-4">
                 {!canManageAdminSettings && (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-950">
-                    You can add or remove <strong>User</strong> emails in the allowlist. Only Admins can change member roles or manual trust.
+                  <div className="rounded-[4px] border border-[#E4D5B8] bg-[#FAF4E8] px-4 py-3 text-xs text-[#5C3D0E]">
+                    You can add or remove <strong>User</strong> emails in the
+                    allowlist. Only Admins can change member roles or manual
+                    trust.
                   </div>
                 )}
                 <div className="grid gap-5 lg:grid-cols-5">
                   <div className="space-y-4 lg:col-span-3">
-                    <div className="overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]">
-                      <div className="border-b border-[#E2D9C8] px-4 py-3">
-                        <h2 className="text-sm font-semibold text-[#101828]">
+                    <div className="overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]">
+                      <div className="border-b border-[#E1DDD3] bg-[#FAF8F4] px-4 py-3">
+                        <h2 className="font-serif-display text-base font-semibold text-[#171B1F]">
                           Registered block members &amp; Prestige
                         </h2>
                       </div>
-                      <div className="divide-y divide-[#ECE4D5]">
+                      <div className="divide-y divide-[#E1DDD3]">
                         {profiles.map((p) => (
                           <div
                             key={p.id}
                             className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
                           >
                             <div>
-                              <div className="flex items-center gap-2 text-sm font-semibold text-[#101828]">
+                              <div className="flex items-center gap-2 text-sm font-medium text-[#171B1F]">
                                 <span>{p.display_name}</span>
-                                <span className="rounded bg-[#ECE4D5] px-1.5 py-0.5 font-mono-tabular text-[11px] font-medium text-[#344054]">
+                                <span className="rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-1.5 py-0.5 font-mono-tabular text-[11px] font-medium text-[#171B1F]">
                                   {p.prestige_score} pts
                                 </span>
                               </div>
-                              <div className="text-xs text-[#667085]">
+                              <div className="text-xs text-[#5A626A]">
                                 {p.email}
                               </div>
                             </div>
@@ -784,10 +825,10 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                 onClick={() =>
                                   handleToggleTrust(p.id, p.manual_trusted)
                                 }
-                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
+                                className={`inline-flex items-center gap-1 rounded-[4px] border px-2 py-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
                                   p.manual_trusted
-                                    ? "border-emerald-200 bg-[#ECFDF3] text-[#14532D]"
-                                    : "border-[#E2D9C8] bg-[#FAF5EB] text-[#475467]"
+                                    ? "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
+                                    : "border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A]"
                                 }`}
                               >
                                 <UserCheck className="h-3.5 w-3.5" />
@@ -799,7 +840,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                               {p.role === "admin" ? (
                                 <span
                                   title="Admin accounts cannot be demoted"
-                                  className="inline-flex items-center gap-1 rounded-md border border-[#7B1113]/25 bg-[#FDF2F2] px-2.5 py-1 text-xs font-semibold text-[#7B1113]"
+                                  className="inline-flex items-center gap-1 rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-2.5 py-1 text-xs font-medium text-[#7B1113]"
                                 >
                                   <ShieldCheck className="h-3.5 w-3.5" />
                                   <span>Admin</span>
@@ -814,7 +855,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                       e.target.value as UserRole
                                     )
                                   }
-                                  className="rounded-md border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs font-medium text-[#101828] disabled:cursor-not-allowed disabled:opacity-50"
+                                  className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-1 text-xs font-medium text-[#171B1F] disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                   <option value="student">User</option>
                                   <option value="block_rep">Moderator</option>
@@ -826,13 +867,13 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       </div>
                     </div>
 
-                    <div className="overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF5EB]">
-                      <div className="border-b border-[#E2D9C8] px-4 py-3">
-                        <h3 className="text-sm font-semibold text-[#101828]">
+                    <div className="overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]">
+                      <div className="border-b border-[#E1DDD3] bg-[#FAF8F4] px-4 py-3">
+                        <h3 className="font-serif-display text-base font-semibold text-[#171B1F]">
                           Allowlisted emails ({allowlist.length})
                         </h3>
                       </div>
-                      <div className="divide-y divide-[#ECE4D5] text-xs">
+                      <div className="divide-y divide-[#E1DDD3] text-xs">
                         {allowlist.map((entry) => {
                           const matchedProfile = profileByEmail.get(
                             entry.email.toLowerCase()
@@ -855,26 +896,26 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                               <div className="min-w-0">
                                 {matchedProfile ? (
                                   <>
-                                    <div className="truncate font-semibold text-[#101828]">
+                                    <div className="truncate font-medium text-[#171B1F]">
                                       {matchedProfile.display_name}
                                     </div>
-                                    <div className="truncate font-mono-tabular text-[11px] text-[#667085]">
+                                    <div className="truncate font-mono-tabular text-[11px] text-[#5A626A]">
                                       {entry.email}
                                     </div>
                                   </>
                                 ) : (
                                   <>
-                                    <div className="truncate font-mono-tabular font-medium text-[#101828]">
+                                    <div className="truncate font-mono-tabular font-medium text-[#171B1F]">
                                       {entry.email}
                                     </div>
-                                    <div className="text-[11px] text-[#98A2B3]">
+                                    <div className="text-[11px] text-[#5A626A]">
                                       Not signed in yet
                                     </div>
                                   </>
                                 )}
                               </div>
                               <div className="flex shrink-0 items-center gap-2.5">
-                                <span className="text-[#667085]">
+                                <span className="text-[#5A626A]">
                                   {getRoleLabel(effectiveRole)}
                                 </span>
                                 {canRemoveEntry && (
@@ -890,7 +931,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                     }
                                     title={`Remove ${entry.email}`}
                                     aria-label={`Remove ${entry.email}`}
-                                    className="rounded p-1 text-[#667085] hover:bg-rose-50 hover:text-rose-700"
+                                    className="rounded-[4px] p-1 text-[#5A626A] hover:bg-[#FDF1F1] hover:text-[#7B1113]"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
@@ -905,21 +946,22 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
                   <form
                     onSubmit={handleImportAllowlist}
-                    className="h-fit space-y-3 rounded-xl border border-[#E2D9C8] bg-[#FAF5EB] p-4 lg:col-span-2"
+                    className="h-fit space-y-3 rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-4 lg:col-span-2"
                   >
-                    <h3 className="text-sm font-semibold text-[#101828]">
+                    <h3 className="font-serif-display text-base font-semibold text-[#171B1F]">
                       Bulk import block emails
                     </h3>
-                    <p className="text-xs text-[#667085]">
+                    <p className="text-xs text-[#5A626A]">
                       Paste comma, space, or newline-separated classmate emails
-                      (e.g. <code>@up.edu.ph</code>). Invalid formats are skipped.
+                      (e.g. <code>@up.edu.ph</code>). Invalid formats are
+                      skipped.
                     </p>
                     <textarea
                       rows={5}
                       value={rawEmails}
                       onChange={(e) => setRawEmails(e.target.value)}
                       placeholder="student1@up.edu.ph&#10;student2@up.edu.ph"
-                      className="w-full rounded-lg border border-[#D3C7B4] p-2.5 font-mono-tabular text-xs"
+                      className="w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] p-2.5 font-mono-tabular text-xs text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
                     />
                     <select
                       disabled={!canManageAdminSettings}
@@ -927,7 +969,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       onChange={(e) =>
                         setDefaultRole(e.target.value as UserRole)
                       }
-                      className="w-full rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2.5 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-60"
+                      className="w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <option value="student">Role: User</option>
                       {canManageAdminSettings && (
@@ -936,7 +978,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     </select>
                     <button
                       type="submit"
-                      className="w-full rounded-lg bg-[#7B1113] px-3 py-2 text-xs font-semibold text-white hover:bg-[#610D0F]"
+                      className="w-full rounded-[4px] bg-[#7B1113] px-3 py-2 text-xs font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F]"
                     >
                       Import to allowlist
                     </button>
@@ -948,74 +990,92 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
         )}
       </main>
 
-      {pendingAllowlistRemoval && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="remove-allowlist-title"
-          onClick={() => {
-            if (!isRemovingAllowlist) {
-              setPendingAllowlistRemoval(null);
-            }
-          }}
-        >
+      <AnimatePresence>
+        {pendingAllowlistRemoval && (
           <div
-            className="w-full max-w-md rounded-2xl border border-[#E2D9C8] bg-[#FAF5EB] p-5 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="remove-allowlist-title"
           >
-            <h2
-              id="remove-allowlist-title"
-              className="text-base font-bold text-[#101828]"
+            <m.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              onClick={() => {
+                if (!isRemovingAllowlist) setPendingAllowlistRemoval(null);
+              }}
+              className="fixed inset-0 bg-[#171B1F]/35"
+              aria-hidden="true"
+            />
+            <m.div
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 440, damping: 34 }}
+              className="relative z-10 w-full max-w-md rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-5"
+              onClick={(e) => e.stopPropagation()}
             >
-              Remove from allowlist?
-            </h2>
-            <div className="mt-2.5 rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] px-3 py-2 text-xs">
-              {pendingAllowlistRemoval.displayName && (
-                <div className="font-semibold text-[#101828]">
-                  {pendingAllowlistRemoval.displayName}
+              <h2
+                id="remove-allowlist-title"
+                className="font-serif-display text-lg font-semibold text-[#171B1F]"
+              >
+                Remove from allowlist?
+              </h2>
+              <div className="mt-2.5 rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] px-3 py-2 text-xs">
+                {pendingAllowlistRemoval.displayName && (
+                  <div className="font-semibold text-[#171B1F]">
+                    {pendingAllowlistRemoval.displayName}
+                  </div>
+                )}
+                <div className="font-mono-tabular text-[#5A626A]">
+                  {pendingAllowlistRemoval.email}
                 </div>
-              )}
-              <div className="font-mono-tabular text-[#475467]">
-                {pendingAllowlistRemoval.email}
               </div>
-            </div>
-            <p className="mt-3 text-xs leading-relaxed text-[#475467]">
-              Removing this email will revoke sign-in access
-              {pendingAllowlistRemoval.isRegistered
-                ? " and permanently remove this member from Registered block members & Prestige."
-                : "."}
-            </p>
-            <div className="mt-4 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                disabled={isRemovingAllowlist}
-                onClick={() => setPendingAllowlistRemoval(null)}
-                className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3.5 py-2 text-xs font-semibold text-[#344054] hover:bg-[#F4EDE1] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={isRemovingAllowlist}
-                onClick={confirmRemoveAllowlist}
-                className="rounded-lg bg-[#7B1113] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#610D0F] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isRemovingAllowlist ? "Removing..." : "Remove"}
-              </button>
-            </div>
+              <p className="mt-3 text-xs leading-relaxed text-[#5A626A]">
+                Removing this email will revoke sign-in access
+                {pendingAllowlistRemoval.isRegistered
+                  ? " and permanently remove this member from Registered block members & Prestige."
+                  : "."}
+              </p>
+              <div className="mt-4 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={isRemovingAllowlist}
+                  onClick={() => setPendingAllowlistRemoval(null)}
+                  className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#171B1F] hover:bg-[#F3F0E8] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isRemovingAllowlist}
+                  onClick={confirmRemoveAllowlist}
+                  className="rounded-[4px] bg-[#7B1113] px-3.5 py-2 text-xs font-medium text-[#FFFFFF] hover:bg-[#610D0F] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isRemovingAllowlist ? "Removing..." : "Remove"}
+                </button>
+              </div>
+            </m.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
-      {toastMsg && (
-        <div
-          role="status"
-          className="cs2do-toast-in fixed bottom-5 right-5 z-50 rounded-lg bg-[#101828] px-4 py-2.5 text-sm font-medium text-white shadow-lg"
-        >
-          {toastMsg}
-        </div>
-      )}
+      <AnimatePresence>
+        {toastMsg && (
+          <m.div
+            role="status"
+            initial={{ opacity: 0, y: 14, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 460, damping: 32 }}
+            className="fixed bottom-5 right-5 z-50 rounded-[4px] border border-[#E1DDD3] bg-[#171B1F] px-4 py-2.5 text-[13px] font-medium text-[#FFFFFF]"
+          >
+            {toastMsg}
+          </m.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

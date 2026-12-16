@@ -50,9 +50,9 @@ CS2DO (**BSCS | To-Dos**) is the shared major-subject deadline tracker for UP Ma
 
 ## 4. Visual Polish & Motion Convention
 
-- **Warm cream palette:** `#F4EDE1` canvas, `#FAF5EB` ivory cards/modals, `#ECE4D5` subtle oatmeal, `#E2D9C8` borders, `#7B1113` UP Maroon accent. Avoid stark `#FFFFFF` surfaces.
-- **Animations (`src/app/globals.css`):** Use or extend `.cs2do-backdrop-in`, `.cs2do-modal-in`, `.cs2do-drawer-in`, `.cs2do-toast-in`, and `.cs2do-fade-in`.
-- Keep `@media (prefers-reduced-motion: reduce)` stripping **spatial movement** (`translate`/`scale`) while retaining fast `110ms` opacity crossfades and hover color transitions so Windows PCs with Animation Effects OFF still feel crisp without motion discomfort.
+- **Padre Faura Academic Ledger v2 palette (`DESIGN.md`):** `#F8F6F1` archival bone canvas, `#FFFFFF` crisp ledger sheets/modals, `#EFECE4` warm limestone rail, `#F3F0E8` hover paper, `#E1DDD3` 1px hairlines, `#171B1F` primary ink, `#5A626A` secondary ink, `#7B1113` UP Maroon primary accent, `#0F5132` UP Forest calendar/holiday accent. Zero drop shadows and zero `border-l-4` stripes.
+- **Typography:** `Source Serif 4` for display/masthead/section headings, `IBM Plex Sans` for UI/body, and `IBM Plex Mono` (`tabular-nums`) for dates, countdowns, course stamps, and the live PHT Dateplate.
+- **Forced-Enabled Motion (`src/components/MotionProvider.tsx` & `src/app/globals.css`):** Uses `motion/react` (`LazyMotion` with `domMax` and `<MotionConfig reducedMotion="never">`) plus crisp CSS transitions/keyframes so tab pills (`layoutId`), list reflows (`popLayout`), drawers, modals, and view switches stay animated even when Windows Animation Effects are disabled.
 
 ---
 

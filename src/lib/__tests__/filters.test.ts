@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   filterDeadlines,
+  formatRelativeCountdown,
   getGreetingFirstName,
   getRoleLabel,
   getSafeExternalUrl,
@@ -282,6 +283,61 @@ describe("onboarding greeting & My Subjects section filtering", () => {
     });
 
     expect(filtered.map((i) => i.id)).toEqual(["ex-1", "dl-1"]);
+
+    const withCalendarAndHolidays = filterDeadlines(items, COURSES, {
+      trackTab: "all",
+      sharedOnly: false,
+      courseId: "all",
+      category: "exams_deadlines",
+      searchQuery: "",
+      includeUpmCalendar: true,
+      includeHolidays: true,
+    });
+    expect(withCalendarAndHolidays.map((i) => i.id).sort()).toEqual([
+      "ac-1",
+      "dl-1",
+      "ex-1",
+      "hol-1",
+    ]);
+  });
+
+  it("formats relative countdowns for imminent and multi-day deadlines", () => {
+    const now = new Date("2027-01-29T18:59:00+08:00");
+    expect(
+      formatRelativeCountdown(
+        {
+          date_precision: "exact",
+          start_at: "2027-01-29T23:59:00+08:00",
+          end_at: null,
+          is_all_day: false,
+        },
+        now
+      )
+    ).toEqual({ label: "(in 5 hrs)", isImminent: true });
+
+    expect(
+      formatRelativeCountdown(
+        {
+          date_precision: "exact",
+          start_at: "2027-02-01T23:59:00+08:00",
+          end_at: null,
+          is_all_day: false,
+        },
+        now
+      )
+    ).toEqual({ label: "(in 3 days)", isImminent: false });
+
+    expect(
+      formatRelativeCountdown(
+        {
+          date_precision: "tba",
+          start_at: null,
+          end_at: null,
+          is_all_day: true,
+        },
+        now
+      )
+    ).toBeNull();
   });
 });
 

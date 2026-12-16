@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, m } from "motion/react";
 import {
-  ArrowLeft,
-  ArrowRight,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
-  Sparkles,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
@@ -62,7 +63,9 @@ export function OnboardingModal({
     () =>
       courses
         .filter((c) => c.is_active)
-        .sort((a, b) => a.sort_order - b.sort_order || a.code.localeCompare(b.code)),
+        .sort(
+          (a, b) => a.sort_order - b.sort_order || a.code.localeCompare(b.code)
+        ),
     [courses]
   );
 
@@ -124,7 +127,14 @@ export function OnboardingModal({
     }
   }, [open, currentUser, initialEnrollments, activeCourses]);
 
-  if (!open || !currentUser) return null;
+  useEffect(() => {
+    if (!open) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [open, onClose]);
 
   const statcompDefaults = activeCourses.filter(
     (c) => c.track === "statcomp" || c.track === "both"
@@ -232,10 +242,10 @@ export function OnboardingModal({
     return (
       <div
         key={course.id}
-        className={`rounded-xl border p-3 transition ${
+        className={`rounded-[4px] border p-3 transition-colors ${
           checked
-            ? "border-[#7B1113]/40 bg-[#FDF2F2]/30"
-            : "border-[#E2D9C8] bg-[#FAF5EB]"
+            ? "border-[#7B1113]/50 bg-[#FDF1F1]/40"
+            : "border-[#E1DDD3] bg-[#FFFFFF]"
         }`}
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -244,22 +254,22 @@ export function OnboardingModal({
               type="checkbox"
               checked={checked}
               onChange={() => toggleCourse(course.id)}
-              className="mt-1 h-4 w-4 rounded border-[#D3C7B4] accent-[#7B1113]"
+              className="mt-1 h-4 w-4 rounded-[2px] border-[#E1DDD3] accent-[#7B1113]"
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
-                  className={`rounded border px-2 py-0.5 font-mono-tabular text-xs font-semibold ${token.badge}`}
+                  className={`rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${token.badge}`}
                 >
                   {course.code}
                 </span>
                 {course.track === "both" && (
-                  <span className="rounded border border-[#E2D9C8] bg-[#FAF5EB] px-1.5 py-0.5 text-[11px] font-medium text-[#475467]">
+                  <span className="rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-1.5 py-0.5 text-[11px] font-medium text-[#5A626A]">
                     Shared
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-sm font-medium text-[#101828]">
+              <p className="mt-1 text-sm font-medium text-[#171B1F]">
                 {course.title}
               </p>
             </div>
@@ -267,7 +277,7 @@ export function OnboardingModal({
 
           {checked && (
             <div className="flex shrink-0 items-center gap-1.5 pl-7 sm:pl-0">
-              <span className="text-[11px] font-medium text-[#667085]">
+              <span className="text-[11px] font-medium text-[#5A626A]">
                 Section:
               </span>
               <select
@@ -279,7 +289,7 @@ export function OnboardingModal({
                   else if (val === "Custom") setCourseSection(course.id, "Lab ");
                   else setCourseSection(course.id, val);
                 }}
-                className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs font-medium text-[#101828] focus:border-[#7B1113] focus:outline-none"
+                className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-1 text-xs font-medium text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
               >
                 {SECTION_PRESETS.map((p) => (
                   <option key={p} value={p}>
@@ -296,7 +306,7 @@ export function OnboardingModal({
                     setCourseSection(course.id, e.target.value)
                   }
                   placeholder="e.g. Lab 2A"
-                  className="w-24 rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-2 py-1 text-xs text-[#101828] focus:border-[#7B1113] focus:outline-none"
+                  className="w-24 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-1 text-xs text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
                 />
               )}
             </div>
@@ -307,230 +317,262 @@ export function OnboardingModal({
   };
 
   return (
-    <div
-      className="cs2do-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Personalize your CS2DO board"
-        onClick={(e) => e.stopPropagation()}
-        className="cs2do-modal-in flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#E2D9C8] bg-[#FAF5EB]"
-      >
-        {/* Top bar */}
-        <div className="flex items-center justify-between border-b border-[#E2D9C8] px-6 py-4">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#FDF2F2] text-[#7B1113]">
-              <Sparkles className="h-3.5 w-3.5" />
-            </span>
-            <span className="font-mono-tabular text-xs font-medium text-[#667085]">
-              Step {step} of 2 · {semester.name}
-            </span>
-          </div>
-          <button
-            type="button"
+    <AnimatePresence>
+      {open && currentUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <m.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
             onClick={onClose}
-            aria-label="Close setup"
-            className="rounded-lg p-1.5 text-[#667085] hover:bg-[#ECE4D5] hover:text-[#101828]"
+            className="fixed inset-0 bg-[#171B1F]/35"
+            aria-hidden="true"
+          />
+
+          <m.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Personalize your CS2DO board"
+            initial={{ opacity: 0, y: 12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 440, damping: 34 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative z-10 flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]"
           >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-6 py-5">
-          {step === 1 ? (
-            <div className="space-y-5">
-              <div>
-                <h2 className="text-2xl font-bold tracking-tight text-[#101828]">
-                  Hi, {firstName.trim() || "there"}
-                </h2>
-                <p className="mt-1 text-sm text-[#475467]">
-                  {isFirstTime
-                    ? "Let's personalize your block board so you only see the deadlines for your subjects."
-                    : "Update your greeting name, BSCS track, or enrolled subjects anytime."}
-                </p>
+            {/* Top bar */}
+            <div className="flex items-center justify-between border-b border-[#E1DDD3] bg-[#FAF8F4] px-6 py-4">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] text-[#7B1113]">
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                </span>
+                <span className="font-mono-tabular text-xs font-medium text-[#5A626A]">
+                  Step {step} of 2 · {semester.name}
+                </span>
               </div>
-
-              <div>
-                <label
-                  htmlFor="onboarding-first-name"
-                  className="block text-xs font-semibold text-[#344054]"
-                >
-                  What should CS2DO call you?
-                </label>
-                <input
-                  id="onboarding-first-name"
-                  type="text"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  placeholder="First name or nickname"
-                  className="mt-1.5 w-full rounded-xl border border-[#D3C7B4] px-3.5 py-2.5 text-sm font-medium text-[#101828] focus:border-[#7B1113] focus:outline-none"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <div className="text-xs font-semibold text-[#344054]">
-                  Which BSCS track are you in?
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {(
-                    [
-                      {
-                        id: "statcomp" as const,
-                        title: "Statistical Computing",
-                        badge: "StatComp",
-                        list: statcompDefaults,
-                      },
-                      {
-                        id: "hi" as const,
-                        title: "Health Informatics",
-                        badge: "HI",
-                        list: hiDefaults,
-                      },
-                    ] as const
-                  ).map((item) => {
-                    const active = selectedTrack === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleSelectTrack(item.id)}
-                        className={`rounded-xl border p-4 text-left transition ${
-                          active
-                            ? "border-[#7B1113] bg-[#FDF2F2]/60 ring-1 ring-[#7B1113]"
-                            : "border-[#E2D9C8] bg-[#FAF5EB] hover:border-[#D3C7B4] hover:bg-[#F4EDE1]"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-bold text-[#101828]">
-                            {item.title}
-                          </span>
-                          <span
-                            className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                              active
-                                ? "border-[#7B1113] bg-[#7B1113] text-white"
-                                : "border-[#D3C7B4] bg-[#FAF5EB]"
-                            }`}
-                          >
-                            {active && <Check className="h-3 w-3" />}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 font-mono-tabular text-[11px] leading-relaxed text-[#667085]">
-                          {item.list.map((c) => c.code).join(" · ")}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div>
-                <h2 className="text-lg font-bold text-[#101828]">
-                  Confirm your subjects ({selectedMap.size} selected)
-                </h2>
-                <p className="mt-1 text-xs text-[#667085]">
-                  Uncheck any subject you aren&apos;t taking this sem. You can
-                  optionally pick your lab section (e.g. Lab 1A / 1B) — lecture
-                  and untagged deadlines always stay visible.
-                </p>
-              </div>
-
-              <div className="space-y-2">{primaryCourses.map(renderCourseRow)}</div>
-
-              {otherCourses.length > 0 && (
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setShowOtherCourses((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7B1113] hover:underline"
-                  >
-                    {showOtherCourses ? (
-                      <ChevronUp className="h-3.5 w-3.5" />
-                    ) : (
-                      <ChevronDown className="h-3.5 w-3.5" />
-                    )}
-                    <span>
-                      Other subjects offered this sem ({otherCourses.length} from{" "}
-                      {selectedTrack === "hi"
-                        ? "Statistical Computing"
-                        : "Health Informatics"}
-                      )
-                    </span>
-                  </button>
-
-                  {showOtherCourses && (
-                    <div className="mt-2.5 space-y-2">
-                      {otherCourses.map(renderCourseRow)}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {errorMsg && (
-            <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
-              {errorMsg}
-            </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-between border-t border-[#E2D9C8] px-6 py-4">
-          {step === 1 ? (
-            <>
               <button
                 type="button"
                 onClick={onClose}
-                className="text-xs font-medium text-[#667085] hover:text-[#101828]"
+                aria-label="Close setup"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
               >
-                {isFirstTime ? "Skip for now" : "Cancel"}
+                <X className="h-4 w-4" />
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!firstName.trim()) {
-                    setErrorMsg("Please enter what CS2DO should call you.");
-                    return;
-                  }
-                  setErrorMsg(null);
-                  setStep(2);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#7B1113] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#610D0F]"
-              >
-                <span>Continue</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setErrorMsg(null);
-                  setStep(1);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3.5 py-2 text-sm font-medium text-[#344054] hover:bg-[#F4EDE1]"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                <span>Back</span>
-              </button>
-              <button
-                type="button"
-                disabled={saving}
-                onClick={handleSave}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#7B1113] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#610D0F] disabled:opacity-50"
-              >
-                <Check className="h-4 w-4" />
-                <span>{saving ? "Saving..." : "Save & open board"}</span>
-              </button>
-            </>
-          )}
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-6 py-5">
+              <AnimatePresence mode="wait" initial={false}>
+                {step === 1 ? (
+                  <m.div
+                    key="step-1"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -10 }}
+                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-5"
+                  >
+                    <div>
+                      <h2 className="font-serif-display text-2xl font-semibold tracking-tight text-[#171B1F]">
+                        Hi, {firstName.trim() || "there"}
+                      </h2>
+                      <p className="mt-1 text-sm text-[#5A626A]">
+                        {isFirstTime
+                          ? "Personalize your block ledger so you only see deadlines for your enrolled subjects."
+                          : "Update your greeting name, BSCS track, or enrolled subjects anytime."}
+                      </p>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="onboarding-first-name"
+                        className="block text-xs font-medium text-[#171B1F]"
+                      >
+                        What should CS2DO call you?
+                      </label>
+                      <input
+                        id="onboarding-first-name"
+                        type="text"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        placeholder="First name or nickname"
+                        className="mt-1.5 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3.5 py-2 text-sm font-medium text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="text-xs font-medium text-[#171B1F]">
+                        Which BSCS track are you in?
+                      </div>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {(
+                          [
+                            {
+                              id: "statcomp" as const,
+                              title: "Statistical Computing",
+                              list: statcompDefaults,
+                            },
+                            {
+                              id: "hi" as const,
+                              title: "Health Informatics",
+                              list: hiDefaults,
+                            },
+                          ] as const
+                        ).map((item) => {
+                          const active = selectedTrack === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => handleSelectTrack(item.id)}
+                              className={`rounded-[4px] border p-4 text-left transition-colors ${
+                                active
+                                  ? "border-[#7B1113] bg-[#FDF1F1]/50"
+                                  : "border-[#E1DDD3] bg-[#F8F6F1] hover:bg-[#F3F0E8]"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="text-sm font-semibold text-[#171B1F]">
+                                  {item.title}
+                                </span>
+                                <span
+                                  className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                                    active
+                                      ? "border-[#7B1113] bg-[#7B1113] text-[#FFFFFF]"
+                                      : "border-[#CFC9BC] bg-[#FFFFFF]"
+                                  }`}
+                                >
+                                  {active && <Check className="h-3 w-3" />}
+                                </span>
+                              </div>
+                              <p className="mt-1.5 font-mono-tabular text-[11px] leading-relaxed text-[#5A626A]">
+                                {item.list.map((c) => c.code).join(" · ")}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </m.div>
+                ) : (
+                  <m.div
+                    key="step-2"
+                    initial={{ opacity: 0, x: 10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 10 }}
+                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-4"
+                  >
+                    <div>
+                      <h2 className="font-serif-display text-xl font-semibold text-[#171B1F]">
+                        Confirm your subjects ({selectedMap.size} selected)
+                      </h2>
+                      <p className="mt-1 text-xs text-[#5A626A]">
+                        Uncheck any subject you aren&apos;t taking this sem. You
+                        can optionally pick your lab section (e.g. Lab 1A / 1B)
+                        — lecture and untagged deadlines always stay visible.
+                      </p>
+                    </div>
+
+                    <div className="space-y-2">
+                      {primaryCourses.map(renderCourseRow)}
+                    </div>
+
+                    {otherCourses.length > 0 && (
+                      <div className="pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setShowOtherCourses((prev) => !prev)}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7B1113] hover:underline"
+                        >
+                          {showOtherCourses ? (
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          )}
+                          <span>
+                            Other subjects offered this sem (
+                            {otherCourses.length} from{" "}
+                            {selectedTrack === "hi"
+                              ? "Statistical Computing"
+                              : "Health Informatics"}
+                            )
+                          </span>
+                        </button>
+
+                        {showOtherCourses && (
+                          <div className="mt-2.5 space-y-2">
+                            {otherCourses.map(renderCourseRow)}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </m.div>
+                )}
+              </AnimatePresence>
+
+              {errorMsg && (
+                <div className="mt-4 rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-3 py-2 text-xs font-medium text-[#7B1113]">
+                  {errorMsg}
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="flex items-center justify-between border-t border-[#E1DDD3] bg-[#FAF8F4] px-6 py-4">
+              {step === 1 ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="text-xs font-medium text-[#5A626A] hover:text-[#171B1F]"
+                  >
+                    {isFirstTime ? "Skip for now" : "Cancel"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!firstName.trim()) {
+                        setErrorMsg("Please enter what CS2DO should call you.");
+                        return;
+                      }
+                      setErrorMsg(null);
+                      setStep(2);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#7B1113] px-4 py-2 text-sm font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F]"
+                  >
+                    <span>Continue</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMsg(null);
+                      setStep(1);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3.5 py-2 text-sm font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    <span>Back</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={handleSave}
+                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#7B1113] px-4 py-2 text-sm font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F] disabled:opacity-50"
+                  >
+                    <Check className="h-4 w-4" />
+                    <span>{saving ? "Saving..." : "Save & open board"}</span>
+                  </button>
+                </>
+              )}
+            </div>
+          </m.div>
         </div>
-      </div>
-    </div>
+      )}
+    </AnimatePresence>
   );
 }
