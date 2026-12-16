@@ -34,13 +34,13 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://cs2do.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "CS2DO — BSCS | To-Dos",
+    default: "To-Dos | BSCS",
     template: "%s | CS2DO",
   },
   description:
     "Shared calendar & deadlines for UP Manila BS Computer Science (Health Informatics and Statistical Computing).",
   openGraph: {
-    title: "CS2DO — BSCS | To-Dos",
+    title: "To-Dos | BSCS",
     description:
       "Shared calendar & deadlines for Health Informatics and Statistical Computing.",
     url: "https://cs2do.vercel.app",
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "CS2DO — BSCS | To-Dos",
+    title: "To-Dos | BSCS",
     description:
       "Shared calendar & deadlines for Health Informatics and Statistical Computing.",
   },
