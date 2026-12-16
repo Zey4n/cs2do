@@ -59,7 +59,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   domain_not_allowed:
     "Sign-in is restricted to UP Mail (@up.edu.ph) accounts.",
   not_allowlisted:
-    "Your email is not on the block allowlist yet. Ask Zeyan or a Moderator to add your email in /admin.",
+    "This account doesn't have sign-in access yet. Please make sure you're using your UP Mail (@up.edu.ph), or contact an Admin or Moderator to request access.",
 };
 
 export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
