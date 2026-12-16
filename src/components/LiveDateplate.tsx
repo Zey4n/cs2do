@@ -64,23 +64,19 @@ export function LiveDateplate({
   return (
     <div
       aria-label="Current Philippine Standard Time"
-      className="w-full rounded-[6px] border border-[#E8CDCC] border-l-[3px] border-l-[#7B1113] bg-[#FDF1F1] px-4 py-3 sm:px-5 sm:py-3.5"
+      className="w-full rounded-[6px] border border-[#E8CDCC] border-l-[3px] border-l-[#7B1113] bg-[#FDF1F1] px-4 py-3.5 sm:px-5 sm:py-4"
     >
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-1">
         {trimmedName && (
-          <p className="text-xs font-medium tracking-wide text-[#7B1113]">
+          <p className="text-[13px] font-medium leading-snug text-[#7B1113]">
             {state ? `${state.greeting}, ${trimmedName}` : `Hello, ${trimmedName}`}
           </p>
         )}
-        <p className="font-serif-display text-[19px] font-semibold italic leading-snug tracking-tight text-[#171B1F] sm:text-[21px]">
+        <p className="font-serif-display text-[20px] font-semibold italic leading-tight tracking-[-0.015em] text-[#171B1F] sm:text-[22px]">
           {state?.dateLine ?? "Today is …"}
         </p>
-        <p className="mt-0.5 inline-flex items-center gap-2 font-mono-tabular text-[12.5px] font-medium text-[#5A626A] sm:text-[13px]">
-          <span
-            aria-hidden="true"
-            className="cs2do-pulse-dot inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F5132]"
-          />
-          <span>{state?.timeLine ?? "Syncing PHT clock…"}</span>
+        <p className="text-[13px] font-medium leading-snug tracking-[0.01em] text-[#6E4B4B] tabular-nums">
+          {state?.timeLine ?? "Syncing PHT clock…"}
         </p>
       </div>
     </div>
