@@ -311,6 +311,42 @@ describe("onboarding greeting & My Subjects section filtering", () => {
       formatRelativeCountdown(
         {
           date_precision: "exact",
+          start_at: "2027-01-29T19:41:00+08:00",
+          end_at: null,
+          is_all_day: false,
+        },
+        now
+      )
+    ).toEqual({ label: "(in 42 mins)", isImminent: true });
+
+    expect(
+      formatRelativeCountdown(
+        {
+          date_precision: "exact",
+          start_at: "2027-01-29T18:59:30+08:00",
+          end_at: null,
+          is_all_day: false,
+        },
+        now
+      )
+    ).toEqual({ label: "(in 1 min)", isImminent: true });
+
+    expect(
+      formatRelativeCountdown(
+        {
+          date_precision: "exact",
+          start_at: "2027-01-29T19:59:00+08:00",
+          end_at: null,
+          is_all_day: false,
+        },
+        now
+      )
+    ).toEqual({ label: "(in 1 hr)", isImminent: true });
+
+    expect(
+      formatRelativeCountdown(
+        {
+          date_precision: "exact",
           start_at: "2027-01-29T23:59:00+08:00",
           end_at: null,
           is_all_day: false,

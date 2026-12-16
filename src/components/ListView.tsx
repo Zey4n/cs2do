@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 import { CalendarClock, ExternalLink, Info, Plus } from "lucide-react";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
@@ -58,14 +58,26 @@ export function ListView({
   onOpenAddDeadline,
   referenceDate,
 }: ListViewProps) {
+  const [liveNow, setLiveNow] = useState<Date | undefined>(undefined);
+
+  useEffect(() => {
+    if (referenceDate) return;
+    const intervalId = window.setInterval(() => {
+      setLiveNow(new Date());
+    }, 30_000);
+    return () => window.clearInterval(intervalId);
+  }, [referenceDate]);
+
+  const effectiveNow = referenceDate ?? liveNow;
+
   const courseById = useMemo(
     () => new Map(courses.map((c) => [c.id, c])),
     [courses]
   );
 
   const grouped = useMemo(
-    () => groupDeadlinesByUrgency(deadlines, referenceDate),
-    [deadlines, referenceDate]
+    () => groupDeadlinesByUrgency(deadlines, effectiveNow),
+    [deadlines, effectiveNow]
   );
 
   if (grouped.length === 0) {
@@ -141,7 +153,7 @@ export function ListView({
                     item.title,
                     item.section_label
                   );
-                  const countdown = formatRelativeCountdown(item, referenceDate);
+                  const countdown = formatRelativeCountdown(item, effectiveNow);
 
                   const metaTokens: string[] = [];
                   if (activeTrackTab === "all" && item.track !== "both") {

@@ -590,6 +590,14 @@ export function formatRelativeCountdown(
     return null;
   }
 
+  const minutes = Math.ceil(diffMs / 60_000);
+  if (minutes < 60) {
+    return {
+      label: minutes === 1 ? "(in 1 min)" : `(in ${minutes} mins)`,
+      isImminent: true,
+    };
+  }
+
   const hours = Math.ceil(diffMs / 3_600_000);
   if (hours <= 24) {
     return {
