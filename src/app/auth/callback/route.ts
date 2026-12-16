@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
+import { sanitizeNextPath } from "@/lib/auth/google-oauth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/";
+  const next = searchParams.get("next");
 
   if (!isSupabaseConfigured() || !code) {
     return NextResponse.redirect(`${origin}/`);
@@ -31,9 +32,6 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${origin}/?auth_error=not_allowlisted`);
   }
 
-  const safeNext =
-    next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")
-      ? next
-      : "/";
+  const safeNext = sanitizeNextPath(next);
   return NextResponse.redirect(`${origin}${safeNext}`);
 }

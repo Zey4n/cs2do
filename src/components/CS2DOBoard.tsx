@@ -275,19 +275,8 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     showToast("Demo data reset to initial 2nd Sem state");
   };
 
-  const handleSignInGoogle = async () => {
-    try {
-      const supabase = createSupabaseBrowserClient();
-      const redirectTo = `${window.location.origin}/auth/callback`;
-      await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo,
-        },
-      });
-    } catch {
-      showToast("Unable to start Google sign-in.");
-    }
+  const handleSignInGoogle = () => {
+    window.location.assign("/auth/google");
   };
 
   const handleSignOut = async () => {
