@@ -347,63 +347,108 @@ export function AddDeadlineModal({
                 </div>
               )}
 
-              {/* Subject & Category */}
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="deadline-subject"
-                    className="block text-xs font-medium text-[#171B1F]"
-                  >
-                    Subject
-                  </label>
-                  <select
-                    id="deadline-subject"
-                    value={courseId}
-                    onChange={(e) => handleCourseChange(e.target.value)}
-                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
-                  >
-                    {enrolledCourseIds && enrolledCourseIds.size > 0 ? (
-                      <>
-                        {selectableCourses.some((c) => enrolledCourseIds.has(c.id)) && (
-                          <optgroup label="My subjects">
-                            {selectableCourses
-                              .filter((c) => enrolledCourseIds.has(c.id))
-                              .map((c) => (
-                                <option key={c.id} value={c.id}>
-                                  {c.code} — {c.title}
-                                  {c.is_active ? "" : " (Archived)"}
-                                </option>
-                              ))}
-                          </optgroup>
-                        )}
-                        {selectableCourses.some(
-                          (c) => !enrolledCourseIds.has(c.id)
-                        ) && (
-                          <optgroup label="Other BSCS subjects">
-                            {selectableCourses
-                              .filter((c) => !enrolledCourseIds.has(c.id))
-                              .map((c) => (
-                                <option key={c.id} value={c.id}>
-                                  {c.code} — {c.title}
-                                  {c.is_active ? "" : " (Archived)"}
-                                </option>
-                              ))}
-                          </optgroup>
-                        )}
-                      </>
-                    ) : (
-                      selectableCourses.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.code} — {c.title}
-                          {c.is_active ? "" : " (Archived)"}
-                        </option>
-                      ))
-                    )}
-                    <option value="campus">
-                      UPM Academic Calendar
-                    </option>
-                  </select>
-                </div>
+              {/* Subject */}
+              <div>
+                <label
+                  htmlFor="deadline-subject"
+                  className="block text-xs font-medium text-[#171B1F]"
+                >
+                  Subject
+                </label>
+                <select
+                  id="deadline-subject"
+                  value={courseId}
+                  onChange={(e) => handleCourseChange(e.target.value)}
+                  className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                >
+                  {enrolledCourseIds && enrolledCourseIds.size > 0 ? (
+                    <>
+                      {selectableCourses.some((c) => enrolledCourseIds.has(c.id)) && (
+                        <optgroup label="My subjects">
+                          {selectableCourses
+                            .filter((c) => enrolledCourseIds.has(c.id))
+                            .map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.code} — {c.title}
+                                {c.is_active ? "" : " (Archived)"}
+                              </option>
+                            ))}
+                        </optgroup>
+                      )}
+                      {selectableCourses.some(
+                        (c) => !enrolledCourseIds.has(c.id)
+                      ) && (
+                        <optgroup label="Other BSCS subjects">
+                          {selectableCourses
+                            .filter((c) => !enrolledCourseIds.has(c.id))
+                            .map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.code} — {c.title}
+                                {c.is_active ? "" : " (Archived)"}
+                              </option>
+                            ))}
+                        </optgroup>
+                      )}
+                    </>
+                  ) : (
+                    selectableCourses.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.code} — {c.title}
+                        {c.is_active ? "" : " (Archived)"}
+                      </option>
+                    ))
+                  )}
+                  <option value="campus">
+                    UPM Academic Calendar
+                  </option>
+                </select>
+              </div>
+
+              {/* Class type -> Category */}
+              <div
+                className={`grid gap-3 ${
+                  !isCampus ? "sm:grid-cols-2" : "grid-cols-1"
+                }`}
+              >
+                {!isCampus && (
+                  <div>
+                    <span className="block text-xs font-medium text-[#171B1F]">
+                      Class type
+                    </span>
+                    <LayoutGroup id="modal-class-type">
+                      <div className="mt-1 grid grid-cols-2 rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] p-0.5">
+                        {(["lec", "lab"] as const).map((kind) => {
+                          const active = classKind === kind;
+                          return (
+                            <button
+                              key={kind}
+                              type="button"
+                              onClick={() => setClassKind(kind)}
+                              className={`relative rounded-[2px] py-1.5 font-mono-tabular text-xs font-medium uppercase transition-colors ${
+                                active
+                                  ? "text-[#FFFFFF]"
+                                  : "text-[#5A626A] hover:text-[#171B1F]"
+                              }`}
+                            >
+                              {active && (
+                                <m.span
+                                  layoutId="modal-class-type-pill"
+                                  className="pointer-events-none absolute inset-0 rounded-[2px] bg-[#7B1113]"
+                                  transition={{
+                                    type: "spring",
+                                    stiffness: 460,
+                                    damping: 36,
+                                  }}
+                                />
+                              )}
+                              <span className="relative z-10">{kind}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </LayoutGroup>
+                  </div>
+                )}
 
                 <div>
                   <label
@@ -455,63 +500,23 @@ export function AddDeadlineModal({
                 )}
               </div>
 
-              {/* LEC / LAB + Section (for subject deadlines/exams) */}
+              {/* Section (optional) */}
               {!isCampus && (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <span className="block text-xs font-medium text-[#171B1F]">
-                      Class type
-                    </span>
-                    <LayoutGroup id="modal-class-type">
-                      <div className="mt-1 grid grid-cols-2 rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] p-0.5">
-                        {(["lec", "lab"] as const).map((kind) => {
-                          const active = classKind === kind;
-                          return (
-                            <button
-                              key={kind}
-                              type="button"
-                              onClick={() => setClassKind(kind)}
-                              className={`relative rounded-[2px] py-1.5 font-mono-tabular text-xs font-medium uppercase transition-colors ${
-                                active
-                                  ? "text-[#FFFFFF]"
-                                  : "text-[#5A626A] hover:text-[#171B1F]"
-                              }`}
-                            >
-                              {active && (
-                                <m.span
-                                  layoutId="modal-class-type-pill"
-                                  className="pointer-events-none absolute inset-0 rounded-[2px] bg-[#7B1113]"
-                                  transition={{
-                                    type: "spring",
-                                    stiffness: 460,
-                                    damping: 36,
-                                  }}
-                                />
-                              )}
-                              <span className="relative z-10">{kind}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </LayoutGroup>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="deadline-section"
-                      className="block text-xs font-medium text-[#171B1F]"
-                    >
-                      Section (optional)
-                    </label>
-                    <input
-                      id="deadline-section"
-                      type="text"
-                      value={sectionText}
-                      onChange={(e) => setSectionText(e.target.value)}
-                      placeholder="e.g., 1A, 1B"
-                      className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
-                    />
-                  </div>
+                <div>
+                  <label
+                    htmlFor="deadline-section"
+                    className="block text-xs font-medium text-[#171B1F]"
+                  >
+                    Section (optional)
+                  </label>
+                  <input
+                    id="deadline-section"
+                    type="text"
+                    value={sectionText}
+                    onChange={(e) => setSectionText(e.target.value)}
+                    placeholder="e.g., 1A, 1B"
+                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
+                  />
                 </div>
               )}
 
