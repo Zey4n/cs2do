@@ -190,7 +190,7 @@ function SidebarContent({
             )}
           </div>
 
-          <ul className="space-y-0.5">
+          <ul className="space-y-1">
             {courses.map((course) => {
               const active = selectedCourseId === course.id;
               const token = COLOR_TOKEN_STYLES[course.color_token];
@@ -199,26 +199,28 @@ function SidebarContent({
                   <button
                     type="button"
                     onClick={() => selectCourse(active ? "all" : course.id)}
-                    className={`flex w-full items-center justify-between gap-2 rounded-[4px] px-2.5 py-1.5 text-left transition-colors ${
+                    className={`flex w-full items-start gap-2.5 rounded-[4px] px-2.5 py-2 text-left transition-colors ${
                       active
-                        ? "border border-[#E1DDD3] bg-[#FFFFFF] font-medium text-[#171B1F]"
+                        ? "border border-[#E1DDD3] bg-[#FFFFFF] text-[#171B1F]"
                         : "border border-transparent text-[#171B1F] hover:bg-[#F3F0E8]"
                     }`}
                   >
-                    <span className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className={`mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full ${token.dot}`}
+                    />
+                    <span className="min-w-0 flex-1">
                       <span
-                        aria-hidden="true"
-                        className={`inline-block h-2 w-2 shrink-0 rounded-full ${token.dot}`}
-                      />
-                      <span className="truncate font-mono-tabular text-[12.5px]">
+                        className={`block font-mono-tabular text-[12.5px] leading-tight ${
+                          active ? "font-semibold" : "font-medium"
+                        }`}
+                      >
                         {course.code}
                       </span>
-                    </span>
-                    {course.nickname && (
-                      <span className="truncate text-[11.5px] text-[#5A626A]">
-                        {course.nickname}
+                      <span className="mt-0.5 block text-[11.5px] leading-snug text-[#5A626A]">
+                        {course.title}
                       </span>
-                    )}
+                    </span>
                   </button>
                 </li>
               );
@@ -309,7 +311,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
   return (
     <>
       {/* Persistent Desktop Limestone Rail */}
-      <aside className="hidden w-[248px] shrink-0 border-r border-[#E1DDD3] bg-[#EFECE4] lg:block">
+      <aside className="hidden w-[264px] shrink-0 border-r border-[#E1DDD3] bg-[#EFECE4] lg:block">
         <div className="sticky top-[60px] max-h-[calc(100vh-60px)] overflow-y-auto">
           <SidebarContent idPrefix="desktop" {...rest} />
         </div>
@@ -336,7 +338,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 420, damping: 36 }}
-              className="relative z-10 flex h-full w-[276px] max-w-[85vw] flex-col border-r border-[#E1DDD3] bg-[#EFECE4]"
+              className="relative z-10 flex h-full w-[292px] max-w-[85vw] flex-col border-r border-[#E1DDD3] bg-[#EFECE4]"
             >
               <div className="flex items-center justify-between border-b border-[#E1DDD3] px-4 py-3">
                 <span className="font-serif-display text-lg font-bold text-[#171B1F]">
