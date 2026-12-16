@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, m } from "motion/react";
+import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import { AlertCircle, CheckCircle2, EyeOff, ShieldAlert, X } from "lucide-react";
 import {
   PRESTIGE_AUTO_APPROVE_THRESHOLD,
@@ -11,7 +11,6 @@ import {
 import type {
   Course,
   CreateDeadlineInput,
-  DatePrecision,
   DeadlineCategory,
   PublicDeadline,
   Track,
@@ -33,14 +32,48 @@ interface AddDeadlineModalProps {
   ) => Promise<{ ok: boolean; error?: string; status?: string }>;
 }
 
+type ClassKind = "lec" | "lab";
+
 function isoToLocalDateInput(iso: string | null | undefined): string {
-  if (!iso) return "2027-01-25";
+  if (!iso) return "2027-02-05";
   return iso.slice(0, 10);
 }
 
-function isoToLocalTimeInput(iso: string | null | undefined): string {
-  if (!iso || iso.length < 16) return "23:59";
+function isoToLocalTimeInput(
+  iso: string | null | undefined,
+  fallback: string
+): string {
+  if (!iso || iso.length < 16) return fallback;
   return iso.slice(11, 16);
+}
+
+function parseSectionLabel(raw: string | null | undefined): {
+  kind: ClassKind;
+  section: string;
+} {
+  if (!raw || !raw.trim()) return { kind: "lec", section: "" };
+  const trimmed = raw.trim();
+  const lower = trimmed.toLowerCase();
+  if (lower === "lab") return { kind: "lab", section: "" };
+  if (lower.startsWith("lab ")) {
+    return { kind: "lab", section: trimmed.slice(4).trim() };
+  }
+  if (lower === "lec" || lower === "lecture") {
+    return { kind: "lec", section: "" };
+  }
+  if (lower.startsWith("lec ")) {
+    return { kind: "lec", section: trimmed.slice(4).trim() };
+  }
+  return { kind: "lab", section: trimmed };
+}
+
+function composeSectionLabel(kind: ClassKind, rawSection: string): string {
+  const cleaned = rawSection
+    .trim()
+    .replace(/^(lab|lec|lecture)\s+/i, "")
+    .trim();
+  const prefix = kind === "lab" ? "Lab" : "Lec";
+  return cleaned ? `${prefix} ${cleaned}` : prefix;
 }
 
 export function AddDeadlineModal({
@@ -56,17 +89,12 @@ export function AddDeadlineModal({
 }: AddDeadlineModalProps) {
   const [courseId, setCourseId] = useState<string>(courses[0]?.id ?? "campus");
   const [title, setTitle] = useState("");
-  const [groupLabel, setGroupLabel] = useState("");
-  const [sectionLabel, setSectionLabel] = useState("");
   const [category, setCategory] = useState<DeadlineCategory>("task");
-  const [track, setTrack] = useState<Track>(courses[0]?.track ?? "both");
-  const [datePrecision, setDatePrecision] = useState<DatePrecision>("exact");
+  const [classKind, setClassKind] = useState<ClassKind>("lec");
+  const [sectionText, setSectionText] = useState("");
   const [startDate, setStartDate] = useState("2027-02-05");
   const [startTime, setStartTime] = useState("23:59");
-  const [endDate, setEndDate] = useState("2027-02-07");
-  const [isAllDay, setIsAllDay] = useState(false);
-  const [customDateText, setCustomDateText] = useState("");
-  const [referenceUrl, setReferenceUrl] = useState("");
+  const [endTime, setEndTime] = useState("19:00");
   const [description, setDescription] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -76,44 +104,39 @@ export function AddDeadlineModal({
     if (!open) return;
     setErrorMsg(null);
     if (editingDeadline) {
-      setCourseId(editingDeadline.course_id ?? "campus");
-      setTitle(editingDeadline.title);
-      setGroupLabel(editingDeadline.group_label ?? "");
-      setSectionLabel(editingDeadline.section_label ?? "");
-      setCategory(
+      const nextCat =
         editingDeadline.category === "activity"
           ? "task"
           : editingDeadline.category === "suspension"
           ? "academic"
-          : editingDeadline.category
-      );
-      setTrack(editingDeadline.track);
-      setDatePrecision(editingDeadline.date_precision);
+          : editingDeadline.category;
+      const parsedSection = parseSectionLabel(editingDeadline.section_label);
+
+      setCourseId(editingDeadline.course_id ?? "campus");
+      setTitle(editingDeadline.title);
+      setCategory(nextCat);
+      setClassKind(parsedSection.kind);
+      setSectionText(parsedSection.section);
       setStartDate(isoToLocalDateInput(editingDeadline.start_at));
-      setStartTime(isoToLocalTimeInput(editingDeadline.start_at));
-      setEndDate(
-        isoToLocalDateInput(editingDeadline.end_at ?? editingDeadline.start_at)
+      setStartTime(
+        isoToLocalTimeInput(
+          editingDeadline.start_at,
+          nextCat === "exam" ? "17:00" : "23:59"
+        )
       );
-      setIsAllDay(editingDeadline.is_all_day);
-      setCustomDateText(editingDeadline.custom_date_text ?? "");
-      setReferenceUrl(editingDeadline.reference_url ?? "");
+      setEndTime(isoToLocalTimeInput(editingDeadline.end_at, "19:00"));
       setDescription(editingDeadline.description ?? "");
       setIsAnonymous(editingDeadline.is_anonymous);
     } else {
       const first = courses[0];
       setCourseId(first?.id ?? "campus");
-      setTrack(first?.track ?? "both");
       setTitle("");
-      setGroupLabel("");
-      setSectionLabel("");
       setCategory("task");
-      setDatePrecision("exact");
+      setClassKind("lec");
+      setSectionText("");
       setStartDate("2027-02-05");
       setStartTime("23:59");
-      setEndDate("2027-02-07");
-      setIsAllDay(false);
-      setCustomDateText("");
-      setReferenceUrl("");
+      setEndTime("19:00");
       setDescription("");
       setIsAnonymous(false);
     }
@@ -131,18 +154,25 @@ export function AddDeadlineModal({
   const handleCourseChange = (nextId: string) => {
     setCourseId(nextId);
     if (nextId === "campus") {
-      setTrack("both");
       if (category === "task" || category === "exam") {
         setCategory("academic");
       }
       return;
     }
-    const found = courses.find((c) => c.id === nextId);
-    if (found) {
-      setTrack(found.track);
-      if (category === "academic" || category === "holiday") {
-        setCategory("task");
-      }
+    if (category === "academic" || category === "holiday") {
+      setCategory("task");
+      setStartTime("23:59");
+    }
+  };
+
+  const handleCategoryChange = (nextCat: DeadlineCategory) => {
+    setCategory(nextCat);
+    setErrorMsg(null);
+    if (nextCat === "exam" && startTime === "23:59") {
+      setStartTime("17:00");
+      setEndTime("19:00");
+    } else if (nextCat === "task" && startTime === "17:00" && !editingDeadline) {
+      setStartTime("23:59");
     }
   };
 
@@ -152,10 +182,19 @@ export function AddDeadlineModal({
       .filter(
         (d) => d.course_id === resolvedCourseId && d.id !== editingDeadline?.id
       )
-      .slice(0, 3);
+      .slice(0, 2);
   }, [courseId, existingDeadlines, editingDeadline]);
 
   const trusted = isUserTrusted(currentUser);
+  const isCampus = courseId === "campus";
+  const isExam = category === "exam";
+  const isCalendarEvent = category === "academic" || category === "holiday";
+  const showNotes = isExam || Boolean(editingDeadline && description.trim());
+
+  const resolvedTrack: Track = useMemo(() => {
+    if (isCampus) return "both";
+    return courses.find((c) => c.id === courseId)?.track ?? "both";
+  }, [isCampus, courses, courseId]);
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -165,35 +204,40 @@ export function AddDeadlineModal({
       );
       return;
     }
+
+    if (isExam && endTime <= startTime) {
+      setErrorMsg("Exam end time must be later than start time.");
+      return;
+    }
+
     setErrorMsg(null);
     setSubmitting(true);
 
-    let startAtIso: string | null = null;
-    let endAtIso: string | null = null;
+    const startAtIso = isCalendarEvent
+      ? `${startDate}T00:00:00+08:00`
+      : `${startDate}T${startTime || "23:59"}:00+08:00`;
 
-    if (datePrecision !== "tba") {
-      const timePart = isAllDay ? "00:00:00" : `${startTime || "23:59"}:00`;
-      startAtIso = `${startDate}T${timePart}+08:00`;
-      if (datePrecision === "range") {
-        endAtIso = `${endDate || startDate}T23:59:59+08:00`;
-      }
-    }
+    const endAtIso = isExam
+      ? `${startDate}T${endTime || "19:00"}:00+08:00`
+      : null;
 
     const payload: CreateDeadlineInput = {
       semester_id: semesterId,
-      course_id: courseId === "campus" ? null : courseId,
+      course_id: isCampus ? null : courseId,
       title: title.trim(),
-      group_label: groupLabel.trim() || null,
-      section_label: sectionLabel.trim() || null,
-      description: description.trim() || null,
+      group_label: editingDeadline?.group_label ?? null,
+      section_label: isCampus
+        ? null
+        : composeSectionLabel(classKind, sectionText),
+      description: showNotes ? description.trim() || null : null,
       category,
-      track,
-      date_precision: datePrecision,
+      track: resolvedTrack,
+      date_precision: "exact",
       start_at: startAtIso,
       end_at: endAtIso,
-      is_all_day: datePrecision === "tba" ? true : isAllDay,
-      custom_date_text: customDateText.trim() || null,
-      reference_url: referenceUrl.trim() || null,
+      is_all_day: isCalendarEvent,
+      custom_date_text: null,
+      reference_url: editingDeadline?.reference_url ?? null,
       is_anonymous: isAnonymous,
     };
 
@@ -230,7 +274,7 @@ export function AddDeadlineModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 440, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]"
+            className="relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]"
           >
             <div className="flex items-center justify-between border-b border-[#E1DDD3] bg-[#FAF8F4] px-5 py-4">
               <div>
@@ -238,7 +282,7 @@ export function AddDeadlineModal({
                   {editingDeadline ? "Edit deadline" : "Add deadline"}
                 </h2>
                 <p className="text-xs text-[#5A626A]">
-                  Shared major subjects &amp; UPM calendar only (no GEs/PEs)
+                  Major subjects &amp; UPM calendar only (no GEs/PEs)
                 </p>
               </div>
               <button
@@ -255,18 +299,15 @@ export function AddDeadlineModal({
               onSubmit={handleFormSubmit}
               className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
             >
-              {!currentUser && (
+              {!currentUser ? (
                 <div className="flex items-start gap-2 rounded-[4px] border border-[#E4D5B8] bg-[#FAF4E8] p-3 text-xs text-[#5C3D0E]">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
-                    You are currently viewing as a Guest. Sign in with your
-                    allowlisted <code>@up.edu.ph</code> email (or switch Persona
-                    at the top in Demo mode) to post.
+                    Sign in with your allowlisted <code>@up.edu.ph</code> email
+                    (or switch Persona in Demo mode) to post.
                   </span>
                 </div>
-              )}
-
-              {currentUser && (
+              ) : (
                 <div
                   className={`flex items-center gap-2 rounded-[4px] border px-3 py-2 text-xs font-medium ${
                     trusted
@@ -288,7 +329,7 @@ export function AddDeadlineModal({
                       <span>
                         Goes to Moderator approval queue (
                         {currentUser.prestige_score}/
-                        {PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige to unlock
+                        {PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige to
                         auto-approve).
                       </span>
                     </>
@@ -296,12 +337,17 @@ export function AddDeadlineModal({
                 </div>
               )}
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-medium text-[#171B1F]">
-                    Subject / scope
+              {/* Subject & Category */}
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="deadline-subject"
+                    className="block text-xs font-medium text-[#171B1F]"
+                  >
+                    Subject
                   </label>
                   <select
+                    id="deadline-subject"
                     value={courseId}
                     onChange={(e) => handleCourseChange(e.target.value)}
                     className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
@@ -337,65 +383,23 @@ export function AddDeadlineModal({
                       ))
                     )}
                     <option value="campus">
-                      General / UPM Academic Calendar
+                      UPM Academic Calendar
                     </option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#171B1F]">
-                    Track visibility
-                  </label>
-                  <select
-                    value={track}
-                    onChange={(e) => setTrack(e.target.value as Track)}
-                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                  <label
+                    htmlFor="deadline-category"
+                    className="block text-xs font-medium text-[#171B1F]"
                   >
-                    <option value="both">Both tracks (Shared)</option>
-                    <option value="statcomp">StatComp only</option>
-                    <option value="hi">HI only</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#171B1F]">
-                  Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g., Final Lab Exam, MP1 Submission, First Long Exam"
-                  className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
-                />
-              </div>
-
-              {duplicateHints.length > 0 && !editingDeadline && (
-                <div className="rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] p-2.5 text-xs">
-                  <div className="font-medium text-[#171B1F]">
-                    Already on the board for this subject (avoid duplicates):
-                  </div>
-                  <ul className="mt-1 space-y-0.5 text-[#5A626A]">
-                    {duplicateHints.map((d) => (
-                      <li key={d.id} className="truncate">
-                        · {d.title} ({formatDeadlineDateSummary(d)})
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="block text-xs font-medium text-[#171B1F]">
                     Category
                   </label>
                   <select
+                    id="deadline-category"
                     value={category}
                     onChange={(e) =>
-                      setCategory(e.target.value as DeadlineCategory)
+                      handleCategoryChange(e.target.value as DeadlineCategory)
                     }
                     className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
                   >
@@ -405,183 +409,203 @@ export function AddDeadlineModal({
                     <option value="holiday">Holiday</option>
                   </select>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#171B1F]">
-                    Section (optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={sectionLabel}
-                    onChange={(e) => setSectionLabel(e.target.value)}
-                    placeholder="Lab 1A, Lab 1B, Lec"
-                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#171B1F]">
-                    GC Group (optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={groupLabel}
-                    onChange={(e) => setGroupLabel(e.target.value)}
-                    placeholder="e.g., Final Lab Exam"
-                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
-                  />
-                </div>
               </div>
 
-              <div className="space-y-3 rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-[#171B1F]">
-                    Date format
-                  </span>
-                  <div className="inline-flex rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] p-0.5 text-xs">
-                    {(
-                      [
-                        ["exact", "Exact"],
-                        ["range", "Range"],
-                        ["approximate", "Around"],
-                        ["tba", "TBA"],
-                      ] as Array<[DatePrecision, string]>
-                    ).map(([mode, label]) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => setDatePrecision(mode)}
-                        className={`rounded-[2px] px-2.5 py-1 font-medium transition-colors ${
-                          datePrecision === mode
-                            ? "bg-[#7B1113] text-[#FFFFFF]"
-                            : "text-[#5A626A] hover:text-[#171B1F]"
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
+              {/* Title */}
+              <div>
+                <label
+                  htmlFor="deadline-title"
+                  className="block text-xs font-medium text-[#171B1F]"
+                >
+                  Title *
+                </label>
+                <input
+                  id="deadline-title"
+                  type="text"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g., MP1 Submission, First Long Exam"
+                  className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
+                />
+                {duplicateHints.length > 0 && !editingDeadline && (
+                  <p className="mt-1 truncate text-[11px] text-[#5A626A]">
+                    Existing:{" "}
+                    {duplicateHints
+                      .map((d) => `${d.title} (${formatDeadlineDateSummary(d)})`)
+                      .join(" · ")}
+                  </p>
+                )}
+              </div>
+
+              {/* LEC / LAB + Section (for subject deadlines/exams) */}
+              {!isCampus && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <span className="block text-xs font-medium text-[#171B1F]">
+                      Class type
+                    </span>
+                    <LayoutGroup id="modal-class-type">
+                      <div className="mt-1 grid grid-cols-2 rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] p-0.5">
+                        {(["lec", "lab"] as const).map((kind) => {
+                          const active = classKind === kind;
+                          return (
+                            <button
+                              key={kind}
+                              type="button"
+                              onClick={() => setClassKind(kind)}
+                              className={`relative rounded-[2px] py-1.5 font-mono-tabular text-xs font-medium uppercase transition-colors ${
+                                active
+                                  ? "text-[#FFFFFF]"
+                                  : "text-[#5A626A] hover:text-[#171B1F]"
+                              }`}
+                            >
+                              {active && (
+                                <m.span
+                                  layoutId="modal-class-type-pill"
+                                  className="pointer-events-none absolute inset-0 rounded-[2px] bg-[#7B1113]"
+                                  transition={{
+                                    type: "spring",
+                                    stiffness: 460,
+                                    damping: 36,
+                                  }}
+                                />
+                              )}
+                              <span className="relative z-10">{kind}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </LayoutGroup>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="deadline-section"
+                      className="block text-xs font-medium text-[#171B1F]"
+                    >
+                      Section (optional)
+                    </label>
+                    <input
+                      id="deadline-section"
+                      type="text"
+                      value={sectionText}
+                      onChange={(e) => setSectionText(e.target.value)}
+                      placeholder="e.g., 1A, 1B"
+                      className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
+                    />
                   </div>
                 </div>
+              )}
 
-                {datePrecision !== "tba" && (
-                  <div className="grid gap-3 sm:grid-cols-2">
+              {/* Date & Time (Time Range when Exam) */}
+              <div className="rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] p-3">
+                <div
+                  className={`grid gap-3 ${
+                    isCalendarEvent
+                      ? "grid-cols-1"
+                      : isExam
+                      ? "sm:grid-cols-3"
+                      : "sm:grid-cols-2"
+                  }`}
+                >
+                  <div>
+                    <label
+                      htmlFor="deadline-date"
+                      className="block text-xs font-medium text-[#5A626A]"
+                    >
+                      Date (PHT)
+                    </label>
+                    <input
+                      id="deadline-date"
+                      type="date"
+                      required
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 font-mono-tabular text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                    />
+                  </div>
+
+                  {!isCalendarEvent && (
                     <div>
-                      <label className="block text-xs font-medium text-[#5A626A]">
-                        {datePrecision === "range" ? "Start date" : "Due date"}
+                      <label
+                        htmlFor="deadline-start-time"
+                        className="block text-xs font-medium text-[#5A626A]"
+                      >
+                        {isExam ? "Start time" : "Time"}
                       </label>
                       <input
-                        type="date"
+                        id="deadline-start-time"
+                        type="time"
                         required
-                        value={startDate}
-                        onChange={(e) => setStartDate(e.target.value)}
+                        value={startTime}
+                        onChange={(e) => setStartTime(e.target.value)}
                         className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 font-mono-tabular text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
                       />
                     </div>
+                  )}
 
-                    {datePrecision === "range" ? (
-                      <div>
-                        <label className="block text-xs font-medium text-[#5A626A]">
-                          End date
-                        </label>
-                        <input
-                          type="date"
-                          required
-                          value={endDate}
-                          onChange={(e) => setEndDate(e.target.value)}
-                          className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 font-mono-tabular text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
-                        />
-                      </div>
-                    ) : (
-                      <div>
-                        <label className="block text-xs font-medium text-[#5A626A]">
-                          Time (Manila)
-                        </label>
-                        <div className="mt-1 flex items-center gap-2">
-                          <input
-                            type="time"
-                            disabled={isAllDay}
-                            value={startTime}
-                            onChange={(e) => setStartTime(e.target.value)}
-                            className="w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 font-mono-tabular text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none disabled:bg-[#EFECE4] disabled:text-[#5A626A]"
-                          />
-                          <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs text-[#5A626A]">
-                            <input
-                              type="checkbox"
-                              checked={isAllDay}
-                              onChange={(e) => setIsAllDay(e.target.checked)}
-                              className="rounded-[2px] border-[#E1DDD3] accent-[#7B1113]"
-                            />
-                            All day
-                          </label>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <div>
-                  <label className="block text-xs font-medium text-[#5A626A]">
-                    Custom display text (optional — e.g., &quot;Dec. 3(Thu) or
-                    Dec. 4(Fri), 5pm-7pm&quot;)
-                  </label>
-                  <input
-                    type="text"
-                    value={customDateText}
-                    onChange={(e) => setCustomDateText(e.target.value)}
-                    placeholder="Leave blank to auto-format"
-                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-medium text-[#171B1F]">
-                    Submission / reference URL
-                  </label>
-                  <input
-                    type="url"
-                    value={referenceUrl}
-                    onChange={(e) => setReferenceUrl(e.target.value)}
-                    placeholder="https://uvle.up.edu.ph/..."
-                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
-                  />
-                </div>
-
-                <div className="flex items-end">
-                  <label className="flex w-full cursor-pointer items-start gap-2.5 rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] p-2.5">
-                    <input
-                      type="checkbox"
-                      checked={isAnonymous}
-                      onChange={(e) => setIsAnonymous(e.target.checked)}
-                      className="mt-0.5 rounded-[2px] border-[#E1DDD3] accent-[#7B1113]"
-                    />
-                    <div className="text-xs">
-                      <div className="flex items-center gap-1 font-medium text-[#171B1F]">
-                        <EyeOff className="h-3.5 w-3.5 text-[#5A626A]" />
-                        <span>Post anonymously</span>
-                      </div>
-                      <p className="text-[11px] text-[#5A626A]">
-                        Hides your name publicly. Moderators still see it for
-                        review, and you still earn Prestige.
-                      </p>
+                  {isExam && (
+                    <div>
+                      <label
+                        htmlFor="deadline-end-time"
+                        className="block text-xs font-medium text-[#5A626A]"
+                      >
+                        End time
+                      </label>
+                      <input
+                        id="deadline-end-time"
+                        type="time"
+                        required
+                        value={endTime}
+                        onChange={(e) => setEndTime(e.target.value)}
+                        className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 font-mono-tabular text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                      />
                     </div>
-                  </label>
+                  )}
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[#171B1F]">
-                  Notes / coverage
-                </label>
-                <textarea
-                  rows={2}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Exam coverage, room number, or submission instructions..."
-                  className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
+              {/* Room / Notes (shown for Exams) */}
+              <AnimatePresence initial={false}>
+                {showNotes && (
+                  <m.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <label
+                      htmlFor="deadline-notes"
+                      className="block text-xs font-medium text-[#171B1F]"
+                    >
+                      Room / notes (optional)
+                    </label>
+                    <textarea
+                      id="deadline-notes"
+                      rows={2}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="e.g., CAS Room 302, bring bluebook, exam coverage..."
+                      className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
+                    />
+                  </m.div>
+                )}
+              </AnimatePresence>
+
+              {/* Post Anonymously */}
+              <label className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] px-3 py-2.5">
+                <span className="flex items-center gap-2 text-xs font-medium text-[#171B1F]">
+                  <EyeOff className="h-3.5 w-3.5 text-[#5A626A]" />
+                  <span>Post anonymously</span>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={isAnonymous}
+                  onChange={(e) => setIsAnonymous(e.target.checked)}
+                  className="h-4 w-4 rounded-[2px] border-[#E1DDD3] accent-[#7B1113]"
                 />
-              </div>
+              </label>
 
               {errorMsg && (
                 <div className="rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-3 py-2 text-xs font-medium text-[#7B1113]">
