@@ -11,7 +11,6 @@ import {
   PanelLeftOpen,
   Plus,
   RotateCcw,
-  ShieldCheck,
 } from "lucide-react";
 import {
   DEMO_PERSONAS,
@@ -20,7 +19,6 @@ import {
 import {
   PRESTIGE_AUTO_APPROVE_THRESHOLD,
   getGreetingFirstName,
-  isModerator,
   isUserTrusted,
 } from "@/lib/filters";
 import type { UserProfile } from "@/types/cs2do";
@@ -28,7 +26,6 @@ import type { UserProfile } from "@/types/cs2do";
 interface HeaderProps {
   mode: "supabase" | "demo";
   currentUser: UserProfile | null;
-  pendingCount: number;
   activePersona?: DemoPersonaId;
   onPersonaChange?: (personaId: DemoPersonaId) => void;
   onResetDemo?: () => void;
@@ -45,7 +42,6 @@ interface HeaderProps {
 export function Header({
   mode,
   currentUser,
-  pendingCount,
   activePersona = "guest",
   onPersonaChange,
   onResetDemo,
@@ -59,7 +55,6 @@ export function Header({
   onSignOut,
 }: HeaderProps) {
   const trusted = isUserTrusted(currentUser);
-  const moderator = isModerator(currentUser);
   const shortName = currentUser ? getGreetingFirstName(currentUser) : null;
   const initial = shortName ? shortName.charAt(0).toUpperCase() : "U";
 
@@ -152,7 +147,7 @@ export function Header({
           </Link>
         </div>
 
-        {/* Right: Copy for Announcement, + Add deadline, Moderation, User */}
+        {/* Right: Copy for Announcement, + Add deadline, User */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
@@ -173,22 +168,6 @@ export function Header({
             <span className="sm:hidden">Add</span>
             <span className="hidden sm:inline">Add deadline</span>
           </button>
-
-          {moderator && (
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-[13px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8] sm:px-3.5"
-              title="Moderation Console"
-            >
-              <ShieldCheck className="h-3.5 w-3.5 text-[#7B1113]" />
-              <span className="hidden md:inline">Moderation</span>
-              {pendingCount > 0 && (
-                <span className="rounded-[2px] bg-[#7B1113] px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-[#FFFFFF]">
-                  {pendingCount}
-                </span>
-              )}
-            </Link>
-          )}
 
           <span
             aria-hidden="true"
