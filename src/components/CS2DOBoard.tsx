@@ -259,7 +259,9 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
 
     return `${dueThisWeek} due this week · ${upcomingExams} upcoming ${
       upcomingExams === 1 ? "exam" : "exams"
-    } · ${visibleDeadlines.length} active`;
+    } · ${visibleDeadlines.length} total ${
+      visibleDeadlines.length === 1 ? "task" : "tasks"
+    } left`;
   }, [visibleDeadlines]);
 
   const selectedCourseObj = useMemo(
