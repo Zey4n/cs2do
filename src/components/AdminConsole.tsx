@@ -82,12 +82,29 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   // Allowlist form state
   const [rawEmails, setRawEmails] = useState("");
   const [defaultRole, setDefaultRole] = useState<UserRole>("student");
+  const [pendingAllowlistRemoval, setPendingAllowlistRemoval] = useState<{
+    email: string;
+    displayName: string | null;
+    isRegistered: boolean;
+  } | null>(null);
+  const [isRemovingAllowlist, setIsRemovingAllowlist] = useState(false);
 
   useEffect(() => {
     if (isDemo) {
       setDemoState(loadDemoState());
     }
   }, [isDemo]);
+
+  useEffect(() => {
+    if (!pendingAllowlistRemoval) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isRemovingAllowlist) {
+        setPendingAllowlistRemoval(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [pendingAllowlistRemoval, isRemovingAllowlist]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -313,6 +330,17 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       router.refresh();
     } else {
       showToast(res.error ?? "Remove failed.");
+    }
+  };
+
+  const confirmRemoveAllowlist = async () => {
+    if (!pendingAllowlistRemoval || isRemovingAllowlist) return;
+    setIsRemovingAllowlist(true);
+    try {
+      await handleRemoveAllowlist(pendingAllowlistRemoval.email);
+      setPendingAllowlistRemoval(null);
+    } finally {
+      setIsRemovingAllowlist(false);
     }
   };
 
@@ -770,11 +798,11 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
                               {p.role === "admin" ? (
                                 <span
-                                  title="Admin accounts are locked and cannot be demoted"
+                                  title="Admin accounts cannot be demoted"
                                   className="inline-flex items-center gap-1 rounded-md border border-[#7B1113]/25 bg-[#FDF2F2] px-2.5 py-1 text-xs font-semibold text-[#7B1113]"
                                 >
                                   <ShieldCheck className="h-3.5 w-3.5" />
-                                  <span>Admin · Locked</span>
+                                  <span>Admin</span>
                                 </span>
                               ) : (
                                 <select
@@ -853,7 +881,12 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                   <button
                                     type="button"
                                     onClick={() =>
-                                      handleRemoveAllowlist(entry.email)
+                                      setPendingAllowlistRemoval({
+                                        email: entry.email,
+                                        displayName:
+                                          matchedProfile?.display_name ?? null,
+                                        isRegistered: Boolean(matchedProfile),
+                                      })
                                     }
                                     title={`Remove ${entry.email}`}
                                     aria-label={`Remove ${entry.email}`}
@@ -914,6 +947,66 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
           </>
         )}
       </main>
+
+      {pendingAllowlistRemoval && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="remove-allowlist-title"
+          onClick={() => {
+            if (!isRemovingAllowlist) {
+              setPendingAllowlistRemoval(null);
+            }
+          }}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-[#E2D9C8] bg-[#FAF5EB] p-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2
+              id="remove-allowlist-title"
+              className="text-base font-bold text-[#101828]"
+            >
+              Remove from allowlist?
+            </h2>
+            <div className="mt-2.5 rounded-lg border border-[#E2D9C8] bg-[#F4EDE1] px-3 py-2 text-xs">
+              {pendingAllowlistRemoval.displayName && (
+                <div className="font-semibold text-[#101828]">
+                  {pendingAllowlistRemoval.displayName}
+                </div>
+              )}
+              <div className="font-mono-tabular text-[#475467]">
+                {pendingAllowlistRemoval.email}
+              </div>
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-[#475467]">
+              Removing this email will revoke sign-in access
+              {pendingAllowlistRemoval.isRegistered
+                ? " and permanently remove this member from Registered block members & Prestige."
+                : "."}
+            </p>
+            <div className="mt-4 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={isRemovingAllowlist}
+                onClick={() => setPendingAllowlistRemoval(null)}
+                className="rounded-lg border border-[#D3C7B4] bg-[#FAF5EB] px-3.5 py-2 text-xs font-semibold text-[#344054] hover:bg-[#F4EDE1] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isRemovingAllowlist}
+                onClick={confirmRemoveAllowlist}
+                className="rounded-lg bg-[#7B1113] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#610D0F] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isRemovingAllowlist ? "Removing..." : "Remove"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {toastMsg && (
         <div

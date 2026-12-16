@@ -493,18 +493,38 @@ export function removeDemoAllowlistEntry(
   const target = state.allowlist.find(
     (entry) => entry.email.toLowerCase() === normalized
   );
-  if (target?.default_role === "admin") {
-    throw new Error("Admin allowlist entries are locked and cannot be removed.");
+  const matchedProfile = state.profiles.find(
+    (p) => p.email.toLowerCase() === normalized
+  );
+  const effectiveRole = matchedProfile?.role ?? target?.default_role;
+
+  if (effectiveRole === "admin") {
+    throw new Error("Admin accounts are locked and cannot be removed.");
   }
-  if (!isAdmin(reviewer) && target?.default_role !== "student") {
+  if (!isAdmin(reviewer) && effectiveRole !== "student") {
     throw new Error("Moderators can only remove User-level allowlist entries.");
   }
+
+  const nextUserCourses = matchedProfile
+    ? Object.fromEntries(
+        Object.entries(state.userCoursesByUserId ?? {}).filter(
+          ([userId]) => userId !== matchedProfile.id
+        )
+      )
+    : state.userCoursesByUserId;
 
   const nextState: DemoState = {
     ...state,
     allowlist: state.allowlist.filter(
       (entry) => entry.email.toLowerCase() !== normalized
     ),
+    profiles: state.profiles.filter(
+      (p) => p.email.toLowerCase() !== normalized
+    ),
+    deadlines: matchedProfile
+      ? state.deadlines.filter((d) => d.created_by !== matchedProfile.id)
+      : state.deadlines,
+    userCoursesByUserId: nextUserCourses,
   };
   saveDemoState(nextState);
   return nextState;

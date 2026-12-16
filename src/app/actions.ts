@@ -406,16 +406,26 @@ export async function removeAllowlistAction(
     };
   }
 
-  const { data: targetEntry } = await supabase
-    .from("block_allowlist")
-    .select("default_role")
-    .eq("email", normalized)
-    .maybeSingle();
+  const [{ data: targetEntry }, { data: targetProfile }] = await Promise.all([
+    supabase
+      .from("block_allowlist")
+      .select("default_role")
+      .eq("email", normalized)
+      .maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("role")
+      .eq("email", normalized)
+      .maybeSingle(),
+  ]);
 
-  if (targetEntry?.default_role === "admin") {
+  if (
+    targetEntry?.default_role === "admin" ||
+    targetProfile?.role === "admin"
+  ) {
     return {
       ok: false,
-      error: "Admin allowlist entries are locked and cannot be removed.",
+      error: "Admin accounts are locked and cannot be removed.",
     };
   }
 
@@ -426,6 +436,8 @@ export async function removeAllowlistAction(
 
   if (error) return { ok: false, error: error.message };
 
+  revalidateTag("board-data");
+  revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true };
 }
