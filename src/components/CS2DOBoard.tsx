@@ -57,8 +57,6 @@ interface CS2DOBoardProps {
   initialSnapshot: DataStoreSnapshot;
 }
 
-const TRACK_STORAGE_KEY = "cs2do_track_tab";
-
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   oauth_failed: "Google sign-in could not be completed. Please try again.",
   domain_not_allowed:
@@ -112,32 +110,13 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   );
 
   useEffect(() => {
-    try {
-      const savedTrack = window.localStorage.getItem(TRACK_STORAGE_KEY);
-      if (
-        savedTrack === "my" ||
-        savedTrack === "all" ||
-        savedTrack === "statcomp" ||
-        savedTrack === "hi"
-      ) {
-        if (
-          savedTrack === "my" &&
-          !(initialSnapshot.currentUser && initialSnapshot.userCourses.length > 0) &&
-          !isDemo
-        ) {
-          setTrackTab("all");
-        } else {
-          setTrackTab(savedTrack);
-        }
-      }
-    } catch {
-      // ignore
-    }
-
-    if (isDemo) {
-      setDemoState(loadDemoState());
-    }
-  }, [isDemo, initialSnapshot.currentUser, initialSnapshot.userCourses.length]);
+    if (!isDemo) return;
+    const loaded = loadDemoState();
+    setDemoState(loaded);
+    const demoUser = getActiveDemoUser(loaded);
+    const demoCourses = getDemoUserCourses(loaded, demoUser?.id);
+    setTrackTab(demoUser && demoCourses.length > 0 ? "my" : "all");
+  }, [isDemo]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -275,17 +254,16 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   const handleTrackTabChange = (nextTab: TrackTab) => {
     setTrackTab(nextTab);
     setSelectedCourseId("all");
-    try {
-      window.localStorage.setItem(TRACK_STORAGE_KEY, nextTab);
-    } catch {
-      // ignore
-    }
   };
 
   const handlePersonaChange = (personaId: DemoPersonaId) => {
     if (!demoState) return;
     const next = switchDemoPersona(demoState, personaId);
     setDemoState(next);
+    const nextUser = getActiveDemoUser(next);
+    const nextCourses = getDemoUserCourses(next, nextUser?.id);
+    setTrackTab(nextUser && nextCourses.length > 0 ? "my" : "all");
+    setSelectedCourseId("all");
     setDismissedOnboardingForUserId(null);
     showToast("Switched demo persona");
   };
@@ -332,6 +310,8 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   const handleSignOut = async () => {
     const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut();
+    setTrackTab("all");
+    setSelectedCourseId("all");
     router.refresh();
   };
 
