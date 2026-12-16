@@ -462,10 +462,10 @@ export async function toggleManualTrustAction(
     .eq("id", profileId)
     .maybeSingle();
 
-  if (targetProfile?.role === "admin") {
+  if (targetProfile?.role === "admin" || targetProfile?.role === "block_rep") {
     return {
       ok: false,
-      error: "Admin accounts are automatically trusted and cannot be modified.",
+      error: "Admin and Moderator accounts are automatically trusted.",
     };
   }
 

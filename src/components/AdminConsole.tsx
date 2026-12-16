@@ -836,9 +836,9 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                             </div>
 
                             <div className="flex items-center gap-2">
-                              {p.role === "admin" ? (
+                              {p.role === "admin" || p.role === "block_rep" ? (
                                 <span
-                                  title="Admin accounts are automatically trusted"
+                                  title="Admins and Moderators are automatically trusted"
                                   className="inline-flex items-center gap-1 rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-2 py-1 text-xs font-medium text-[#0F5132]"
                                 >
                                   <UserCheck className="h-3.5 w-3.5" />
