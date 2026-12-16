@@ -348,7 +348,9 @@ export function OnboardingModal({
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                 </span>
                 <span className="font-mono-tabular text-xs font-medium text-[#5A626A]">
-                  Step {step} of 2 · {semester.name}
+                  {isFirstTime
+                    ? `Step ${step} of 2 · ${semester.name}`
+                    : `Edit Profile & Subjects · Step ${step} of 2`}
                 </span>
               </div>
               <button

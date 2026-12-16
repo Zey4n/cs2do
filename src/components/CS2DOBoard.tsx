@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, SlidersHorizontal, X } from "lucide-react";
 import {
   createDeadlineAction,
   deleteDeadlineAction,
@@ -37,7 +37,6 @@ import {
 import {
   filterCoursesForTab,
   filterDeadlines,
-  getGreetingFirstName,
   groupDeadlinesByUrgency,
 } from "@/lib/filters";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -437,6 +436,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           setAddModalOpen(true);
         }}
         onOpenCopyForGc={() => setGcDrawerOpen(true)}
+        onOpenEditProfile={() => setManualOnboardingOpen(true)}
         onSignInGoogle={handleSignInGoogle}
         onSignOut={handleSignOut}
       />
@@ -492,25 +492,29 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
               {/* Ledger Masthead */}
               <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                 <div className="space-y-1">
-                  <h1 className="font-serif-display text-[26px] font-semibold leading-tight tracking-tight text-[#171B1F] sm:text-[28px]">
-                    {mastheadTitle}
-                  </h1>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h1 className="font-serif-display text-[26px] font-semibold leading-tight tracking-tight text-[#171B1F] sm:text-[28px]">
+                      {mastheadTitle}
+                    </h1>
+                    {currentUser && (
+                      <button
+                        type="button"
+                        onClick={() => setManualOnboardingOpen(true)}
+                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#171B1F] transition-colors hover:border-[#7B1113]/40 hover:bg-[#F3F0E8] hover:text-[#7B1113]"
+                      >
+                        <SlidersHorizontal className="h-3.5 w-3.5" />
+                        <span>
+                          {activeUserCourses.length === 0
+                            ? "Set up Profile & Subjects"
+                            : "Edit Profile & Subjects"}
+                        </span>
+                      </button>
+                    )}
+                  </div>
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] text-[#5A626A]">
                     <span className="font-mono-tabular text-[12.5px]">
                       {mastheadSummary}
                     </span>
-                    {currentUser && activeUserCourses.length === 0 && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <button
-                          type="button"
-                          onClick={() => setManualOnboardingOpen(true)}
-                          className="font-medium text-[#7B1113] hover:underline"
-                        >
-                          Confirm subjects for {getGreetingFirstName(currentUser)}
-                        </button>
-                      </>
-                    )}
                   </div>
                 </div>
 
@@ -561,15 +565,18 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
               </AnimatePresence>
             </div>
 
-            <footer className="mt-10 flex flex-wrap items-center justify-end gap-2 border-t border-[#E1DDD3] pt-4 text-xs text-[#5A626A]">
-              <div className="flex items-center gap-4">
+            <footer className="mt-10 flex items-center justify-center border-t border-[#E1DDD3] pt-4 text-xs text-[#5A626A]">
+              <nav aria-label="Footer links" className="flex items-center gap-6">
+                <Link href="/about" className="hover:text-[#171B1F]">
+                  About
+                </Link>
                 <Link href="/privacy" className="hover:text-[#171B1F]">
                   Privacy
                 </Link>
                 <Link href="/terms" className="hover:text-[#171B1F]">
                   Terms
                 </Link>
-              </div>
+              </nav>
             </footer>
           </div>
         </main>

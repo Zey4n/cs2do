@@ -288,7 +288,7 @@ function SidebarContent({
             className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-[13px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-[#5A626A]" />
-            <span>Manage subjects</span>
+            <span>Edit Profile &amp; Subjects</span>
           </button>
         </div>
       )}

@@ -38,6 +38,7 @@ interface HeaderProps {
   onOpenMobileNav: () => void;
   onOpenAddDeadline: () => void;
   onOpenCopyForGc: () => void;
+  onOpenEditProfile?: () => void;
   onSignInGoogle?: () => void;
   onSignOut?: () => void;
 }
@@ -55,6 +56,7 @@ export function Header({
   onOpenMobileNav,
   onOpenAddDeadline,
   onOpenCopyForGc,
+  onOpenEditProfile,
   onSignInGoogle,
   onSignOut,
 }: HeaderProps) {
@@ -233,13 +235,16 @@ export function Header({
 
           {currentUser ? (
             <div className="flex items-center gap-1.5">
-              <div
-                title={`${currentUser.display_name} · ${
+              <button
+                type="button"
+                onClick={onOpenEditProfile}
+                aria-label="Edit Profile & Subjects"
+                title={`Edit Profile & Subjects · ${currentUser.display_name} · ${
                   trusted
                     ? "Trusted contributor"
                     : `${currentUser.prestige_score}/${PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige`
                 }`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E1DDD3] bg-[#EFECE4] py-1 pl-1 pr-2.5 text-[12.5px] font-medium text-[#171B1F]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E1DDD3] bg-[#EFECE4] py-1 pl-1 pr-2.5 text-[12.5px] font-medium text-[#171B1F] transition-colors hover:border-[#7B1113]/40 hover:bg-[#FFFFFF]"
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#7B1113] font-mono-tabular text-[11px] font-semibold text-[#FFFFFF]">
                   {initial}
@@ -247,7 +252,7 @@ export function Header({
                 <span className="hidden max-w-[110px] truncate sm:inline">
                   {shortName}
                 </span>
-              </div>
+              </button>
 
               {mode === "supabase" && onSignOut && (
                 <button
