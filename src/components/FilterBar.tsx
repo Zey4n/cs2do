@@ -6,9 +6,7 @@ import {
   CalendarDays,
   ChevronDown,
   List,
-  Search,
   SlidersHorizontal,
-  X,
 } from "lucide-react";
 import type { CategoryFilter, TrackTab, ViewMode } from "@/types/cs2do";
 
@@ -18,8 +16,6 @@ interface FilterBarProps {
   onTrackTabChange: (tab: TrackTab) => void;
   selectedCategory: CategoryFilter;
   onCategoryChange: (cat: CategoryFilter) => void;
-  searchQuery: string;
-  onSearchChange: (q: string) => void;
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
 }
@@ -36,8 +32,6 @@ export function FilterBar({
   onTrackTabChange,
   selectedCategory,
   onCategoryChange,
-  searchQuery,
-  onSearchChange,
   viewMode,
   onViewModeChange,
 }: FilterBarProps) {
@@ -56,9 +50,7 @@ export function FilterBar({
         { id: "hi", label: "HI" },
       ];
 
-  const activeFilterCount =
-    (searchQuery.trim().length > 0 ? 1 : 0) +
-    (selectedCategory !== "exams_deadlines" ? 1 : 0);
+  const activeFilterCount = selectedCategory !== "exams_deadlines" ? 1 : 0;
 
   const renderTrackChips = (extraClass = "") => (
     <div
@@ -224,31 +216,6 @@ export function FilterBar({
             >
               <div className="mt-2.5 space-y-2.5 rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-3">
                 {renderTrackChips()}
-
-                <label className="relative flex items-center">
-                  <span className="sr-only">Search deadlines or courses</span>
-                  <Search
-                    className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#5A626A]"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => onSearchChange(e.target.value)}
-                    placeholder="Search deadlines, courses..."
-                    className="w-full rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] py-2 pl-9 pr-8 text-[13.5px] text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:bg-[#FFFFFF] focus:outline-none"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => onSearchChange("")}
-                      aria-label="Clear search"
-                      className="absolute right-2.5 text-[#5A626A] hover:text-[#171B1F]"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </label>
 
                 {renderCategoryTabs("mobile")}
               </div>

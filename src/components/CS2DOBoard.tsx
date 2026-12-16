@@ -89,7 +89,6 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     useState<CategoryFilter>("exams_deadlines");
   const [includeUpmCalendar, setIncludeUpmCalendar] = useState(false);
   const [includeHolidays, setIncludeHolidays] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
@@ -228,7 +227,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           sharedOnly,
           courseId: selectedCourseId,
           category: selectedCategory,
-          searchQuery,
+          searchQuery: "",
           includeUpmCalendar,
           includeHolidays,
         },
@@ -241,7 +240,6 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
       sharedOnly,
       selectedCourseId,
       selectedCategory,
-      searchQuery,
       includeUpmCalendar,
       includeHolidays,
       activeUserCourses,
@@ -426,8 +424,6 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         mode={initialSnapshot.mode}
         currentUser={currentUser}
         pendingCount={pendingCount}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
         activePersona={demoState?.activePersona ?? "block_rep"}
         onPersonaChange={handlePersonaChange}
         onResetDemo={handleResetDemo}
@@ -533,8 +529,6 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                 onTrackTabChange={handleTrackTabChange}
                 selectedCategory={selectedCategory}
                 onCategoryChange={setSelectedCategory}
-                searchQuery={searchQuery}
-                onSearchChange={setSearchQuery}
                 viewMode={viewMode}
                 onViewModeChange={setViewMode}
               />

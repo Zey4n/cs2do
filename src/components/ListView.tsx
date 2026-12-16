@@ -81,7 +81,7 @@ export function ListView({
           No deadlines match these filters
         </h3>
         <p className="mx-auto mt-1 max-w-sm text-sm text-[#5A626A]">
-          Switch track filters, clear your search query, or add a new deadline for the block.
+          Switch track filters or add a new deadline for the block.
         </p>
         <button
           type="button"
