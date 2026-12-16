@@ -87,7 +87,17 @@ export function AddDeadlineModal({
   onClose,
   onSubmit,
 }: AddDeadlineModalProps) {
-  const [courseId, setCourseId] = useState<string>(courses[0]?.id ?? "campus");
+  const selectableCourses = useMemo(
+    () =>
+      courses.filter(
+        (c) => c.is_active || c.id === editingDeadline?.course_id
+      ),
+    [courses, editingDeadline?.course_id]
+  );
+
+  const [courseId, setCourseId] = useState<string>(
+    selectableCourses[0]?.id ?? "campus"
+  );
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<DeadlineCategory>("task");
   const [classKind, setClassKind] = useState<ClassKind>("lec");
@@ -128,7 +138,7 @@ export function AddDeadlineModal({
       setDescription(editingDeadline.description ?? "");
       setIsAnonymous(editingDeadline.is_anonymous);
     } else {
-      const first = courses[0];
+      const first = selectableCourses[0];
       setCourseId(first?.id ?? "campus");
       setTitle("");
       setCategory("task");
@@ -140,7 +150,7 @@ export function AddDeadlineModal({
       setDescription("");
       setIsAnonymous(false);
     }
-  }, [open, editingDeadline, courses]);
+  }, [open, editingDeadline, selectableCourses]);
 
   useEffect(() => {
     if (!open) return;
@@ -354,31 +364,38 @@ export function AddDeadlineModal({
                   >
                     {enrolledCourseIds && enrolledCourseIds.size > 0 ? (
                       <>
-                        <optgroup label="My subjects">
-                          {courses
-                            .filter((c) => enrolledCourseIds.has(c.id))
-                            .map((c) => (
-                              <option key={c.id} value={c.id}>
-                                {c.code} — {c.title}
-                              </option>
-                            ))}
-                        </optgroup>
-                        {courses.some((c) => !enrolledCourseIds.has(c.id)) && (
+                        {selectableCourses.some((c) => enrolledCourseIds.has(c.id)) && (
+                          <optgroup label="My subjects">
+                            {selectableCourses
+                              .filter((c) => enrolledCourseIds.has(c.id))
+                              .map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.code} — {c.title}
+                                  {c.is_active ? "" : " (Archived)"}
+                                </option>
+                              ))}
+                          </optgroup>
+                        )}
+                        {selectableCourses.some(
+                          (c) => !enrolledCourseIds.has(c.id)
+                        ) && (
                           <optgroup label="Other BSCS subjects">
-                            {courses
+                            {selectableCourses
                               .filter((c) => !enrolledCourseIds.has(c.id))
                               .map((c) => (
                                 <option key={c.id} value={c.id}>
                                   {c.code} — {c.title}
+                                  {c.is_active ? "" : " (Archived)"}
                                 </option>
                               ))}
                           </optgroup>
                         )}
                       </>
                     ) : (
-                      courses.map((c) => (
+                      selectableCourses.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.code} — {c.title}
+                          {c.is_active ? "" : " (Archived)"}
                         </option>
                       ))
                     )}

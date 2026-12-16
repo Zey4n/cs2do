@@ -211,6 +211,12 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     [activeCourses, effectiveTrackTab, sharedOnly, activeUserCourses]
   );
 
+  const myActiveSubjectsCount = useMemo(
+    () =>
+      filterCoursesForTab(activeCourses, "my", false, activeUserCourses).length,
+    [activeCourses, activeUserCourses]
+  );
+
   const visibleDeadlines = useMemo(
     () =>
       filterDeadlines(
@@ -440,7 +446,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           mobileOpen={mobileNavOpen}
           onCloseMobile={() => setMobileNavOpen(false)}
           hasMySubjects={hasMySubjects}
-          mySubjectsCount={activeUserCourses.length}
+          mySubjectsCount={myActiveSubjectsCount}
           trackTab={effectiveTrackTab}
           onTrackTabChange={handleTrackTabChange}
           sharedOnly={sharedOnly}

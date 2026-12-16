@@ -223,11 +223,14 @@ export async function upsertCourseAction(
     title: parsed.data.title,
     track: parsed.data.track,
     color_token: parsed.data.color_token,
+    is_active: true,
   };
 
   const { error } = parsed.data.id
     ? await supabase.from("courses").update(payload).eq("id", parsed.data.id)
-    : await supabase.from("courses").insert(payload);
+    : await supabase
+        .from("courses")
+        .upsert(payload, { onConflict: "semester_id,code" });
 
   if (error) return { ok: false, error: error.message };
 
@@ -242,7 +245,10 @@ export async function deleteCourseAction(courseId: string): Promise<ActionResult
     return { ok: false, error: "Supabase is not configured in Demo Mode." };
   }
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.from("courses").delete().eq("id", courseId);
+  const { error } = await supabase
+    .from("courses")
+    .update({ is_active: false })
+    .eq("id", courseId);
   if (error) return { ok: false, error: error.message };
 
   revalidateTag("board-data");
@@ -290,11 +296,11 @@ export async function loadCurriculumPresetAction(
     .map((c) => c.id);
 
   if (staleIds.length > 0) {
-    const { error: deleteError } = await supabase
+    const { error: archiveError } = await supabase
       .from("courses")
-      .delete()
+      .update({ is_active: false })
       .in("id", staleIds);
-    if (deleteError) return { ok: false, error: deleteError.message };
+    if (archiveError) return { ok: false, error: archiveError.message };
   }
 
   revalidateTag("board-data");

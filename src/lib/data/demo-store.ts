@@ -352,32 +352,33 @@ export function upsertDemoCourse(
   if (existingIdx >= 0) {
     nextCourses = state.courses.map((c, idx) =>
       idx === existingIdx
-        ? {
-            ...c,
-            code: normalizedCode,
-            nickname: course.nickname?.trim() || null,
-            title: course.title.trim(),
-            track: course.track,
-            color_token: course.color_token,
-          }
-        : c
-    );
-  } else {
-    nextCourses = [
-      ...state.courses,
-      {
-        id: `course-${normalizedCode.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-        semester_id: state.semester.id,
-        code: normalizedCode,
-        nickname: course.nickname?.trim() || null,
-        title: course.title.trim(),
-        track: course.track,
-        color_token: course.color_token,
-        sort_order: state.courses.length + 1,
-        is_active: true,
-      },
-    ];
-  }
+          ? {
+              ...c,
+              code: normalizedCode,
+              nickname: course.nickname?.trim() || null,
+              title: course.title.trim(),
+              track: course.track,
+              color_token: course.color_token,
+              is_active: true,
+            }
+          : c
+      );
+    } else {
+      nextCourses = [
+        ...state.courses,
+        {
+          id: `course-${normalizedCode.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+          semester_id: state.semester.id,
+          code: normalizedCode,
+          nickname: course.nickname?.trim() || null,
+          title: course.title.trim(),
+          track: course.track,
+          color_token: course.color_token,
+          sort_order: state.courses.length + 1,
+          is_active: true,
+        },
+      ];
+    }
 
   const nextState = { ...state, courses: nextCourses };
   saveDemoState(nextState);
@@ -391,7 +392,9 @@ export function deleteDemoCourse(state: DemoState, courseId: string): DemoState 
   }
   const nextState: DemoState = {
     ...state,
-    courses: state.courses.filter((c) => c.id !== courseId),
+    courses: state.courses.map((c) =>
+      c.id === courseId ? { ...c, is_active: false } : c
+    ),
   };
   saveDemoState(nextState);
   return nextState;
@@ -408,19 +411,38 @@ export function loadCurriculumPresetIntoDemo(
   const preset = UPM_CURRICULUM_PRESETS.find((p) => p.id === presetId);
   if (!preset) throw new Error("Preset not found.");
 
-  const nextCourses: Course[] = preset.courses.map((c, idx) => ({
-    id: `course-${c.code.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-    semester_id: state.semester.id,
-    code: c.code,
-    nickname: c.nickname,
-    title: c.title,
-    track: c.track,
-    color_token: c.color_token,
-    sort_order: idx + 1,
-    is_active: true,
-  }));
+  const existingByCode = new Map(
+    state.courses.map((c) => [c.code.trim().toLowerCase(), c])
+  );
+  const presetCodes = new Set(
+    preset.courses.map((c) => c.code.trim().toLowerCase())
+  );
 
-  const nextState: DemoState = { ...state, courses: nextCourses };
+  const updatedCourses: Course[] = preset.courses.map((c, idx) => {
+    const existing = existingByCode.get(c.code.trim().toLowerCase());
+    return {
+      id:
+        existing?.id ??
+        `course-${c.code.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      semester_id: state.semester.id,
+      code: c.code,
+      nickname: c.nickname,
+      title: c.title,
+      track: c.track,
+      color_token: c.color_token,
+      sort_order: idx + 1,
+      is_active: true,
+    };
+  });
+
+  const archivedCourses: Course[] = state.courses
+    .filter((c) => !presetCodes.has(c.code.trim().toLowerCase()))
+    .map((c) => ({ ...c, is_active: false }));
+
+  const nextState: DemoState = {
+    ...state,
+    courses: [...updatedCourses, ...archivedCourses],
+  };
   saveDemoState(nextState);
   return nextState;
 }

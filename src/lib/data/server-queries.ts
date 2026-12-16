@@ -56,7 +56,6 @@ const getCachedPublicBoardData = unstable_cache(
         .from("courses")
         .select("*")
         .eq("semester_id", semester.id)
-        .eq("is_active", true)
         .order("sort_order", { ascending: true }),
       supabase
         .from("public_deadlines")

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  filterCoursesForTab,
   filterDeadlines,
   formatListRowDate,
   formatListRowTime,
@@ -456,5 +457,36 @@ describe("list row date, time, and requirement formatting", () => {
     expect(formatRequirementTitle("Start of Classes", null)).toBe(
       "Start of Classes"
     );
+  });
+
+  it("hides archived courses from sidebar filters while keeping their deadlines visible on the board", () => {
+    const archivedCourse: Course = {
+      id: "c-archived",
+      semester_id: "sem-1",
+      code: "CMSC 199",
+      nickname: "Seminar",
+      title: "Undergraduate Seminar",
+      track: "both",
+      color_token: "slate",
+      sort_order: 4,
+      is_active: false,
+    };
+    const allCourses = [...COURSES, archivedCourse];
+    const sidebarCourses = filterCoursesForTab(allCourses, "all", false, []);
+    expect(sidebarCourses.some((c) => c.id === "c-archived")).toBe(false);
+
+    const archivedDeadline = makeItem({
+      id: "arch-dl-1",
+      course_id: "c-archived",
+      title: "Archived Subject Talk",
+    });
+    const visible = filterDeadlines([archivedDeadline], allCourses, {
+      trackTab: "all",
+      sharedOnly: false,
+      courseId: "all",
+      category: "all",
+      searchQuery: "CMSC 199",
+    });
+    expect(visible.map((d) => d.id)).toEqual(["arch-dl-1"]);
   });
 });

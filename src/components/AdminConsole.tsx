@@ -134,6 +134,11 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     [isDemo, demoState, initialSnapshot.courses]
   );
 
+  const activeCourses = useMemo(
+    () => courses.filter((c) => c.is_active),
+    [courses]
+  );
+
   const profiles = useMemo(
     () => (isDemo && demoState ? demoState.profiles : initialSnapshot.profiles),
     [isDemo, demoState, initialSnapshot.profiles]
@@ -262,7 +267,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     if (!preset) return;
 
     const confirmed = window.confirm(
-      `Replace this semester's current subjects with "${preset.label}" (${preset.courses.length} major courses)? Any subjects not in this preset will be removed.`
+      `Switch active subjects to "${preset.label}" (${preset.courses.length} major courses)? Subjects not in this preset will be hidden from the sidebar, while existing deadlines will keep their course labels.`
     );
     if (!confirmed) return;
 
@@ -465,7 +470,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                 {(
                   [
                     ["queue", `Pending Queue (${pendingItems.length})`],
-                    ["courses", `Courses (${courses.length})`],
+                    ["courses", `Courses (${activeCourses.length})`],
                     ["allowlist", `Allowlist & Trust (${allowlist.length})`],
                   ] as Array<[AdminTab, string]>
                 ).map(([tabId, label]) => {
@@ -636,7 +641,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       </h2>
                     </div>
                     <div className="divide-y divide-[#E1DDD3]">
-                      {courses.map((c) => {
+                      {activeCourses.map((c) => {
                         const token = COLOR_TOKEN_STYLES[c.color_token];
                         return (
                           <div
