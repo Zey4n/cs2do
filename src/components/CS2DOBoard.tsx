@@ -89,7 +89,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   const [includeHolidays, setIncludeHolidays] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(false);
 
   const [selectedDeadline, setSelectedDeadline] =
     useState<PublicDeadline | null>(null);
