@@ -199,11 +199,11 @@ export function Header({
                 <button
                   type="button"
                   onClick={onSignOut}
-                  title="Sign out"
-                  aria-label="Sign out"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
+                  title="Log out"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-[12px] font-medium text-[#5A626A] transition-colors hover:border-[#7B1113]/40 hover:bg-[#FDF1F1] hover:text-[#7B1113] sm:px-3 sm:text-[13px]"
                 >
-                  <LogOut className="h-3.5 w-3.5" />
+                  <LogOut className="hidden h-3.5 w-3.5 sm:inline-block" />
+                  <span>Log out</span>
                 </button>
               )}
             </div>
