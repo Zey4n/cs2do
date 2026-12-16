@@ -32,7 +32,7 @@ function getManilaClockState(now: Date): ManilaDateplateState {
 
   const timePart = new Intl.DateTimeFormat("en-US", {
     timeZone: MANILA_TZ,
-    hour: "2-digit",
+    hour: "numeric",
     minute: "2-digit",
     second: "2-digit",
     hour12: true,
@@ -40,7 +40,7 @@ function getManilaClockState(now: Date): ManilaDateplateState {
 
   return {
     greeting,
-    dateLine: `Today is ${monthDay}, ${weekday}`,
+    dateLine: `Today is ${weekday}, ${monthDay}`,
     timeLine: `${timePart} PHT`,
   };
 }
@@ -72,11 +72,24 @@ export function LiveDateplate({
             {state ? `${state.greeting}, ${trimmedName}` : `Hello, ${trimmedName}`}
           </p>
         )}
-        <p className="font-serif-display text-[20px] font-semibold italic leading-tight tracking-[-0.015em] text-[#171B1F] sm:text-[22px]">
-          {state?.dateLine ?? "Today is …"}
-        </p>
-        <p className="text-[13px] font-medium leading-snug tracking-[0.01em] text-[#6E4B4B] tabular-nums">
-          {state?.timeLine ?? "Syncing PHT clock…"}
+        <p className="font-serif-display text-[20px] font-semibold italic leading-snug tracking-[-0.015em] text-[#171B1F] sm:text-[22px]">
+          {state ? (
+            <>
+              <span>{state.dateLine}</span>
+              <span
+                className="mx-1.5 font-normal not-italic text-[#9B6B6B]"
+                aria-hidden="true"
+              >
+                —
+              </span>
+              <span className="whitespace-nowrap tabular-nums">
+                it&rsquo;s{" "}
+                <span className="text-[#7B1113]">{state.timeLine}</span>
+              </span>
+            </>
+          ) : (
+            "Today is …"
+          )}
         </p>
       </div>
     </div>
