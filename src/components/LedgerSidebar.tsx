@@ -15,8 +15,6 @@ interface LedgerSidebarProps {
   mySubjectsCount: number;
   trackTab: TrackTab;
   onTrackTabChange: (tab: TrackTab) => void;
-  sharedOnly: boolean;
-  onSharedOnlyChange: (value: boolean) => void;
   courses: Course[];
   selectedCourseId: string | "all";
   onCourseChange: (courseId: string | "all") => void;
@@ -40,8 +38,6 @@ function SidebarContent({
   mySubjectsCount,
   trackTab,
   onTrackTabChange,
-  sharedOnly,
-  onSharedOnlyChange,
   courses,
   selectedCourseId,
   onCourseChange,
@@ -64,7 +60,7 @@ function SidebarContent({
   };
 
   return (
-    <div className="flex h-full flex-col justify-between gap-6 p-4">
+    <div className="flex min-h-full flex-col justify-between gap-6 p-4">
       <div className="space-y-5">
         {/* Track Navigation */}
         <LayoutGroup id={`${idPrefix}-tracks`}>
@@ -159,18 +155,6 @@ function SidebarContent({
                   )}
                   <span className="relative z-10">Health Informatics</span>
                 </button>
-
-                {trackTab === "all" && (
-                  <label className="mt-1 flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#5A626A] hover:bg-[#F3F0E8] hover:text-[#171B1F]">
-                    <input
-                      type="checkbox"
-                      checked={sharedOnly}
-                      onChange={(e) => onSharedOnlyChange(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded-[2px] border-[#CFC9BC] accent-[#7B1113]"
-                    />
-                    <span>Shared courses only</span>
-                  </label>
-                )}
               </div>
             </div>
           </nav>
@@ -322,13 +306,13 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
         }}
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
         aria-hidden={!desktopOpen}
-        className={`hidden shrink-0 overflow-hidden bg-[#EFECE4] lg:block ${
+        className={`hidden shrink-0 overflow-hidden bg-[#EFECE4] lg:block lg:h-full ${
           desktopOpen
             ? "border-r border-[#E1DDD3]"
             : "pointer-events-none border-r-0"
         }`}
       >
-        <div className="sticky top-[60px] w-[264px] max-h-[calc(var(--cs2do-vh)-60px)] overflow-y-auto">
+        <div className="h-full w-[264px] overflow-y-auto">
           <SidebarContent idPrefix="desktop" {...rest} />
         </div>
       </m.aside>

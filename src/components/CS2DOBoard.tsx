@@ -84,7 +84,6 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
       ? "my"
       : "all"
   );
-  const [sharedOnly, setSharedOnly] = useState(false);
   const [selectedCourseId, setSelectedCourseId] = useState<string | "all">("all");
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryFilter>("exams_deadlines");
@@ -207,10 +206,10 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
       filterCoursesForTab(
         activeCourses,
         effectiveTrackTab,
-        sharedOnly,
+        false,
         activeUserCourses
       ),
-    [activeCourses, effectiveTrackTab, sharedOnly, activeUserCourses]
+    [activeCourses, effectiveTrackTab, activeUserCourses]
   );
 
   const myActiveSubjectsCount = useMemo(
@@ -226,7 +225,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         activeCourses,
         {
           trackTab: effectiveTrackTab,
-          sharedOnly,
+          sharedOnly: false,
           courseId: selectedCourseId,
           category: selectedCategory,
           searchQuery: "",
@@ -239,7 +238,6 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
       activeDeadlines,
       activeCourses,
       effectiveTrackTab,
-      sharedOnly,
       selectedCourseId,
       selectedCategory,
       includeUpmCalendar,
@@ -277,7 +275,6 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   const handleTrackTabChange = (nextTab: TrackTab) => {
     setTrackTab(nextTab);
     setSelectedCourseId("all");
-    if (nextTab !== "all") setSharedOnly(false);
     try {
       window.localStorage.setItem(TRACK_STORAGE_KEY, nextTab);
     } catch {
@@ -423,7 +420,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     : TRACK_HEADINGS[effectiveTrackTab];
 
   return (
-    <div className="flex min-h-[var(--cs2do-vh)] flex-col bg-[#F8F6F1]">
+    <div className="flex min-h-[var(--cs2do-vh)] flex-col bg-[#F8F6F1] lg:h-[var(--cs2do-vh)] lg:overflow-hidden">
       <Header
         mode={initialSnapshot.mode}
         currentUser={currentUser}
@@ -443,7 +440,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         onSignOut={handleSignOut}
       />
 
-      <div className="flex flex-1 min-h-0">
+      <div className="flex min-h-0 flex-1 lg:overflow-hidden">
         <LedgerSidebar
           mobileOpen={mobileNavOpen}
           onCloseMobile={() => setMobileNavOpen(false)}
@@ -452,8 +449,6 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           mySubjectsCount={myActiveSubjectsCount}
           trackTab={effectiveTrackTab}
           onTrackTabChange={handleTrackTabChange}
-          sharedOnly={sharedOnly}
-          onSharedOnlyChange={setSharedOnly}
           courses={visibleCourses}
           selectedCourseId={selectedCourseId}
           onCourseChange={setSelectedCourseId}
@@ -465,7 +460,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           onOpenManageSubjects={() => setManualOnboardingOpen(true)}
         />
 
-        <main className="min-w-0 flex-1 bg-[#F8F6F1]">
+        <main className="min-w-0 flex-1 bg-[#F8F6F1] lg:h-full lg:overflow-y-auto">
           <div className="mx-auto flex min-h-full max-w-5xl flex-col justify-between px-4 pt-5 pb-8 sm:px-8 sm:py-6">
             <div className="space-y-5">
               <AnimatePresence>

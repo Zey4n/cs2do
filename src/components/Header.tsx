@@ -59,7 +59,7 @@ export function Header({
   const initial = shortName ? shortName.charAt(0).toUpperCase() : "U";
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E1DDD3] bg-[#F8F6F1]/95">
+    <header className="sticky top-0 z-30 shrink-0 border-b border-[#E1DDD3] bg-[#F8F6F1]/95">
       {/* 3px UP Maroon bookmark accent bar */}
       <div className="h-[3px] w-full bg-[#7B1113]" aria-hidden="true" />
 
