@@ -167,6 +167,19 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     [profiles]
   );
 
+  const { signedInAllowlist, pendingAllowlist } = useMemo(() => {
+    const signedIn: typeof allowlist = [];
+    const pending: typeof allowlist = [];
+    for (const entry of allowlist) {
+      if (profileByEmail.has(entry.email.toLowerCase())) {
+        signedIn.push(entry);
+      } else {
+        pending.push(entry);
+      }
+    }
+    return { signedInAllowlist: signedIn, pendingAllowlist: pending };
+  }, [allowlist, profileByEmail]);
+
   const handlePersonaChange = (personaId: DemoPersonaId) => {
     if (!demoState) return;
     setDemoState(switchDemoPersona(demoState, personaId));
@@ -873,8 +886,10 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                           Allowlisted emails ({allowlist.length})
                         </h3>
                       </div>
-                      <div className="divide-y divide-[#E1DDD3] text-xs">
-                        {allowlist.map((entry) => {
+                      {(() => {
+                        const renderAllowlistRow = (
+                          entry: (typeof allowlist)[number]
+                        ) => {
                           const matchedProfile = profileByEmail.get(
                             entry.email.toLowerCase()
                           );
@@ -904,14 +919,9 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                     </div>
                                   </>
                                 ) : (
-                                  <>
-                                    <div className="truncate font-mono-tabular font-medium text-[#171B1F]">
-                                      {entry.email}
-                                    </div>
-                                    <div className="text-[11px] text-[#5A626A]">
-                                      Not signed in yet
-                                    </div>
-                                  </>
+                                  <div className="truncate font-mono-tabular font-medium text-[#171B1F]">
+                                    {entry.email}
+                                  </div>
                                 )}
                               </div>
                               <div className="flex shrink-0 items-center gap-2.5">
@@ -939,8 +949,44 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                               </div>
                             </div>
                           );
-                        })}
-                      </div>
+                        };
+
+                        return (
+                          <div>
+                            <div className="flex items-center justify-between border-b border-[#E1DDD3] bg-[#F6F3EC] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#5A626A]">
+                              <span>Signed in</span>
+                              <span className="font-mono-tabular">
+                                {signedInAllowlist.length}
+                              </span>
+                            </div>
+                            <div className="divide-y divide-[#E1DDD3] text-xs">
+                              {signedInAllowlist.length > 0 ? (
+                                signedInAllowlist.map(renderAllowlistRow)
+                              ) : (
+                                <div className="px-4 py-3 text-xs text-[#5A626A]">
+                                  No allowlisted members have signed in yet.
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="flex items-center justify-between border-y border-[#E1DDD3] bg-[#F6F3EC] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#5A626A]">
+                              <span>Not signed in yet</span>
+                              <span className="font-mono-tabular">
+                                {pendingAllowlist.length}
+                              </span>
+                            </div>
+                            <div className="divide-y divide-[#E1DDD3] text-xs">
+                              {pendingAllowlist.length > 0 ? (
+                                pendingAllowlist.map(renderAllowlistRow)
+                              ) : (
+                                <div className="px-4 py-3 text-xs text-[#5A626A]">
+                                  Everyone on the allowlist has signed in.
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </div>
                   </div>
 
