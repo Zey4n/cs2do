@@ -5,8 +5,10 @@ import { AnimatePresence, m } from "motion/react";
 import { CalendarClock, ExternalLink, Info, Plus } from "lucide-react";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
-  formatDeadlineDateSummary,
+  formatListRowDate,
+  formatListRowTime,
   formatRelativeCountdown,
+  formatRequirementTitle,
   getTrackLabel,
   groupDeadlinesByUrgency,
 } from "@/lib/filters";
@@ -110,7 +112,7 @@ export function ListView({
 
           <div className="overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]">
             {groupIdx === 0 && (
-              <div className="hidden border-b border-[#E1DDD3] bg-[#FAF8F4] px-4 py-2 text-xs font-medium text-[#5A626A] md:grid md:grid-cols-[256px_104px_1fr_auto] md:items-center md:gap-4">
+              <div className="hidden border-b border-[#E1DDD3] bg-[#FAF8F4] px-4 py-2 text-xs font-medium text-[#5A626A] md:grid md:grid-cols-[200px_124px_1fr_auto] md:items-center md:gap-4">
                 <span>Due (PHT)</span>
                 <span>Course</span>
                 <span>Requirement</span>
@@ -128,13 +130,15 @@ export function ListView({
                     ? COLOR_TOKEN_STYLES[course.color_token]
                     : COLOR_TOKEN_STYLES.slate;
                   const cat = CATEGORY_BADGE[item.category];
-                  const dateLabel = formatDeadlineDateSummary(item);
+                  const dateLabel = formatListRowDate(item);
+                  const timeLabel = formatListRowTime(item);
+                  const requirementTitle = formatRequirementTitle(
+                    item.title,
+                    item.section_label
+                  );
                   const countdown = formatRelativeCountdown(item, referenceDate);
 
                   const metaTokens: string[] = [];
-                  if (item.section_label) {
-                    metaTokens.push(item.section_label.toUpperCase());
-                  }
                   if (activeTrackTab === "all" && item.track !== "both") {
                     metaTokens.push(getTrackLabel(item.track));
                   }
@@ -162,11 +166,11 @@ export function ListView({
                           onSelectDeadline(item);
                         }
                       }}
-                      className="group grid cursor-pointer grid-cols-1 gap-2 px-4 py-3.5 transition-colors hover:bg-[#F3F0E8] md:grid-cols-[256px_104px_1fr_auto] md:items-center md:gap-4"
+                      className="group grid cursor-pointer grid-cols-1 gap-2 px-4 py-3.5 transition-colors hover:bg-[#F3F0E8] md:grid-cols-[200px_124px_1fr_auto] md:items-center md:gap-4"
                     >
                       {/* Column 1: Due Date + Relative Countdown */}
                       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 md:block">
-                        <div className="font-mono-tabular text-[13px] font-medium text-[#171B1F]">
+                        <div className="font-mono-tabular text-[13.5px] font-medium text-[#171B1F]">
                           {dateLabel}
                         </div>
                         {countdown && (
@@ -186,12 +190,12 @@ export function ListView({
                       <div className="flex items-center justify-between md:block">
                         {course ? (
                           <span
-                            className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium whitespace-nowrap ${token.badge}`}
+                            className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold whitespace-nowrap ${token.badge}`}
                           >
                             {course.code}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-2 py-0.5 font-mono-tabular text-xs font-medium text-[#0F5132] whitespace-nowrap">
+                          <span className="inline-flex items-center rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold text-[#0F5132] whitespace-nowrap">
                             UPM
                           </span>
                         )}
@@ -212,12 +216,17 @@ export function ListView({
                         </div>
                       </div>
 
-                      {/* Column 3: Requirement Title + Un-boxed Inline Metadata */}
+                      {/* Column 3: Requirement Title + Time + Inline Metadata */}
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                          <span className="text-[14px] font-medium text-[#171B1F] group-hover:text-[#7B1113] transition-colors">
-                            {item.title}
+                          <span className="text-[14.5px] font-medium text-[#171B1F] transition-colors group-hover:text-[#7B1113]">
+                            {requirementTitle}
                           </span>
+                          {timeLabel && (
+                            <span className="font-mono-tabular text-[13px] font-medium text-[#5A626A]">
+                              · {timeLabel}
+                            </span>
+                          )}
                           {item.group_label && (
                             <span className="text-xs text-[#5A626A]">
                               ({item.group_label})

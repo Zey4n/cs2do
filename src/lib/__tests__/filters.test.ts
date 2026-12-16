@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   filterDeadlines,
+  formatListRowDate,
+  formatListRowTime,
   formatRelativeCountdown,
+  formatRequirementTitle,
   getGreetingFirstName,
   getRoleLabel,
   getSafeExternalUrl,
@@ -381,5 +384,77 @@ describe("isAdmin & getSafeExternalUrl", () => {
     expect(getSafeExternalUrl("not a url")).toBeNull();
     expect(getSafeExternalUrl("   ")).toBeNull();
     expect(getSafeExternalUrl(null)).toBeNull();
+  });
+});
+
+describe("list row date, time, and requirement formatting", () => {
+  it("formats exact date as Month Day, Weekday, ranges cleanly, and TBA", () => {
+    expect(
+      formatListRowDate({
+        date_precision: "exact",
+        start_at: "2027-02-05T17:00:00+08:00",
+        end_at: "2027-02-05T19:00:00+08:00",
+        custom_date_text: null,
+      })
+    ).toBe("February 5, Friday");
+
+    expect(
+      formatListRowDate({
+        date_precision: "range",
+        start_at: "2027-03-22T00:00:00+08:00",
+        end_at: "2027-03-24T23:59:59+08:00",
+        custom_date_text: null,
+      })
+    ).toBe("March 22–24");
+
+    expect(
+      formatListRowDate({
+        date_precision: "tba",
+        start_at: null,
+        end_at: null,
+        custom_date_text: null,
+      })
+    ).toBe("Date TBA");
+  });
+
+  it("formats compact time ranges and returns null for all-day items", () => {
+    expect(
+      formatListRowTime({
+        date_precision: "exact",
+        start_at: "2027-02-05T17:00:00+08:00",
+        end_at: "2027-02-05T19:00:00+08:00",
+        is_all_day: false,
+        custom_date_text: null,
+      })
+    ).toBe("5PM–7PM");
+
+    expect(
+      formatListRowTime({
+        date_precision: "exact",
+        start_at: "2027-02-05T23:59:00+08:00",
+        end_at: null,
+        is_all_day: false,
+        custom_date_text: null,
+      })
+    ).toBe("11:59PM");
+
+    expect(
+      formatListRowTime({
+        date_precision: "exact",
+        start_at: "2027-02-05T00:00:00+08:00",
+        end_at: null,
+        is_all_day: true,
+        custom_date_text: null,
+      })
+    ).toBeNull();
+  });
+
+  it("formats requirement titles with section prefix without duplicating", () => {
+    expect(formatRequirementTitle("LEC Exam #1", "Lec")).toBe("LEC - Exam #1");
+    expect(formatRequirementTitle("Exam #1", "Lec")).toBe("LEC - Exam #1");
+    expect(formatRequirementTitle("MP1", "Lab 1A")).toBe("LAB 1A - MP1");
+    expect(formatRequirementTitle("Start of Classes", null)).toBe(
+      "Start of Classes"
+    );
   });
 });

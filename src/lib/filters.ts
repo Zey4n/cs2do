@@ -359,6 +359,122 @@ export function formatDeadlineDateSummary(
   return `${startFormatted}, ${timeStr}`;
 }
 
+function formatMonthDayLong(input: string | Date): string {
+  const date = typeof input === "string" ? new Date(input) : input;
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: MANILA_TZ,
+    month: "long",
+    day: "numeric",
+  }).format(date);
+}
+
+function formatMonthDayWeekdayLong(input: string | Date): string {
+  const date = typeof input === "string" ? new Date(input) : input;
+  const monthDay = formatMonthDayLong(date);
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    timeZone: MANILA_TZ,
+    weekday: "long",
+  }).format(date);
+  return `${monthDay}, ${weekday}`;
+}
+
+function formatCompactTime(input: string | Date): string {
+  const date = typeof input === "string" ? new Date(input) : input;
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: MANILA_TZ,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  })
+    .format(date)
+    .replace(":00", "")
+    .replace(/\s+/g, "")
+    .toUpperCase();
+}
+
+export function formatListRowDate(
+  deadline: Pick<
+    PublicDeadline,
+    "date_precision" | "start_at" | "end_at" | "custom_date_text"
+  >
+): string {
+  if (deadline.custom_date_text && deadline.custom_date_text.trim().length > 0) {
+    return deadline.custom_date_text.trim();
+  }
+  if (deadline.date_precision === "tba" || !deadline.start_at) {
+    return "Date TBA";
+  }
+  if (deadline.date_precision === "approximate") {
+    return `Around ${formatMonthDayLong(deadline.start_at)}`;
+  }
+  if (deadline.date_precision === "range" && deadline.end_at) {
+    const startKey = getManilaDateKey(deadline.start_at);
+    const endKey = getManilaDateKey(deadline.end_at);
+    if (startKey === endKey) {
+      return formatMonthDayWeekdayLong(deadline.start_at);
+    }
+    const startParts = startKey.split("-");
+    const endParts = endKey.split("-");
+    if (startParts[0] === endParts[0] && startParts[1] === endParts[1]) {
+      const fullMonth = new Intl.DateTimeFormat("en-US", {
+        timeZone: MANILA_TZ,
+        month: "long",
+      }).format(new Date(deadline.start_at));
+      return `${fullMonth} ${Number(startParts[2])}–${Number(endParts[2])}`;
+    }
+    return `${formatMonthDayLong(deadline.start_at)} – ${formatMonthDayLong(deadline.end_at)}`;
+  }
+  return formatMonthDayWeekdayLong(deadline.start_at);
+}
+
+export function formatListRowTime(
+  deadline: Pick<
+    PublicDeadline,
+    "date_precision" | "start_at" | "end_at" | "is_all_day" | "custom_date_text"
+  >
+): string | null {
+  if (deadline.custom_date_text && deadline.custom_date_text.trim().length > 0) {
+    return null;
+  }
+  if (
+    deadline.is_all_day ||
+    deadline.date_precision === "tba" ||
+    deadline.date_precision === "approximate" ||
+    !deadline.start_at
+  ) {
+    return null;
+  }
+  if (
+    deadline.end_at &&
+    getManilaDateKey(deadline.start_at) === getManilaDateKey(deadline.end_at)
+  ) {
+    return `${formatCompactTime(deadline.start_at)}–${formatCompactTime(deadline.end_at)}`;
+  }
+  return formatCompactTime(deadline.start_at);
+}
+
+export function formatRequirementTitle(
+  title: string,
+  sectionLabel: string | null | undefined
+): string {
+  const cleanTitle = title.trim();
+  const cleanSection = sectionLabel?.trim();
+  if (!cleanSection) return cleanTitle;
+
+  const prefix = cleanSection.toUpperCase();
+  const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (cleanTitle.toUpperCase() === prefix) {
+    return prefix;
+  }
+  const match = cleanTitle.match(
+    new RegExp(`^${escaped}(?:\\s*[-–—:·]\\s*|\\s+)(.+)$`, "i")
+  );
+  if (match && match[1]) {
+    return `${prefix} - ${match[1].trim()}`;
+  }
+  return `${prefix} - ${cleanTitle}`;
+}
+
 export type UrgencyBucket =
   | "Urgent / Today"
   | "This Week"

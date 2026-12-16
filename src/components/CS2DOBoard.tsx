@@ -555,8 +555,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
               </AnimatePresence>
             </div>
 
-            <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-[#E1DDD3] pt-4 text-xs text-[#5A626A]">
-              <span>CS2DO · UP Manila BSCS</span>
+            <footer className="mt-10 flex flex-wrap items-center justify-end gap-2 border-t border-[#E1DDD3] pt-4 text-xs text-[#5A626A]">
               <div className="flex items-center gap-4">
                 <Link href="/privacy" className="hover:text-[#171B1F]">
                   Privacy
