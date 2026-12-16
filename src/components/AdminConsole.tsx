@@ -424,15 +424,10 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Board</span>
             </Link>
-            <div>
-              <h1 className="font-serif-display flex items-center gap-2 text-xl font-semibold text-[#171B1F]">
-                <ShieldCheck className="h-4 w-4 text-[#7B1113]" />
-                <span>Moderator &amp; Admin Console</span>
-              </h1>
-              <p className="font-mono-tabular text-xs text-[#5A626A]">
-                {initialSnapshot.semester.name}
-              </p>
-            </div>
+            <h1 className="font-serif-display flex items-center gap-2 text-xl font-semibold text-[#171B1F]">
+              <ShieldCheck className="h-4 w-4 text-[#7B1113]" />
+              <span>Moderator &amp; Admin Console</span>
+            </h1>
           </div>
 
           {currentUser && (
