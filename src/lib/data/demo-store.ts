@@ -557,8 +557,14 @@ export function toggleDemoManualTrust(
   profileId: string
 ): DemoState {
   const reviewer = getActiveDemoUser(state);
-  if (!isModerator(reviewer)) {
-    throw new Error("Only admins and block reps can update trust status.");
+  if (!isAdmin(reviewer)) {
+    throw new Error("Only Admins can update trust status.");
+  }
+  const target = state.profiles.find((p) => p.id === profileId);
+  if (target?.role === "admin") {
+    throw new Error(
+      "Admin accounts are automatically trusted and cannot be modified."
+    );
   }
   const nextState: DemoState = {
     ...state,

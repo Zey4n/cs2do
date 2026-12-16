@@ -456,6 +456,19 @@ export async function toggleManualTrustAction(
     return { ok: false, error: "Supabase is not configured in Demo Mode." };
   }
   const supabase = await createSupabaseServerClient();
+  const { data: targetProfile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", profileId)
+    .maybeSingle();
+
+  if (targetProfile?.role === "admin") {
+    return {
+      ok: false,
+      error: "Admin accounts are automatically trusted and cannot be modified.",
+    };
+  }
+
   const { error } = await supabase
     .from("profiles")
     .update({ manual_trusted: nextValue })

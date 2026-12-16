@@ -364,8 +364,12 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
   const handleToggleTrust = async (profileId: string, currentVal: boolean) => {
     if (isDemo && demoState) {
-      setDemoState(toggleDemoManualTrust(demoState, profileId));
-      showToast("Updated manual trust status");
+      try {
+        setDemoState(toggleDemoManualTrust(demoState, profileId));
+        showToast("Updated manual trust status");
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "Update failed.");
+      }
       return;
     }
     const res = await toggleManualTrustAction(profileId, !currentVal);
@@ -832,23 +836,35 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                             </div>
 
                             <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                disabled={!canManageAdminSettings}
-                                onClick={() =>
-                                  handleToggleTrust(p.id, p.manual_trusted)
-                                }
-                                className={`inline-flex items-center gap-1 rounded-[4px] border px-2 py-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
-                                  p.manual_trusted
-                                    ? "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
-                                    : "border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A]"
-                                }`}
-                              >
-                                <UserCheck className="h-3.5 w-3.5" />
-                                <span>
-                                  {p.manual_trusted ? "Manual Trusted" : "Trust"}
+                              {p.role === "admin" ? (
+                                <span
+                                  title="Admin accounts are automatically trusted"
+                                  className="inline-flex items-center gap-1 rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-2 py-1 text-xs font-medium text-[#0F5132]"
+                                >
+                                  <UserCheck className="h-3.5 w-3.5" />
+                                  <span>Trusted</span>
                                 </span>
-                              </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={!canManageAdminSettings}
+                                  onClick={() =>
+                                    handleToggleTrust(p.id, p.manual_trusted)
+                                  }
+                                  className={`inline-flex items-center gap-1 rounded-[4px] border px-2 py-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
+                                    p.manual_trusted
+                                      ? "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
+                                      : "border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A]"
+                                  }`}
+                                >
+                                  <UserCheck className="h-3.5 w-3.5" />
+                                  <span>
+                                    {p.manual_trusted
+                                      ? "Manual Trusted"
+                                      : "Trust"}
+                                  </span>
+                                </button>
+                              )}
 
                               {p.role === "admin" ? (
                                 <span
