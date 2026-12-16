@@ -423,7 +423,6 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     <div className="flex min-h-[var(--cs2do-vh)] flex-col bg-[#F8F6F1]">
       <Header
         mode={initialSnapshot.mode}
-        semesterName={initialSnapshot.semester.name}
         currentUser={currentUser}
         pendingCount={pendingCount}
         searchQuery={searchQuery}

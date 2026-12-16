@@ -58,32 +58,47 @@ export default function OpenGraphImage() {
                 gap: "16px",
               }}
             >
+              <svg
+                width="56"
+                height="56"
+                viewBox="0 0 64 64"
+                fill="none"
+              >
+                <rect x="5" y="10" width="46" height="44" rx="8" fill="#7B1113" />
+                <rect x="9.5" y="23" width="37" height="26.5" rx="3" fill="#FFFFFF" />
+                <rect x="13.5" y="3" width="9" height="14" rx="4.5" fill="#F8F6F1" />
+                <rect x="15.5" y="4.5" width="5" height="11" rx="2.5" fill="#7B1113" />
+                <rect x="33.5" y="3" width="9" height="14" rx="4.5" fill="#F8F6F1" />
+                <rect x="35.5" y="4.5" width="5" height="11" rx="2.5" fill="#7B1113" />
+                <rect x="14.5" y="28" width="7" height="7" rx="1.6" fill="#C9C1B3" />
+                <rect x="24.5" y="28" width="7" height="7" rx="1.6" fill="#C9C1B3" />
+                <rect x="14.5" y="37.5" width="7" height="7" rx="1.6" fill="#C9C1B3" />
+                <rect x="24.5" y="37.5" width="7" height="7" rx="1.6" fill="#C9C1B3" />
+                <circle cx="46" cy="46" r="15.5" fill="#F8F6F1" />
+                <circle cx="46" cy="46" r="13" fill="#7B1113" />
+                <path
+                  d="M40.5 46.2 L44.3 50 L52 42.3"
+                  stroke="#FFFFFF"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
               <div
                 style={{
-                  width: "56px",
-                  height: "56px",
-                  borderRadius: "14px",
-                  backgroundColor: "#7B1113",
-                  color: "#FFFFFF",
                   display: "flex",
+                  flexDirection: "row",
                   alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "22px",
-                  fontWeight: 700,
-                }}
-              >
-                CS
-              </div>
-              <span
-                style={{
-                  fontSize: "26px",
+                  fontSize: "34px",
                   fontWeight: 800,
-                  letterSpacing: "-0.02em",
-                  color: "#171B1F",
+                  letterSpacing: "-0.03em",
+                  color: "#1D1D24",
                 }}
               >
-                CS2DO
-              </span>
+                <span>CS</span>
+                <span style={{ color: "#7B1113" }}>2</span>
+                <span>DO</span>
+              </div>
             </div>
 
             <div

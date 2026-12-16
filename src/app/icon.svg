@@ -1,16 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="14" fill="#7B1113" />
-  <text
-    x="50%"
-    y="53%"
-    dominant-baseline="middle"
-    text-anchor="middle"
-    fill="#FFFFFF"
-    font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-    font-size="28"
-    font-weight="700"
-    letter-spacing="-1"
-  >
-    CS
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#F8F6F1" />
+  <g transform="translate(5 5) scale(0.84375)">
+    <rect x="5" y="10" width="46" height="44" rx="8" fill="#7B1113" />
+    <rect x="9.5" y="23" width="37" height="26.5" rx="3" fill="#FFFFFF" />
+    <rect x="13.5" y="3" width="9" height="14" rx="4.5" fill="#F8F6F1" />
+    <rect x="15.5" y="4.5" width="5" height="11" rx="2.5" fill="#7B1113" />
+    <rect x="33.5" y="3" width="9" height="14" rx="4.5" fill="#F8F6F1" />
+    <rect x="35.5" y="4.5" width="5" height="11" rx="2.5" fill="#7B1113" />
+    <rect x="14.5" y="28" width="7" height="7" rx="1.6" fill="#C9C1B3" />
+    <rect x="24.5" y="28" width="7" height="7" rx="1.6" fill="#C9C1B3" />
+    <rect x="14.5" y="37.5" width="7" height="7" rx="1.6" fill="#C9C1B3" />
+    <rect x="24.5" y="37.5" width="7" height="7" rx="1.6" fill="#C9C1B3" />
+    <circle cx="46" cy="46" r="15.5" fill="#F8F6F1" />
+    <circle cx="46" cy="46" r="13" fill="#7B1113" />
+    <path d="M40.5 46.2 L44.3 50 L52 42.3" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
 </svg>

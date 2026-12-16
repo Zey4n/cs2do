@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { CS2DOLogo } from "@/components/CS2DOLogo";
 import {
   ClipboardCopy,
   LogIn,
@@ -27,7 +28,6 @@ import type { UserProfile } from "@/types/cs2do";
 
 interface HeaderProps {
   mode: "supabase" | "demo";
-  semesterName: string;
   currentUser: UserProfile | null;
   pendingCount: number;
   searchQuery: string;
@@ -45,7 +45,6 @@ interface HeaderProps {
 
 export function Header({
   mode,
-  semesterName,
   currentUser,
   pendingCount,
   searchQuery,
@@ -148,14 +147,10 @@ export function Header({
 
           <Link
             href="/"
-            className="flex items-center gap-2.5 text-[#171B1F] focus:outline-none"
+            aria-label="CS2DO Home"
+            className="flex items-center focus:outline-none"
           >
-            <span className="font-serif-display text-[22px] font-bold tracking-tight text-[#171B1F]">
-              CS2DO
-            </span>
-            <span className="hidden rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-0.5 font-mono-tabular text-[11px] font-medium text-[#5A626A] sm:inline-flex">
-              {semesterName}
-            </span>
+            <CS2DOLogo size="md" surfaceColor="#F8F6F1" />
           </Link>
         </div>
 

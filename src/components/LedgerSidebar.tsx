@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import { Check, SlidersHorizontal, X } from "lucide-react";
+import { CS2DOLogo } from "@/components/CS2DOLogo";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import type { Course, TrackTab } from "@/types/cs2do";
 
@@ -341,9 +342,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
               className="relative z-10 flex h-full w-[292px] max-w-[85vw] flex-col border-r border-[#E1DDD3] bg-[#EFECE4]"
             >
               <div className="flex items-center justify-between border-b border-[#E1DDD3] px-4 py-3">
-                <span className="font-serif-display text-lg font-bold text-[#171B1F]">
-                  CS2DO
-                </span>
+                <CS2DOLogo size="sm" surfaceColor="#EFECE4" />
                 <button
                   type="button"
                   onClick={onCloseMobile}
