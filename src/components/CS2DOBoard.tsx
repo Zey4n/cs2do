@@ -37,6 +37,7 @@ import {
 import {
   filterCoursesForTab,
   filterDeadlines,
+  getGreetingFirstName,
   groupDeadlinesByUrgency,
 } from "@/lib/filters";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -489,37 +490,37 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                 )}
               </AnimatePresence>
 
-              {/* Ledger Masthead */}
-              <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h1 className="font-serif-display text-[26px] font-semibold leading-tight tracking-tight text-[#171B1F] sm:text-[28px]">
-                      {mastheadTitle}
-                    </h1>
-                    {currentUser && (
-                      <button
-                        type="button"
-                        onClick={() => setManualOnboardingOpen(true)}
-                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#171B1F] transition-colors hover:border-[#7B1113]/40 hover:bg-[#F3F0E8] hover:text-[#7B1113]"
-                      >
-                        <SlidersHorizontal className="h-3.5 w-3.5" />
-                        <span>
-                          {activeUserCourses.length === 0
-                            ? "Set up Profile & Subjects"
-                            : "Edit Profile & Subjects"}
-                        </span>
-                      </button>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] text-[#5A626A]">
-                    <span className="font-mono-tabular text-[12.5px]">
-                      {mastheadSummary}
-                    </span>
-                  </div>
-                </div>
+              <LiveDateplate
+                greetingName={
+                  currentUser ? getGreetingFirstName(currentUser) : null
+                }
+              />
 
-                <div className="shrink-0">
-                  <LiveDateplate compact />
+              {/* Ledger Masthead */}
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="font-serif-display text-[26px] font-semibold leading-tight tracking-tight text-[#171B1F] sm:text-[28px]">
+                    {mastheadTitle}
+                  </h1>
+                  {currentUser && (
+                    <button
+                      type="button"
+                      onClick={() => setManualOnboardingOpen(true)}
+                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#171B1F] transition-colors hover:border-[#7B1113]/40 hover:bg-[#F3F0E8] hover:text-[#7B1113]"
+                    >
+                      <SlidersHorizontal className="h-3.5 w-3.5" />
+                      <span>
+                        {activeUserCourses.length === 0
+                          ? "Set up Profile & Subjects"
+                          : "Edit Profile & Subjects"}
+                      </span>
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] text-[#5A626A]">
+                  <span className="font-mono-tabular text-[12.5px]">
+                    {mastheadSummary}
+                  </span>
                 </div>
               </div>
 
