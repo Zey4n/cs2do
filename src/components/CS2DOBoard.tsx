@@ -409,7 +409,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
 
   const mastheadTitle = selectedCourseObj
     ? `${selectedCourseObj.code}${
-        selectedCourseObj.nickname ? ` · ${selectedCourseObj.nickname}` : ""
+        selectedCourseObj.title ? ` · ${selectedCourseObj.title}` : ""
       }`
     : TRACK_HEADINGS[effectiveTrackTab];
 
