@@ -108,3 +108,28 @@ export function parseGoogleOAuthCookie(
     return null;
   }
 }
+
+export function extractGoogleGivenName(idToken: string): string | null {
+  const parts = idToken.split(".");
+  if (parts.length !== 3 || !parts[1]) {
+    return null;
+  }
+  try {
+    const rawJson = Buffer.from(parts[1], "base64url").toString("utf8");
+    const payload: unknown = JSON.parse(rawJson);
+    if (!payload || typeof payload !== "object") {
+      return null;
+    }
+    const givenName = (payload as Record<string, unknown>).given_name;
+    if (typeof givenName !== "string") {
+      return null;
+    }
+    const normalized = givenName.trim().replace(/\s+/g, " ");
+    if (normalized.length < 1 || normalized.length > 60) {
+      return null;
+    }
+    return normalized;
+  } catch {
+    return null;
+  }
+}

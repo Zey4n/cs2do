@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   buildGoogleAuthorizeUrl,
+  extractGoogleGivenName,
   hashOidcNonce,
   parseGoogleOAuthCookie,
   sanitizeNextPath,
@@ -129,5 +130,28 @@ describe("parseGoogleOAuthCookie", () => {
         })
       )
     ).toBeNull();
+  });
+});
+
+function makeFakeJwt(payload: Record<string, unknown>): string {
+  const header = Buffer.from(JSON.stringify({ alg: "RS256" })).toString(
+    "base64url"
+  );
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  return `${header}.${body}.signature`;
+}
+
+describe("extractGoogleGivenName", () => {
+  it("extracts normalized multi-word given_name and ignores missing or malformed tokens", () => {
+    expect(
+      extractGoogleGivenName(
+        makeFakeJwt({ given_name: "  Zeyan   Amilee  ", family_name: "Irabagon" })
+      )
+    ).toBe("Zeyan Amilee");
+    expect(
+      extractGoogleGivenName(makeFakeJwt({ name: "Zeyan Amilee Irabagon" }))
+    ).toBeNull();
+    expect(extractGoogleGivenName("not-a-jwt")).toBeNull();
+    expect(extractGoogleGivenName("a.!!!.c")).toBeNull();
   });
 });

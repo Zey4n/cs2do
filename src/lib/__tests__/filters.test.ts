@@ -168,7 +168,7 @@ describe("filterDeadlines & groupDeadlinesByUrgency", () => {
 });
 
 describe("onboarding greeting & My Subjects section filtering", () => {
-  it("resolves first name greeting with fallback", () => {
+  it("resolves full first name greeting with fallback", () => {
     expect(
       getGreetingFirstName({
         first_name: "Zeyan Amilee",
@@ -178,9 +178,27 @@ describe("onboarding greeting & My Subjects section filtering", () => {
     expect(
       getGreetingFirstName({
         first_name: null,
+        display_name: "Zeyan Amilee Irabagon",
+      })
+    ).toBe("Zeyan Amilee");
+    expect(
+      getGreetingFirstName({
+        first_name: null,
+        display_name: "Philip Rafael S. Ignacio",
+      })
+    ).toBe("Philip Rafael");
+    expect(
+      getGreetingFirstName({
+        first_name: null,
         display_name: "Yani Santos",
       })
     ).toBe("Yani");
+    expect(
+      getGreetingFirstName({
+        first_name: null,
+        display_name: "Zeyan",
+      })
+    ).toBe("Zeyan");
   });
 
   it("matches lab sections while keeping lecture and untagged deadlines visible", () => {

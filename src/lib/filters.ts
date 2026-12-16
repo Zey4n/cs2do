@@ -60,8 +60,13 @@ export function getGreetingFirstName(
   if (!profile) return "there";
   const preferred = profile.first_name?.trim();
   if (preferred) return preferred;
-  const fallback = profile.display_name.trim().split(/\s+/)[0];
-  return fallback || "there";
+  const full = profile.display_name.trim().replace(/\s+/g, " ");
+  if (!full) return "there";
+  const withoutSurname = full.replace(/\s+\S+$/, "").trim();
+  const withoutMiddleInitial = withoutSurname
+    .replace(/\s+[A-Za-z]\.?$/, "")
+    .trim();
+  return withoutMiddleInitial || withoutSurname || full;
 }
 
 function normalizeSectionToken(value: string): string {

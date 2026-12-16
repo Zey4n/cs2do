@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import {
   GOOGLE_OAUTH_COOKIE_NAME,
   GOOGLE_OAUTH_COOKIE_PATH,
+  extractGoogleGivenName,
   getGoogleOAuthConfig,
   parseGoogleOAuthCookie,
   verifyOAuthState,
@@ -110,6 +111,15 @@ export async function GET(request: Request) {
   if (!allowRow) {
     await supabase.auth.signOut();
     return NextResponse.redirect(`${origin}/?auth_error=not_allowlisted`);
+  }
+
+  const givenName = extractGoogleGivenName(idToken);
+  if (givenName) {
+    await supabase
+      .from("profiles")
+      .update({ first_name: givenName })
+      .eq("id", data.user.id)
+      .is("onboarding_semester_id", null);
   }
 
   return NextResponse.redirect(`${origin}${stored.next}`);
