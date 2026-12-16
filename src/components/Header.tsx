@@ -222,7 +222,7 @@ export function Header({
               title="Moderation Console"
             >
               <ShieldCheck className="h-3.5 w-3.5 text-[#7B1113]" />
-              <span className="hidden xl:inline">Moderation</span>
+              <span className="hidden 2xl:inline">Moderation</span>
               {pendingCount > 0 && (
                 <span className="rounded-[2px] bg-[#7B1113] px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-[#FFFFFF]">
                   {pendingCount}

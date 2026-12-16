@@ -20,6 +20,26 @@
   --cs2do-maroon-tint: #fdf1f1;
   --cs2do-forest: #0f5132;
   --cs2do-forest-tint: #ecf6f0;
+  --cs2do-zoom: 1;
+  --cs2do-vh: 100dvh;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --cs2do-zoom: 1.15;
+    --cs2do-vh: calc(100dvh / 1.15);
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --cs2do-zoom: 1.33;
+    --cs2do-vh: calc(100dvh / 1.33);
+  }
+}
+
+html {
+  zoom: var(--cs2do-zoom);
 }
 
 html,

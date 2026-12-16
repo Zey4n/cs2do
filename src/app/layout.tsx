@@ -66,7 +66,7 @@ export default function RootLayout({
       lang="en"
       className={`${sourceSerif.variable} ${ibmPlexSans.variable} ${plexMono.variable}`}
     >
-      <body className="min-h-screen bg-[#F8F6F1] text-[#171B1F] antialiased">
+      <body className="min-h-[var(--cs2do-vh)] bg-[#F8F6F1] text-[#171B1F] antialiased">
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

@@ -312,7 +312,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
     <>
       {/* Persistent Desktop Limestone Rail */}
       <aside className="hidden w-[264px] shrink-0 border-r border-[#E1DDD3] bg-[#EFECE4] lg:block">
-        <div className="sticky top-[60px] max-h-[calc(100vh-60px)] overflow-y-auto">
+        <div className="sticky top-[60px] max-h-[calc(var(--cs2do-vh)-60px)] overflow-y-auto">
           <SidebarContent idPrefix="desktop" {...rest} />
         </div>
       </aside>

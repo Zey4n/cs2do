@@ -377,7 +377,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   const authorized = isModerator(currentUser);
 
   return (
-    <div className="min-h-screen bg-[#F8F6F1]">
+    <div className="min-h-[var(--cs2do-vh)] bg-[#F8F6F1]">
       <header className="border-b border-[#E1DDD3] bg-[#F8F6F1]">
         <div className="h-[3px] w-full bg-[#7B1113]" aria-hidden="true" />
         {isDemo && (

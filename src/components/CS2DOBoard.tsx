@@ -414,7 +414,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     : TRACK_HEADINGS[effectiveTrackTab];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8F6F1]">
+    <div className="flex min-h-[var(--cs2do-vh)] flex-col bg-[#F8F6F1]">
       <Header
         mode={initialSnapshot.mode}
         semesterName={initialSnapshot.semester.name}

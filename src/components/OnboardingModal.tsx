@@ -339,7 +339,7 @@ export function OnboardingModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 440, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]"
+            className="relative z-10 flex max-h-[calc(var(--cs2do-vh)*0.9)] w-full max-w-xl flex-col overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]"
           >
             {/* Top bar */}
             <div className="flex items-center justify-between border-b border-[#E1DDD3] bg-[#FAF8F4] px-6 py-4">

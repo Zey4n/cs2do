@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#F8F6F1]">
+    <div className="min-h-[var(--cs2do-vh)] bg-[#F8F6F1]">
       <div className="h-[3px] w-full bg-[#7B1113]" aria-hidden="true" />
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-10 sm:px-6">
         <Link

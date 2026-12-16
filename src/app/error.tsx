@@ -9,7 +9,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <main className="flex min-h-screen flex-col bg-[#F8F6F1]">
+    <main className="flex min-h-[var(--cs2do-vh)] flex-col bg-[#F8F6F1]">
       <div className="h-[3px] w-full bg-[#7B1113]" aria-hidden="true" />
       <div className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="w-full max-w-md rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-8 text-center">
