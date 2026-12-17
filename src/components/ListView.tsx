@@ -158,9 +158,11 @@ export function ListView({
                     item.title,
                     item.section_label
                   );
-                  const countdown = isPast
-                    ? null
-                    : formatRelativeCountdown(item, effectiveNow);
+                  const isToday = group.bucket === "Today";
+                  const countdown =
+                    !isPast && (isToday || isExam)
+                      ? formatRelativeCountdown(item, effectiveNow)
+                      : null;
 
                   const metaTokens: string[] = [];
                   if (activeTrackTab === "all" && item.track !== "both") {
@@ -255,8 +257,14 @@ export function ListView({
                               aria-label="Has reference link"
                             />
                           )}
-                          {countdown?.isImminent && (
-                            <span className="shrink-0 whitespace-nowrap font-mono-tabular text-[11px] font-semibold text-[#7B1113]">
+                          {countdown && (
+                            <span
+                              className={`shrink-0 whitespace-nowrap font-mono-tabular text-[11px] ${
+                                countdown.isImminent
+                                  ? "font-semibold text-[#7B1113]"
+                                  : "font-medium text-[#5A626A]"
+                              }`}
+                            >
                               {countdown.label}
                             </span>
                           )}
