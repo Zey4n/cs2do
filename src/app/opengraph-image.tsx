@@ -1,6 +1,11 @@
 import { ImageResponse } from "next/og";
+import {
+  CS2DO_DEFAULT_LOGO_COLORS,
+  CS2DO_LOCKUP_PATHS,
+  CS2DO_LOCKUP_VIEWBOX,
+} from "@/lib/brand/cs2do-logo-paths";
 
-export const alt = "BSCS | To-Dos";
+export const alt = "CS2DO — UPM BSCS Shared Calendar & Deadlines";
 export const size = {
   width: 1200,
   height: 630,
@@ -8,6 +13,8 @@ export const size = {
 export const contentType = "image/png";
 
 export default function OpenGraphImage() {
+  const { primary, accent, ink } = CS2DO_DEFAULT_LOGO_COLORS;
+
   return new ImageResponse(
     (
       <div
@@ -38,7 +45,7 @@ export default function OpenGraphImage() {
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            padding: "68px 88px 60px",
+            padding: "56px 88px 52px",
           }}
         >
           {/* Top Row */}
@@ -53,52 +60,12 @@ export default function OpenGraphImage() {
             <div
               style={{
                 display: "flex",
-                flexDirection: "row",
-                alignItems: "center",
-                gap: "16px",
+                fontSize: "20px",
+                fontWeight: 600,
+                color: "#5A626A",
               }}
             >
-              <svg
-                width="56"
-                height="56"
-                viewBox="0 0 64 64"
-                fill="none"
-              >
-                <rect x="5" y="10" width="46" height="44" rx="8" fill="#7B1113" />
-                <rect x="9.5" y="23" width="37" height="26.5" rx="3" fill="#FFFFFF" />
-                <rect x="13.5" y="3" width="9" height="14" rx="4.5" fill="#F8F6F1" />
-                <rect x="15.5" y="4.5" width="5" height="11" rx="2.5" fill="#7B1113" />
-                <rect x="33.5" y="3" width="9" height="14" rx="4.5" fill="#F8F6F1" />
-                <rect x="35.5" y="4.5" width="5" height="11" rx="2.5" fill="#7B1113" />
-                <rect x="14.5" y="28" width="7" height="7" rx="1.6" fill="#C9C1B3" />
-                <rect x="24.5" y="28" width="7" height="7" rx="1.6" fill="#C9C1B3" />
-                <rect x="14.5" y="37.5" width="7" height="7" rx="1.6" fill="#C9C1B3" />
-                <rect x="24.5" y="37.5" width="7" height="7" rx="1.6" fill="#C9C1B3" />
-                <circle cx="46" cy="46" r="15.5" fill="#F8F6F1" />
-                <circle cx="46" cy="46" r="13" fill="#7B1113" />
-                <path
-                  d="M40.5 46.2 L44.3 50 L52 42.3"
-                  stroke="#FFFFFF"
-                  strokeWidth="3.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "row",
-                  alignItems: "center",
-                  fontSize: "34px",
-                  fontWeight: 800,
-                  letterSpacing: "-0.03em",
-                  color: "#1D1D24",
-                }}
-              >
-                <span>CS</span>
-                <span style={{ color: "#7B1113" }}>2</span>
-                <span>DO</span>
-              </div>
+              UP Manila · BS Computer Science
             </div>
 
             <div
@@ -107,13 +74,13 @@ export default function OpenGraphImage() {
                 backgroundColor: "#FFFFFF",
                 border: "1.5px solid #E1DDD3",
                 borderRadius: "6px",
-                padding: "10px 22px",
+                padding: "9px 20px",
                 fontSize: "18px",
                 fontWeight: 600,
                 color: "#5A626A",
               }}
             >
-              UP Manila · 2nd Sem AY 2026–2027
+              2nd Sem AY 2026–2027
             </div>
           </div>
 
@@ -122,46 +89,79 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "22px",
+              gap: "24px",
             }}
           >
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                alignItems: "center",
-                gap: "24px",
-                fontSize: "88px",
-                fontWeight: 800,
-                letterSpacing: "-0.04em",
-                lineHeight: 1.05,
-                color: "#171B1F",
-              }}
+            <svg
+              width="740"
+              height="172"
+              viewBox={CS2DO_LOCKUP_VIEWBOX}
+              fill="none"
             >
-              <span>BSCS</span>
-              <span
-                style={{
-                  color: "#7B1113",
-                  fontWeight: 300,
-                }}
-              >
-                |
-              </span>
-              <span>To-Dos</span>
-            </div>
+              {CS2DO_LOCKUP_PATHS.braces.map((d, index) => (
+                <path key={`brace-${index}`} d={d} fill={primary} />
+              ))}
+              <path d={CS2DO_LOCKUP_PATHS.checkNodes} fill={accent} />
+              {CS2DO_LOCKUP_PATHS.cs.map((d, index) => (
+                <path
+                  key={`cs-${index}`}
+                  d={d}
+                  fill={ink}
+                  fillRule="evenodd"
+                  clipRule="evenodd"
+                />
+              ))}
+              <path d={CS2DO_LOCKUP_PATHS.two} fill={primary} />
+              {CS2DO_LOCKUP_PATHS.doLetters.map((d, index) => (
+                <path
+                  key={`do-${index}`}
+                  d={d}
+                  fill={ink}
+                  fillRule="evenodd"
+                  clipRule="evenodd"
+                />
+              ))}
+              {CS2DO_LOCKUP_PATHS.pixels.map((pixel, index) => (
+                <rect
+                  key={`pixel-${index}`}
+                  x={pixel.x}
+                  y={pixel.y}
+                  width={pixel.width}
+                  height={pixel.height}
+                  fill={accent}
+                />
+              ))}
+            </svg>
 
             <div
               style={{
                 display: "flex",
-                fontSize: "28px",
-                fontWeight: 500,
-                lineHeight: 1.4,
-                maxWidth: "960px",
-                color: "#5A626A",
+                flexDirection: "column",
+                gap: "8px",
               }}
             >
-              Shared calendar &amp; deadlines for Health Informatics and
-              Statistical Computing.
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: "34px",
+                  fontWeight: 600,
+                  letterSpacing: "-0.02em",
+                  color: "#171B1F",
+                }}
+              >
+                UPM BSCS Shared Calendar &amp; Deadlines
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: "24px",
+                  fontWeight: 500,
+                  lineHeight: 1.4,
+                  color: "#5A626A",
+                }}
+              >
+                Health Informatics &amp; Statistical Computing
+              </div>
             </div>
           </div>
 
@@ -171,8 +171,9 @@ export default function OpenGraphImage() {
               display: "flex",
               flexDirection: "row",
               alignItems: "center",
+              justifyContent: "space-between",
               borderTop: "1.5px solid #E1DDD3",
-              paddingTop: "26px",
+              paddingTop: "24px",
             }}
           >
             <div
@@ -200,6 +201,34 @@ export default function OpenGraphImage() {
                 }}
               >
                 cs2do.vercel.app
+              </span>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "center",
+                gap: "10px",
+              }}
+            >
+              <div
+                style={{
+                  width: "10px",
+                  height: "10px",
+                  borderRadius: "999px",
+                  backgroundColor: "#0F5132",
+                  display: "flex",
+                }}
+              />
+              <span
+                style={{
+                  fontSize: "20px",
+                  fontWeight: 600,
+                  color: "#5A626A",
+                }}
+              >
+                Live PHT Schedule
               </span>
             </div>
           </div>
