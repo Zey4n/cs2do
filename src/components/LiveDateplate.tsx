@@ -4,21 +4,11 @@ import { useEffect, useState } from "react";
 import { MANILA_TZ } from "@/lib/filters";
 
 interface ManilaDateplateState {
-  greeting: string;
   dateLine: string;
   timeLine: string;
 }
 
 function getManilaClockState(now: Date): ManilaDateplateState {
-  const hourStr = new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    hour: "numeric",
-    hour12: false,
-  }).format(now);
-  const hour = Number(hourStr) % 24;
-  const greeting =
-    hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-
   const monthDay = new Intl.DateTimeFormat("en-US", {
     timeZone: MANILA_TZ,
     month: "long",
@@ -39,8 +29,7 @@ function getManilaClockState(now: Date): ManilaDateplateState {
   }).format(now);
 
   return {
-    greeting,
-    dateLine: `Today is ${weekday}, ${monthDay}`,
+    dateLine: `${weekday}, ${monthDay}`,
     timeLine: `${timePart} PHT`,
   };
 }
@@ -63,34 +52,27 @@ export function LiveDateplate({
 
   return (
     <div
-      aria-label="Current Philippine Standard Time"
-      className="w-full rounded-[6px] border border-[#E8CDCC] border-l-[3px] border-l-[#7B1113] bg-[#FDF1F1] px-4 py-3.5 sm:px-5 sm:py-4"
+      aria-label="Greeting and Philippine Standard Time"
+      className="w-full rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] px-4 py-3.5 sm:px-5 sm:py-4"
     >
-      <div className="flex flex-col gap-1">
-        {trimmedName && (
-          <p className="text-[13px] font-medium leading-snug text-[#7B1113]">
-            {state ? `${state.greeting}, ${trimmedName}` : `Hello, ${trimmedName}`}
-          </p>
-        )}
-        <p className="font-serif-display text-[20px] font-semibold italic leading-snug tracking-[-0.015em] text-[#171B1F] sm:text-[22px]">
-          {state ? (
-            <>
-              <span>{state.dateLine}</span>
-              <span
-                className="mx-1.5 font-normal not-italic text-[#9B6B6B]"
-                aria-hidden="true"
-              >
-                —
-              </span>
-              <span className="whitespace-nowrap tabular-nums">
-                it&rsquo;s{" "}
-                <span className="text-[#7B1113]">{state.timeLine}</span>
-              </span>
-            </>
-          ) : (
-            "Today is …"
-          )}
-        </p>
+      <p className="font-serif-display text-[21px] font-semibold leading-snug tracking-[-0.015em] text-[#171B1F] sm:text-[23px]">
+        {trimmedName ? `Hello, ${trimmedName}!` : "Welcome to CS2DO!"}
+      </p>
+
+      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-tabular text-[12px] sm:text-[12.5px]">
+        <span className="font-medium text-[#5A626A]">
+          {state ? state.dateLine : "Loading date…"}
+        </span>
+        <span className="text-[#CFC9BC]" aria-hidden="true">
+          ·
+        </span>
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#5A626A]">
+          <span
+            aria-hidden="true"
+            className="cs2do-pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-[#0F5132]"
+          />
+          <span>{state ? state.timeLine : "— PHT"}</span>
+        </span>
       </div>
     </div>
   );
