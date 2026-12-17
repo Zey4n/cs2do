@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { MotionProvider } from "@/components/MotionProvider";
+import { RouteProgressBar } from "@/components/RouteProgressBar";
 import "./globals.css";
 
 const sourceSerif = localFont({
@@ -67,7 +69,12 @@ export default function RootLayout({
       className={`${sourceSerif.variable} ${ibmPlexSans.variable} ${plexMono.variable}`}
     >
       <body className="min-h-[var(--cs2do-vh)] bg-[#F8F6F1] text-[#171B1F] antialiased">
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <Suspense fallback={null}>
+            <RouteProgressBar />
+          </Suspense>
+          {children}
+        </MotionProvider>
       </body>
     </html>
   );

@@ -108,7 +108,7 @@ export async function getBoardSnapshot(
     const { data: authData } = await supabase.auth.getUser();
 
     if (authData.user) {
-      const [{ data: profileData }, { data: enrollmentData }] =
+      const [{ data: profileData }, { data: enrollmentData }, pendingRes] =
         await Promise.all([
           supabase
             .from("profiles")
@@ -120,18 +120,15 @@ export async function getBoardSnapshot(
             .select("course_id, section_label")
             .eq("user_id", authData.user.id)
             .eq("semester_id", semester.id),
+          supabase
+            .from("deadlines")
+            .select("id", { count: "exact", head: true })
+            .eq("semester_id", semester.id)
+            .eq("status", "pending"),
         ]);
       currentUser = (profileData as UserProfile | null) ?? null;
       userCourses = (enrollmentData as UserCourseEnrollment[] | null) ?? [];
-
-      if (isModerator(currentUser)) {
-        const { count } = await supabase
-          .from("deadlines")
-          .select("id", { count: "exact", head: true })
-          .eq("semester_id", semester.id)
-          .eq("status", "pending");
-        pendingCount = count ?? 0;
-      }
+      pendingCount = isModerator(currentUser) ? pendingRes.count ?? 0 : 0;
     }
   }
 
@@ -172,22 +169,10 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
   }
 
   const supabase = await createSupabaseServerClient();
-  const { data: authData } = await supabase.auth.getUser();
-
-  const { data: semesterData } = await supabase
-    .from("semesters")
-    .select("*")
-    .eq("is_active", true)
-    .limit(1)
-    .maybeSingle();
-
-  const semester: Semester = (semesterData as Semester | null) ?? {
-    id: ACTIVE_SEMESTER_ID,
-    name: ACTIVE_SEMESTER_NAME,
-    is_active: true,
-    starts_at: "2027-01-18",
-    ends_at: "2027-05-15",
-  };
+  const [{ data: authData }, { semester, courses }] = await Promise.all([
+    supabase.auth.getUser(),
+    getCachedPublicBoardData(),
+  ]);
 
   if (!authData.user) {
     return {
@@ -220,31 +205,22 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
     };
   }
 
-  const [
-    { data: coursesData },
-    { data: deadlinesData },
-    { data: profilesData },
-    { data: allowlistData },
-  ] = await Promise.all([
-    supabase
-      .from("courses")
-      .select("*")
-      .eq("semester_id", semester.id)
-      .order("sort_order", { ascending: true }),
-    supabase
-      .from("deadlines")
-      .select("*")
-      .eq("semester_id", semester.id)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("profiles")
-      .select("*")
-      .order("prestige_score", { ascending: false }),
-    supabase
-      .from("block_allowlist")
-      .select("*")
-      .order("created_at", { ascending: false }),
-  ]);
+  const [{ data: deadlinesData }, { data: profilesData }, { data: allowlistData }] =
+    await Promise.all([
+      supabase
+        .from("deadlines")
+        .select("*")
+        .eq("semester_id", semester.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("profiles")
+        .select("*")
+        .order("prestige_score", { ascending: false }),
+      supabase
+        .from("block_allowlist")
+        .select("*")
+        .order("created_at", { ascending: false }),
+    ]);
 
   const profiles = (profilesData as UserProfile[] | null) ?? [];
   const profileMap = new Map(profiles.map((p) => [p.id, p]));
@@ -269,7 +245,7 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
     mode: "supabase",
     semester,
     currentUser,
-    courses: (coursesData as Course[] | null) ?? [],
+    courses,
     moderationDeadlines,
     profiles,
     allowlist: (allowlistData as AllowlistEntry[] | null) ?? [],

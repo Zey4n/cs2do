@@ -184,3 +184,18 @@ body {
 .cs2do-pulse-dot {
   animation: cs2do-pulse-dot 2.2s ease-in-out infinite;
 }
+
+@keyframes cs2do-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.cs2do-skeleton {
+  background: linear-gradient(90deg, #efece4 25%, #f8f6f1 50%, #efece4 75%);
+  background-size: 200% 100%;
+  animation: cs2do-shimmer 1.35s ease-in-out infinite;
+}

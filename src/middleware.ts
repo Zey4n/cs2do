@@ -9,6 +9,14 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
+  // Skip Supabase Auth round-trips on Next.js router prefetches
+  if (
+    request.headers.get("next-router-prefetch") === "1" ||
+    request.headers.get("purpose") === "prefetch"
+  ) {
+    return NextResponse.next({ request });
+  }
+
   // Skip Supabase Auth calls entirely for unauthenticated guest visitors
   const hasAuthCookie = request.cookies
     .getAll()
@@ -49,6 +57,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|opengraph-image|twitter-image|icon\\.svg|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|opengraph-image|twitter-image|icon\\.svg|about|privacy|terms|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

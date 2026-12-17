@@ -36,6 +36,7 @@ interface LedgerSelectProps {
 
 interface MenuCoords {
   top: number;
+  bottom: number;
   left: number;
   width: number;
   maxHeight: number;
@@ -65,6 +66,7 @@ export function LedgerSelect({
   const [activeIndex, setActiveIndex] = useState<number>(-1);
   const [coords, setCoords] = useState<MenuCoords>({
     top: 0,
+    bottom: 0,
     left: 0,
     width: 240,
     maxHeight: 288,
@@ -85,29 +87,47 @@ export function LedgerSelect({
     const el = triggerRef.current;
     if (!el) return;
 
-    const rect = el.getBoundingClientRect();
-    const viewportW = window.innerWidth;
-    const viewportH = window.innerHeight;
+    const htmlEl = document.documentElement;
+    const htmlRect = htmlEl.getBoundingClientRect();
+    const rootScale =
+      htmlEl.clientWidth > 0 ? htmlRect.width / htmlEl.clientWidth : 1;
+
+    const rawRect = el.getBoundingClientRect();
+    const rectLeft = rawRect.left / rootScale;
+    const rectTop = rawRect.top / rootScale;
+    const rectBottom = rawRect.bottom / rootScale;
+    const rectWidth = rawRect.width / rootScale;
+
+    const viewportW =
+      htmlEl.clientWidth > 0
+        ? htmlEl.clientWidth
+        : window.innerWidth / rootScale;
+    const viewportH =
+      htmlEl.clientHeight > 0
+        ? htmlEl.clientHeight
+        : window.innerHeight / rootScale;
+
     const gutter = 8;
     const gap = 4;
 
     const width = Math.min(
-      Math.max(rect.width, menuMinWidth ?? rect.width),
+      Math.max(rectWidth, menuMinWidth ?? rectWidth),
       viewportW - gutter * 2
     );
     const left = Math.max(
       gutter,
-      Math.min(rect.left, viewportW - width - gutter)
+      Math.min(rectLeft, viewportW - width - gutter)
     );
 
-    const spaceBelow = viewportH - rect.bottom - gutter - gap;
-    const spaceAbove = rect.top - gutter - gap;
+    const spaceBelow = viewportH - rectBottom - gutter - gap;
+    const spaceAbove = rectTop - gutter - gap;
     const openUpward = spaceBelow < 200 && spaceAbove > spaceBelow;
     const availableSpace = openUpward ? spaceAbove : spaceBelow;
     const maxHeight = Math.max(120, Math.min(288, availableSpace));
 
     setCoords({
-      top: openUpward ? rect.top - gap : rect.bottom + gap,
+      top: rectBottom + gap,
+      bottom: viewportH - rectTop + gap,
       left,
       width,
       maxHeight,
@@ -181,12 +201,16 @@ export function LedgerSelect({
 
     window.addEventListener("resize", handleScrollOrResize);
     window.addEventListener("scroll", handleScrollOrResize, true);
+    window.visualViewport?.addEventListener("resize", handleScrollOrResize);
+    window.visualViewport?.addEventListener("scroll", handleScrollOrResize);
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown, true);
 
     return () => {
       window.removeEventListener("resize", handleScrollOrResize);
       window.removeEventListener("scroll", handleScrollOrResize, true);
+      window.visualViewport?.removeEventListener("resize", handleScrollOrResize);
+      window.visualViewport?.removeEventListener("scroll", handleScrollOrResize);
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown, true);
     };
@@ -311,11 +335,11 @@ export function LedgerSelect({
                 transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
                 style={{
                   position: "fixed",
-                  top: coords.top,
+                  top: coords.openUpward ? undefined : coords.top,
+                  bottom: coords.openUpward ? coords.bottom : undefined,
                   left: coords.left,
                   width: coords.width,
                   maxHeight: coords.maxHeight,
-                  transform: coords.openUpward ? "translateY(-100%)" : undefined,
                   transformOrigin: coords.openUpward
                     ? "bottom center"
                     : "top center",
