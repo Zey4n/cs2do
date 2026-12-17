@@ -7,6 +7,7 @@ import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
   formatListRowDate,
   formatListRowTime,
+  formatMobileRowDate,
   formatRelativeCountdown,
   formatRequirementTitle,
   getTrackLabel,
@@ -148,6 +149,7 @@ export function ListView({
                       ? "border-[#7B1113]/35 bg-[#FFFFFF] text-[#7B1113]"
                       : token.badge;
                   const dateLabel = formatListRowDate(item);
+                  const mobileDateLabel = formatMobileRowDate(item);
                   const timeLabel = formatListRowTime(item);
                   const requirementTitle = formatRequirementTitle(
                     item.title,
@@ -183,111 +185,150 @@ export function ListView({
                           onSelectDeadline(item);
                         }
                       }}
-                      className={`group grid cursor-pointer grid-cols-1 gap-2 px-4 py-3.5 transition-colors md:grid-cols-[200px_124px_1fr_auto] md:items-center md:gap-4 ${
+                      className={`group grid cursor-pointer grid-cols-1 gap-2 px-3.5 py-2.5 transition-colors md:grid-cols-[200px_124px_1fr_auto] md:items-center md:gap-4 md:px-4 md:py-3.5 ${
                         isExam
                           ? "border-l-[4px] border-l-[#7B1113] bg-[#FCE4E4] hover:bg-[#F9D6D6]"
                           : "bg-[#FFFFFF] hover:bg-[#F3F0E8]"
                       }`}
                     >
-                      {/* Column 1: Due Date + Relative Countdown */}
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 md:block">
-                        <div className="font-mono-tabular text-[13.5px] font-medium text-[#171B1F]">
-                          {dateLabel}
-                        </div>
-                        {countdown && (
-                          <div
-                            className={`font-mono-tabular text-xs ${
-                              countdown.isImminent
-                                ? "font-medium text-[#7B1113]"
-                                : "text-[#5A626A]"
-                            }`}
-                          >
-                            {countdown.label}
+                      {/* Mobile Compact 2-Line Row */}
+                      <div className="flex flex-col gap-1.5 md:hidden">
+                        {/* Line 1: Short Date & Time + Imminent Countdown + Classification Badge */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-baseline gap-1.5 truncate font-mono-tabular text-[12.5px]">
+                            <span className="font-medium text-[#171B1F]">
+                              {mobileDateLabel}
+                            </span>
+                            {timeLabel && (
+                              <span className="text-[#5A626A]">
+                                · {timeLabel}
+                              </span>
+                            )}
+                            {countdown?.isImminent && (
+                              <span className="font-semibold text-[#7B1113]">
+                                {countdown.label}
+                              </span>
+                            )}
                           </div>
-                        )}
-                      </div>
-
-                      {/* Column 2: Course Stamp */}
-                      <div className="flex items-center justify-between md:block">
-                        {course ? (
                           <span
-                            className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold whitespace-nowrap ${courseBadgeClass}`}
-                          >
-                            {course.code}
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold text-[#0F5132] whitespace-nowrap">
-                            UPM
-                          </span>
-                        )}
-
-                        {/* Mobile Type Badge */}
-                        <div className="flex items-center gap-1.5 md:hidden">
-                          <span
-                            className={`inline-flex items-center rounded-[4px] px-2 py-0.5 text-xs font-medium whitespace-nowrap ${cat.style}`}
+                            className={`inline-flex shrink-0 items-center rounded-[4px] px-2 py-0.5 text-[11px] font-medium leading-tight whitespace-nowrap ${cat.style}`}
                           >
                             {cat.label}
                           </span>
-                          <span
-                            aria-hidden="true"
-                            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#5A626A]"
-                          >
-                            <Info className="h-3.5 w-3.5" />
-                          </span>
                         </div>
-                      </div>
 
-                      {/* Column 3: Requirement Title + Time + Inline Metadata */}
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                          <span className="text-[14.5px] font-medium text-[#171B1F] transition-colors group-hover:text-[#7B1113]">
+                        {/* Line 2: Tinted Course Pill + Requirement Title */}
+                        <div className="flex min-w-0 items-center gap-2">
+                          {course ? (
+                            <span
+                              className={`inline-flex shrink-0 items-center rounded-[4px] border px-1.5 py-0.5 font-mono-tabular text-[12px] font-semibold leading-tight whitespace-nowrap ${courseBadgeClass}`}
+                            >
+                              {course.code}
+                            </span>
+                          ) : (
+                            <span className="inline-flex shrink-0 items-center rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-1.5 py-0.5 font-mono-tabular text-[12px] font-semibold leading-tight text-[#0F5132] whitespace-nowrap">
+                              UPM
+                            </span>
+                          )}
+                          <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-[#171B1F] transition-colors group-hover:text-[#7B1113]">
                             {requirementTitle}
                           </span>
-                          {timeLabel && (
-                            <span className="font-mono-tabular text-[13px] font-medium text-[#5A626A]">
-                              · {timeLabel}
-                            </span>
-                          )}
-                          {item.group_label && (
-                            <span className="text-xs text-[#5A626A]">
-                              ({item.group_label})
-                            </span>
-                          )}
-                          {metaTokens.map((tok, i) => (
-                            <span
-                              key={`${tok}-${i}`}
-                              className="font-mono-tabular text-xs text-[#5A626A]"
-                            >
-                              · {tok}
-                            </span>
-                          ))}
                           {item.reference_url && (
                             <ExternalLink
-                              className="inline h-3 w-3 shrink-0 self-center text-[#5A626A]"
+                              className="h-3 w-3 shrink-0 text-[#5A626A]"
                               aria-label="Has reference link"
                             />
                           )}
                         </div>
                       </div>
 
-                      {/* Column 4: Desktop Type Badge & Info Icon */}
-                      <div className="hidden items-center justify-end gap-2 md:flex">
-                        <span
-                          className={`inline-flex items-center rounded-[4px] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${cat.style}`}
-                        >
-                          {cat.label}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSelectDeadline(item);
-                          }}
-                          aria-label={`Inspect ${item.title} details and entry history`}
-                          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#5A626A] transition-colors hover:bg-[#EFECE4] hover:text-[#171B1F]"
-                        >
-                          <Info className="h-3.5 w-3.5" />
-                        </button>
+                      {/* Desktop 4-Column Timetable Row */}
+                      <div className="hidden md:contents">
+                        {/* Column 1: Due Date + Relative Countdown */}
+                        <div className="block">
+                          <div className="font-mono-tabular text-[13.5px] font-medium text-[#171B1F]">
+                            {dateLabel}
+                          </div>
+                          {countdown && (
+                            <div
+                              className={`font-mono-tabular text-xs ${
+                                countdown.isImminent
+                                  ? "font-medium text-[#7B1113]"
+                                  : "text-[#5A626A]"
+                              }`}
+                            >
+                              {countdown.label}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Column 2: Course Stamp */}
+                        <div className="block">
+                          {course ? (
+                            <span
+                              className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold whitespace-nowrap ${courseBadgeClass}`}
+                            >
+                              {course.code}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold text-[#0F5132] whitespace-nowrap">
+                              UPM
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Column 3: Requirement Title + Time + Inline Metadata */}
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                            <span className="text-[14.5px] font-medium text-[#171B1F] transition-colors group-hover:text-[#7B1113]">
+                              {requirementTitle}
+                            </span>
+                            {timeLabel && (
+                              <span className="font-mono-tabular text-[13px] font-medium text-[#5A626A]">
+                                · {timeLabel}
+                              </span>
+                            )}
+                            {item.group_label && (
+                              <span className="text-xs text-[#5A626A]">
+                                ({item.group_label})
+                              </span>
+                            )}
+                            {metaTokens.map((tok, i) => (
+                              <span
+                                key={`${tok}-${i}`}
+                                className="font-mono-tabular text-xs text-[#5A626A]"
+                              >
+                                · {tok}
+                              </span>
+                            ))}
+                            {item.reference_url && (
+                              <ExternalLink
+                                className="inline h-3 w-3 shrink-0 self-center text-[#5A626A]"
+                                aria-label="Has reference link"
+                              />
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Column 4: Desktop Type Badge & Info Icon */}
+                        <div className="flex items-center justify-end gap-2">
+                          <span
+                            className={`inline-flex items-center rounded-[4px] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${cat.style}`}
+                          >
+                            {cat.label}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelectDeadline(item);
+                            }}
+                            aria-label={`Inspect ${item.title} details and entry history`}
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#5A626A] transition-colors hover:bg-[#EFECE4] hover:text-[#171B1F]"
+                          >
+                            <Info className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
                     </m.li>
                   );

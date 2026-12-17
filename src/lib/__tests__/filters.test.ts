@@ -4,6 +4,7 @@ import {
   filterDeadlines,
   formatListRowDate,
   formatListRowTime,
+  formatMobileRowDate,
   formatRelativeCountdown,
   formatRequirementTitle,
   getGreetingFirstName,
@@ -524,5 +525,43 @@ describe("list row date, time, and requirement formatting", () => {
       searchQuery: "CMSC 199",
     });
     expect(visible.map((d) => d.id)).toEqual(["arch-dl-1"]);
+  });
+
+  it("formats compact mobile row dates for exact, approximate, range, and TBA", () => {
+    expect(
+      formatMobileRowDate({
+        date_precision: "exact",
+        start_at: "2027-02-05T17:00:00+08:00",
+        end_at: "2027-02-05T19:00:00+08:00",
+        custom_date_text: null,
+      })
+    ).toBe("Feb 5, Fri");
+
+    expect(
+      formatMobileRowDate({
+        date_precision: "approximate",
+        start_at: "2027-02-18T00:00:00+08:00",
+        end_at: null,
+        custom_date_text: null,
+      })
+    ).toBe("~Feb 18");
+
+    expect(
+      formatMobileRowDate({
+        date_precision: "range",
+        start_at: "2027-02-22T00:00:00+08:00",
+        end_at: "2027-02-26T23:59:59+08:00",
+        custom_date_text: null,
+      })
+    ).toBe("Feb 22–26");
+
+    expect(
+      formatMobileRowDate({
+        date_precision: "tba",
+        start_at: null,
+        end_at: null,
+        custom_date_text: null,
+      })
+    ).toBe("Date TBA");
   });
 });
