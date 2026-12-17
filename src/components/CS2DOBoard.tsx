@@ -233,7 +233,10 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     const grouped = groupDeadlinesByUrgency(visibleDeadlines);
     const dueThisWeek = grouped
       .filter(
-        (g) => g.bucket === "Urgent / Today" || g.bucket === "This Week"
+        (g) =>
+          g.bucket === "Today" ||
+          g.bucket === "Tomorrow" ||
+          g.bucket === "This Week"
       )
       .reduce((acc, g) => acc + g.items.length, 0);
     const upcomingExams = visibleDeadlines.filter(

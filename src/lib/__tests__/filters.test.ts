@@ -166,14 +166,14 @@ describe("filterDeadlines & groupDeadlinesByUrgency", () => {
       new Date("2027-02-01T09:00:00+08:00")
     );
     expect(grouped.map((g) => g.bucket)).toEqual([
-      "Urgent / Today",
+      "Today",
       "This Week",
       "Date TBA",
     ]);
   });
 
   it("buckets This Week and Next Week by Monday–Sunday calendar weeks", () => {
-    // Saturday reference (Dec 19, 2026) -> Mon Dec 21 & Sun Dec 27 are Next Week; Mon Dec 28 is Upcoming
+    // Saturday reference (Dec 19, 2026) -> Sat is Today, Sun Dec 20 is Tomorrow, Mon Dec 21 & Sun Dec 27 are Next Week; Mon Dec 28 is Upcoming
     const satItems = [
       makeItem({ id: "sat", start_at: "2026-12-19T23:59:00+08:00" }),
       makeItem({ id: "sun-this", start_at: "2026-12-20T23:59:00+08:00" }),
@@ -188,12 +188,13 @@ describe("filterDeadlines & groupDeadlinesByUrgency", () => {
     expect(
       satGrouped.map((g) => [g.bucket, g.items.map((i) => i.id)])
     ).toEqual([
-      ["Urgent / Today", ["sat", "sun-this"]],
+      ["Today", ["sat"]],
+      ["Tomorrow", ["sun-this"]],
       ["Next Week", ["mon-next", "sun-next"]],
       ["Upcoming", ["mon-later"]],
     ]);
 
-    // Monday reference (Dec 21, 2026) -> Wed Dec 23..Sun Dec 27 are This Week; Mon Dec 28..Sun Jan 3 are Next Week
+    // Monday reference (Dec 21, 2026) -> Mon is Today, Tue is Tomorrow, Wed Dec 23..Sun Dec 27 are This Week; Mon Dec 28..Sun Jan 3 are Next Week
     const monItems = [
       makeItem({ id: "mon-today", start_at: "2026-12-21T23:59:00+08:00" }),
       makeItem({ id: "tue-tmrw", start_at: "2026-12-22T23:59:00+08:00" }),
@@ -210,7 +211,8 @@ describe("filterDeadlines & groupDeadlinesByUrgency", () => {
     expect(
       monGrouped.map((g) => [g.bucket, g.items.map((i) => i.id)])
     ).toEqual([
-      ["Urgent / Today", ["mon-today", "tue-tmrw"]],
+      ["Today", ["mon-today"]],
+      ["Tomorrow", ["tue-tmrw"]],
       ["This Week", ["wed-this", "sun-this"]],
       ["Next Week", ["mon-next", "sun-next"]],
       ["Upcoming", ["mon-later"]],

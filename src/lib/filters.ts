@@ -485,7 +485,8 @@ export function formatRequirementTitle(
 }
 
 export type UrgencyBucket =
-  | "Urgent / Today"
+  | "Today"
+  | "Tomorrow"
   | "This Week"
   | "Next Week"
   | "Upcoming"
@@ -517,7 +518,8 @@ export function groupDeadlinesByUrgency(
   const nextWeekEndMs = thisWeekEndMs + 7 * dayMs;
 
   const buckets: Record<UrgencyBucket, PublicDeadline[]> = {
-    "Urgent / Today": [],
+    Today: [],
+    Tomorrow: [],
     "This Week": [],
     "Next Week": [],
     Upcoming: [],
@@ -542,8 +544,10 @@ export function groupDeadlinesByUrgency(
     }
 
     const diffDays = Math.round((startMs - refMidnight) / dayMs);
-    if (diffDays <= 1) {
-      buckets["Urgent / Today"].push(item);
+    if (diffDays <= 0) {
+      buckets.Today.push(item);
+    } else if (diffDays === 1) {
+      buckets.Tomorrow.push(item);
     } else if (startMs <= thisWeekEndMs) {
       buckets["This Week"].push(item);
     } else if (startMs <= nextWeekEndMs) {
@@ -554,7 +558,8 @@ export function groupDeadlinesByUrgency(
   }
 
   const order: UrgencyBucket[] = [
-    "Urgent / Today",
+    "Today",
+    "Tomorrow",
     "This Week",
     "Next Week",
     "Upcoming",
