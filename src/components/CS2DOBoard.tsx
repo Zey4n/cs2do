@@ -47,7 +47,6 @@ import type {
   CategoryFilter,
   CreateDeadlineInput,
   DataStoreSnapshot,
-  GcTrackScope,
   PublicDeadline,
   SaveOnboardingInput,
   TrackTab,
@@ -625,13 +624,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         open={moderator && gcDrawerOpen}
         deadlines={activeDeadlines}
         courses={activeCourses}
-        initialTrackTab={
-          (effectiveTrackTab === "my"
-            ? currentUser?.track === "statcomp" || currentUser?.track === "hi"
-              ? currentUser.track
-              : "all"
-            : effectiveTrackTab) as GcTrackScope
-        }
+        initialTrackTab="all"
         onClose={() => setGcDrawerOpen(false)}
         onCopiedToast={showToast}
       />

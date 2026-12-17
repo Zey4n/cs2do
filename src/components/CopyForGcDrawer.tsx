@@ -21,7 +21,7 @@ interface CopyForGcDrawerProps {
   open: boolean;
   deadlines: PublicDeadline[];
   courses: Course[];
-  initialTrackTab: GcTrackScope;
+  initialTrackTab?: GcTrackScope;
   onClose: () => void;
   onCopiedToast: (msg: string) => void;
 }
@@ -30,7 +30,7 @@ export function CopyForGcDrawer({
   open,
   deadlines,
   courses,
-  initialTrackTab,
+  initialTrackTab = "all",
   onClose,
   onCopiedToast,
 }: CopyForGcDrawerProps) {
@@ -277,7 +277,7 @@ export function CopyForGcDrawer({
                           setStyle(val as "steph" | "plain");
                         }}
                         options={[
-                          { value: "steph", label: "Steph GC Format (🄲🄼🅂🄲)" },
+                          { value: "steph", label: "Stephany 📢" },
                           { value: "plain", label: "Clean Plain Text" },
                         ]}
                       />
