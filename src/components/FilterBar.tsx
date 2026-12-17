@@ -7,10 +7,16 @@ import {
   ChevronDown,
   List,
   SlidersHorizontal,
+  UserCog,
 } from "lucide-react";
 import type { CategoryFilter, TrackTab, ViewMode } from "@/types/cs2do";
 
 interface FilterBarProps {
+  mastheadTitle: string;
+  mastheadSummary: string;
+  showProfileButton?: boolean;
+  profileButtonLabel?: string;
+  onOpenManageSubjects?: () => void;
   hasMySubjects: boolean;
   trackTab: TrackTab;
   onTrackTabChange: (tab: TrackTab) => void;
@@ -27,6 +33,11 @@ const CATEGORIES: Array<{ id: CategoryFilter; label: string }> = [
 ];
 
 export function FilterBar({
+  mastheadTitle,
+  mastheadSummary,
+  showProfileButton = false,
+  profileButtonLabel = "Edit Profile & Subjects",
+  onOpenManageSubjects,
   hasMySubjects,
   trackTab,
   onTrackTabChange,
@@ -35,7 +46,7 @@ export function FilterBar({
   viewMode,
   onViewModeChange,
 }: FilterBarProps) {
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
 
   const mobileTracks: Array<{ id: TrackTab; label: string }> = hasMySubjects
     ? [
@@ -117,19 +128,21 @@ export function FilterBar({
     </LayoutGroup>
   );
 
-  const renderViewSwitch = (idPrefix: string) => (
+  const renderViewSwitch = (idPrefix: string, fullWidth = false) => (
     <LayoutGroup id={`${idPrefix}-view-switch`}>
       <div
         role="tablist"
         aria-label="View mode"
-        className="inline-flex items-center rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] p-0.5"
+        className={`items-center rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] p-0.5 ${
+          fullWidth ? "grid w-full grid-cols-2" : "inline-flex"
+        }`}
       >
         <button
           type="button"
           role="tab"
           aria-selected={viewMode === "list"}
           onClick={() => onViewModeChange("list")}
-          className={`relative inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
+          className={`relative inline-flex items-center justify-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
             viewMode === "list"
               ? "text-[#171B1F]"
               : "text-[#5A626A] hover:text-[#171B1F]"
@@ -151,7 +164,7 @@ export function FilterBar({
           role="tab"
           aria-selected={viewMode === "calendar"}
           onClick={() => onViewModeChange("calendar")}
-          className={`relative inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
+          className={`relative inline-flex items-center justify-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
             viewMode === "calendar"
               ? "text-[#171B1F]"
               : "text-[#5A626A] hover:text-[#171B1F]"
@@ -173,24 +186,26 @@ export function FilterBar({
 
   return (
     <section aria-label="Deadline toolbar" className="space-y-3">
-      {/* Mobile (< 768px): View switcher + Expandable Filters toggle */}
+      {/* Mobile (< 768px): Compact 1-line bar + Unified expandable controls panel */}
       <div className="md:hidden">
         <div className="flex items-center justify-between gap-2 border-b border-[#E1DDD3] pb-3">
-          {renderViewSwitch("mobile")}
+          <h1 className="min-w-0 truncate font-serif-display text-[24px] font-semibold leading-tight tracking-tight text-[#171B1F]">
+            {mastheadTitle}
+          </h1>
 
           <button
             type="button"
-            aria-expanded={mobileFiltersOpen}
-            aria-controls="mobile-filters-panel"
-            onClick={() => setMobileFiltersOpen((prev) => !prev)}
-            className={`inline-flex h-[34px] items-center gap-1.5 rounded-[4px] border px-2.5 text-[12.5px] font-medium transition-colors ${
-              mobileFiltersOpen || activeFilterCount > 0
+            aria-expanded={mobileControlsOpen}
+            aria-controls="mobile-controls-panel"
+            onClick={() => setMobileControlsOpen((prev) => !prev)}
+            className={`inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[4px] border px-2.5 text-[12.5px] font-medium transition-colors ${
+              mobileControlsOpen || activeFilterCount > 0
                 ? "border-[#7B1113]/40 bg-[#FDF1F1] text-[#7B1113]"
                 : "border-[#E1DDD3] bg-[#FFFFFF] text-[#171B1F] hover:bg-[#F3F0E8]"
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span>Filters</span>
+            <span>Controls</span>
             {activeFilterCount > 0 && (
               <span className="rounded-full bg-[#7B1113] px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-[#FFFFFF]">
                 {activeFilterCount}
@@ -198,39 +213,88 @@ export function FilterBar({
             )}
             <ChevronDown
               className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                mobileFiltersOpen ? "rotate-180" : ""
+                mobileControlsOpen ? "rotate-180" : ""
               }`}
             />
           </button>
         </div>
 
         <AnimatePresence initial={false}>
-          {mobileFiltersOpen && (
+          {mobileControlsOpen && (
             <m.div
-              id="mobile-filters-panel"
+              id="mobile-controls-panel"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden"
             >
-              <div className="mt-2.5 space-y-2.5 rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-3">
-                {renderTrackChips()}
+              <div className="mt-3 space-y-3 rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-3">
+                <div className="space-y-2.5">
+                  <p className="font-mono-tabular text-[11.5px] leading-relaxed tracking-[-0.01em] text-[#5A626A]">
+                    {mastheadSummary}
+                  </p>
+                  {showProfileButton && onOpenManageSubjects && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileControlsOpen(false);
+                        onOpenManageSubjects();
+                      }}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] px-2.5 py-1.5 text-xs font-medium text-[#171B1F] transition-colors hover:border-[#7B1113]/40 hover:bg-[#F3F0E8] hover:text-[#7B1113]"
+                    >
+                      <UserCog className="h-3.5 w-3.5" />
+                      <span>{profileButtonLabel}</span>
+                    </button>
+                  )}
+                </div>
 
-                {renderCategoryTabs("mobile")}
+                <div className="border-t border-[#E1DDD3] pt-3">
+                  {renderViewSwitch("mobile", true)}
+                </div>
+
+                <div className="space-y-2.5 border-t border-[#E1DDD3] pt-3">
+                  {renderTrackChips()}
+                  {renderCategoryTabs("mobile")}
+                </div>
               </div>
             </m.div>
           )}
         </AnimatePresence>
       </div>
 
-      {/* Tablet & Desktop (>= 768px): Unchanged full toolbar */}
-      <div className="hidden space-y-3 md:block">
-        {renderTrackChips("lg:hidden")}
+      {/* Tablet & Desktop (>= 768px): Unchanged full Masthead + Toolbar */}
+      <div className="hidden space-y-5 md:block">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start sm:gap-2.5">
+            <h1 className="font-serif-display text-[26px] font-semibold leading-tight tracking-tight text-[#171B1F] sm:text-[28px]">
+              {mastheadTitle}
+            </h1>
+            {showProfileButton && onOpenManageSubjects && (
+              <button
+                type="button"
+                onClick={onOpenManageSubjects}
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#171B1F] transition-colors hover:border-[#7B1113]/40 hover:bg-[#F3F0E8] hover:text-[#7B1113]"
+              >
+                <UserCog className="h-3.5 w-3.5" />
+                <span>{profileButtonLabel}</span>
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] text-[#5A626A]">
+            <span className="font-mono-tabular text-[11.5px] tracking-[-0.01em] sm:text-[12.5px] sm:tracking-normal">
+              {mastheadSummary}
+            </span>
+          </div>
+        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E1DDD3] pb-3">
-          {renderCategoryTabs("desktop")}
-          {renderViewSwitch("desktop")}
+        <div className="space-y-3">
+          {renderTrackChips("lg:hidden")}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E1DDD3] pb-3">
+            {renderCategoryTabs("desktop")}
+            {renderViewSwitch("desktop")}
+          </div>
         </div>
       </div>
     </section>
