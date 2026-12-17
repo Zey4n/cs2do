@@ -427,58 +427,13 @@ export function formatListRowDate(
   return formatMonthDayWeekdayLong(deadline.start_at);
 }
 
-function formatMonthDayShort(input: string | Date): string {
-  const date = typeof input === "string" ? new Date(input) : input;
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    month: "short",
-    day: "numeric",
-  }).format(date);
-}
-
-function formatMonthDayWeekdayShort(input: string | Date): string {
-  const date = typeof input === "string" ? new Date(input) : input;
-  const monthDay = formatMonthDayShort(date);
-  const weekday = new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    weekday: "short",
-  }).format(date);
-  return `${monthDay}, ${weekday}`;
-}
-
 export function formatMobileRowDate(
   deadline: Pick<
     PublicDeadline,
     "date_precision" | "start_at" | "end_at" | "custom_date_text"
   >
 ): string {
-  if (deadline.custom_date_text && deadline.custom_date_text.trim().length > 0) {
-    return deadline.custom_date_text.trim();
-  }
-  if (deadline.date_precision === "tba" || !deadline.start_at) {
-    return "Date TBA";
-  }
-  if (deadline.date_precision === "approximate") {
-    return `~${formatMonthDayShort(deadline.start_at)}`;
-  }
-  if (deadline.date_precision === "range" && deadline.end_at) {
-    const startKey = getManilaDateKey(deadline.start_at);
-    const endKey = getManilaDateKey(deadline.end_at);
-    if (startKey === endKey) {
-      return formatMonthDayWeekdayShort(deadline.start_at);
-    }
-    const startParts = startKey.split("-");
-    const endParts = endKey.split("-");
-    if (startParts[0] === endParts[0] && startParts[1] === endParts[1]) {
-      const shortMonth = new Intl.DateTimeFormat("en-US", {
-        timeZone: MANILA_TZ,
-        month: "short",
-      }).format(new Date(deadline.start_at));
-      return `${shortMonth} ${Number(startParts[2])}–${Number(endParts[2])}`;
-    }
-    return `${formatMonthDayShort(deadline.start_at)}–${formatMonthDayShort(deadline.end_at)}`;
-  }
-  return formatMonthDayWeekdayShort(deadline.start_at);
+  return formatListRowDate(deadline);
 }
 
 export function formatListRowTime(

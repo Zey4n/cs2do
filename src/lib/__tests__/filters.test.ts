@@ -591,7 +591,7 @@ describe("list row date, time, and requirement formatting", () => {
     expect(visible.map((d) => d.id)).toEqual(["arch-dl-1"]);
   });
 
-  it("formats compact mobile row dates for exact, approximate, range, and TBA", () => {
+  it("formats mobile row dates with full month and weekday names", () => {
     expect(
       formatMobileRowDate({
         date_precision: "exact",
@@ -599,7 +599,7 @@ describe("list row date, time, and requirement formatting", () => {
         end_at: "2027-02-05T19:00:00+08:00",
         custom_date_text: null,
       })
-    ).toBe("Feb 5, Fri");
+    ).toBe("February 5, Friday");
 
     expect(
       formatMobileRowDate({
@@ -608,7 +608,7 @@ describe("list row date, time, and requirement formatting", () => {
         end_at: null,
         custom_date_text: null,
       })
-    ).toBe("~Feb 18");
+    ).toBe("Around February 18");
 
     expect(
       formatMobileRowDate({
@@ -617,7 +617,7 @@ describe("list row date, time, and requirement formatting", () => {
         end_at: "2027-02-26T23:59:59+08:00",
         custom_date_text: null,
       })
-    ).toBe("Feb 22–26");
+    ).toBe("February 22–26");
 
     expect(
       formatMobileRowDate({
