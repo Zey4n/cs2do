@@ -117,7 +117,7 @@ export function DeadlineDetailSheet({
                     Subject
                   </div>
                   <div className="mt-1 font-medium text-[#171B1F]">
-                    {course.code} — {course.title}
+                    {course.code}: {course.title}
                   </div>
                 </div>
               )}
@@ -189,20 +189,72 @@ export function DeadlineDetailSheet({
                 <div className="text-xs font-semibold text-[#171B1F]">
                   Entry History
                 </div>
-                <div className="space-y-2 text-xs">
+                <div className="space-y-2.5 text-xs">
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-[#5A626A]">Added by</span>
+                    <span className="shrink-0 whitespace-nowrap text-[#5A626A]">
+                      Added by
+                    </span>
                     <span className="font-mono-tabular text-right text-[#171B1F]">
                       {deadline.author_display_name} ·{" "}
                       {formatEntryTimestamp(deadline.created_at)}
                     </span>
                   </div>
-                  <div className="flex items-baseline justify-between gap-3 border-t border-[#E1DDD3] pt-2">
-                    <span className="text-[#5A626A]">Last updated</span>
-                    <span className="font-mono-tabular text-right text-[#171B1F]">
-                      {formatEntryTimestamp(deadline.updated_at)}
-                    </span>
-                  </div>
+
+                  {deadline.update_history &&
+                  deadline.update_history.length > 0 ? (
+                    <div className="space-y-2 border-t border-[#E1DDD3] pt-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[#5A626A]">Update history</span>
+                        <span className="font-mono-tabular text-[11px] text-[#5A626A]">
+                          {deadline.update_history.length}{" "}
+                          {deadline.update_history.length === 1
+                            ? "edit"
+                            : "edits"}
+                        </span>
+                      </div>
+                      <ul className="space-y-2">
+                        {deadline.update_history.map((entry, idx) => (
+                          <li
+                            key={`${entry.updated_at}-${idx}`}
+                            className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-2"
+                          >
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                              <span className="font-medium text-[#171B1F]">
+                                {entry.updated_by_name}
+                              </span>
+                              <span className="font-mono-tabular text-[11px] text-[#5A626A]">
+                                {formatEntryTimestamp(entry.updated_at)}
+                              </span>
+                            </div>
+                            {entry.summary && (
+                              <p className="mt-0.5 text-[11.5px] text-[#5A626A]">
+                                {entry.summary}
+                              </p>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : deadline.updated_at &&
+                    deadline.updated_at !== deadline.created_at ? (
+                    <div className="flex items-baseline justify-between gap-3 border-t border-[#E1DDD3] pt-2">
+                      <span className="shrink-0 whitespace-nowrap text-[#5A626A]">
+                        Last updated
+                      </span>
+                      <span className="font-mono-tabular text-right text-[#171B1F]">
+                        {formatEntryTimestamp(deadline.updated_at)}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-baseline justify-between gap-3 border-t border-[#E1DDD3] pt-2">
+                      <span className="shrink-0 whitespace-nowrap text-[#5A626A]">
+                        Update history
+                      </span>
+                      <span className="text-right text-[#5A626A]">
+                        No edits yet
+                      </span>
+                    </div>
+                  )}
                 </div>
                 {deadline.is_anonymous && (
                   <p className="border-t border-[#E1DDD3] pt-2 text-[11.5px] text-[#5A626A]">

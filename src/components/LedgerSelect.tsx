@@ -294,10 +294,11 @@ export function LedgerSelect({
               <span className="flex min-w-0 items-baseline gap-1.5 truncate">
                 <span className="shrink-0 font-mono-tabular font-semibold text-[#171B1F]">
                   {selectedOption.code}
+                  {selectedOption.sublabel ? ":" : ""}
                 </span>
                 {selectedOption.sublabel && (
                   <span className="truncate font-normal text-[#5A626A]">
-                    — {selectedOption.sublabel}
+                    {selectedOption.sublabel}
                   </span>
                 )}
               </span>
@@ -398,6 +399,7 @@ export function LedgerSelect({
                               <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
                                 <span className="shrink-0 font-mono-tabular font-semibold text-[#171B1F]">
                                   {opt.code}
+                                  {opt.sublabel ? ":" : ""}
                                 </span>
                                 {opt.sublabel && (
                                   <span className="truncate text-[#5A626A]">

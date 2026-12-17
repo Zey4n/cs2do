@@ -151,6 +151,7 @@ export type Database = {
           status: Database["public"]["Enums"]["submission_status"];
           title: string;
           track: Database["public"]["Enums"]["track_type"];
+          update_history: Json;
           updated_at: string;
         };
         ComputedFields: never;
@@ -177,6 +178,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["submission_status"];
           title: string;
           track?: Database["public"]["Enums"]["track_type"];
+          update_history?: Json;
           updated_at?: string;
         };
         Update: {
@@ -202,6 +204,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["submission_status"];
           title?: string;
           track?: Database["public"]["Enums"]["track_type"];
+          update_history?: Json;
           updated_at?: string;
         };
         Relationships: [
@@ -384,6 +387,7 @@ export type Database = {
           start_at: string | null;
           title: string | null;
           track: Database["public"]["Enums"]["track_type"] | null;
+          update_history: Json | null;
           updated_at: string | null;
         };
         ComputedFields: never;

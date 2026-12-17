@@ -19,6 +19,7 @@ import type {
   Course,
   CreateDeadlineInput,
   Deadline,
+  DeadlineUpdateEntry,
   ModerationDeadline,
   PublicDeadline,
   SaveOnboardingInput,
@@ -107,6 +108,7 @@ export function projectPublicDeadlines(state: DemoState): PublicDeadline[] {
         is_anonymous: d.is_anonymous,
         created_at: d.created_at,
         updated_at: d.updated_at,
+        update_history: d.update_history ?? [],
         author_display_name: d.is_anonymous
           ? "Anonymous"
           : (author?.display_name ??
@@ -222,6 +224,47 @@ export function updateDemoDeadline(
   }
 
   const now = new Date().toISOString();
+  const nextTitle = input.title.trim();
+  const nextSection = input.section_label?.trim() || null;
+  const nextDesc = input.description?.trim() || null;
+  const nextStart = input.start_at || null;
+  const nextEnd = input.end_at || null;
+  const nextCustomDate = input.custom_date_text?.trim() || null;
+  const nextRefUrl = input.reference_url?.trim() || null;
+
+  const changed: string[] = [];
+  if (nextTitle !== target.title) changed.push("title");
+  if (input.course_id !== target.course_id) changed.push("subject");
+  if (nextSection !== target.section_label) changed.push("section");
+  if (input.category !== target.category) changed.push("category");
+  if (input.track !== target.track) changed.push("track");
+  if (
+    input.date_precision !== target.date_precision ||
+    nextStart !== target.start_at ||
+    nextEnd !== target.end_at ||
+    input.is_all_day !== target.is_all_day ||
+    nextCustomDate !== target.custom_date_text
+  ) {
+    changed.push("schedule");
+  }
+  if (nextDesc !== target.description) changed.push("notes");
+  if (nextRefUrl !== target.reference_url) changed.push("link");
+
+  const nextHistory: DeadlineUpdateEntry[] =
+    changed.length > 0
+      ? [
+          {
+            updated_at: now,
+            updated_by_name:
+              input.is_anonymous && user.id === target.created_by
+                ? "Anonymous"
+                : user.display_name,
+            summary: `Updated ${changed.join(", ")}`,
+          },
+          ...(target.update_history ?? []),
+        ].slice(0, 50)
+      : target.update_history ?? [];
+
   const nextState: DemoState = {
     ...state,
     deadlines: state.deadlines.map((d) =>
@@ -229,20 +272,21 @@ export function updateDemoDeadline(
         ? {
             ...d,
             course_id: input.course_id,
-            title: input.title.trim(),
+            title: nextTitle,
             group_label: input.group_label?.trim() || null,
-            section_label: input.section_label?.trim() || null,
-            description: input.description?.trim() || null,
+            section_label: nextSection,
+            description: nextDesc,
             category: input.category,
             track: input.track,
             date_precision: input.date_precision,
-            start_at: input.start_at || null,
-            end_at: input.end_at || null,
+            start_at: nextStart,
+            end_at: nextEnd,
             is_all_day: input.is_all_day,
-            custom_date_text: input.custom_date_text?.trim() || null,
-            reference_url: input.reference_url?.trim() || null,
+            custom_date_text: nextCustomDate,
+            reference_url: nextRefUrl,
             is_anonymous: input.is_anonymous,
             updated_at: now,
+            update_history: nextHistory,
           }
         : d
     ),

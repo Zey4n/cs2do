@@ -215,7 +215,7 @@ export function AddDeadlineModal({
   const subjectOptions: LedgerSelectOption[] = useMemo(() => {
     const mapCourse = (c: Course, group?: string): LedgerSelectOption => ({
       value: c.id,
-      label: `${c.code} — ${c.title}${c.is_active ? "" : " (Archived)"}`,
+      label: `${c.code}: ${c.title}${c.is_active ? "" : " (Archived)"}`,
       code: c.code,
       sublabel: `${c.title}${c.is_active ? "" : " (Archived)"}`,
       dotClassName: COLOR_TOKEN_STYLES[c.color_token].dot,

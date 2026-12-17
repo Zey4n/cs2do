@@ -52,6 +52,12 @@ export interface Course {
   is_active: boolean;
 }
 
+export type DeadlineUpdateEntry = {
+  updated_at: string;
+  updated_by_name: string;
+  summary?: string | null;
+};
+
 export interface Deadline {
   id: string;
   semester_id: string;
@@ -76,6 +82,7 @@ export interface Deadline {
   reviewed_at: string | null;
   created_at: string;
   updated_at: string;
+  update_history?: DeadlineUpdateEntry[];
 }
 
 export interface PublicDeadline {
@@ -97,6 +104,7 @@ export interface PublicDeadline {
   is_anonymous: boolean;
   created_at: string;
   updated_at: string;
+  update_history?: DeadlineUpdateEntry[];
   author_display_name: string;
   author_avatar_url: string | null;
 }
