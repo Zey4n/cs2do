@@ -148,13 +148,12 @@ export function Header({
             <CS2DOLogo size="md" surfaceColor="#F8F6F1" />
           </Link>
 
-          <div className="hidden min-w-0 items-center gap-2.5 lg:flex">
-            <span
-              aria-hidden="true"
-              className="h-4 w-px shrink-0 bg-[#DDD7CA]"
-            />
-            <span className="font-serif-display truncate text-[13.5px] italic tracking-[-0.01em] text-[#5A626A]">
-              UPM BSCS Shared Calendar &amp; Deadlines
+          <div className="hidden min-w-0 items-center lg:flex">
+            <span className="translate-y-[1px] truncate font-mono text-[12px] font-medium tracking-[-0.01em] text-[#5A626A]">
+              <span className="mr-1.5 text-[#9C968A]" aria-hidden="true">
+                {"//"}
+              </span>
+              UP Manila · BSCS
             </span>
           </div>
         </div>
