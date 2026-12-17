@@ -56,16 +56,12 @@ export function CalendarView({
   onSelectDeadline,
   initialMonthKey,
 }: CalendarViewProps) {
-  const defaultMonth = useMemo(() => {
-    if (initialMonthKey) return initialMonthKey;
-    const nowKey = getManilaDateKey(new Date()).slice(0, 7);
-    if (nowKey >= "2027-01" && nowKey <= "2027-05") return nowKey;
-    return "2027-02";
-  }, [initialMonthKey]);
+  const todayKey = getManilaDateKey(new Date());
+  const defaultMonth = initialMonthKey ?? todayKey.slice(0, 7);
 
   const [monthKey, setMonthKey] = useState(defaultMonth);
   const [selectedDayKey, setSelectedDayKey] = useState<string>(
-    `${defaultMonth}-01`
+    initialMonthKey ? `${initialMonthKey}-01` : todayKey
   );
 
   const [year, monthOneBased] = monthKey.split("-").map(Number);
@@ -121,7 +117,6 @@ export function CalendarView({
     setSelectedDayKey(`${nextKey}-01`);
   };
 
-  const todayKey = getManilaDateKey(new Date());
   const selectedDayEvents = eventsByDay.get(selectedDayKey) ?? [];
 
   return (
