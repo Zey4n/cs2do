@@ -237,6 +237,41 @@ describe("filterDeadlines & groupDeadlinesByUrgency", () => {
       ["Upcoming", ["mon-later"]],
     ]);
   });
+
+  it("moves per-user completed future tasks and exams into Past without affecting others", () => {
+    const items = [
+      makeItem({ id: "dl-future", start_at: "2027-02-19T23:59:00+08:00" }),
+      makeItem({
+        id: "exam-tmrw",
+        category: "exam",
+        start_at: "2027-02-02T17:00:00+08:00",
+        end_at: "2027-02-02T19:00:00+08:00",
+      }),
+      makeItem({ id: "dl-tba", date_precision: "tba", start_at: null }),
+    ];
+
+    const completed = new Set(["dl-future", "exam-tmrw", "dl-tba"]);
+    const grouped = groupDeadlinesByUrgency(
+      items,
+      new Date("2027-02-01T09:00:00+08:00"),
+      completed
+    );
+    expect(grouped.map((g) => [g.bucket, g.items.map((i) => i.id)])).toEqual([
+      ["Past", ["exam-tmrw", "dl-future", "dl-tba"]],
+    ]);
+
+    const uncompleted = groupDeadlinesByUrgency(
+      items,
+      new Date("2027-02-01T09:00:00+08:00")
+    );
+    expect(
+      uncompleted.map((g) => [g.bucket, g.items.map((i) => i.id)])
+    ).toEqual([
+      ["Tomorrow", ["exam-tmrw"]],
+      ["Upcoming", ["dl-future"]],
+      ["Date TBA", ["dl-tba"]],
+    ]);
+  });
 });
 
 describe("onboarding greeting & My Subjects section filtering", () => {

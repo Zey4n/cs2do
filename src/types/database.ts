@@ -364,6 +364,40 @@ export type Database = {
           },
         ];
       };
+      user_deadline_completions: {
+        Row: {
+          completed_at: string;
+          deadline_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string;
+          deadline_id: string;
+          user_id: string;
+        };
+        Update: {
+          completed_at?: string;
+          deadline_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_deadline_completions_deadline_id_fkey";
+            columns: ["deadline_id"];
+            isOneToOne: false;
+            referencedRelation: "deadlines";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "user_deadline_completions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       public_deadlines: {

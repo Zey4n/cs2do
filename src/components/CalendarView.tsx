@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
-import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Clock, RotateCcw } from "lucide-react";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
   formatDeadlineDateSummary,
@@ -13,6 +13,8 @@ import type { Course, PublicDeadline } from "@/types/cs2do";
 interface CalendarViewProps {
   deadlines: PublicDeadline[];
   courses: Course[];
+  completedIds?: ReadonlySet<string>;
+  onToggleComplete?: (deadline: PublicDeadline) => void;
   onSelectDeadline: (deadline: PublicDeadline) => void;
   initialMonthKey?: string;
 }
@@ -53,6 +55,8 @@ function formatAgendaDateHeading(dayKey: string): string {
 export function CalendarView({
   deadlines,
   courses,
+  completedIds,
+  onToggleComplete,
   onSelectDeadline,
   initialMonthKey,
 }: CalendarViewProps) {
@@ -283,7 +287,8 @@ export function CalendarView({
                         : ev.start_at
                         ? getManilaDateKey(ev.start_at)
                         : dayKey;
-                      const isPastEvent = evEndKey < todayKey;
+                      const isCompleted = Boolean(completedIds?.has(ev.id));
+                      const isPastEvent = evEndKey < todayKey || isCompleted;
 
                       const pillClass = isPastEvent
                         ? isExam
@@ -305,6 +310,7 @@ export function CalendarView({
                           }}
                           className={`block w-full truncate rounded-[3px] border px-1.5 py-0.5 text-left font-mono-tabular text-[11px] font-medium transition-opacity hover:opacity-85 ${pillClass}`}
                         >
+                          {isCompleted ? "✓ " : ""}
                           {course ? `${course.code} · ` : "UPM · "}
                           {ev.title}
                         </button>
@@ -332,7 +338,8 @@ export function CalendarView({
                           : ev.start_at
                           ? getManilaDateKey(ev.start_at)
                           : dayKey;
-                        const isPastEvent = evEndKey < todayKey;
+                        const isPastEvent =
+                          evEndKey < todayKey || Boolean(completedIds?.has(ev.id));
                         const dotClass = isPastEvent
                           ? "bg-[#B5AFA3]"
                           : ev.category === "exam"
@@ -398,7 +405,8 @@ export function CalendarView({
                   : ev.start_at
                   ? getManilaDateKey(ev.start_at)
                   : selectedDayKey;
-                const isPastEvent = evEndKey < todayKey;
+                const isCompleted = Boolean(completedIds?.has(ev.id));
+                const isPastEvent = evEndKey < todayKey || isCompleted;
                 const courseBadgeClass = isPastEvent
                   ? "border-[#D6D1C6] bg-[#EBE7DE] text-[#5A626A]"
                   : course
@@ -421,11 +429,18 @@ export function CalendarView({
                   ? token.rowBg
                   : "bg-[#E6F3EB] hover:bg-[#D8ECE0]";
                 return (
-                  <button
+                  <div
                     key={ev.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => onSelectDeadline(ev)}
-                    className={`flex w-full flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#E1DDD3] border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onSelectDeadline(ev);
+                      }
+                    }}
+                    className={`flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#E1DDD3] border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       <span
@@ -449,6 +464,12 @@ export function CalendarView({
                       )}
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
+                      {isCompleted && (
+                        <span className="inline-flex items-center gap-0.5 rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-1.5 py-0.5 text-[10.5px] font-medium text-[#0F5132]">
+                          <Check className="h-2.5 w-2.5" />
+                          <span>Done</span>
+                        </span>
+                      )}
                       {isExam && (
                         <span
                           className={`rounded-[4px] px-1.5 py-0.5 text-[10.5px] font-medium ${
@@ -463,8 +484,22 @@ export function CalendarView({
                       <span className="font-mono-tabular text-xs text-[#5A626A]">
                         {formatDeadlineDateSummary(ev)}
                       </span>
+                      {isCompleted && onToggleComplete && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleComplete(ev);
+                          }}
+                          aria-label={`Mark ${ev.title} as undone`}
+                          className="inline-flex items-center gap-1 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-1.5 py-0.5 text-[11px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                        >
+                          <RotateCcw className="h-2.5 w-2.5" />
+                          <span>Undo</span>
+                        </button>
+                      )}
                     </span>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -496,23 +531,41 @@ export function CalendarView({
                 ? COLOR_TOKEN_STYLES[course.color_token]
                 : COLOR_TOKEN_STYLES.slate;
               const isExam = ev.category === "exam";
-              const courseBadgeClass = course
+              const isCompleted = Boolean(completedIds?.has(ev.id));
+              const courseBadgeClass = isCompleted
+                ? "border-[#D6D1C6] bg-[#EBE7DE] text-[#5A626A]"
+                : course
                 ? token.pillOnTint
                 : "border-[#B2D6C0] bg-[#FFFFFF] text-[#0F5132]";
-              const leftAccent = isExam
+              const leftAccent = isCompleted
+                ? isExam
+                  ? "border-l-[#A8A296]"
+                  : "border-l-[#D6D1C6]"
+                : isExam
                 ? "border-l-[#7B1113]"
                 : course
                 ? token.border
                 : "border-l-[#0F5132]";
-              const rowTint = course
+              const rowTint = isCompleted
+                ? isExam
+                  ? "bg-[#EFECE4]/80 hover:bg-[#EAE6DC]"
+                  : "bg-[#F5F3EE] hover:bg-[#EFECE4]"
+                : course
                 ? token.rowBg
                 : "bg-[#E6F3EB] hover:bg-[#D8ECE0]";
               return (
-                <button
+                <div
                   key={ev.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => onSelectDeadline(ev)}
-                  className={`flex w-full items-center justify-between gap-3 rounded-[4px] border border-[#E1DDD3] border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectDeadline(ev);
+                    }
+                  }}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-[#E1DDD3] border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
@@ -520,7 +573,13 @@ export function CalendarView({
                     >
                       {course ? course.code : "UPM"}
                     </span>
-                    <span className="truncate text-[13.5px] font-medium text-[#171B1F]">
+                    <span
+                      className={`truncate text-[13.5px] font-medium ${
+                        isCompleted
+                          ? "text-[#5A626A] line-through decoration-[#A8A296]/80"
+                          : "text-[#171B1F]"
+                      }`}
+                    >
                       {ev.title}
                     </span>
                     {ev.section_label && (
@@ -530,16 +589,42 @@ export function CalendarView({
                     )}
                   </div>
                   <span className="flex shrink-0 items-center gap-2">
+                    {isCompleted && (
+                      <span className="inline-flex items-center gap-0.5 rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-1.5 py-0.5 text-[10.5px] font-medium text-[#0F5132]">
+                        <Check className="h-2.5 w-2.5" />
+                        <span>Done</span>
+                      </span>
+                    )}
                     {isExam && (
-                      <span className="rounded-[4px] bg-[#7B1113] px-1.5 py-0.5 text-[10.5px] font-medium text-[#FFFFFF]">
+                      <span
+                        className={`rounded-[4px] px-1.5 py-0.5 text-[10.5px] font-medium ${
+                          isCompleted
+                            ? "bg-[#6E747A] text-[#FFFFFF]"
+                            : "bg-[#7B1113] text-[#FFFFFF]"
+                        }`}
+                      >
                         Exam
                       </span>
                     )}
                     <span className="font-mono-tabular text-xs text-[#5A626A]">
                       Unscheduled
                     </span>
+                    {isCompleted && onToggleComplete && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleComplete(ev);
+                        }}
+                        aria-label={`Mark ${ev.title} as undone`}
+                        className="inline-flex items-center gap-1 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-1.5 py-0.5 text-[11px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                      >
+                        <RotateCcw className="h-2.5 w-2.5" />
+                        <span>Undo</span>
+                      </button>
+                    )}
                   </span>
-                </button>
+                </div>
               );
             })}
           </div>

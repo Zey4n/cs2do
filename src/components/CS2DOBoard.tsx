@@ -8,6 +8,7 @@ import {
   createDeadlineAction,
   deleteDeadlineAction,
   saveOnboardingAction,
+  toggleDeadlineCompletionAction,
   updateDeadlineAction,
 } from "@/app/actions";
 import { AddDeadlineModal } from "@/components/AddDeadlineModal";
@@ -104,6 +105,9 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   const [manualOnboardingOpen, setManualOnboardingOpen] = useState(false);
   const [dismissedOnboardingForUserId, setDismissedOnboardingForUserId] =
     useState<string | null>(null);
+  const [completedIds, setCompletedIds] = useState<Set<string>>(
+    () => new Set(initialSnapshot.completedDeadlineIds ?? [])
+  );
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [authBanner, setAuthBanner] = useState<string | null>(
     initialSnapshot.authError
@@ -156,6 +160,35 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         : initialSnapshot.userCourses,
     [isDemo, demoState, currentUser?.id, initialSnapshot.userCourses]
   );
+
+  const localCompletionKey = useMemo(() => {
+    if (isDemo) {
+      return `cs2do_completions_demo_${currentUser?.id ?? "guest"}`;
+    }
+    return currentUser ? null : "cs2do_completions_guest";
+  }, [isDemo, currentUser]);
+
+  useEffect(() => {
+    if (!localCompletionKey) {
+      setCompletedIds(new Set(initialSnapshot.completedDeadlineIds ?? []));
+      return;
+    }
+    try {
+      const raw = window.localStorage.getItem(localCompletionKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setCompletedIds(
+            new Set(parsed.filter((v): v is string => typeof v === "string"))
+          );
+          return;
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    setCompletedIds(new Set());
+  }, [localCompletionKey, initialSnapshot.completedDeadlineIds]);
 
   const hasMySubjects = Boolean(currentUser && activeUserCourses.length > 0);
   const enrolledCourseIds = useMemo(
@@ -229,7 +262,11 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   );
 
   const mastheadSummary = useMemo(() => {
-    const grouped = groupDeadlinesByUrgency(visibleDeadlines);
+    const grouped = groupDeadlinesByUrgency(
+      visibleDeadlines,
+      new Date(),
+      completedIds
+    );
     const dueThisWeek = grouped
       .filter(
         (g) =>
@@ -238,16 +275,19 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           g.bucket === "This Week"
       )
       .reduce((acc, g) => acc + g.items.length, 0);
-    const upcomingExams = visibleDeadlines.filter(
+    const activeItems = grouped
+      .filter((g) => g.bucket !== "Past")
+      .flatMap((g) => g.items);
+    const upcomingExams = activeItems.filter(
       (d) => d.category === "exam"
     ).length;
 
     return `${dueThisWeek} due this week · ${upcomingExams} upcoming ${
       upcomingExams === 1 ? "exam" : "exams"
-    } · ${visibleDeadlines.length} total ${
-      visibleDeadlines.length === 1 ? "task" : "tasks"
+    } · ${activeItems.length} total ${
+      activeItems.length === 1 ? "task" : "tasks"
     } left`;
-  }, [visibleDeadlines]);
+  }, [visibleDeadlines, completedIds]);
 
   const selectedCourseObj = useMemo(
     () =>
@@ -395,6 +435,50 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     }
   };
 
+  const handleToggleComplete = async (deadline: PublicDeadline) => {
+    const wasCompleted = completedIds.has(deadline.id);
+    const nextCompleted = !wasCompleted;
+
+    const nextSet = new Set(completedIds);
+    if (nextCompleted) nextSet.add(deadline.id);
+    else nextSet.delete(deadline.id);
+    setCompletedIds(nextSet);
+
+    showToast(
+      nextCompleted
+        ? "Marked as done — moved to Past"
+        : "Moved back to active list"
+    );
+
+    if (localCompletionKey) {
+      try {
+        window.localStorage.setItem(
+          localCompletionKey,
+          JSON.stringify(Array.from(nextSet))
+        );
+      } catch {
+        // Ignore storage errors
+      }
+      return;
+    }
+
+    const res = await toggleDeadlineCompletionAction(
+      deadline.id,
+      nextCompleted
+    );
+    if (!res.ok) {
+      setCompletedIds((curr) => {
+        const reverted = new Set(curr);
+        if (wasCompleted) reverted.add(deadline.id);
+        else reverted.delete(deadline.id);
+        return reverted;
+      });
+      showToast(res.error ?? "Unable to update status.");
+    } else {
+      router.refresh();
+    }
+  };
+
   const confirmDeleteDeadline = async () => {
     if (!pendingDeleteDeadline || isDeletingDeadline) return;
     setIsDeletingDeadline(true);
@@ -528,6 +612,8 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                       deadlines={visibleDeadlines}
                       courses={activeCourses}
                       activeTrackTab={effectiveTrackTab}
+                      completedIds={completedIds}
+                      onToggleComplete={handleToggleComplete}
                       onSelectDeadline={setSelectedDeadline}
                       onOpenAddDeadline={() => {
                         setEditingDeadline(null);
@@ -538,6 +624,8 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                     <CalendarView
                       deadlines={visibleDeadlines}
                       courses={activeCourses}
+                      completedIds={completedIds}
+                      onToggleComplete={handleToggleComplete}
                       onSelectDeadline={setSelectedDeadline}
                     />
                   )}
@@ -552,6 +640,10 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         deadline={selectedDeadline}
         course={selectedCourse}
         currentUser={currentUser}
+        isCompleted={Boolean(
+          selectedDeadline && completedIds.has(selectedDeadline.id)
+        )}
+        onToggleComplete={handleToggleComplete}
         onClose={() => setSelectedDeadline(null)}
         onEdit={(d) => {
           setSelectedDeadline(null);

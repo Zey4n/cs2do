@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
-import { CalendarClock, ChevronRight, ExternalLink, Info, Plus } from "lucide-react";
+import {
+  CalendarClock,
+  Check,
+  ChevronRight,
+  ExternalLink,
+  Info,
+  Plus,
+  RotateCcw,
+} from "lucide-react";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
   formatListRowDate,
@@ -19,6 +27,8 @@ interface ListViewProps {
   deadlines: PublicDeadline[];
   courses: Course[];
   activeTrackTab: TrackTab;
+  completedIds?: ReadonlySet<string>;
+  onToggleComplete?: (deadline: PublicDeadline) => void;
   onSelectDeadline: (deadline: PublicDeadline) => void;
   onOpenAddDeadline: () => void;
   referenceDate?: Date;
@@ -55,6 +65,8 @@ export function ListView({
   deadlines,
   courses,
   activeTrackTab,
+  completedIds,
+  onToggleComplete,
   onSelectDeadline,
   onOpenAddDeadline,
   referenceDate,
@@ -78,8 +90,8 @@ export function ListView({
   );
 
   const grouped = useMemo(
-    () => groupDeadlinesByUrgency(deadlines, effectiveNow),
-    [deadlines, effectiveNow]
+    () => groupDeadlinesByUrgency(deadlines, effectiveNow, completedIds),
+    [deadlines, effectiveNow, completedIds]
   );
 
   if (grouped.length === 0) {
@@ -139,6 +151,7 @@ export function ListView({
                   const token = course
                     ? COLOR_TOKEN_STYLES[course.color_token]
                     : COLOR_TOKEN_STYLES.slate;
+                  const isCompleted = Boolean(completedIds?.has(item.id));
                   const isExam = item.category === "exam";
                   const cat = CATEGORY_BADGE[item.category];
                   const courseBadgeClass = isPast
@@ -229,11 +242,19 @@ export function ListView({
                               </span>
                             )}
                           </div>
-                          <span
-                            className={`inline-flex shrink-0 items-center rounded-[4px] px-2 py-0.5 text-[11px] font-medium leading-tight whitespace-nowrap ${badgeStyle}`}
-                          >
-                            {cat.label}
-                          </span>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            {isPast && isCompleted && (
+                              <span className="inline-flex items-center gap-0.5 rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-1.5 py-0.5 text-[10.5px] font-medium leading-tight text-[#0F5132] whitespace-nowrap">
+                                <Check className="h-2.5 w-2.5" />
+                                <span>Done</span>
+                              </span>
+                            )}
+                            <span
+                              className={`inline-flex shrink-0 items-center rounded-[4px] px-2 py-0.5 text-[11px] font-medium leading-tight whitespace-nowrap ${badgeStyle}`}
+                            >
+                              {cat.label}
+                            </span>
+                          </div>
                         </div>
 
                         <div className="flex min-w-0 items-center gap-2">
@@ -256,6 +277,20 @@ export function ListView({
                               className="h-3 w-3 shrink-0 text-[#5A626A]"
                               aria-label="Has reference link"
                             />
+                          )}
+                          {isPast && isCompleted && onToggleComplete && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleComplete(item);
+                              }}
+                              aria-label={`Mark ${item.title} as undone`}
+                              className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-1.5 py-0.5 text-[11px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                            >
+                              <RotateCcw className="h-2.5 w-2.5" />
+                              <span>Undo</span>
+                            </button>
                           )}
                           {countdown && (
                             <span
@@ -345,11 +380,31 @@ export function ListView({
                         </div>
 
                         <div className="flex items-center justify-end gap-2">
+                          {isPast && isCompleted && (
+                            <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-2 py-0.5 text-xs font-medium text-[#0F5132] whitespace-nowrap">
+                              <Check className="h-3 w-3" />
+                              <span>Done</span>
+                            </span>
+                          )}
                           <span
                             className={`inline-flex items-center rounded-[4px] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${badgeStyle}`}
                           >
                             {cat.label}
                           </span>
+                          {isPast && isCompleted && onToggleComplete && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleComplete(item);
+                              }}
+                              aria-label={`Mark ${item.title} as undone`}
+                              className="inline-flex items-center gap-1 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-0.5 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              <span>Undo</span>
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={(e) => {

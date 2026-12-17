@@ -189,6 +189,7 @@ export interface DataStoreSnapshot {
   publicDeadlines: PublicDeadline[];
   currentUser: UserProfile | null;
   userCourses: UserCourseEnrollment[];
+  completedDeadlineIds?: string[];
   pendingCount: number;
   authError?: string | null;
 }

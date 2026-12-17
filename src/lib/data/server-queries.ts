@@ -87,6 +87,7 @@ export async function getBoardSnapshot(
       publicDeadlines: projectPublicDeadlines(demo),
       currentUser: user,
       userCourses: getDemoUserCourses(demo, user?.id),
+      completedDeadlineIds: [],
       pendingCount: demo.deadlines.filter((d) => d.status === "pending").length,
       authError: authError ?? null,
     };
@@ -101,6 +102,7 @@ export async function getBoardSnapshot(
 
   let currentUser: UserProfile | null = null;
   let userCourses: UserCourseEnrollment[] = [];
+  let completedDeadlineIds: string[] = [];
   let pendingCount = 0;
 
   if (hasAuthCookie) {
@@ -108,26 +110,37 @@ export async function getBoardSnapshot(
     const { data: authData } = await supabase.auth.getUser();
 
     if (authData.user) {
-      const [{ data: profileData }, { data: enrollmentData }, pendingRes] =
-        await Promise.all([
-          supabase
-            .from("profiles")
-            .select("*")
-            .eq("id", authData.user.id)
-            .maybeSingle(),
-          supabase
-            .from("user_courses")
-            .select("course_id, section_label")
-            .eq("user_id", authData.user.id)
-            .eq("semester_id", semester.id),
-          supabase
-            .from("deadlines")
-            .select("id", { count: "exact", head: true })
-            .eq("semester_id", semester.id)
-            .eq("status", "pending"),
-        ]);
+      const [
+        { data: profileData },
+        { data: enrollmentData },
+        { data: completionData },
+        pendingRes,
+      ] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", authData.user.id)
+          .maybeSingle(),
+        supabase
+          .from("user_courses")
+          .select("course_id, section_label")
+          .eq("user_id", authData.user.id)
+          .eq("semester_id", semester.id),
+        supabase
+          .from("user_deadline_completions")
+          .select("deadline_id")
+          .eq("user_id", authData.user.id),
+        supabase
+          .from("deadlines")
+          .select("id", { count: "exact", head: true })
+          .eq("semester_id", semester.id)
+          .eq("status", "pending"),
+      ]);
       currentUser = (profileData as UserProfile | null) ?? null;
       userCourses = (enrollmentData as UserCourseEnrollment[] | null) ?? [];
+      completedDeadlineIds = (
+        (completionData as Array<{ deadline_id: string }> | null) ?? []
+      ).map((r) => r.deadline_id);
       pendingCount = isModerator(currentUser) ? pendingRes.count ?? 0 : 0;
     }
   }
@@ -139,6 +152,7 @@ export async function getBoardSnapshot(
     publicDeadlines,
     currentUser,
     userCourses,
+    completedDeadlineIds,
     pendingCount,
     authError: authError ?? null,
   };

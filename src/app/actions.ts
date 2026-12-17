@@ -592,3 +592,46 @@ export async function saveOnboardingAction(
   revalidatePath("/");
   return { ok: true };
 }
+
+export async function toggleDeadlineCompletionAction(
+  deadlineId: string,
+  completed: boolean
+): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase is not configured in Demo Mode." };
+  }
+
+  const parsedId = z.string().uuid("Invalid deadline ID.").safeParse(deadlineId);
+  if (!parsedId.success) {
+    return {
+      ok: false,
+      error: parsedId.error.issues[0]?.message ?? "Invalid deadline ID.",
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: authData } = await supabase.auth.getUser();
+  if (!authData.user) {
+    return { ok: false, error: "Sign in required." };
+  }
+
+  if (completed) {
+    const { error } = await supabase
+      .from("user_deadline_completions")
+      .upsert(
+        { user_id: authData.user.id, deadline_id: parsedId.data },
+        { onConflict: "user_id,deadline_id" }
+      );
+    if (error) return { ok: false, error: error.message };
+  } else {
+    const { error } = await supabase
+      .from("user_deadline_completions")
+      .delete()
+      .eq("user_id", authData.user.id)
+      .eq("deadline_id", parsedId.data);
+    if (error) return { ok: false, error: error.message };
+  }
+
+  revalidatePath("/");
+  return { ok: true };
+}

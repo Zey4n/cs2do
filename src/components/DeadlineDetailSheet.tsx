@@ -2,7 +2,14 @@
 
 import { useEffect } from "react";
 import { AnimatePresence, m } from "motion/react";
-import { ExternalLink, Pencil, Trash2, X } from "lucide-react";
+import {
+  CheckCircle2,
+  ExternalLink,
+  Pencil,
+  RotateCcw,
+  Trash2,
+  X,
+} from "lucide-react";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
   formatDeadlineDateSummary,
@@ -18,6 +25,8 @@ interface DeadlineDetailSheetProps {
   deadline: PublicDeadline | null;
   course: Course | null;
   currentUser: UserProfile | null;
+  isCompleted?: boolean;
+  onToggleComplete?: (deadline: PublicDeadline) => void;
   onClose: () => void;
   onEdit?: (deadline: PublicDeadline) => void;
   onDelete?: (deadline: PublicDeadline) => void;
@@ -27,6 +36,8 @@ export function DeadlineDetailSheet({
   deadline,
   course,
   currentUser,
+  isCompleted = false,
+  onToggleComplete,
   onClose,
   onEdit,
   onDelete,
@@ -44,6 +55,13 @@ export function DeadlineDetailSheet({
     ? COLOR_TOKEN_STYLES[course.color_token]
     : COLOR_TOKEN_STYLES.slate;
   const canModerate = isModerator(currentUser);
+  const canToggleComplete = Boolean(
+    deadline &&
+      onToggleComplete &&
+      (deadline.category === "task" ||
+        deadline.category === "exam" ||
+        deadline.category === "activity")
+  );
   const safeReferenceUrl = deadline
     ? getSafeExternalUrl(deadline.reference_url)
     : null;
@@ -92,6 +110,12 @@ export function DeadlineDetailSheet({
                   {deadline.section_label && (
                     <span className="rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-2 py-0.5 font-mono-tabular text-xs font-medium text-[#171B1F]">
                       {deadline.section_label.toUpperCase()}
+                    </span>
+                  )}
+                  {isCompleted && (
+                    <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-2 py-0.5 text-xs font-medium text-[#0F5132]">
+                      <CheckCircle2 className="h-3 w-3" />
+                      <span>Done</span>
                     </span>
                   )}
                 </div>
@@ -264,27 +288,60 @@ export function DeadlineDetailSheet({
               </div>
             </div>
 
-            {canModerate && (onEdit || onDelete) && (
-              <div className="flex items-center justify-end gap-2 border-t border-[#E1DDD3] bg-[#FAF8F4] px-5 py-3.5">
-                {onEdit && (
+            {(canToggleComplete || (canModerate && (onEdit || onDelete))) && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E1DDD3] bg-[#FAF8F4] px-5 py-3.5">
+                {canToggleComplete && onToggleComplete ? (
                   <button
                     type="button"
-                    onClick={() => onEdit(deadline)}
-                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                    onClick={() => {
+                      onToggleComplete(deadline);
+                      if (!isCompleted) onClose();
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      isCompleted
+                        ? "border-[#E1DDD3] bg-[#FFFFFF] text-[#171B1F] hover:bg-[#F3F0E8]"
+                        : "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132] hover:bg-[#DCEFE4]"
+                    }`}
                   >
-                    <Pencil className="h-3.5 w-3.5" />
-                    <span>Edit</span>
+                    {isCompleted ? (
+                      <>
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        <span>Mark as undone</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>Mark as done</span>
+                      </>
+                    )}
                   </button>
+                ) : (
+                  <span />
                 )}
-                {onDelete && (
-                  <button
-                    type="button"
-                    onClick={() => onDelete(deadline)}
-                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-3 py-1.5 text-xs font-medium text-[#7B1113] transition-colors hover:bg-[#FBECEB]"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Delete</span>
-                  </button>
+
+                {canModerate && (onEdit || onDelete) && (
+                  <div className="flex items-center gap-2">
+                    {onEdit && (
+                      <button
+                        type="button"
+                        onClick={() => onEdit(deadline)}
+                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        <span>Edit</span>
+                      </button>
+                    )}
+                    {onDelete && (
+                      <button
+                        type="button"
+                        onClick={() => onDelete(deadline)}
+                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-3 py-1.5 text-xs font-medium text-[#7B1113] transition-colors hover:bg-[#FBECEB]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             )}

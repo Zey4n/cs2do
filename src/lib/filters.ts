@@ -504,7 +504,8 @@ export interface GroupedDeadlines {
  */
 export function groupDeadlinesByUrgency(
   deadlines: PublicDeadline[],
-  referenceDate: Date = new Date()
+  referenceDate: Date = new Date(),
+  completedIds?: ReadonlySet<string>
 ): GroupedDeadlines[] {
   const refKey = getManilaDateKey(referenceDate);
   const refMidnight = new Date(`${refKey}T00:00:00+08:00`).getTime();
@@ -528,6 +529,11 @@ export function groupDeadlinesByUrgency(
   };
 
   for (const item of deadlines) {
+    if (completedIds?.has(item.id)) {
+      buckets.Past.push(item);
+      continue;
+    }
+
     if (item.date_precision === "tba" || !item.start_at) {
       buckets["Date TBA"].push(item);
       continue;
