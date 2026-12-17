@@ -415,10 +415,9 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     : null;
 
   const mastheadTitle = selectedCourseObj
-    ? `${selectedCourseObj.code}${
-        selectedCourseObj.title ? ` · ${selectedCourseObj.title}` : ""
-      }`
+    ? selectedCourseObj.code
     : TRACK_HEADINGS[effectiveTrackTab];
+  const mastheadSubtitle = selectedCourseObj?.title ?? null;
 
   return (
     <div className="flex min-h-[var(--cs2do-vh)] flex-col bg-[#F8F6F1] lg:h-[var(--cs2do-vh)] lg:overflow-hidden">
@@ -498,6 +497,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
 
               <FilterBar
                 mastheadTitle={mastheadTitle}
+                mastheadSubtitle={mastheadSubtitle}
                 mastheadSummary={mastheadSummary}
                 showProfileButton={Boolean(currentUser)}
                 profileButtonLabel={

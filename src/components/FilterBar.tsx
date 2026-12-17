@@ -13,6 +13,7 @@ import type { CategoryFilter, TrackTab, ViewMode } from "@/types/cs2do";
 
 interface FilterBarProps {
   mastheadTitle: string;
+  mastheadSubtitle?: string | null;
   mastheadSummary: string;
   showProfileButton?: boolean;
   profileButtonLabel?: string;
@@ -34,6 +35,7 @@ const CATEGORIES: Array<{ id: CategoryFilter; label: string }> = [
 
 export function FilterBar({
   mastheadTitle,
+  mastheadSubtitle = null,
   mastheadSummary,
   showProfileButton = false,
   profileButtonLabel = "Edit Profile & Subjects",
@@ -188,10 +190,21 @@ export function FilterBar({
     <section aria-label="Deadline toolbar" className="space-y-3">
       {/* Mobile (< 768px): Compact 1-line bar + Unified expandable controls panel */}
       <div className="md:hidden">
-        <div className="flex items-center justify-between gap-2 border-b border-[#E1DDD3] pb-3">
-          <h1 className="min-w-0 truncate font-serif-display text-[24px] font-semibold leading-tight tracking-tight text-[#171B1F]">
-            {mastheadTitle}
-          </h1>
+        <div
+          className={`flex justify-between gap-2 border-b border-[#E1DDD3] pb-3 ${
+            mastheadSubtitle ? "items-start" : "items-center"
+          }`}
+        >
+          <div className="min-w-0">
+            <h1 className="truncate font-serif-display text-[24px] font-semibold leading-tight tracking-tight text-[#171B1F]">
+              {mastheadTitle}
+            </h1>
+            {mastheadSubtitle && (
+              <p className="mt-0.5 text-[12px] leading-snug text-[#5A626A]">
+                {mastheadSubtitle}
+              </p>
+            )}
+          </div>
 
           <button
             type="button"
@@ -268,7 +281,9 @@ export function FilterBar({
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start sm:gap-2.5">
             <h1 className="font-serif-display text-[26px] font-semibold leading-tight tracking-tight text-[#171B1F] sm:text-[28px]">
-              {mastheadTitle}
+              {mastheadSubtitle
+                ? `${mastheadTitle} · ${mastheadSubtitle}`
+                : mastheadTitle}
             </h1>
             {showProfileButton && onOpenManageSubjects && (
               <button
