@@ -143,10 +143,20 @@ export function Header({
           <Link
             href="/"
             aria-label="CS2DO Home"
-            className="flex items-center focus:outline-none"
+            className="flex shrink-0 items-center focus:outline-none"
           >
             <CS2DOLogo size="md" surfaceColor="#F8F6F1" />
           </Link>
+
+          <div className="hidden min-w-0 items-center gap-2.5 lg:flex">
+            <span
+              aria-hidden="true"
+              className="h-4 w-px shrink-0 bg-[#DDD7CA]"
+            />
+            <span className="font-serif-display truncate text-[13.5px] italic tracking-[-0.01em] text-[#5A626A]">
+              UPM BSCS Shared Calendar &amp; Deadlines
+            </span>
+          </div>
         </div>
 
         {/* Right: Copy for Announcement (mods/admins), + Add deadline, User */}
