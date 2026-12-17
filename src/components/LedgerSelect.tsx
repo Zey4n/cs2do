@@ -88,24 +88,26 @@ export function LedgerSelect({
     if (!el) return;
 
     const htmlEl = document.documentElement;
-    const htmlRect = htmlEl.getBoundingClientRect();
-    const rootScale =
-      htmlEl.clientWidth > 0 ? htmlRect.width / htmlEl.clientWidth : 1;
+    const htmlStyle = getComputedStyle(htmlEl);
+    const elWithZoom = el as HTMLElement & { currentCSSZoom?: number };
+    const rawZoom =
+      typeof elWithZoom.currentCSSZoom === "number" &&
+      Number.isFinite(elWithZoom.currentCSSZoom) &&
+      elWithZoom.currentCSSZoom > 0
+        ? elWithZoom.currentCSSZoom
+        : parseFloat(htmlStyle.zoom) ||
+          parseFloat(htmlStyle.getPropertyValue("--cs2do-zoom")) ||
+          1;
+    const zoom = Number.isFinite(rawZoom) && rawZoom > 0 ? rawZoom : 1;
 
     const rawRect = el.getBoundingClientRect();
-    const rectLeft = rawRect.left / rootScale;
-    const rectTop = rawRect.top / rootScale;
-    const rectBottom = rawRect.bottom / rootScale;
-    const rectWidth = rawRect.width / rootScale;
+    const rectLeft = rawRect.left / zoom;
+    const rectTop = rawRect.top / zoom;
+    const rectBottom = rawRect.bottom / zoom;
+    const rectWidth = rawRect.width / zoom;
 
-    const viewportW =
-      htmlEl.clientWidth > 0
-        ? htmlEl.clientWidth
-        : window.innerWidth / rootScale;
-    const viewportH =
-      htmlEl.clientHeight > 0
-        ? htmlEl.clientHeight
-        : window.innerHeight / rootScale;
+    const viewportW = window.innerWidth / zoom;
+    const viewportH = window.innerHeight / zoom;
 
     const gutter = 8;
     const gap = 4;
@@ -119,9 +121,14 @@ export function LedgerSelect({
       Math.min(rectLeft, viewportW - width - gutter)
     );
 
+    const estimatedHeight = Math.min(
+      288,
+      Math.max(84, options.length * 40 + 16)
+    );
     const spaceBelow = viewportH - rectBottom - gutter - gap;
     const spaceAbove = rectTop - gutter - gap;
-    const openUpward = spaceBelow < 200 && spaceAbove > spaceBelow;
+    const openUpward =
+      spaceBelow < Math.min(200, estimatedHeight) && spaceAbove > spaceBelow;
     const availableSpace = openUpward ? spaceAbove : spaceBelow;
     const maxHeight = Math.max(120, Math.min(288, availableSpace));
 
@@ -133,7 +140,7 @@ export function LedgerSelect({
       maxHeight,
       openUpward,
     });
-  }, [menuMinWidth]);
+  }, [menuMinWidth, options.length]);
 
   useEffect(() => {
     if (!open) return;
