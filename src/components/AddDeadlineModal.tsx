@@ -8,6 +8,7 @@ import {
   type LedgerSelectOption,
 } from "@/components/LedgerSelect";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
+import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import {
   PRESTIGE_AUTO_APPROVE_THRESHOLD,
   formatDeadlineDateSummary,
@@ -336,17 +337,19 @@ export function AddDeadlineModal({
     onClose();
   };
 
+  useBodyScrollLock(open);
+
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overscroll-none p-4">
           <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#171B1F]/35"
+            className="fixed inset-0 touch-none bg-ink/35"
             aria-hidden="true"
           />
 
@@ -359,17 +362,17 @@ export function AddDeadlineModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 440, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 flex max-h-[calc(var(--cs2do-vh)*0.9)] w-full max-w-lg flex-col overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]"
+            className="relative z-10 flex max-h-[calc(var(--cs2do-vh)*0.9)] w-full max-w-lg flex-col overflow-hidden rounded-[6px] border border-hairline bg-surface"
           >
-            <div className="flex items-center justify-between border-b border-[#E1DDD3] bg-[#FAF8F4] px-5 py-4">
-              <h2 className="font-serif-display text-lg font-semibold text-[#171B1F]">
+            <div className="flex touch-none items-center justify-between border-b border-hairline bg-subtle px-5 py-4">
+              <h2 className="font-serif-display text-lg font-semibold text-ink">
                 {editingDeadline ? "Edit deadline" : "Add deadline"}
               </h2>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -377,7 +380,7 @@ export function AddDeadlineModal({
 
             <form
               onSubmit={handleFormSubmit}
-              className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
+              className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4"
             >
               {!currentUser ? (
                 <div className="flex items-start gap-2 rounded-[4px] border border-[#E4D5B8] bg-[#FAF4E8] p-3 text-xs text-[#5C3D0E]">
@@ -669,18 +672,18 @@ export function AddDeadlineModal({
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 border-t border-[#E1DDD3] pt-3">
+              <div className="flex items-center justify-end gap-2 border-t border-hairline pt-3">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                  className="rounded-[4px] border border-hairline bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || !currentUser}
-                  className="rounded-[4px] bg-[#7B1113] px-4 py-2 text-sm font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-surface transition-colors hover:bg-accent-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitting
                     ? "Saving..."

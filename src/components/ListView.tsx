@@ -28,6 +28,8 @@ interface ListViewProps {
   courses: Course[];
   activeTrackTab: TrackTab;
   completedIds?: ReadonlySet<string>;
+  hasActiveFilters?: boolean;
+  onResetFilters?: () => void;
   onToggleComplete?: (deadline: PublicDeadline) => void;
   onSelectDeadline: (deadline: PublicDeadline) => void;
   onOpenAddDeadline: () => void;
@@ -66,6 +68,8 @@ export function ListView({
   courses,
   activeTrackTab,
   completedIds,
+  hasActiveFilters = false,
+  onResetFilters,
   onToggleComplete,
   onSelectDeadline,
   onOpenAddDeadline,
@@ -100,23 +104,37 @@ export function ListView({
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className="rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] px-6 py-12 text-center"
+        className="rounded-[6px] border border-hairline bg-surface px-6 py-12 text-center"
       >
-        <CalendarClock className="mx-auto h-8 w-8 text-[#5A626A]" />
-        <h3 className="font-serif-display mt-3 text-lg font-semibold text-[#171B1F]">
+        <CalendarClock className="mx-auto h-8 w-8 text-ink-muted" />
+        <h3 className="font-serif-display mt-3 text-lg font-semibold text-ink">
           No deadlines match these filters
         </h3>
-        <p className="mx-auto mt-1 max-w-sm text-sm text-[#5A626A]">
-          Switch track filters or add a new deadline for the block.
+        <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
+          {hasActiveFilters
+            ? "Reset your active filters or add a new deadline for the block."
+            : "Switch track filters or add a new deadline for the block."}
         </p>
-        <button
-          type="button"
-          onClick={onOpenAddDeadline}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-[4px] bg-[#7B1113] px-3.5 py-2 text-[13px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F]"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Add deadline</span>
-        </button>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          {hasActiveFilters && onResetFilters && (
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3.5 py-2 text-[13px] font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset filters</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onOpenAddDeadline}
+            className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-3.5 py-2 text-[13px] font-medium text-surface transition-colors hover:bg-accent-hover active:scale-[0.98]"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add deadline</span>
+          </button>
+        </div>
       </m.div>
     );
   }
@@ -129,12 +147,12 @@ export function ListView({
 
         const sheet = (
           <div
-            className={`overflow-hidden rounded-[6px] border border-[#E1DDD3] ${
-              isPast ? "bg-[#F5F3EE]" : "bg-[#FFFFFF]"
+            className={`overflow-hidden rounded-[6px] border border-hairline ${
+              isPast ? "bg-[#F5F3EE]" : "bg-surface"
             }`}
           >
             {groupIdx === 0 && !isPast && (
-              <div className="hidden border-b border-[#E1DDD3] bg-[#FAF8F4] px-4 py-2 text-xs font-medium text-[#5A626A] md:grid md:grid-cols-[200px_124px_1fr_auto] md:items-center md:gap-4">
+              <div className="hidden border-b border-hairline border-l-[4px] border-l-transparent bg-subtle px-4 py-2 text-xs font-medium text-ink-muted md:grid md:grid-cols-[200px_124px_1fr_auto] md:items-center md:gap-4">
                 <span>Due (PHT)</span>
                 <span>Course</span>
                 <span>Requirement</span>
@@ -142,7 +160,7 @@ export function ListView({
               </div>
             )}
 
-            <ul className="divide-y divide-[#E1DDD3]">
+            <ul className="divide-y divide-hairline">
               <AnimatePresence mode="popLayout" initial={false}>
                 {group.items.map((item) => {
                   const course = item.course_id
@@ -435,29 +453,37 @@ export function ListView({
                 <m.span
                   animate={{ rotate: pastExpanded ? 90 : 0 }}
                   transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                  className="inline-flex shrink-0 items-center justify-center text-[#5A626A] transition-colors group-hover/past:text-[#171B1F]"
+                  className="inline-flex shrink-0 items-center justify-center text-ink-muted transition-colors group-hover/past:text-ink"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </m.span>
-                <h2 className="font-serif-display shrink-0 text-[20px] font-semibold tracking-tight text-[#5A626A] transition-colors group-hover/past:text-[#171B1F]">
+                <h2 className="font-serif-display shrink-0 text-[20px] font-semibold tracking-tight text-ink-muted transition-colors group-hover/past:text-ink">
                   Past
                 </h2>
-                <div className="h-px flex-1 bg-[#E1DDD3]" aria-hidden="true" />
-                <span className="shrink-0 font-mono-tabular text-xs text-[#5A626A]">
+                <div className="h-px flex-1 bg-hairline" aria-hidden="true" />
+                <span className="shrink-0 font-mono-tabular text-xs text-ink-muted">
                   {group.items.length}{" "}
                   {group.items.length === 1 ? "item" : "items"}
                 </span>
-                <span className="shrink-0 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-0.5 text-xs font-medium text-[#5A626A] transition-colors group-hover/past:bg-[#F3F0E8] group-hover/past:text-[#171B1F]">
+                <span className="shrink-0 rounded-[4px] border border-hairline bg-surface px-2 py-0.5 text-xs font-medium text-ink-muted transition-colors group-hover/past:border-hairline-strong group-hover/past:bg-hover group-hover/past:text-ink">
                   {pastExpanded ? "Hide" : "Show"}
                 </span>
               </button>
             ) : (
               <div className="flex items-center gap-3">
-                <h2 className="font-serif-display shrink-0 text-[20px] font-semibold tracking-tight text-[#171B1F]">
-                  {group.bucket}
-                </h2>
-                <div className="h-px flex-1 bg-[#E1DDD3]" aria-hidden="true" />
-                <span className="shrink-0 font-mono-tabular text-xs text-[#5A626A]">
+                <div className="flex shrink-0 items-center gap-2">
+                  {group.bucket === "Today" && (
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 rounded-full bg-accent"
+                    />
+                  )}
+                  <h2 className="font-serif-display text-[20px] font-semibold tracking-tight text-ink">
+                    {group.bucket}
+                  </h2>
+                </div>
+                <div className="h-px flex-1 bg-hairline" aria-hidden="true" />
+                <span className="shrink-0 font-mono-tabular text-xs text-ink-muted">
                   {group.items.length}{" "}
                   {group.items.length === 1 ? "item" : "items"}
                 </span>

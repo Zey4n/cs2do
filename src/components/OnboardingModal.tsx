@@ -20,6 +20,7 @@ import {
   normalizeThemeId,
   readStoredTheme,
 } from "@/lib/constants/themes";
+import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import { getGreetingFirstName } from "@/lib/filters";
 import type {
   Course,
@@ -69,6 +70,8 @@ export function OnboardingModal({
   const [showOtherCourses, setShowOtherCourses] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useBodyScrollLock(Boolean(open && currentUser));
 
   const activeCourses = useMemo(
     () =>
@@ -338,14 +341,14 @@ export function OnboardingModal({
   return (
     <AnimatePresence>
       {open && currentUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overscroll-none p-4">
           <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
             onClick={handleCancel}
-            className="fixed inset-0 bg-[#171B1F]/35"
+            className="fixed inset-0 touch-none bg-ink/35"
             aria-hidden="true"
           />
 
@@ -358,15 +361,15 @@ export function OnboardingModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 440, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 flex max-h-[calc(var(--cs2do-vh)*0.9)] w-full max-w-xl flex-col overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]"
+            className="relative z-10 flex max-h-[calc(var(--cs2do-vh)*0.9)] w-full max-w-xl flex-col overflow-hidden rounded-[6px] border border-hairline bg-surface"
           >
             {/* Top bar */}
-            <div className="flex items-center justify-between border-b border-[#E1DDD3] bg-[#FAF8F4] px-6 py-4">
+            <div className="flex touch-none items-center justify-between border-b border-hairline bg-subtle px-6 py-4">
               <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] text-[#7B1113]">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] border border-accent-hairline bg-accent-tint text-accent">
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                 </span>
-                <span className="font-mono-tabular text-xs font-medium text-[#5A626A]">
+                <span className="font-mono-tabular text-xs font-medium text-ink-muted">
                   {isFirstTime
                     ? `Step ${step} of 2 · ${semester.name}`
                     : `Edit Profile & Subjects · Step ${step} of 2`}
@@ -376,13 +379,13 @@ export function OnboardingModal({
                 type="button"
                 onClick={handleCancel}
                 aria-label="Close setup"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-5">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5">
               <AnimatePresence mode="wait" initial={false}>
                 {step === 1 ? (
                   <m.div
@@ -632,13 +635,13 @@ export function OnboardingModal({
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between border-t border-[#E1DDD3] bg-[#FAF8F4] px-6 py-4">
+            <div className="flex items-center justify-between border-t border-hairline bg-subtle px-6 py-4">
               {step === 1 ? (
                 <>
                   <button
                     type="button"
                     onClick={handleCancel}
-                    className="text-xs font-medium text-[#5A626A] hover:text-[#171B1F]"
+                    className="text-xs font-medium text-ink-muted transition-colors hover:text-ink"
                   >
                     {isFirstTime ? "Skip for now" : "Cancel"}
                   </button>
@@ -652,7 +655,7 @@ export function OnboardingModal({
                       setErrorMsg(null);
                       setStep(2);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#7B1113] px-4 py-2 text-sm font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F]"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-surface transition-colors hover:bg-accent-hover active:scale-[0.98]"
                   >
                     <span>Continue</span>
                     <ChevronRight className="h-4 w-4" />
@@ -666,7 +669,7 @@ export function OnboardingModal({
                       setErrorMsg(null);
                       setStep(1);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3.5 py-2 text-sm font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
                   >
                     <ChevronLeft className="h-4 w-4" />
                     <span>Back</span>
@@ -675,7 +678,7 @@ export function OnboardingModal({
                     type="button"
                     disabled={saving}
                     onClick={handleSave}
-                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#7B1113] px-4 py-2 text-sm font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-surface transition-colors hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
                   >
                     <Check className="h-4 w-4" />
                     <span>{saving ? "Saving..." : "Save & open board"}</span>

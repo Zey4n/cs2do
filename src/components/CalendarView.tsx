@@ -14,6 +14,7 @@ interface CalendarViewProps {
   deadlines: PublicDeadline[];
   courses: Course[];
   completedIds?: ReadonlySet<string>;
+  semesterStartsAt?: string | null;
   onToggleComplete?: (deadline: PublicDeadline) => void;
   onSelectDeadline: (deadline: PublicDeadline) => void;
   initialMonthKey?: string;
@@ -56,11 +57,15 @@ export function CalendarView({
   deadlines,
   courses,
   completedIds,
+  semesterStartsAt,
   onToggleComplete,
   onSelectDeadline,
   initialMonthKey,
 }: CalendarViewProps) {
   const todayKey = getManilaDateKey(new Date());
+  const semStartKey = semesterStartsAt
+    ? getManilaDateKey(semesterStartsAt)
+    : "2027-01-18";
   const defaultMonth = initialMonthKey ?? todayKey.slice(0, 7);
 
   const [monthKey, setMonthKey] = useState(defaultMonth);
@@ -125,10 +130,10 @@ export function CalendarView({
 
   return (
     <div className="space-y-5">
-      <div className="overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]">
+      <div className="overflow-hidden rounded-[6px] border border-hairline bg-surface">
         {/* Calendar Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E1DDD3] px-4 py-3.5">
-          <h2 className="font-serif-display text-[22px] font-semibold tracking-tight text-[#171B1F]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3.5">
+          <h2 className="font-serif-display text-[22px] font-semibold tracking-tight text-ink">
             {formatMonthLabel(year, monthIndex)}
           </h2>
 
@@ -136,10 +141,10 @@ export function CalendarView({
             <button
               type="button"
               onClick={() => {
-                setMonthKey("2027-01");
-                setSelectedDayKey("2027-01-18");
+                setMonthKey(semStartKey.slice(0, 7));
+                setSelectedDayKey(semStartKey);
               }}
-              className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+              className="rounded-[4px] border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.97]"
             >
               Start of Sem
             </button>
@@ -150,7 +155,7 @@ export function CalendarView({
                 setMonthKey(tk.slice(0, 7));
                 setSelectedDayKey(tk);
               }}
-              className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+              className="rounded-[4px] border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.97]"
             >
               Today
             </button>
@@ -158,7 +163,7 @@ export function CalendarView({
               type="button"
               onClick={() => shiftMonth(-1)}
               aria-label="Previous month"
-              className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] p-1.5 text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
+              className="rounded-[4px] border border-hairline bg-surface p-1.5 text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -166,7 +171,7 @@ export function CalendarView({
               type="button"
               onClick={() => shiftMonth(1)}
               aria-label="Next month"
-              className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] p-1.5 text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
+              className="rounded-[4px] border border-hairline bg-surface p-1.5 text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -174,11 +179,11 @@ export function CalendarView({
         </div>
 
         {/* Weekday Row */}
-        <div className="grid grid-cols-7 border-b border-[#E1DDD3] bg-[#EFECE4]">
+        <div className="grid grid-cols-7 border-b border-hairline bg-rail">
           {WEEKDAYS.map((day) => (
             <div
               key={day}
-              className="px-2 py-2 text-center font-mono-tabular text-xs font-medium text-[#5A626A]"
+              className="px-2 py-2 text-center font-mono-tabular text-xs font-medium text-ink-muted"
             >
               {day}
             </div>
@@ -213,15 +218,15 @@ export function CalendarView({
 
               const cellSurfaceClass = isPastDay
                 ? isSelected
-                  ? "bg-[#EFECE4]"
-                  : "bg-[#FAF8F4]/75 hover:bg-[#F3F0E8]"
+                  ? "bg-rail ring-1 ring-inset ring-ink/20"
+                  : "bg-subtle/75 hover:bg-hover"
                 : hasExam
                 ? isSelected
-                  ? "bg-[#F8D4D4]"
+                  ? "bg-[#F8D4D4] ring-1 ring-inset ring-accent/35"
                   : "bg-[#FCE8E8] hover:bg-[#F9D8D8]"
                 : isSelected
-                ? "bg-[#F8F6F1]"
-                : "bg-[#FFFFFF] hover:bg-[#F3F0E8]";
+                ? "bg-canvas ring-1 ring-inset ring-ink/20"
+                : "bg-surface hover:bg-hover";
 
               return (
                 <div
@@ -509,15 +514,15 @@ export function CalendarView({
 
       {/* Date TBA Ledger Tray */}
       {tbaDeadlines.length > 0 && (
-        <div className="rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-4">
-          <div className="flex items-center justify-between border-b border-[#E1DDD3] pb-2.5">
+        <div className="rounded-[6px] border border-hairline bg-surface p-4">
+          <div className="flex items-center justify-between border-b border-hairline pb-2.5">
             <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-[#7B1113]" />
-              <h3 className="font-serif-display text-lg font-semibold text-[#171B1F]">
+              <Clock className="h-4 w-4 text-accent" />
+              <h3 className="font-serif-display text-lg font-semibold text-ink">
                 Date TBA
               </h3>
             </div>
-            <span className="font-mono-tabular text-xs text-[#5A626A]">
+            <span className="font-mono-tabular text-xs text-ink-muted">
               {tbaDeadlines.length} {tbaDeadlines.length === 1 ? "item" : "items"}
             </span>
           </div>

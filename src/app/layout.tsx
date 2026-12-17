@@ -11,10 +11,11 @@ import {
 import "./globals.css";
 
 const sourceSerif = localFont({
-  src: "./fonts/source-serif-4-latin.woff2",
+  src: [
+    { path: "./fonts/source-serif-4-latin.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/source-serif-4-italic-latin.woff2", weight: "400 700", style: "italic" },
+  ],
   variable: "--font-serif",
-  weight: "400 700",
-  style: "normal",
   display: "swap",
 });
 
@@ -82,7 +83,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: themeBootstrapScript }}
         />
       </head>
-      <body className="min-h-[var(--cs2do-vh)] bg-[#F8F6F1] text-[#171B1F] antialiased">
+      <body className="min-h-[var(--cs2do-vh)] bg-canvas text-ink antialiased">
         <MotionProvider>
           <Suspense fallback={null}>
             <RouteProgressBar />

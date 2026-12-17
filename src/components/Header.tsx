@@ -62,22 +62,22 @@ export function Header({
   const initial = shortName ? shortName.charAt(0).toUpperCase() : "U";
 
   return (
-    <header className="sticky top-0 z-30 shrink-0 border-b border-[#E1DDD3] bg-[#F8F6F1]/95">
+    <header className="sticky top-0 z-30 shrink-0 border-b border-hairline bg-canvas/95">
       {/* 3px UP Maroon bookmark accent bar */}
-      <div className="h-[3px] w-full bg-[#7B1113]" aria-hidden="true" />
+      <div className="h-[3px] w-full bg-accent" aria-hidden="true" />
 
       {mode === "demo" && (
-        <div className="border-b border-[#E1DDD3] bg-[#EFECE4] px-4 py-1.5 text-xs text-[#5A626A] sm:px-6">
+        <div className="border-b border-hairline bg-rail px-4 py-1.5 text-xs text-ink-muted sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-2 w-2 rounded-full bg-[#7B1113]" />
-              <span className="font-medium text-[#171B1F]">Demo mode</span>
+              <span className="inline-flex h-2 w-2 rounded-full bg-accent" />
+              <span className="font-medium text-ink">Demo mode</span>
               <span className="hidden sm:inline">
                 · Local browser store active
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <label htmlFor="demo-persona" className="text-[#5A626A]">
+              <label htmlFor="demo-persona" className="text-ink-muted">
                 Persona:
               </label>
               <LedgerSelect
@@ -98,7 +98,7 @@ export function Header({
                   type="button"
                   onClick={onResetDemo}
                   title="Reset demo data"
-                  className="inline-flex items-center gap-1 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-1 text-xs font-medium text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
+                  className="inline-flex items-center gap-1 rounded-[4px] border border-hairline bg-surface px-2 py-1 text-xs font-medium text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.98]"
                 >
                   <RotateCcw className="h-3 w-3" />
                   <span className="hidden sm:inline">Reset</span>
@@ -116,7 +116,7 @@ export function Header({
             type="button"
             onClick={onOpenMobileNav}
             aria-label="Open track and subject filters"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#171B1F] transition-colors hover:bg-[#F3F0E8] lg:hidden"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.96] lg:hidden"
           >
             <Menu className="h-4 w-4" />
           </button>
@@ -130,7 +130,7 @@ export function Header({
                 desktopSidebarOpen ? "Collapse sidebar" : "Expand sidebar"
               }
               title={desktopSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-              className="hidden h-8 w-8 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F] lg:inline-flex"
+              className="hidden h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96] lg:inline-flex"
             >
               {desktopSidebarOpen ? (
                 <PanelLeftClose className="h-4 w-4" />
@@ -161,7 +161,7 @@ export function Header({
           </Link>
 
           <div className="hidden min-w-0 items-center lg:flex">
-            <span className="translate-y-[1px] truncate font-mono text-[12px] font-medium tracking-[-0.01em] text-[#5A626A]">
+            <span className="translate-y-[1px] truncate font-mono text-[12px] font-medium tracking-[-0.01em] text-ink-muted">
               <span className="mr-1.5 text-[#9C968A]" aria-hidden="true">
                 {"//"}
               </span>
@@ -178,9 +178,9 @@ export function Header({
               onClick={onOpenCopyForGc}
               title="Copy for Announcement"
               aria-label="Copy for Announcement"
-              className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[13px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8] sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5"
+              className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-surface text-[13px] font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98] sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5"
             >
-              <Megaphone className="h-3.5 w-3.5 text-[#5A626A]" />
+              <Megaphone className="h-3.5 w-3.5 text-ink-muted" />
               <span className="hidden sm:inline">Copy for Announcement</span>
             </button>
           )}
@@ -188,7 +188,7 @@ export function Header({
           <button
             type="button"
             onClick={onOpenAddDeadline}
-            className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[#7B1113] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-[#FFFFFF] transition-colors hover:bg-[#610D0F] sm:h-auto sm:px-3.5 sm:py-1.5 sm:text-[13px]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-accent px-2.5 text-[12.5px] font-medium whitespace-nowrap text-surface transition-colors hover:bg-accent-hover active:scale-[0.98] sm:h-auto sm:px-3.5 sm:py-1.5 sm:text-[13px]"
           >
             <Plus className="h-3.5 w-3.5" />
             <span className="sm:hidden">Add</span>
@@ -197,7 +197,7 @@ export function Header({
 
           <span
             aria-hidden="true"
-            className="hidden h-5 w-px bg-[#E1DDD3] sm:block"
+            className="hidden h-5 w-px bg-hairline sm:block"
           />
 
           {currentUser ? (
@@ -211,9 +211,9 @@ export function Header({
                     ? "Trusted contributor"
                     : `${currentUser.prestige_score}/${PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige`
                 }`}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E1DDD3] bg-[#EFECE4] p-0.5 text-[12.5px] font-medium text-[#171B1F] transition-colors hover:border-[#7B1113]/40 hover:bg-[#FFFFFF] sm:py-1 sm:pl-1 sm:pr-3"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-hairline bg-rail p-0.5 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/40 hover:bg-surface active:scale-[0.98] sm:py-1 sm:pl-1 sm:pr-3"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#7B1113] font-mono-tabular text-[11px] font-semibold text-[#FFFFFF]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent font-mono-tabular text-[11px] font-semibold text-surface">
                   {initial}
                 </span>
                 <span className="hidden max-w-[180px] truncate sm:inline">
@@ -226,7 +226,7 @@ export function Header({
                   type="button"
                   onClick={onSignOut}
                   title="Log out"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 text-[12px] font-medium whitespace-nowrap text-[#5A626A] transition-colors hover:border-[#7B1113]/40 hover:bg-[#FDF1F1] hover:text-[#7B1113] sm:h-auto sm:px-3 sm:py-1.5 sm:text-[13px]"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-2 text-[12px] font-medium whitespace-nowrap text-ink-muted transition-colors hover:border-accent/40 hover:bg-accent-tint hover:text-accent active:scale-[0.98] sm:h-auto sm:px-3 sm:py-1.5 sm:text-[13px]"
                 >
                   <LogOut className="hidden h-3.5 w-3.5 sm:inline-block" />
                   <span>Log out</span>
@@ -239,9 +239,9 @@ export function Header({
               <button
                 type="button"
                 onClick={onSignInGoogle}
-                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-[13px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8] sm:px-3.5"
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-2.5 py-1.5 text-[13px] font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98] sm:px-3.5"
               >
-                <LogIn className="h-3.5 w-3.5 text-[#7B1113]" />
+                <LogIn className="h-3.5 w-3.5 text-accent" />
                 <span className="hidden sm:inline">Sign in</span>
               </button>
             )

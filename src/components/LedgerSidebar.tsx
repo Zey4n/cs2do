@@ -6,6 +6,7 @@ import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import { Check, ShieldCheck, UserCog, X } from "lucide-react";
 import { CS2DOLogo } from "@/components/CS2DOLogo";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
+import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import type { Course, TrackTab } from "@/types/cs2do";
 
 interface LedgerSidebarProps {
@@ -84,14 +85,14 @@ function SidebarContent({
                 {trackTab === "my" && (
                   <m.span
                     layoutId={`${idPrefix}-track-pill`}
-                    className="pointer-events-none absolute inset-0 rounded-[4px] bg-[#7B1113]"
+                    className="pointer-events-none absolute inset-0 rounded-[4px] bg-accent"
                     transition={{ type: "spring", stiffness: 460, damping: 36 }}
                   />
                 )}
                 <span className="relative z-10">My Subjects</span>
                 <span
                   className={`relative z-10 font-mono-tabular text-xs ${
-                    trackTab === "my" ? "text-[#FFFFFF]/85" : "text-[#5A626A]"
+                    trackTab === "my" ? "text-surface/85" : "text-ink-muted"
                   }`}
                 >
                   {mySubjectsCount}
@@ -104,16 +105,16 @@ function SidebarContent({
                 type="button"
                 onClick={() => selectTrack("all")}
                 aria-current={trackTab === "all" ? "page" : undefined}
-                className={`relative flex w-full items-center justify-between rounded-[4px] px-3 py-2 text-left text-[13.5px] font-medium transition-colors ${
+                className={`relative flex w-full items-center justify-between rounded-[4px] px-3 py-2 text-left text-[13.5px] font-medium transition-colors active:scale-[0.99] ${
                   trackTab === "all"
-                    ? "text-[#FFFFFF]"
-                    : "text-[#171B1F] hover:bg-[#F3F0E8]"
+                    ? "text-surface"
+                    : "text-ink hover:bg-hover"
                 }`}
               >
                 {trackTab === "all" && (
                   <m.span
                     layoutId={`${idPrefix}-track-pill`}
-                    className="pointer-events-none absolute inset-0 rounded-[4px] bg-[#7B1113]"
+                    className="pointer-events-none absolute inset-0 rounded-[4px] bg-accent"
                     transition={{ type: "spring", stiffness: 460, damping: 36 }}
                   />
                 )}
@@ -125,16 +126,16 @@ function SidebarContent({
                   type="button"
                   onClick={() => selectTrack("statcomp")}
                   aria-current={trackTab === "statcomp" ? "page" : undefined}
-                  className={`relative flex w-full items-center rounded-[4px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
+                  className={`relative flex w-full items-center rounded-[4px] px-2.5 py-1.5 text-left text-[13px] transition-colors active:scale-[0.99] ${
                     trackTab === "statcomp"
-                      ? "font-medium text-[#FFFFFF]"
-                      : "text-[#5A626A] hover:bg-[#F3F0E8] hover:text-[#171B1F]"
+                      ? "font-medium text-surface"
+                      : "text-ink-muted hover:bg-hover hover:text-ink"
                   }`}
                 >
                   {trackTab === "statcomp" && (
                     <m.span
                       layoutId={`${idPrefix}-track-pill`}
-                      className="pointer-events-none absolute inset-0 rounded-[4px] bg-[#7B1113]"
+                      className="pointer-events-none absolute inset-0 rounded-[4px] bg-accent"
                       transition={{ type: "spring", stiffness: 460, damping: 36 }}
                     />
                   )}
@@ -145,16 +146,16 @@ function SidebarContent({
                   type="button"
                   onClick={() => selectTrack("hi")}
                   aria-current={trackTab === "hi" ? "page" : undefined}
-                  className={`relative flex w-full items-center rounded-[4px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
+                  className={`relative flex w-full items-center rounded-[4px] px-2.5 py-1.5 text-left text-[13px] transition-colors active:scale-[0.99] ${
                     trackTab === "hi"
-                      ? "font-medium text-[#FFFFFF]"
-                      : "text-[#5A626A] hover:bg-[#F3F0E8] hover:text-[#171B1F]"
+                      ? "font-medium text-surface"
+                      : "text-ink-muted hover:bg-hover hover:text-ink"
                   }`}
                 >
                   {trackTab === "hi" && (
                     <m.span
                       layoutId={`${idPrefix}-track-pill`}
-                      className="pointer-events-none absolute inset-0 rounded-[4px] bg-[#7B1113]"
+                      className="pointer-events-none absolute inset-0 rounded-[4px] bg-accent"
                       transition={{ type: "spring", stiffness: 460, damping: 36 }}
                     />
                   )}
@@ -166,16 +167,16 @@ function SidebarContent({
         </LayoutGroup>
 
         {/* Subjects Filter List */}
-        <div className="space-y-2 border-t border-[#E1DDD3] pt-4">
+        <div className="space-y-2 border-t border-hairline pt-4">
           <div className="flex items-center justify-between px-1">
-            <span className="text-[12.5px] font-medium text-[#5A626A]">
+            <span className="text-[12.5px] font-medium text-ink-muted">
               Subjects
             </span>
             {selectedCourseId !== "all" && (
               <button
                 type="button"
                 onClick={() => selectCourse("all")}
-                className="text-xs font-medium text-[#7B1113] hover:underline"
+                className="text-xs font-medium text-accent hover:underline"
               >
                 Clear
               </button>
@@ -191,10 +192,10 @@ function SidebarContent({
                   <button
                     type="button"
                     onClick={() => selectCourse(active ? "all" : course.id)}
-                    className={`flex w-full items-start gap-2.5 rounded-[4px] px-2.5 py-2 text-left transition-colors ${
+                    className={`flex w-full items-start gap-2.5 rounded-[4px] px-2.5 py-2 text-left transition-colors active:scale-[0.99] ${
                       active
-                        ? "border border-[#E1DDD3] bg-[#FFFFFF] text-[#171B1F]"
-                        : "border border-transparent text-[#171B1F] hover:bg-[#F3F0E8]"
+                        ? "border border-hairline bg-surface text-ink"
+                        : "border border-transparent text-ink hover:bg-hover"
                     }`}
                   >
                     <span
@@ -209,7 +210,7 @@ function SidebarContent({
                       >
                         {course.code}
                       </span>
-                      <span className="mt-0.5 block text-[11.5px] leading-snug text-[#5A626A]">
+                      <span className="mt-0.5 block text-[11.5px] leading-snug text-ink-muted">
                         {course.title}
                       </span>
                     </span>
@@ -221,8 +222,8 @@ function SidebarContent({
         </div>
 
         {/* Show Checkboxes (UPM Academic Calendar & Holidays) */}
-        <div className="space-y-2 border-t border-[#E1DDD3] pt-4">
-          <span className="block px-1 text-[12.5px] font-medium text-[#5A626A]">
+        <div className="space-y-2 border-t border-hairline pt-4">
+          <span className="block px-1 text-[12.5px] font-medium text-ink-muted">
             Show
           </span>
 
@@ -232,13 +233,13 @@ function SidebarContent({
               role="checkbox"
               aria-checked={includeUpmCalendar}
               onClick={() => onIncludeUpmCalendarChange(!includeUpmCalendar)}
-              className="flex w-full items-center gap-2.5 rounded-[4px] px-2 py-1.5 text-left text-[13px] text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+              className="flex w-full items-center gap-2.5 rounded-[4px] px-2 py-1.5 text-left text-[13px] text-ink transition-colors hover:bg-hover"
             >
               <span
                 className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors ${
                   includeUpmCalendar
-                    ? "border-[#0F5132] bg-[#0F5132] text-[#FFFFFF]"
-                    : "border-[#CFC9BC] bg-[#FFFFFF]"
+                    ? "border-forest bg-forest text-surface"
+                    : "border-hairline-strong bg-surface"
                 }`}
               >
                 {includeUpmCalendar && <Check className="h-3 w-3 stroke-[2.5]" />}
@@ -251,13 +252,13 @@ function SidebarContent({
               role="checkbox"
               aria-checked={includeHolidays}
               onClick={() => onIncludeHolidaysChange(!includeHolidays)}
-              className="flex w-full items-center gap-2.5 rounded-[4px] px-2 py-1.5 text-left text-[13px] text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+              className="flex w-full items-center gap-2.5 rounded-[4px] px-2 py-1.5 text-left text-[13px] text-ink transition-colors hover:bg-hover"
             >
               <span
                 className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors ${
                   includeHolidays
-                    ? "border-[#0F5132] bg-[#0F5132] text-[#FFFFFF]"
-                    : "border-[#CFC9BC] bg-[#FFFFFF]"
+                    ? "border-forest bg-forest text-surface"
+                    : "border-hairline-strong bg-surface"
                 }`}
               >
                 {includeHolidays && <Check className="h-3 w-3 stroke-[2.5]" />}
@@ -269,7 +270,7 @@ function SidebarContent({
       </div>
 
       {/* Bottom Actions & Links */}
-      <div className="space-y-2.5 border-t border-[#E1DDD3] pt-4">
+      <div className="space-y-2.5 border-t border-hairline pt-4">
         {canManageSubjects && (
           <button
             type="button"
@@ -277,9 +278,9 @@ function SidebarContent({
               onOpenManageSubjects();
               onAfterSelect?.();
             }}
-            className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-[13px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+            className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
           >
-            <UserCog className="h-3.5 w-3.5 text-[#5A626A]" />
+            <UserCog className="h-3.5 w-3.5 text-ink-muted" />
             <span>Edit Profile &amp; Subjects</span>
           </button>
         )}
@@ -289,12 +290,12 @@ function SidebarContent({
             href="/admin"
             title="Moderation Console"
             onClick={() => onAfterSelect?.()}
-            className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-[13px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+            className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-[#7B1113]" />
+            <ShieldCheck className="h-3.5 w-3.5 text-accent" />
             <span>Moderation</span>
             {pendingCount > 0 && (
-              <span className="rounded-[2px] bg-[#7B1113] px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-[#FFFFFF]">
+              <span className="rounded-[2px] bg-accent px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-surface">
                 {pendingCount}
               </span>
             )}
@@ -303,26 +304,26 @@ function SidebarContent({
 
         <nav
           aria-label="Footer links"
-          className="flex items-center justify-center gap-4 pt-1 text-[11.5px] text-[#5A626A]"
+          className="flex items-center justify-center gap-4 pt-1 text-[11.5px] text-ink-muted"
         >
           <Link
             href="/about#about"
             onClick={() => onAfterSelect?.()}
-            className="transition-colors hover:text-[#171B1F]"
+            className="transition-colors hover:text-ink"
           >
             About
           </Link>
           <Link
             href="/about#privacy"
             onClick={() => onAfterSelect?.()}
-            className="transition-colors hover:text-[#171B1F]"
+            className="transition-colors hover:text-ink"
           >
             Privacy
           </Link>
           <Link
             href="/about#terms"
             onClick={() => onAfterSelect?.()}
-            className="transition-colors hover:text-[#171B1F]"
+            className="transition-colors hover:text-ink"
           >
             Terms
           </Link>
@@ -344,47 +345,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
     return () => window.removeEventListener("keydown", handleKey);
   }, [mobileOpen, onCloseMobile]);
 
-  useEffect(() => {
-    if (!mobileOpen) return;
-
-    const scrollY = window.scrollY;
-    const html = document.documentElement;
-    const body = document.body;
-    const zoom = parseFloat(getComputedStyle(html).zoom || "1") || 1;
-
-    const prevHtmlOverflow = html.style.overflow;
-    const prevHtmlOverscroll = html.style.overscrollBehavior;
-    const prevBodyOverflow = body.style.overflow;
-    const prevBodyOverscroll = body.style.overscrollBehavior;
-    const prevBodyPosition = body.style.position;
-    const prevBodyTop = body.style.top;
-    const prevBodyLeft = body.style.left;
-    const prevBodyRight = body.style.right;
-    const prevBodyWidth = body.style.width;
-
-    html.style.overflow = "hidden";
-    html.style.overscrollBehavior = "none";
-    body.style.overflow = "hidden";
-    body.style.overscrollBehavior = "none";
-    body.style.position = "fixed";
-    body.style.top = `-${scrollY / zoom}px`;
-    body.style.left = "0";
-    body.style.right = "0";
-    body.style.width = "100%";
-
-    return () => {
-      html.style.overflow = prevHtmlOverflow;
-      html.style.overscrollBehavior = prevHtmlOverscroll;
-      body.style.overflow = prevBodyOverflow;
-      body.style.overscrollBehavior = prevBodyOverscroll;
-      body.style.position = prevBodyPosition;
-      body.style.top = prevBodyTop;
-      body.style.left = prevBodyLeft;
-      body.style.right = prevBodyRight;
-      body.style.width = prevBodyWidth;
-      window.scrollTo(0, scrollY);
-    };
-  }, [mobileOpen]);
+  useBodyScrollLock(mobileOpen);
 
   return (
     <>
@@ -397,9 +358,9 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
         }}
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
         aria-hidden={!desktopOpen}
-        className={`hidden shrink-0 overflow-hidden bg-[#EFECE4] lg:block lg:h-full ${
+        className={`hidden shrink-0 overflow-hidden bg-rail lg:block lg:h-full ${
           desktopOpen
-            ? "border-r border-[#E1DDD3]"
+            ? "border-r border-hairline"
             : "pointer-events-none border-r-0"
         }`}
       >
@@ -418,7 +379,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
               onClick={onCloseMobile}
-              className="fixed inset-0 touch-none bg-[#171B1F]/30"
+              className="fixed inset-0 touch-none bg-ink/30"
               aria-hidden="true"
             />
             <m.aside
@@ -429,15 +390,15 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 420, damping: 36 }}
-              className="relative z-10 flex h-full w-[292px] max-w-[85vw] flex-col border-r border-[#E1DDD3] bg-[#EFECE4]"
+              className="relative z-10 flex h-full w-[292px] max-w-[85vw] flex-col border-r border-hairline bg-rail"
             >
-              <div className="flex touch-none items-center justify-between border-b border-[#E1DDD3] px-4 py-3">
-                <CS2DOLogo size="sm" surfaceColor="#EFECE4" />
+              <div className="flex touch-none items-center justify-between border-b border-hairline px-4 py-3">
+                <CS2DOLogo size="sm" />
                 <button
                   type="button"
                   onClick={onCloseMobile}
                   aria-label="Close filters"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A] hover:text-[#171B1F]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink active:scale-[0.96]"
                 >
                   <X className="h-4 w-4" />
                 </button>

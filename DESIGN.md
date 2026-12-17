@@ -1,15 +1,18 @@
 ---
-name: Padre Faura Academic Ledger v2
-description: Archival paper and UP heritage design system for CS2DO, featuring daylight-first limestone rails, crisp white ledger sheets, 1px hairlines, and forced-enabled tactile motion.
+name: Classic (Padre Faura Academic Ledger v2)
+description: Archival paper and UP heritage design system for CS2DO, featuring daylight-first limestone rails, crisp white ledger sheets, pastel course-coded rows, 1px hairlines, and forced-enabled tactile motion.
 colors:
   primary: "#7B1113"
   surface: "#F8F6F1"
   surface-elevated: "#FFFFFF"
+  surface-subtle: "#FAF8F4"
   rail: "#EFECE4"
   ink: "#171B1F"
   ink-muted: "#5A626A"
   forest: "#0F5132"
   hairline: "#E1DDD3"
+  hairline-strong: "#CFC9BC"
+  accent-hairline: "#E8CDCC"
 typography:
   display:
     fontFamily: "Source Serif 4, Georgia, serif"
@@ -49,66 +52,52 @@ components:
     rounded: "{rounded.md}"
 ---
 
-# Design System: Padre Faura Academic Ledger v2
+# Design System: Classic (Padre Faura Academic Ledger v2)
 
 ## Overview
 
-**Padre Faura Academic Ledger v2** is a daylight-first editorial utility design system crafted for **CS2DO (`BSCS | To-Dos`)**, the shared block deadline tracker for UP Manila BS Computer Science (`Statistical Computing` and `Health Informatics` tracks). It pairs the quiet authority of archival registrar ledgers with fast, high-contrast academic triage.
+**Classic** (`data-theme="classic"`) is the default daylight-first editorial utility design system crafted for **CS2DO (`To-Dos | BSCS`)**, the shared block deadline tracker for UP Manila BS Computer Science (`Statistical Computing` and `Health Informatics` tracks). It pairs the quiet authority of archival registrar ledgers with fast, high-contrast academic triage.
 
 - **Mode:** `Operate` — immediate scanability, predictable controls, and tabular precision outrank ornament.
-- **Signature Move:** **Registrar Timetable Rail** — aligned tabular `IBM Plex Mono` dates with live relative countdowns, tinted archival course stamps, un-boxed inline `LAB`/`LEC` metadata, and a live `Asia/Manila` PHT Dateplate.
+- **Brand Mark:** Vector `{ ●—●—● } CS2DO` lockup (plump C-style curly braces, 3-node graph checkmark, soft-serif display lettering, and 3-pixel burst on `O`), colored dynamically via `--cs2do-logo-primary`, `--cs2do-logo-accent`, and `--cs2do-logo-ink`.
+- **Signature Move:** **Registrar Timetable Rail & Subject-Coded Rows** — aligned tabular `IBM Plex Mono` dates, course-identifying pastel row tints paired with crisp white code pills, `4px` left accent stripes (solid UP Maroon for Exams), `Today` / `Tomorrow` / `This Week` / `Next Week` / `Upcoming` / `Past` urgency groups, and a true italic `Source Serif 4` PHT Dateplate.
 
-## Colors
+## Theme Tokens (`globals.css`)
 
-| Token | Hex | Role |
-|---|---|---|
-| `--cs2do-canvas` | `#F8F6F1` | Archival bone ground |
-| `--cs2do-surface` | `#FFFFFF` | Crisp ledger sheets, modals, calendar grid, PHT Dateplate |
-| `--cs2do-rail` | `#EFECE4` | Warm limestone left rail, demo strip, weekday header, quiet stone pills |
-| `--cs2do-hover` | `#F3F0E8` | Row and menu hover paper |
-| `--cs2do-border` | `#E1DDD3` | 1px structural hairlines & row dividers |
-| `--cs2do-ink` | `#171B1F` | Primary ink (headings, titles, active tabs) |
-| `--cs2do-ink-secondary` | `#5A626A` | Secondary ink (dates, helper labels, metadata) |
-| `--cs2do-maroon` | `#7B1113` | UP Maroon — `3px` top bookmark bar, active track fill, `Exam` badges, primary CTAs, imminent countdowns |
-| `--cs2do-maroon-hover` | `#610D0F` | UP Maroon hover fill |
-| `--cs2do-maroon-tint` | `#FDF1F1` | Subtle maroon tint for non-table accents |
-| `--cs2do-forest` | `#0F5132` | UP Forest — `UPM Academic Calendar`, `Holiday` badges, live clock dot |
-| `--cs2do-forest-tint` | `#ECF6F0` | UP Forest tint for calendar/holiday pills |
-
-All course stamps use high-contrast archival tints (`>= 4.5:1`, targeting `>= 7:1`) paired with muted rail indicator dots.
+| CSS Variable | Tailwind Token | Classic Value | Role |
+|---|---|---|---|
+| `--cs2do-canvas` | `bg-canvas` | `#F8F6F1` | Archival bone ground |
+| `--cs2do-surface` | `bg-surface` | `#FFFFFF` | Modals, inputs, weekday cards, course code pills |
+| `--cs2do-surface-subtle` | `bg-subtle` | `#FAF8F4` | Header bands, modal footers, agenda trays |
+| `--cs2do-rail` | `bg-rail` | `#EFECE4` | Warm limestone sidebar rail, demo strip, switch tracks |
+| `--cs2do-hover` | `bg-hover` | `#F3F0E8` | Interactive hover surface |
+| `--cs2do-border` | `border-hairline` | `#E1DDD3` | 1px structural hairlines & row dividers |
+| `--cs2do-border-strong` | `border-hairline-strong` | `#CFC9BC` | Control hover borders & custom scrollbars |
+| `--cs2do-ink` | `text-ink` | `#171B1F` | Primary ink (headings, titles, active tabs) |
+| `--cs2do-ink-secondary` | `text-ink-muted` | `#5A626A` | Secondary ink (dates, helper labels, metadata) |
+| `--cs2do-maroon` | `bg-accent` / `text-accent` | `#7B1113` | UP Maroon — `3px` bookmark bar, active track fill, `Exam` badges, primary CTAs, imminent countdowns |
+| `--cs2do-maroon-hover` | `bg-accent-hover` | `#610D0F` | UP Maroon hover fill |
+| `--cs2do-maroon-tint` | `bg-accent-tint` | `#FDF1F1` | LiveDateplate background, confirmation alerts |
+| `--cs2do-maroon-border` | `border-accent-hairline` | `#E8CDCC` | LiveDateplate & destructive action borders |
+| `--cs2do-forest` | `bg-forest` / `text-forest` | `#0F5132` | UP Forest — `Mark as done` badges, calendar/holiday toggles, logo accent nodes |
+| `--cs2do-forest-tint` | `bg-forest-tint` | `#ECF6F0` | Completion pills & holiday/academic tints |
+| `--cs2do-forest-border` | `border-forest-hairline` | `#C8DFD1` | Completion badge borders |
 
 ## Typography
 
-- **Display & Section Headers (`Source Serif 4` Semibold):** Used for the `CS2DO` masthead wordmark, active view masthead (`My Subjects`, `All Tracks`, etc.), calendar month title, modal/drawer headings, and urgency section headers (`Urgent / Today`, `This Week`, `Next Week`, `Upcoming`, `Date TBA`, `Past`). Tracking `-0.02em`.
-- **UI & Requirement Titles (`IBM Plex Sans` 400/500/600):** Clean, compact `13.5px–14px` body and control labels.
-- **Dates, Course Codes & Live Clock (`IBM Plex Mono` 400/500/600):** Strictly paired with `font-variant-numeric: tabular-nums` so columns and live ticking seconds align vertically without layout jitter.
+- **Display & Section Headers (`Source Serif 4`, normal 400–700 + italic 400–700):** Used for section headings (`Today`, `Tomorrow`, `This Week`, `Next Week`, `Upcoming`, `Past`), view mastheads, calendar month title, modal/drawer titles, and the true italic PHT Dateplate. Tracking `-0.02em`.
+- **UI & Requirement Titles (`IBM Plex Sans` 400–700):** Clean, compact `13px–14.5px` body, button, and requirement titles.
+- **Dates, Course Codes & Header Comment (`IBM Plex Mono` 400/500/600):** Strictly paired with `font-variant-numeric: tabular-nums` (`font-mono-tabular`) for aligned columns, countdowns, and `// UP Manila · BSCS` header stamp.
 
-## Layout
+## Layout & Interaction
 
-- **Top Bookmark Bar:** Full-width `3px` solid `#7B1113` UP Maroon strip at the very top edge.
-- **Sticky Utility Header (`56px`):** `CS2DO` wordmark + semester stamp on left, centered keyword search (`/` shortcut) on desktop, `Copy for Announcement`, `+ Add deadline`, Moderation link (when applicable), and user pill on right.
-- **Two-Column Desktop Workspace (`lg+`):** Fixed `248px` `#EFECE4` warm limestone left rail (nested Tracks, 9 colored Subject filters, `Show` checkboxes for `UPM Academic Calendar` & `Holidays`, `Manage subjects`) + fluid `#F8F6F1` main ledger workspace.
-- **Mobile (`< 1024px`):** Slide-over left rail drawer, horizontal scrollable track chips, compact PHT Dateplate strip, inline search, and clean stacked ledger rows.
-
-## Elevation & Depth
-
-Zero drop shadows (`shadow-none`). Depth is communicated exclusively through tonal layering (`#F8F6F1` bone ground, `#EFECE4` limestone rail, `#FFFFFF` crisp sheets) and crisp `1px solid #E1DDD3` hairlines.
-
-## Shapes
-
-Architectural cut-paper radii:
-- `2px` (`rounded-[2px]`) for segmented switch thumbs
-- `4px` (`rounded-[4px]`) for buttons, inputs, course stamps, and badges
-- `6px` (`rounded-[6px]`) for ledger sheets, calendar frame, modals, and cards
-
-## Components
-
-- **Ledger Masthead & Live PHT Dateplate:** Active scope heading + workload summary on left, bordered `#FFFFFF` ticking `Asia/Manila` clock accurate to seconds on right.
-- **Timetable Rows:** Desktop `248px / 104px / 1fr / auto` grid with `Due (PHT) | Course | Requirement | Type` column headers on the first sheet; un-boxed inline `LAB` / `LEC` / `Anonymous` / `Tentative` metadata; solid `#7B1113` white-text `Exam` badge; and inline `Info` button opening the detail & Entry History drawer.
-- **Motion & Continuity:** Driven by `motion/react` (`LazyMotion features={domMax}`) with `<MotionConfig reducedMotion="never">` and active CSS keyframes so spring transitions (`layoutId` pills, `popLayout` list reflow, drawer/modal springs, view crossfades) remain crisp even when OS/Windows animation effects are disabled.
+- **Top Bookmark Bar & Sticky Header (`56px`):** `3px` UP Maroon bar above `{ ●—●—● } CS2DO`, `// UP Manila · BSCS` mono comment on desktop (`lg+`), moderator `Copy for Announcement` megaphone button, `+ Add deadline`, user profile trigger (opening Onboarding/Theme setup), and `Log out`.
+- **Two-Column Desktop Workspace (`lg+`):** Collapsible `264px` `#EFECE4` limestone rail (`My Subjects`, `All Tracks`, `Statistical Computing`, `Health Informatics`, colored `Subjects` filter, `Show` checkboxes, `Edit Profile & Subjects`, `Moderation`, and unified `/about` handbook links) + scrollable main ledger workspace.
+- **Mobile (`< 1024px`):** Reference-counted body scroll-locked drawers/modals (`useBodyScrollLock`), collapsed 1-line toolbar with unified expandable **Controls** panel, compact 2-line ledger rows with full `Month Day, Weekday` dates, and stacked subject subtitles.
+- **Elevation, Controls & Motion:** Zero drop shadows (`shadow-none`). Custom `LedgerSelect` dropdowns (never native `<select>`). Driven by `motion/react` (`LazyMotion features={domMax}`) with `<MotionConfig reducedMotion="never">` so springs (`layoutId` pills, `popLayout` list reflow, drawer/modal springs, view crossfades) remain crisp regardless of OS animation preferences.
 
 ## Do's and Don'ts
 
-- **Do** separate sheets, rails, and rows with `1px solid #E1DDD3` hairlines.
-- **Do** enforce `tabular-nums` on all dates, times, counters, and course stamps.
-- **Don't** use drop shadows, `border-l-4` left stripes, pink backgrounds behind exam rows, gradient text, uppercase eyebrow kickers above headings, emoji UI icons, or `→` arrows on buttons.
+- **Do** use semantic theme tokens (`bg-canvas`, `bg-surface`, `border-hairline`, `text-ink`, `bg-accent`) so future themes adapt automatically via `[data-theme="..."]`.
+- **Do** enforce `tabular-nums` on dates, times, countdowns, and course stamps, and require `ConfirmDialog` for destructive actions (5s cooldown for course deletion).
+- **Don't** use drop shadows, native `<select>` elements, gradient text, uppercase eyebrow kickers above headings, emoji UI icons, or `prefers-reduced-motion` animation-disabling media queries.

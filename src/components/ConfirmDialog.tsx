@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "motion/react";
 import { AlertTriangle, Clock } from "lucide-react";
+import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -35,6 +36,8 @@ export function ConfirmDialog({
   const titleId = useId();
   const [mounted, setMounted] = useState(false);
   const [remaining, setRemaining] = useState(countdownSeconds);
+
+  useBodyScrollLock(open);
 
   useEffect(() => {
     setMounted(true);
@@ -84,7 +87,7 @@ export function ConfirmDialog({
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center p-4"
+          className="fixed inset-0 z-[70] flex items-center justify-center overscroll-none p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
@@ -97,7 +100,7 @@ export function ConfirmDialog({
             onClick={() => {
               if (!busy) onCancel();
             }}
-            className="fixed inset-0 bg-[#171B1F]/40"
+            className="fixed inset-0 touch-none bg-ink/40"
             aria-hidden="true"
           />
 
@@ -107,19 +110,19 @@ export function ConfirmDialog({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 440, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-md rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-5"
+            className="relative z-10 w-full max-w-md rounded-[6px] border border-hairline bg-surface p-5"
           >
             <div className="flex items-start gap-3">
               <span
                 aria-hidden="true"
-                className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] text-[#7B1113]"
+                className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-accent-hairline bg-accent-tint text-accent"
               >
                 <AlertTriangle className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1">
                 <h2
                   id={titleId}
-                  className="font-serif-display text-lg font-semibold leading-snug text-[#171B1F]"
+                  className="font-serif-display text-lg font-semibold leading-snug text-ink"
                 >
                   {title}
                 </h2>
@@ -127,18 +130,18 @@ export function ConfirmDialog({
             </div>
 
             {details && (
-              <div className="mt-3 rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] px-3 py-2 text-xs">
+              <div className="mt-3 rounded-[4px] border border-hairline bg-canvas px-3 py-2 text-xs">
                 {details}
               </div>
             )}
 
-            <p className="mt-3 text-xs leading-relaxed text-[#5A626A]">
+            <p className="mt-3 text-xs leading-relaxed text-ink-muted">
               {description}
             </p>
 
             {countdownSeconds > 0 && isLocked && (
-              <div className="mt-3 space-y-1.5 rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-3 py-2">
-                <div className="flex items-center justify-between gap-2 text-[11.5px] font-medium text-[#7B1113]">
+              <div className="mt-3 space-y-1.5 rounded-[4px] border border-accent-hairline bg-accent-tint px-3 py-2">
+                <div className="flex items-center justify-between gap-2 text-[11.5px] font-medium text-accent">
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5" />
                     <span>Safety cooldown active</span>
@@ -147,9 +150,9 @@ export function ConfirmDialog({
                     {remaining}s
                   </span>
                 </div>
-                <div className="h-1 w-full overflow-hidden rounded-full bg-[#E8CDCC]">
+                <div className="h-1 w-full overflow-hidden rounded-full bg-accent-hairline">
                   <m.div
-                    className="h-full origin-left bg-[#7B1113]"
+                    className="h-full origin-left bg-accent"
                     initial={{ scaleX: 1 }}
                     animate={{ scaleX: 0 }}
                     transition={{
@@ -166,7 +169,7 @@ export function ConfirmDialog({
                 type="button"
                 disabled={busy}
                 onClick={onCancel}
-                className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8] disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-[4px] border border-hairline bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {cancelLabel}
               </button>
@@ -174,7 +177,7 @@ export function ConfirmDialog({
                 type="button"
                 disabled={disabled}
                 onClick={onConfirm}
-                className="rounded-[4px] bg-[#7B1113] px-3.5 py-2 font-mono-tabular text-xs font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F] disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-[4px] bg-accent px-3.5 py-2 font-mono-tabular text-xs font-medium text-surface transition-colors hover:bg-accent-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busy
                   ? loadingLabel

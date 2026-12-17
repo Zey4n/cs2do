@@ -10,7 +10,10 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
+import {
+  COLOR_TOKEN_STYLES,
+} from "@/lib/constants/curriculum";
+import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import {
   formatDeadlineDateSummary,
   formatEntryTimestamp,
@@ -42,6 +45,8 @@ export function DeadlineDetailSheet({
   onEdit,
   onDelete,
 }: DeadlineDetailSheetProps) {
+  useBodyScrollLock(Boolean(deadline));
+
   useEffect(() => {
     if (!deadline) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -70,14 +75,14 @@ export function DeadlineDetailSheet({
   return (
     <AnimatePresence>
       {deadline && (
-        <div className="fixed inset-0 z-50 flex justify-end">
+        <div className="fixed inset-0 z-50 flex justify-end overscroll-none">
           <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#171B1F]/30"
+            className="fixed inset-0 touch-none bg-ink/30"
             aria-hidden="true"
           />
 
@@ -90,36 +95,36 @@ export function DeadlineDetailSheet({
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 420, damping: 38 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#E1DDD3] bg-[#FFFFFF]"
+            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-hairline bg-surface"
           >
-            <div className="flex items-start justify-between border-b border-[#E1DDD3] bg-[#FAF8F4] px-5 py-4">
+            <div className="flex touch-none items-start justify-between border-b border-hairline bg-subtle px-5 py-4">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
                     className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${
                       course
                         ? token.badge
-                        : "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
+                        : "border-forest-hairline bg-forest-tint text-forest"
                     }`}
                   >
                     {course ? course.code : "UPM Calendar"}
                   </span>
-                  <span className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-0.5 text-xs font-medium text-[#5A626A]">
+                  <span className="rounded-[4px] border border-hairline bg-surface px-2 py-0.5 text-xs font-medium text-ink-muted">
                     {getTrackLabel(deadline.track)}
                   </span>
                   {deadline.section_label && (
-                    <span className="rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-2 py-0.5 font-mono-tabular text-xs font-medium text-[#171B1F]">
+                    <span className="rounded-[4px] border border-hairline bg-rail px-2 py-0.5 font-mono-tabular text-xs font-medium text-ink">
                       {deadline.section_label.toUpperCase()}
                     </span>
                   )}
                   {isCompleted && (
-                    <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-2 py-0.5 text-xs font-medium text-[#0F5132]">
+                    <span className="inline-flex items-center gap-1 rounded-[4px] border border-forest-hairline bg-forest-tint px-2 py-0.5 text-xs font-medium text-forest">
                       <CheckCircle2 className="h-3 w-3" />
                       <span>Done</span>
                     </span>
                   )}
                 </div>
-                <h2 className="font-serif-display text-xl font-semibold leading-snug text-[#171B1F]">
+                <h2 className="font-serif-display text-xl font-semibold leading-snug text-ink">
                   {deadline.title}
                 </h2>
               </div>
@@ -128,13 +133,13 @@ export function DeadlineDetailSheet({
                 type="button"
                 onClick={onClose}
                 aria-label="Close details"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 text-sm">
+            <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-5 text-sm">
               {course && (
                 <div>
                   <div className="text-xs font-medium text-[#5A626A]">
@@ -289,7 +294,7 @@ export function DeadlineDetailSheet({
             </div>
 
             {(canToggleComplete || (canModerate && (onEdit || onDelete))) && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E1DDD3] bg-[#FAF8F4] px-5 py-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-subtle px-5 py-3.5">
                 {canToggleComplete && onToggleComplete ? (
                   <button
                     type="button"
@@ -297,10 +302,10 @@ export function DeadlineDetailSheet({
                       onToggleComplete(deadline);
                       if (!isCompleted) onClose();
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1.5 text-xs font-medium transition-colors active:scale-[0.98] ${
                       isCompleted
-                        ? "border-[#E1DDD3] bg-[#FFFFFF] text-[#171B1F] hover:bg-[#F3F0E8]"
-                        : "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132] hover:bg-[#DCEFE4]"
+                        ? "border-hairline bg-surface text-ink hover:border-hairline-strong hover:bg-hover"
+                        : "border-forest-hairline bg-forest-tint text-forest hover:bg-[#DCEFE4]"
                     }`}
                   >
                     {isCompleted ? (
@@ -325,7 +330,7 @@ export function DeadlineDetailSheet({
                       <button
                         type="button"
                         onClick={() => onEdit(deadline)}
-                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                         <span>Edit</span>
@@ -335,7 +340,7 @@ export function DeadlineDetailSheet({
                       <button
                         type="button"
                         onClick={() => onDelete(deadline)}
-                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-3 py-1.5 text-xs font-medium text-[#7B1113] transition-colors hover:bg-[#FBECEB]"
+                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-accent-hairline bg-accent-tint px-3 py-1.5 text-xs font-medium text-accent transition-colors hover:bg-[#FBECEB] active:scale-[0.98]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         <span>Delete</span>

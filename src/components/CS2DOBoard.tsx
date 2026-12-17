@@ -517,9 +517,14 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     ? selectedCourseObj.code
     : TRACK_HEADINGS[effectiveTrackTab];
   const mastheadSubtitle = selectedCourseObj?.title ?? null;
+  const defaultTrackTab: TrackTab = hasMySubjects ? "my" : "all";
+  const hasActiveFilters =
+    selectedCategory !== "exams_deadlines" ||
+    selectedCourseId !== "all" ||
+    effectiveTrackTab !== defaultTrackTab;
 
   return (
-    <div className="flex min-h-[var(--cs2do-vh)] flex-col bg-[#F8F6F1] lg:h-[var(--cs2do-vh)] lg:overflow-hidden">
+    <div className="flex min-h-[var(--cs2do-vh)] flex-col bg-canvas lg:h-[var(--cs2do-vh)] lg:overflow-hidden">
       <Header
         mode={initialSnapshot.mode}
         currentUser={currentUser}
@@ -561,7 +566,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           pendingCount={pendingCount}
         />
 
-        <main className="min-w-0 flex-1 bg-[#F8F6F1] lg:h-full lg:overflow-y-auto">
+        <main className="min-w-0 flex-1 bg-canvas lg:h-full lg:overflow-y-auto">
           <div className="mx-auto max-w-5xl px-4 pt-5 pb-8 sm:px-8 sm:py-6">
             <div className="space-y-5">
               <AnimatePresence>
@@ -570,17 +575,17 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    className="flex items-start justify-between gap-3 rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-4 py-3 text-sm text-[#6E1D1E]"
+                    className="flex items-start justify-between gap-3 rounded-[4px] border border-accent-hairline bg-accent-tint px-4 py-3 text-sm text-[#6E1D1E]"
                   >
                     <div className="flex items-start gap-2.5">
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#7B1113]" />
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                       <span>{authBanner}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setAuthBanner(null)}
                       aria-label="Dismiss alert"
-                      className="text-[#7B1113] hover:text-[#171B1F]"
+                      className="text-accent hover:text-ink"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -628,6 +633,12 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                       courses={activeCourses}
                       activeTrackTab={effectiveTrackTab}
                       completedIds={completedIds}
+                      hasActiveFilters={hasActiveFilters}
+                      onResetFilters={() => {
+                        setTrackTab(defaultTrackTab);
+                        setSelectedCourseId("all");
+                        setSelectedCategory("exams_deadlines");
+                      }}
                       onToggleComplete={handleToggleComplete}
                       onSelectDeadline={setSelectedDeadline}
                       onOpenAddDeadline={() => {
@@ -640,6 +651,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                       deadlines={visibleDeadlines}
                       courses={activeCourses}
                       completedIds={completedIds}
+                      semesterStartsAt={initialSnapshot.semester.starts_at}
                       onToggleComplete={handleToggleComplete}
                       onSelectDeadline={setSelectedDeadline}
                     />
@@ -744,7 +756,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 460, damping: 32 }}
-            className="fixed bottom-5 right-5 z-50 rounded-[4px] border border-[#E1DDD3] bg-[#171B1F] px-4 py-2.5 text-[13px] font-medium text-[#FFFFFF]"
+            className="fixed bottom-5 right-5 z-50 rounded-[4px] border border-hairline bg-ink px-4 py-2.5 text-[13px] font-medium text-surface"
           >
             {toastMsg}
           </m.div>

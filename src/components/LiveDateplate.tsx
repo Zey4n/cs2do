@@ -53,27 +53,27 @@ export function LiveDateplate({
   return (
     <div
       aria-label="Current Philippine Standard Time"
-      className="w-full rounded-[6px] border border-[#E8CDCC] border-l-[3px] border-l-[#7B1113] bg-[#FDF1F1] px-4 py-3.5 sm:px-5 sm:py-4"
+      className="w-full rounded-[6px] border border-accent-hairline border-l-[3px] border-l-accent bg-accent-tint px-4 py-3.5 sm:px-5 sm:py-4"
     >
       <div className="flex flex-col gap-1">
         {trimmedName && (
-          <p className="text-[13px] font-medium leading-snug text-[#7B1113]">
+          <p className="text-[13px] font-medium leading-snug text-accent">
             Hello, {trimmedName}!
           </p>
         )}
-        <p className="font-serif-display text-[20px] font-semibold italic leading-snug tracking-[-0.015em] text-[#171B1F] sm:text-[22px]">
+        <p className="font-serif-display text-[20px] font-semibold italic leading-snug tracking-[-0.015em] text-ink sm:text-[22px]">
           {state ? (
             <>
               <span>{state.dateLine}</span>
               <span
-                className="mx-1.5 font-normal not-italic text-[#9B6B6B]"
+                className="mx-1.5 font-normal not-italic text-[var(--cs2do-maroon-muted)]"
                 aria-hidden="true"
               >
                 —
               </span>
               <span className="whitespace-nowrap tabular-nums">
                 it&rsquo;s{" "}
-                <span className="text-[#7B1113]">{state.timeLine}</span>
+                <span className="text-accent">{state.timeLine}</span>
               </span>
             </>
           ) : (

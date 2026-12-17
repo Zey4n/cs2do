@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 import { Check, ClipboardCopy, X } from "lucide-react";
 import { LedgerSelect } from "@/components/LedgerSelect";
+import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import {
   filterDeadlinesByTimeframe,
   formatForGc,
@@ -42,6 +43,8 @@ export function CopyForGcDrawer({
   const [customDraft, setCustomDraft] = useState<string | null>(null);
   const [generatedAt, setGeneratedAt] = useState<Date>(() => new Date());
   const [justCopied, setJustCopied] = useState(false);
+
+  useBodyScrollLock(open);
 
   useEffect(() => {
     if (open) {
@@ -139,14 +142,14 @@ export function CopyForGcDrawer({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex justify-end">
+        <div className="fixed inset-0 z-50 flex justify-end overscroll-none">
           <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#171B1F]/30"
+            className="fixed inset-0 touch-none bg-ink/30"
             aria-hidden="true"
           />
 
@@ -159,14 +162,14 @@ export function CopyForGcDrawer({
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 420, damping: 38 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-[#E1DDD3] bg-[#FFFFFF]"
+            className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-hairline bg-surface"
           >
-            <div className="flex items-center justify-between border-b border-[#E1DDD3] bg-[#FAF8F4] px-5 py-4">
+            <div className="flex touch-none items-center justify-between border-b border-hairline bg-subtle px-5 py-4">
               <div>
-                <h2 className="font-serif-display text-lg font-semibold text-[#171B1F]">
+                <h2 className="font-serif-display text-lg font-semibold text-ink">
                   Copy for Announcement
                 </h2>
-                <p className="text-xs text-[#5A626A]">
+                <p className="text-xs text-ink-muted">
                   Messenger-ready update with squared course codes &amp; UPM calendar divider
                 </p>
               </div>
@@ -174,15 +177,15 @@ export function CopyForGcDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Close drawer"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+            <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
               {/* Controls */}
-              <div className="space-y-3 rounded-[6px] border border-[#E1DDD3] bg-[#F8F6F1] p-3.5">
+              <div className="space-y-3 rounded-[6px] border border-hairline bg-canvas p-3.5">
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
                     <label
@@ -330,11 +333,11 @@ export function CopyForGcDrawer({
               </div>
             </div>
 
-            <div className="flex items-center justify-end border-t border-[#E1DDD3] bg-[#FAF8F4] px-5 py-3.5">
+            <div className="flex items-center justify-end border-t border-hairline bg-subtle px-5 py-3.5">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#7B1113] px-4 py-2 text-[13px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F]"
+                className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-4 py-2 text-[13px] font-medium text-surface transition-colors hover:bg-accent-hover active:scale-[0.98]"
               >
                 {justCopied ? (
                   <>

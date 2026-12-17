@@ -4,12 +4,29 @@
   --font-serif: var(--font-serif), Georgia, serif;
   --font-sans: var(--font-sans-ui), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: var(--cs2do-canvas);
+  --color-surface: var(--cs2do-surface);
+  --color-subtle: var(--cs2do-surface-subtle);
+  --color-rail: var(--cs2do-rail);
+  --color-hover: var(--cs2do-hover);
+  --color-hairline: var(--cs2do-border);
+  --color-hairline-strong: var(--cs2do-border-strong);
+  --color-ink: var(--cs2do-ink);
+  --color-ink-muted: var(--cs2do-ink-secondary);
+  --color-accent: var(--cs2do-maroon);
+  --color-accent-hover: var(--cs2do-maroon-hover);
+  --color-accent-tint: var(--cs2do-maroon-tint);
+  --color-accent-hairline: var(--cs2do-maroon-border);
+  --color-forest: var(--cs2do-forest);
+  --color-forest-tint: var(--cs2do-forest-tint);
+  --color-forest-hairline: var(--cs2do-forest-border);
 }
 
 :root,
 [data-theme="classic"] {
   --cs2do-canvas: #f8f6f1;
   --cs2do-surface: #ffffff;
+  --cs2do-surface-subtle: #faf8f4;
   --cs2do-rail: #efece4;
   --cs2do-hover: #f3f0e8;
   --cs2do-border: #e1ddd3;
@@ -19,8 +36,11 @@
   --cs2do-maroon: #7b1113;
   --cs2do-maroon-hover: #610d0f;
   --cs2do-maroon-tint: #fdf1f1;
+  --cs2do-maroon-border: #e8cdcc;
+  --cs2do-maroon-muted: #9b6b6b;
   --cs2do-forest: #0f5132;
   --cs2do-forest-tint: #ecf6f0;
+  --cs2do-forest-border: #c8dfd1;
   --cs2do-logo-primary: #7b1113;
   --cs2do-logo-accent: #0f5132;
   --cs2do-logo-ink: #171b1f;

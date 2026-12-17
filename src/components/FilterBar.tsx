@@ -80,10 +80,10 @@ export function FilterBar({
             aria-selected={active}
             type="button"
             onClick={() => onTrackTabChange(tab.id)}
-            className={`shrink-0 rounded-full border px-3 py-1 text-[13px] font-medium transition-colors ${
+            className={`shrink-0 rounded-full border px-3 py-1 text-[13px] font-medium transition-colors active:scale-[0.97] ${
               active
-                ? "border-[#7B1113] bg-[#7B1113] text-[#FFFFFF]"
-                : "border-[#E1DDD3] bg-[#FFFFFF] text-[#171B1F] hover:bg-[#F3F0E8]"
+                ? "border-accent bg-accent text-surface"
+                : "border-hairline bg-surface text-ink hover:border-hairline-strong hover:bg-hover"
             }`}
           >
             {tab.label}
@@ -111,14 +111,14 @@ export function FilterBar({
               onClick={() => onCategoryChange(cat.id)}
               className={`relative rounded-[4px] px-3 py-1.5 text-[13.5px] font-medium transition-colors whitespace-nowrap ${
                 active
-                  ? "text-[#FFFFFF]"
-                  : "text-[#5A626A] hover:bg-[#F3F0E8] hover:text-[#171B1F]"
+                  ? "text-surface"
+                  : "text-ink-muted hover:bg-hover hover:text-ink"
               }`}
             >
               {active && (
                 <m.span
                   layoutId={`${idPrefix}-category-tab-pill`}
-                  className="pointer-events-none absolute inset-0 rounded-[4px] bg-[#171B1F]"
+                  className="pointer-events-none absolute inset-0 rounded-[4px] bg-ink"
                   transition={{ type: "spring", stiffness: 460, damping: 36 }}
                 />
               )}
@@ -135,7 +135,7 @@ export function FilterBar({
       <div
         role="tablist"
         aria-label="View mode"
-        className={`items-center rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] p-0.5 ${
+        className={`items-center rounded-[4px] border border-hairline bg-rail p-0.5 ${
           fullWidth ? "grid w-full grid-cols-2" : "inline-flex"
         }`}
       >
@@ -146,14 +146,14 @@ export function FilterBar({
           onClick={() => onViewModeChange("list")}
           className={`relative inline-flex items-center justify-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
             viewMode === "list"
-              ? "text-[#171B1F]"
-              : "text-[#5A626A] hover:text-[#171B1F]"
+              ? "text-ink"
+              : "text-ink-muted hover:text-ink"
           }`}
         >
           {viewMode === "list" && (
             <m.span
               layoutId={`${idPrefix}-view-mode-pill`}
-              className="pointer-events-none absolute inset-0 rounded-[2px] border border-[#E1DDD3] bg-[#FFFFFF]"
+              className="pointer-events-none absolute inset-0 rounded-[2px] border border-hairline bg-surface"
               transition={{ type: "spring", stiffness: 480, damping: 38 }}
             />
           )}
@@ -168,14 +168,14 @@ export function FilterBar({
           onClick={() => onViewModeChange("calendar")}
           className={`relative inline-flex items-center justify-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
             viewMode === "calendar"
-              ? "text-[#171B1F]"
-              : "text-[#5A626A] hover:text-[#171B1F]"
+              ? "text-ink"
+              : "text-ink-muted hover:text-ink"
           }`}
         >
           {viewMode === "calendar" && (
             <m.span
               layoutId={`${idPrefix}-view-mode-pill`}
-              className="pointer-events-none absolute inset-0 rounded-[2px] border border-[#E1DDD3] bg-[#FFFFFF]"
+              className="pointer-events-none absolute inset-0 rounded-[2px] border border-hairline bg-surface"
               transition={{ type: "spring", stiffness: 480, damping: 38 }}
             />
           )}
@@ -191,16 +191,16 @@ export function FilterBar({
       {/* Mobile (< 768px): Compact 1-line bar + Unified expandable controls panel */}
       <div className="md:hidden">
         <div
-          className={`flex justify-between gap-2 border-b border-[#E1DDD3] pb-3 ${
+          className={`flex justify-between gap-2 border-b border-hairline pb-3 ${
             mastheadSubtitle ? "items-start" : "items-center"
           }`}
         >
           <div className="min-w-0">
-            <h1 className="truncate font-serif-display text-[24px] font-semibold leading-tight tracking-tight text-[#171B1F]">
+            <h1 className="truncate font-serif-display text-[24px] font-semibold leading-tight tracking-tight text-ink">
               {mastheadTitle}
             </h1>
             {mastheadSubtitle && (
-              <p className="mt-0.5 text-[12px] leading-snug text-[#5A626A]">
+              <p className="mt-0.5 text-[12px] leading-snug text-ink-muted">
                 {mastheadSubtitle}
               </p>
             )}
@@ -211,16 +211,16 @@ export function FilterBar({
             aria-expanded={mobileControlsOpen}
             aria-controls="mobile-controls-panel"
             onClick={() => setMobileControlsOpen((prev) => !prev)}
-            className={`inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[4px] border px-2.5 text-[12.5px] font-medium transition-colors ${
+            className={`inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[4px] border px-2.5 text-[12.5px] font-medium transition-colors active:scale-[0.98] ${
               mobileControlsOpen || activeFilterCount > 0
-                ? "border-[#7B1113]/40 bg-[#FDF1F1] text-[#7B1113]"
-                : "border-[#E1DDD3] bg-[#FFFFFF] text-[#171B1F] hover:bg-[#F3F0E8]"
+                ? "border-accent/40 bg-accent-tint text-accent"
+                : "border-hairline bg-surface text-ink hover:border-hairline-strong hover:bg-hover"
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>Controls</span>
             {activeFilterCount > 0 && (
-              <span className="rounded-full bg-[#7B1113] px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-[#FFFFFF]">
+              <span className="rounded-full bg-accent px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-surface">
                 {activeFilterCount}
               </span>
             )}
@@ -242,9 +242,9 @@ export function FilterBar({
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden"
             >
-              <div className="mt-3 space-y-3 rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-3">
+              <div className="mt-3 space-y-3 rounded-[6px] border border-hairline bg-surface p-3">
                 <div className="space-y-2.5">
-                  <p className="font-mono-tabular text-[11.5px] leading-relaxed tracking-[-0.01em] text-[#5A626A]">
+                  <p className="font-mono-tabular text-[11.5px] leading-relaxed tracking-[-0.01em] text-ink-muted">
                     {mastheadSummary}
                   </p>
                   {showProfileButton && onOpenManageSubjects && (
@@ -254,7 +254,7 @@ export function FilterBar({
                         setMobileControlsOpen(false);
                         onOpenManageSubjects();
                       }}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] px-2.5 py-1.5 text-xs font-medium text-[#171B1F] transition-colors hover:border-[#7B1113]/40 hover:bg-[#F3F0E8] hover:text-[#7B1113]"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent/40 hover:bg-hover hover:text-accent active:scale-[0.98]"
                     >
                       <UserCog className="h-3.5 w-3.5" />
                       <span>{profileButtonLabel}</span>
@@ -262,11 +262,11 @@ export function FilterBar({
                   )}
                 </div>
 
-                <div className="border-t border-[#E1DDD3] pt-3">
+                <div className="border-t border-hairline pt-3">
                   {renderViewSwitch("mobile", true)}
                 </div>
 
-                <div className="space-y-2.5 border-t border-[#E1DDD3] pt-3">
+                <div className="space-y-2.5 border-t border-hairline pt-3">
                   {renderTrackChips()}
                   {renderCategoryTabs("mobile")}
                 </div>
@@ -280,7 +280,7 @@ export function FilterBar({
       <div className="hidden space-y-5 md:block">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start sm:gap-2.5">
-            <h1 className="font-serif-display text-[26px] font-semibold leading-tight tracking-tight text-[#171B1F] sm:text-[28px]">
+            <h1 className="font-serif-display text-[26px] font-semibold leading-tight tracking-tight text-ink sm:text-[28px]">
               {mastheadSubtitle
                 ? `${mastheadTitle} · ${mastheadSubtitle}`
                 : mastheadTitle}
@@ -289,14 +289,14 @@ export function FilterBar({
               <button
                 type="button"
                 onClick={onOpenManageSubjects}
-                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#171B1F] transition-colors hover:border-[#7B1113]/40 hover:bg-[#F3F0E8] hover:text-[#7B1113]"
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-accent/40 hover:bg-hover hover:text-accent active:scale-[0.98]"
               >
                 <UserCog className="h-3.5 w-3.5" />
                 <span>{profileButtonLabel}</span>
               </button>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] text-[#5A626A]">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] text-ink-muted">
             <span className="font-mono-tabular text-[11.5px] tracking-[-0.01em] sm:text-[12.5px] sm:tracking-normal">
               {mastheadSummary}
             </span>
@@ -306,7 +306,7 @@ export function FilterBar({
         <div className="space-y-3">
           {renderTrackChips("lg:hidden")}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E1DDD3] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
             {renderCategoryTabs("desktop")}
             {renderViewSwitch("desktop")}
           </div>
