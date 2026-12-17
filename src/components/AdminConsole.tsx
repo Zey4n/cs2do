@@ -14,6 +14,7 @@ import {
   UserCheck,
   XCircle,
 } from "lucide-react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LedgerSelect } from "@/components/LedgerSelect";
 import {
   deleteCourseAction,
@@ -56,7 +57,13 @@ import {
   isAdmin,
   isModerator,
 } from "@/lib/filters";
-import type { ColorToken, Track, UserRole } from "@/types/cs2do";
+import type {
+  ColorToken,
+  Course,
+  ModerationDeadline,
+  Track,
+  UserRole,
+} from "@/types/cs2do";
 
 interface AdminConsoleProps {
   initialSnapshot: AdminSnapshot;
@@ -79,6 +86,18 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   const [courseTrack, setCourseTrack] = useState<Track>("both");
   const [courseColor, setCourseColor] = useState<ColorToken>("maroon");
   const [selectedPresetId, setSelectedPresetId] = useState("2y2s");
+  const [pendingCourseDeletion, setPendingCourseDeletion] =
+    useState<Course | null>(null);
+  const [isDeletingCourse, setIsDeletingCourse] = useState(false);
+  const [pendingRejectItem, setPendingRejectItem] =
+    useState<ModerationDeadline | null>(null);
+  const [isRejectingItem, setIsRejectingItem] = useState(false);
+  const [pendingPresetLoad, setPendingPresetLoad] = useState<{
+    id: string;
+    label: string;
+    count: number;
+  } | null>(null);
+  const [isLoadingPreset, setIsLoadingPreset] = useState(false);
 
   // Allowlist form state
   const [rawEmails, setRawEmails] = useState("");
@@ -95,17 +114,6 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       setDemoState(loadDemoState());
     }
   }, [isDemo]);
-
-  useEffect(() => {
-    if (!pendingAllowlistRemoval) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !isRemovingAllowlist) {
-        setPendingAllowlistRemoval(null);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [pendingAllowlistRemoval, isRemovingAllowlist]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -274,31 +282,65 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     }
   };
 
-  const handleLoadPreset = async () => {
+  const confirmDeleteCourse = async () => {
+    if (!pendingCourseDeletion || isDeletingCourse) return;
+    setIsDeletingCourse(true);
+    try {
+      await handleDeleteCourse(pendingCourseDeletion.id);
+      setPendingCourseDeletion(null);
+    } finally {
+      setIsDeletingCourse(false);
+    }
+  };
+
+  const confirmRejectItem = async () => {
+    if (!pendingRejectItem || isRejectingItem) return;
+    setIsRejectingItem(true);
+    try {
+      await handleReview(pendingRejectItem.id, "rejected");
+      setPendingRejectItem(null);
+    } finally {
+      setIsRejectingItem(false);
+    }
+  };
+
+  const handleLoadPreset = () => {
     const preset = UPM_CURRICULUM_PRESETS.find(
       (p) => p.id === selectedPresetId
     );
     if (!preset) return;
+    setPendingPresetLoad({
+      id: preset.id,
+      label: preset.label,
+      count: preset.courses.length,
+    });
+  };
 
-    const confirmed = window.confirm(
-      `Switch active subjects to "${preset.label}" (${preset.courses.length} major courses)? Subjects not in this preset will be hidden from the sidebar, while existing deadlines will keep their course labels.`
-    );
-    if (!confirmed) return;
-
-    if (isDemo && demoState) {
-      setDemoState(loadCurriculumPresetIntoDemo(demoState, selectedPresetId));
-      showToast("Loaded curriculum preset");
-      return;
-    }
-    const res = await loadCurriculumPresetAction(
-      initialSnapshot.semester.id,
-      selectedPresetId
-    );
-    if (res.ok) {
-      showToast("Loaded curriculum preset");
-      router.refresh();
-    } else {
-      showToast(res.error ?? "Preset import failed.");
+  const confirmLoadPreset = async () => {
+    if (!pendingPresetLoad || isLoadingPreset) return;
+    setIsLoadingPreset(true);
+    try {
+      if (isDemo && demoState) {
+        setDemoState(
+          loadCurriculumPresetIntoDemo(demoState, pendingPresetLoad.id)
+        );
+        showToast("Loaded curriculum preset");
+        setPendingPresetLoad(null);
+        return;
+      }
+      const res = await loadCurriculumPresetAction(
+        initialSnapshot.semester.id,
+        pendingPresetLoad.id
+      );
+      if (res.ok) {
+        showToast("Loaded curriculum preset");
+        setPendingPresetLoad(null);
+        router.refresh();
+      } else {
+        showToast(res.error ?? "Preset import failed.");
+      }
+    } finally {
+      setIsLoadingPreset(false);
     }
   };
 
@@ -626,9 +668,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    handleReview(item.id, "rejected")
-                                  }
+                                  onClick={() => setPendingRejectItem(item)}
                                   className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-3 py-2 text-xs font-medium text-[#7B1113] transition-colors hover:bg-[#FBECEB]"
                                 >
                                   <XCircle className="h-3.5 w-3.5" />
@@ -687,7 +727,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                             </div>
                             <button
                               type="button"
-                              onClick={() => handleDeleteCourse(c.id)}
+                              onClick={() => setPendingCourseDeletion(c)}
                               aria-label={`Delete ${c.code}`}
                               className="rounded-[4px] p-1.5 text-[#5A626A] transition-colors hover:bg-[#FDF1F1] hover:text-[#7B1113]"
                             >
@@ -1054,77 +1094,117 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
         )}
       </main>
 
-      <AnimatePresence>
-        {pendingAllowlistRemoval && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="remove-allowlist-title"
-          >
-            <m.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
-              onClick={() => {
-                if (!isRemovingAllowlist) setPendingAllowlistRemoval(null);
-              }}
-              className="fixed inset-0 bg-[#171B1F]/35"
-              aria-hidden="true"
-            />
-            <m.div
-              initial={{ opacity: 0, y: 10, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.98 }}
-              transition={{ type: "spring", stiffness: 440, damping: 34 }}
-              className="relative z-10 w-full max-w-md rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-5"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <h2
-                id="remove-allowlist-title"
-                className="font-serif-display text-lg font-semibold text-[#171B1F]"
-              >
-                Remove from allowlist?
-              </h2>
-              <div className="mt-2.5 rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] px-3 py-2 text-xs">
-                {pendingAllowlistRemoval.displayName && (
-                  <div className="font-semibold text-[#171B1F]">
-                    {pendingAllowlistRemoval.displayName}
-                  </div>
-                )}
-                <div className="font-mono-tabular text-[#5A626A]">
-                  {pendingAllowlistRemoval.email}
+      <ConfirmDialog
+        open={Boolean(pendingCourseDeletion)}
+        title="Delete major course?"
+        countdownSeconds={5}
+        details={
+          pendingCourseDeletion ? (
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  className={`rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${
+                    COLOR_TOKEN_STYLES[pendingCourseDeletion.color_token].badge
+                  }`}
+                >
+                  {pendingCourseDeletion.code}
+                </span>
+                <span className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-medium text-[#5A626A]">
+                  {getTrackLabel(pendingCourseDeletion.track)}
+                </span>
+              </div>
+              <div className="font-medium text-[#171B1F]">
+                {pendingCourseDeletion.title}
+              </div>
+            </div>
+          ) : null
+        }
+        description="Deleting this course permanently removes it from the sidebar and active subjects list. Wait 5 seconds before confirming to prevent accidental deletion."
+        confirmLabel="Delete course"
+        loadingLabel="Deleting..."
+        busy={isDeletingCourse}
+        onCancel={() => {
+          if (!isDeletingCourse) setPendingCourseDeletion(null);
+        }}
+        onConfirm={confirmDeleteCourse}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingRejectItem)}
+        title="Reject submission?"
+        details={
+          pendingRejectItem ? (
+            <div className="space-y-0.5">
+              <div className="font-semibold text-[#171B1F]">
+                {pendingRejectItem.title}
+              </div>
+              <div className="font-mono-tabular text-[#5A626A]">
+                {formatDeadlineDateSummary(pendingRejectItem)} ·{" "}
+                {pendingRejectItem.author_display_name}
+              </div>
+            </div>
+          ) : null
+        }
+        description={`Rejecting this submission removes it from the approval queue and applies ${PRESTIGE_REJECT_DELTA} Prestige to the submitter.`}
+        confirmLabel="Reject submission"
+        loadingLabel="Rejecting..."
+        busy={isRejectingItem}
+        onCancel={() => {
+          if (!isRejectingItem) setPendingRejectItem(null);
+        }}
+        onConfirm={confirmRejectItem}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingPresetLoad)}
+        title="Switch active subjects?"
+        details={
+          pendingPresetLoad ? (
+            <div className="font-medium text-[#171B1F]">
+              {pendingPresetLoad.label} ({pendingPresetLoad.count} major courses)
+            </div>
+          ) : null
+        }
+        description="Subjects not in this preset will be hidden from the sidebar, while existing deadlines will keep their course labels."
+        confirmLabel="Load preset"
+        loadingLabel="Loading..."
+        busy={isLoadingPreset}
+        onCancel={() => {
+          if (!isLoadingPreset) setPendingPresetLoad(null);
+        }}
+        onConfirm={confirmLoadPreset}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingAllowlistRemoval)}
+        title="Remove from allowlist?"
+        details={
+          pendingAllowlistRemoval ? (
+            <div>
+              {pendingAllowlistRemoval.displayName && (
+                <div className="font-semibold text-[#171B1F]">
+                  {pendingAllowlistRemoval.displayName}
                 </div>
+              )}
+              <div className="font-mono-tabular text-[#5A626A]">
+                {pendingAllowlistRemoval.email}
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-[#5A626A]">
-                Removing this email will revoke sign-in access
-                {pendingAllowlistRemoval.isRegistered
-                  ? " and permanently remove this member from Registered block members & Prestige."
-                  : "."}
-              </p>
-              <div className="mt-4 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  disabled={isRemovingAllowlist}
-                  onClick={() => setPendingAllowlistRemoval(null)}
-                  className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#171B1F] hover:bg-[#F3F0E8] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  disabled={isRemovingAllowlist}
-                  onClick={confirmRemoveAllowlist}
-                  className="rounded-[4px] bg-[#7B1113] px-3.5 py-2 text-xs font-medium text-[#FFFFFF] hover:bg-[#610D0F] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {isRemovingAllowlist ? "Removing..." : "Remove"}
-                </button>
-              </div>
-            </m.div>
-          </div>
-        )}
-      </AnimatePresence>
+            </div>
+          ) : null
+        }
+        description={`Removing this email will revoke sign-in access${
+          pendingAllowlistRemoval?.isRegistered
+            ? " and permanently remove this member from Registered block members & Prestige."
+            : "."
+        }`}
+        confirmLabel="Remove"
+        loadingLabel="Removing..."
+        busy={isRemovingAllowlist}
+        onCancel={() => {
+          if (!isRemovingAllowlist) setPendingAllowlistRemoval(null);
+        }}
+        onConfirm={confirmRemoveAllowlist}
+      />
 
       <AnimatePresence>
         {toastMsg && (

@@ -12,6 +12,7 @@ import {
 } from "@/app/actions";
 import { AddDeadlineModal } from "@/components/AddDeadlineModal";
 import { CalendarView } from "@/components/CalendarView";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CopyForGcDrawer } from "@/components/CopyForGcDrawer";
 import { DeadlineDetailSheet } from "@/components/DeadlineDetailSheet";
 import { FilterBar } from "@/components/FilterBar";
@@ -36,6 +37,7 @@ import {
 import {
   filterCoursesForTab,
   filterDeadlines,
+  formatDeadlineDateSummary,
   getGreetingFirstName,
   groupDeadlinesByUrgency,
   isModerator,
@@ -92,6 +94,9 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
 
   const [selectedDeadline, setSelectedDeadline] =
     useState<PublicDeadline | null>(null);
+  const [pendingDeleteDeadline, setPendingDeleteDeadline] =
+    useState<PublicDeadline | null>(null);
+  const [isDeletingDeadline, setIsDeletingDeadline] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [editingDeadline, setEditingDeadline] = useState<PublicDeadline | null>(
     null
@@ -388,8 +393,23 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     }
   };
 
+  const confirmDeleteDeadline = async () => {
+    if (!pendingDeleteDeadline || isDeletingDeadline) return;
+    setIsDeletingDeadline(true);
+    try {
+      await handleDeleteDeadline(pendingDeleteDeadline);
+      setPendingDeleteDeadline(null);
+    } finally {
+      setIsDeletingDeadline(false);
+    }
+  };
+
   const selectedCourse = selectedDeadline?.course_id
     ? activeCourses.find((c) => c.id === selectedDeadline.course_id) ?? null
+    : null;
+  const pendingDeleteCourse = pendingDeleteDeadline?.course_id
+    ? activeCourses.find((c) => c.id === pendingDeleteDeadline.course_id) ??
+      null
     : null;
 
   const mastheadTitle = selectedCourseObj
@@ -536,7 +556,35 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           setEditingDeadline(d);
           setAddModalOpen(true);
         }}
-        onDelete={handleDeleteDeadline}
+        onDelete={(d) => setPendingDeleteDeadline(d)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteDeadline)}
+        title="Delete deadline?"
+        details={
+          pendingDeleteDeadline ? (
+            <div className="space-y-0.5">
+              <div className="font-mono-tabular font-semibold text-[#171B1F]">
+                {pendingDeleteCourse
+                  ? pendingDeleteCourse.code
+                  : "UPM Calendar"}{" "}
+                · {pendingDeleteDeadline.title}
+              </div>
+              <div className="font-mono-tabular text-[#5A626A]">
+                {formatDeadlineDateSummary(pendingDeleteDeadline)}
+              </div>
+            </div>
+          ) : null
+        }
+        description="This permanently deletes the deadline from the shared board for all students. This action cannot be undone."
+        confirmLabel="Delete deadline"
+        loadingLabel="Deleting..."
+        busy={isDeletingDeadline}
+        onCancel={() => {
+          if (!isDeletingDeadline) setPendingDeleteDeadline(null);
+        }}
+        onConfirm={confirmDeleteDeadline}
       />
 
       <AddDeadlineModal
