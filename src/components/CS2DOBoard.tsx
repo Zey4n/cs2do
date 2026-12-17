@@ -22,6 +22,11 @@ import { LedgerSidebar } from "@/components/LedgerSidebar";
 import { ListView } from "@/components/ListView";
 import { LiveDateplate } from "@/components/LiveDateplate";
 import { OnboardingModal } from "@/components/OnboardingModal";
+import {
+  applyThemeToDocument,
+  normalizeThemeId,
+  readStoredTheme,
+} from "@/lib/constants/themes";
 import type { DemoPersonaId, DemoState } from "@/lib/data/demo-seed";
 import {
   createDemoDeadline,
@@ -190,6 +195,14 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     setCompletedIds(new Set());
   }, [localCompletionKey, initialSnapshot.completedDeadlineIds]);
 
+  useEffect(() => {
+    if (currentUser) {
+      applyThemeToDocument(normalizeThemeId(currentUser.theme), true);
+    } else {
+      applyThemeToDocument(readStoredTheme(), false);
+    }
+  }, [currentUser]);
+
   const hasMySubjects = Boolean(currentUser && activeUserCourses.length > 0);
   const enrolledCourseIds = useMemo(
     () => new Set(activeUserCourses.map((uc) => uc.course_id)),
@@ -321,6 +334,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
       try {
         const next = saveDemoOnboarding(demoState, input);
         setDemoState(next);
+        applyThemeToDocument(normalizeThemeId(input.theme), true);
         handleTrackTabChange("my");
         showToast(
           `Saved ${input.enrollments.length} subjects for ${input.first_name}`
@@ -336,6 +350,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
 
     const res = await saveOnboardingAction(input);
     if (res.ok) {
+      applyThemeToDocument(normalizeThemeId(input.theme), true);
       handleTrackTabChange("my");
       showToast(`Saved ${input.enrollments.length} subjects`);
       router.refresh();

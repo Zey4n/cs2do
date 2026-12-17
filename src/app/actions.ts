@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { UPM_CURRICULUM_PRESETS } from "@/lib/constants/curriculum";
+import { CS2DO_THEME_IDS, DEFAULT_THEME_ID } from "@/lib/constants/themes";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { CreateDeadlineInput, SaveOnboardingInput } from "@/types/cs2do";
@@ -532,6 +533,7 @@ const onboardingSchema = z.object({
   semester_id: z.string().uuid(),
   first_name: z.string().trim().min(1, "Enter your first name or nickname.").max(60),
   track: z.enum(["statcomp", "hi"]),
+  theme: z.enum(CS2DO_THEME_IDS).optional().default(DEFAULT_THEME_ID),
   enrollments: z
     .array(
       z.object({
@@ -568,6 +570,7 @@ export async function saveOnboardingAction(
     .update({
       first_name: parsed.data.first_name,
       track: parsed.data.track,
+      theme: parsed.data.theme,
       onboarding_semester_id: parsed.data.semester_id,
     })
     .eq("id", authData.user.id);

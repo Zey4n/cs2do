@@ -13,11 +13,19 @@ import {
 } from "lucide-react";
 import { LedgerSelect } from "@/components/LedgerSelect";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
+import {
+  CS2DO_THEMES,
+  DEFAULT_THEME_ID,
+  applyThemeToDocument,
+  normalizeThemeId,
+  readStoredTheme,
+} from "@/lib/constants/themes";
 import { getGreetingFirstName } from "@/lib/filters";
 import type {
   Course,
   SaveOnboardingInput,
   Semester,
+  ThemeId,
   Track,
   UserCourseEnrollment,
   UserProfile,
@@ -53,6 +61,8 @@ export function OnboardingModal({
   const [selectedTrack, setSelectedTrack] = useState<Exclude<Track, "both">>(
     "hi"
   );
+  const [selectedTheme, setSelectedTheme] = useState<ThemeId>(DEFAULT_THEME_ID);
+  const [initialTheme, setInitialTheme] = useState<ThemeId>(DEFAULT_THEME_ID);
   const [selectedMap, setSelectedMap] = useState<Map<string, string | null>>(
     new Map()
   );
@@ -91,6 +101,12 @@ export function OnboardingModal({
     const initialTrack: Exclude<Track, "both"> =
       currentUser.track === "statcomp" ? "statcomp" : "hi";
     setSelectedTrack(initialTrack);
+
+    const resolvedTheme = normalizeThemeId(
+      currentUser.theme ?? readStoredTheme()
+    );
+    setSelectedTheme(resolvedTheme);
+    setInitialTheme(resolvedTheme);
 
     if (initialEnrollments.length > 0) {
       const activeIds = new Set(activeCourses.map((c) => c.id));
@@ -182,6 +198,11 @@ export function OnboardingModal({
     });
   };
 
+  const handleCancel = () => {
+    applyThemeToDocument(initialTheme, false);
+    onClose();
+  };
+
   const handleSave = async () => {
     const cleanedName = firstName.trim();
     if (!cleanedName) {
@@ -216,6 +237,7 @@ export function OnboardingModal({
       semester_id: semester.id,
       first_name: cleanedName,
       track: selectedTrack,
+      theme: selectedTheme,
       enrollments,
     });
     setSaving(false);
@@ -322,7 +344,7 @@ export function OnboardingModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            onClick={onClose}
+            onClick={handleCancel}
             className="fixed inset-0 bg-[#171B1F]/35"
             aria-hidden="true"
           />
@@ -352,7 +374,7 @@ export function OnboardingModal({
               </div>
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleCancel}
                 aria-label="Close setup"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[#5A626A] transition-colors hover:bg-[#F3F0E8] hover:text-[#171B1F]"
               >
@@ -378,7 +400,7 @@ export function OnboardingModal({
                       <p className="mt-1 text-sm text-[#5A626A]">
                         {isFirstTime
                           ? "Personalize your block ledger so you only see deadlines for your enrolled subjects."
-                          : "Update your display name, BSCS track, or enrolled subjects anytime."}
+                          : "Update your display name, BSCS track, theme, or enrolled subjects anytime."}
                       </p>
                     </div>
 
@@ -452,6 +474,98 @@ export function OnboardingModal({
                         })}
                       </div>
                     </div>
+
+                    <div className="space-y-2">
+                      <div className="text-xs font-medium text-[#171B1F]">
+                        Choose your theme
+                      </div>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {CS2DO_THEMES.map((theme) => {
+                          const active = selectedTheme === theme.id;
+                          return (
+                            <button
+                              key={theme.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedTheme(theme.id);
+                                applyThemeToDocument(theme.id, false);
+                              }}
+                              className={`rounded-[4px] border p-3.5 text-left transition-colors ${
+                                active
+                                  ? "border-[#7B1113] bg-[#FDF1F1]/50"
+                                  : "border-[#E1DDD3] bg-[#F8F6F1] hover:bg-[#F3F0E8]"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="text-sm font-semibold text-[#171B1F]">
+                                  {theme.name}
+                                </span>
+                                <span
+                                  className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                                    active
+                                      ? "border-[#7B1113] bg-[#7B1113] text-[#FFFFFF]"
+                                      : "border-[#CFC9BC] bg-[#FFFFFF]"
+                                  }`}
+                                >
+                                  {active && <Check className="h-3 w-3" />}
+                                </span>
+                              </div>
+                              <div className="mt-2 flex items-center gap-1.5">
+                                <span
+                                  className="h-3.5 w-3.5 rounded-full border border-[#171B1F]/15"
+                                  style={{ backgroundColor: theme.swatches.canvas }}
+                                  aria-hidden="true"
+                                />
+                                <span
+                                  className="h-3.5 w-3.5 rounded-full border border-[#171B1F]/15"
+                                  style={{ backgroundColor: theme.swatches.primary }}
+                                  aria-hidden="true"
+                                />
+                                <span
+                                  className="h-3.5 w-3.5 rounded-full border border-[#171B1F]/15"
+                                  style={{ backgroundColor: theme.swatches.accent }}
+                                  aria-hidden="true"
+                                />
+                              </div>
+                              <p className="mt-1.5 text-[11px] leading-relaxed text-[#5A626A]">
+                                {theme.description}
+                              </p>
+                            </button>
+                          );
+                        })}
+
+                        <div
+                          aria-disabled="true"
+                          className="rounded-[4px] border border-dashed border-[#D6D0C4] bg-[#FAF8F4] p-3.5 text-left"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-medium text-[#5A626A]">
+                              More themes
+                            </span>
+                            <span className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-1.5 py-0.5 font-mono-tabular text-[10px] font-medium text-[#78746C]">
+                              Coming soon
+                            </span>
+                          </div>
+                          <div className="mt-2 flex items-center gap-1.5 opacity-45">
+                            <span
+                              className="h-3.5 w-3.5 rounded-full border border-[#171B1F]/15 bg-[#171B1F]"
+                              aria-hidden="true"
+                            />
+                            <span
+                              className="h-3.5 w-3.5 rounded-full border border-[#171B1F]/15 bg-[#3B5B6B]"
+                              aria-hidden="true"
+                            />
+                            <span
+                              className="h-3.5 w-3.5 rounded-full border border-[#171B1F]/15 bg-[#5F7A61]"
+                              aria-hidden="true"
+                            />
+                          </div>
+                          <p className="mt-1.5 text-[11px] leading-relaxed text-[#78746C]">
+                            Dark mode &amp; new styles are on the way.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                   </m.div>
                 ) : (
                   <m.div
@@ -523,7 +637,7 @@ export function OnboardingModal({
                 <>
                   <button
                     type="button"
-                    onClick={onClose}
+                    onClick={handleCancel}
                     className="text-xs font-medium text-[#5A626A] hover:text-[#171B1F]"
                   >
                     {isFirstTime ? "Skip for now" : "Cancel"}

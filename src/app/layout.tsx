@@ -3,6 +3,11 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { MotionProvider } from "@/components/MotionProvider";
 import { RouteProgressBar } from "@/components/RouteProgressBar";
+import {
+  CS2DO_THEME_IDS,
+  DEFAULT_THEME_ID,
+  THEME_STORAGE_KEY,
+} from "@/lib/constants/themes";
 import "./globals.css";
 
 const sourceSerif = localFont({
@@ -58,6 +63,8 @@ export const metadata: Metadata = {
   },
 };
 
+const themeBootstrapScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});var valid=${JSON.stringify(CS2DO_THEME_IDS)};if(t&&valid.indexOf(t)!==-1){document.documentElement.dataset.theme=t;}}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -66,8 +73,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme={DEFAULT_THEME_ID}
+      suppressHydrationWarning
       className={`${sourceSerif.variable} ${ibmPlexSans.variable} ${plexMono.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: themeBootstrapScript }}
+        />
+      </head>
       <body className="min-h-[var(--cs2do-vh)] bg-[#F8F6F1] text-[#171B1F] antialiased">
         <MotionProvider>
           <Suspense fallback={null}>

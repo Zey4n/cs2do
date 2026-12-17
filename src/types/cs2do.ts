@@ -2,6 +2,7 @@ export type Track = "statcomp" | "hi" | "both";
 export type GcTrackScope = "all" | "statcomp" | "hi";
 export type TrackTab = "my" | GcTrackScope;
 export type ViewMode = "list" | "calendar";
+export type ThemeId = "classic";
 
 export type UserRole = "student" | "block_rep" | "admin";
 
@@ -124,6 +125,7 @@ export interface UserProfile {
   first_name: string | null;
   avatar_url: string | null;
   track: Track;
+  theme?: ThemeId;
   role: UserRole;
   prestige_score: number;
   manual_trusted: boolean;
@@ -140,6 +142,7 @@ export interface SaveOnboardingInput {
   semester_id: string;
   first_name: string;
   track: Exclude<Track, "both">;
+  theme?: ThemeId;
   enrollments: UserCourseEnrollment[];
 }
 

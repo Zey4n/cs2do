@@ -6,7 +6,8 @@
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-:root {
+:root,
+[data-theme="classic"] {
   --cs2do-canvas: #f8f6f1;
   --cs2do-surface: #ffffff;
   --cs2do-rail: #efece4;

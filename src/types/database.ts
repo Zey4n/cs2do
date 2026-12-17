@@ -253,6 +253,7 @@ export type Database = {
           onboarding_semester_id: string | null;
           prestige_score: number;
           role: Database["public"]["Enums"]["user_role"];
+          theme: string;
           track: Database["public"]["Enums"]["track_type"];
         };
         ComputedFields: never;
@@ -267,6 +268,7 @@ export type Database = {
           onboarding_semester_id?: string | null;
           prestige_score?: number;
           role?: Database["public"]["Enums"]["user_role"];
+          theme?: string;
           track?: Database["public"]["Enums"]["track_type"];
         };
         Update: {
@@ -280,6 +282,7 @@ export type Database = {
           onboarding_semester_id?: string | null;
           prestige_score?: number;
           role?: Database["public"]["Enums"]["user_role"];
+          theme?: string;
           track?: Database["public"]["Enums"]["track_type"];
         };
         Relationships: [

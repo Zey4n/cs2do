@@ -7,6 +7,7 @@ import {
   isUserTrusted,
 } from "@/lib/filters";
 import { UPM_CURRICULUM_PRESETS } from "@/lib/constants/curriculum";
+import { DEFAULT_THEME_ID } from "@/lib/constants/themes";
 import {
   DEMO_PERSONAS,
   type DemoPersonaId,
@@ -642,6 +643,7 @@ export function saveDemoOnboarding(
             ...p,
             first_name: input.first_name.trim(),
             track: input.track,
+            theme: input.theme ?? p.theme ?? DEFAULT_THEME_ID,
             onboarding_semester_id: input.semester_id,
           }
         : p
