@@ -143,6 +143,18 @@ export function Header({
           <Link
             href="/"
             aria-label="CS2DO Home"
+            onClick={(e) => {
+              if (
+                e.button === 0 &&
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.shiftKey &&
+                !e.altKey
+              ) {
+                e.preventDefault();
+                window.location.assign("/");
+              }
+            }}
             className="flex shrink-0 items-center focus:outline-none"
           >
             <CS2DOLogo size="md" surfaceColor="#F8F6F1" />
