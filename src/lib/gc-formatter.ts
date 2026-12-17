@@ -19,12 +19,29 @@ export function toSquaredUnicode(input: string): string {
   });
 }
 
+const MANILA_HOUR_24_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: MANILA_TZ,
+  hour: "numeric",
+  hour12: false,
+});
+
+const MANILA_TIMESTAMP_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: MANILA_TZ,
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+const MANILA_MONTH_LONG_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: MANILA_TZ,
+  month: "long",
+});
+
 export function getManilaGreeting(date: Date = new Date()): string {
-  const hourStr = new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    hour: "numeric",
-    hour12: false,
-  }).format(date);
+  const hourStr = MANILA_HOUR_24_FMT.format(date);
   const hour = Number(hourStr) % 24;
   if (hour < 12) return "Good morning!";
   if (hour < 18) return "Good afternoon!";
@@ -32,15 +49,7 @@ export function getManilaGreeting(date: Date = new Date()): string {
 }
 
 export function formatManilaTimestamp(date: Date = new Date()): string {
-  const formatted = new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  }).format(date);
+  const formatted = MANILA_TIMESTAMP_FMT.format(date);
   return `${formatted} PHT`;
 }
 
@@ -105,10 +114,7 @@ function formatStephDateValue(deadline: PublicDeadline): string {
     }
 
     if (sy === ey && sm === em) {
-      const monthName = new Intl.DateTimeFormat("en-US", {
-        timeZone: MANILA_TZ,
-        month: "long",
-      }).format(new Date(deadline.start_at));
+      const monthName = MANILA_MONTH_LONG_FMT.format(new Date(deadline.start_at));
       return `${monthName} ${Number(sd)} to ${Number(ed)}, ${sy}`;
     }
 

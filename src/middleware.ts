@@ -4,8 +4,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
 import type { Database } from "@/types/database";
 
+const SUPABASE_AUTH_COOKIE_RE = /^sb-[^=]+-auth-token(?:\.\d+)?$/;
+
 export async function middleware(request: NextRequest) {
   if (!isSupabaseConfigured()) {
+    return NextResponse.next({ request });
+  }
+
+  // Server Actions already validate auth via supabase.auth.getUser()
+  if (request.method === "POST" && request.headers.has("next-action")) {
     return NextResponse.next({ request });
   }
 
@@ -20,7 +27,7 @@ export async function middleware(request: NextRequest) {
   // Skip Supabase Auth calls entirely for unauthenticated guest visitors
   const hasAuthCookie = request.cookies
     .getAll()
-    .some((cookie) => cookie.name.startsWith("sb-"));
+    .some((cookie) => SUPABASE_AUTH_COOKIE_RE.test(cookie.name));
   if (!hasAuthCookie) {
     return NextResponse.next({ request });
   }

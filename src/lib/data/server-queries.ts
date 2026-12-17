@@ -28,6 +28,16 @@ import type {
   UserProfile,
 } from "@/types/cs2do";
 
+const SUPABASE_AUTH_COOKIE_RE = /^sb-[^=]+-auth-token(?:\.\d+)?$/;
+
+function hasSupabaseAuthCookie(
+  cookieStore: Awaited<ReturnType<typeof cookies>>
+): boolean {
+  return cookieStore
+    .getAll()
+    .some((cookie) => SUPABASE_AUTH_COOKIE_RE.test(cookie.name));
+}
+
 const getCachedPublicBoardData = unstable_cache(
   async (): Promise<{
     semester: Semester;
@@ -96,9 +106,7 @@ export async function getBoardSnapshot(
   const [{ semester, courses, publicDeadlines }, cookieStore] =
     await Promise.all([getCachedPublicBoardData(), cookies()]);
 
-  const hasAuthCookie = cookieStore
-    .getAll()
-    .some((cookie) => cookie.name.startsWith("sb-"));
+  const hasAuthCookie = hasSupabaseAuthCookie(cookieStore);
 
   let currentUser: UserProfile | null = null;
   let userCourses: UserCourseEnrollment[] = [];
@@ -182,11 +190,25 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
     };
   }
 
-  const supabase = await createSupabaseServerClient();
-  const [{ data: authData }, { semester, courses }] = await Promise.all([
-    supabase.auth.getUser(),
+  const [cookieStore, { semester, courses }] = await Promise.all([
+    cookies(),
     getCachedPublicBoardData(),
   ]);
+
+  if (!hasSupabaseAuthCookie(cookieStore)) {
+    return {
+      mode: "supabase",
+      semester,
+      currentUser: null,
+      courses: [],
+      moderationDeadlines: [],
+      profiles: [],
+      allowlist: [],
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: authData } = await supabase.auth.getUser();
 
   if (!authData.user) {
     return {

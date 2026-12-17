@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
 import { AlertTriangle, X } from "lucide-react";
@@ -11,17 +12,52 @@ import {
   toggleDeadlineCompletionAction,
   updateDeadlineAction,
 } from "@/app/actions";
-import { AddDeadlineModal } from "@/components/AddDeadlineModal";
-import { CalendarView } from "@/components/CalendarView";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { CopyForGcDrawer } from "@/components/CopyForGcDrawer";
-import { DeadlineDetailSheet } from "@/components/DeadlineDetailSheet";
 import { FilterBar } from "@/components/FilterBar";
 import { Header } from "@/components/Header";
 import { LedgerSidebar } from "@/components/LedgerSidebar";
 import { ListView } from "@/components/ListView";
 import { LiveDateplate } from "@/components/LiveDateplate";
-import { OnboardingModal } from "@/components/OnboardingModal";
+
+const CalendarView = dynamic(
+  () => import("@/components/CalendarView").then((mod) => mod.CalendarView),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="cs2do-skeleton h-[460px] w-full rounded-[6px] border border-hairline" />
+    ),
+  }
+);
+
+const ConfirmDialog = dynamic(
+  () => import("@/components/ConfirmDialog").then((mod) => mod.ConfirmDialog),
+  { ssr: false }
+);
+
+const AddDeadlineModal = dynamic(
+  () =>
+    import("@/components/AddDeadlineModal").then((mod) => mod.AddDeadlineModal),
+  { ssr: false }
+);
+
+const OnboardingModal = dynamic(
+  () =>
+    import("@/components/OnboardingModal").then((mod) => mod.OnboardingModal),
+  { ssr: false }
+);
+
+const DeadlineDetailSheet = dynamic(
+  () =>
+    import("@/components/DeadlineDetailSheet").then(
+      (mod) => mod.DeadlineDetailSheet
+    ),
+  { ssr: false }
+);
+
+const CopyForGcDrawer = dynamic(
+  () =>
+    import("@/components/CopyForGcDrawer").then((mod) => mod.CopyForGcDrawer),
+  { ssr: false }
+);
 import {
   applyThemeToDocument,
   normalizeThemeId,
@@ -61,6 +97,7 @@ import type {
 
 interface CS2DOBoardProps {
   initialSnapshot: DataStoreSnapshot;
+  initialNowIso?: string;
 }
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
@@ -78,7 +115,7 @@ const TRACK_HEADINGS: Record<TrackTab, string> = {
   hi: "Health Informatics",
 };
 
-export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
+export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) {
   const router = useRouter();
   const isDemo = initialSnapshot.mode === "demo";
 
@@ -94,6 +131,13 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   const [includeUpmCalendar, setIncludeUpmCalendar] = useState(false);
   const [includeHolidays, setIncludeHolidays] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("list");
+  const [pastExpanded, setPastExpanded] = useState(false);
+  const [calendarMonthKey, setCalendarMonthKey] = useState<string | undefined>(
+    undefined
+  );
+  const [calendarSelectedDayKey, setCalendarSelectedDayKey] = useState<
+    string | undefined
+  >(undefined);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(false);
 
@@ -110,10 +154,16 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   const [manualOnboardingOpen, setManualOnboardingOpen] = useState(false);
   const [dismissedOnboardingForUserId, setDismissedOnboardingForUserId] =
     useState<string | null>(null);
+  const [mountDetail, setMountDetail] = useState(false);
+  const [mountConfirm, setMountConfirm] = useState(false);
+  const [mountAddModal, setMountAddModal] = useState(false);
+  const [mountOnboarding, setMountOnboarding] = useState(false);
+  const [mountGcDrawer, setMountGcDrawer] = useState(false);
   const [completedIds, setCompletedIds] = useState<Set<string>>(
     () => new Set(initialSnapshot.completedDeadlineIds ?? [])
   );
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const [authBanner, setAuthBanner] = useState<string | null>(
     initialSnapshot.authError
       ? AUTH_ERROR_MESSAGES[initialSnapshot.authError] ??
@@ -130,10 +180,22 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     setTrackTab(demoUser && demoCourses.length > 0 ? "my" : "all");
   }, [isDemo]);
 
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMsg(msg);
-    setTimeout(() => {
-      setToastMsg((prev) => (prev === msg ? null : prev));
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
+      setToastMsg(null);
     }, 3200);
   };
 
@@ -228,6 +290,26 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     [isDemo, demoState, initialSnapshot.pendingCount]
   );
   const moderator = isModerator(currentUser);
+
+  useEffect(() => {
+    if (selectedDeadline) setMountDetail(true);
+  }, [selectedDeadline]);
+
+  useEffect(() => {
+    if (pendingDeleteDeadline) setMountConfirm(true);
+  }, [pendingDeleteDeadline]);
+
+  useEffect(() => {
+    if (addModalOpen) setMountAddModal(true);
+  }, [addModalOpen]);
+
+  useEffect(() => {
+    if (onboardingOpen) setMountOnboarding(true);
+  }, [onboardingOpen]);
+
+  useEffect(() => {
+    if (moderator && gcDrawerOpen) setMountGcDrawer(true);
+  }, [moderator, gcDrawerOpen]);
 
   const visibleCourses = useMemo(
     () =>
@@ -490,8 +572,6 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         return reverted;
       });
       showToast(res.error ?? "Unable to update status.");
-    } else {
-      router.refresh();
     }
   };
 
@@ -598,6 +678,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                 greetingName={
                   currentUser ? getGreetingFirstName(currentUser) : null
                 }
+                initialNowIso={initialNowIso}
               />
 
               <FilterBar
@@ -640,6 +721,8 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                         setSelectedCourseId("all");
                         setSelectedCategory("exams_deadlines");
                       }}
+                      pastExpanded={pastExpanded}
+                      onPastExpandedChange={setPastExpanded}
                       onToggleComplete={handleToggleComplete}
                       onSelectDeadline={setSelectedDeadline}
                       onOpenAddDeadline={() => {
@@ -653,6 +736,10 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                       courses={activeCourses}
                       completedIds={completedIds}
                       semesterStartsAt={initialSnapshot.semester.starts_at}
+                      monthKey={calendarMonthKey}
+                      selectedDayKey={calendarSelectedDayKey}
+                      onMonthKeyChange={setCalendarMonthKey}
+                      onSelectedDayKeyChange={setCalendarSelectedDayKey}
                       onToggleComplete={handleToggleComplete}
                       onSelectDeadline={setSelectedDeadline}
                     />
@@ -664,90 +751,100 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         </main>
       </div>
 
-      <DeadlineDetailSheet
-        deadline={selectedDeadline}
-        course={selectedCourse}
-        currentUser={currentUser}
-        isCompleted={Boolean(
-          selectedDeadline && completedIds.has(selectedDeadline.id)
-        )}
-        onToggleComplete={handleToggleComplete}
-        onClose={() => setSelectedDeadline(null)}
-        onEdit={(d) => {
-          setSelectedDeadline(null);
-          setEditingDeadline(d);
-          setAddModalOpen(true);
-        }}
-        onDelete={(d) => setPendingDeleteDeadline(d)}
-      />
+      {mountDetail && (
+        <DeadlineDetailSheet
+          deadline={selectedDeadline}
+          course={selectedCourse}
+          currentUser={currentUser}
+          isCompleted={Boolean(
+            selectedDeadline && completedIds.has(selectedDeadline.id)
+          )}
+          onToggleComplete={handleToggleComplete}
+          onClose={() => setSelectedDeadline(null)}
+          onEdit={(d) => {
+            setSelectedDeadline(null);
+            setEditingDeadline(d);
+            setAddModalOpen(true);
+          }}
+          onDelete={(d) => setPendingDeleteDeadline(d)}
+        />
+      )}
 
-      <ConfirmDialog
-        open={Boolean(pendingDeleteDeadline)}
-        title="Delete deadline?"
-        details={
-          pendingDeleteDeadline ? (
-            <div className="space-y-0.5">
-              <div className="font-mono-tabular font-semibold text-ink">
-                {pendingDeleteCourse
-                  ? pendingDeleteCourse.code
-                  : "UPM Calendar"}{" "}
-                · {pendingDeleteDeadline.title}
+      {mountConfirm && (
+        <ConfirmDialog
+          open={Boolean(pendingDeleteDeadline)}
+          title="Delete deadline?"
+          details={
+            pendingDeleteDeadline ? (
+              <div className="space-y-0.5">
+                <div className="font-mono-tabular font-semibold text-ink">
+                  {pendingDeleteCourse
+                    ? pendingDeleteCourse.code
+                    : "UPM Calendar"}{" "}
+                  · {pendingDeleteDeadline.title}
+                </div>
+                <div className="font-mono-tabular text-ink-muted">
+                  {formatDeadlineDateSummary(pendingDeleteDeadline)}
+                </div>
               </div>
-              <div className="font-mono-tabular text-ink-muted">
-                {formatDeadlineDateSummary(pendingDeleteDeadline)}
-              </div>
-            </div>
-          ) : null
-        }
-        description="This permanently deletes the deadline from the shared board for all students. This action cannot be undone."
-        confirmLabel="Delete deadline"
-        loadingLabel="Deleting..."
-        busy={isDeletingDeadline}
-        onCancel={() => {
-          if (!isDeletingDeadline) setPendingDeleteDeadline(null);
-        }}
-        onConfirm={confirmDeleteDeadline}
-      />
-
-      <AddDeadlineModal
-        open={addModalOpen}
-        semesterId={initialSnapshot.semester.id}
-        courses={activeCourses}
-        enrolledCourseIds={enrolledCourseIds}
-        existingDeadlines={activeDeadlines}
-        currentUser={currentUser}
-        editingDeadline={editingDeadline}
-        onClose={() => {
-          setAddModalOpen(false);
-          setEditingDeadline(null);
-        }}
-        onSubmit={handleSaveDeadline}
-      />
-
-      <OnboardingModal
-        open={onboardingOpen}
-        isFirstTime={needsOnboarding}
-        semester={initialSnapshot.semester}
-        courses={activeCourses}
-        currentUser={currentUser}
-        initialEnrollments={activeUserCourses}
-        onClose={() => {
-          setManualOnboardingOpen(false);
-          if (currentUser) {
-            setDismissedOnboardingForUserId(currentUser.id);
+            ) : null
           }
-        }}
-        onSave={handleSaveOnboarding}
-      />
+          description="This permanently deletes the deadline from the shared board for all students. This action cannot be undone."
+          confirmLabel="Delete deadline"
+          loadingLabel="Deleting..."
+          busy={isDeletingDeadline}
+          onCancel={() => {
+            if (!isDeletingDeadline) setPendingDeleteDeadline(null);
+          }}
+          onConfirm={confirmDeleteDeadline}
+        />
+      )}
 
-      <CopyForGcDrawer
-        open={moderator && gcDrawerOpen}
-        deadlines={activeDeadlines}
-        courses={activeCourses}
-        initialTrackTab="all"
-        onClose={() => setGcDrawerOpen(false)}
-        onCopiedToast={showToast}
-      />
+      {mountAddModal && (
+        <AddDeadlineModal
+          open={addModalOpen}
+          semesterId={initialSnapshot.semester.id}
+          courses={activeCourses}
+          enrolledCourseIds={enrolledCourseIds}
+          existingDeadlines={activeDeadlines}
+          currentUser={currentUser}
+          editingDeadline={editingDeadline}
+          onClose={() => {
+            setAddModalOpen(false);
+            setEditingDeadline(null);
+          }}
+          onSubmit={handleSaveDeadline}
+        />
+      )}
+
+      {mountOnboarding && (
+        <OnboardingModal
+          open={onboardingOpen}
+          isFirstTime={needsOnboarding}
+          semester={initialSnapshot.semester}
+          courses={activeCourses}
+          currentUser={currentUser}
+          initialEnrollments={activeUserCourses}
+          onClose={() => {
+            setManualOnboardingOpen(false);
+            if (currentUser) {
+              setDismissedOnboardingForUserId(currentUser.id);
+            }
+          }}
+          onSave={handleSaveOnboarding}
+        />
+      )}
+
+      {mountGcDrawer && (
+        <CopyForGcDrawer
+          open={moderator && gcDrawerOpen}
+          deadlines={activeDeadlines}
+          courses={activeCourses}
+          initialTrackTab="all"
+          onClose={() => setGcDrawerOpen(false)}
+          onCopiedToast={showToast}
+        />
+      )}
 
       <AnimatePresence>
         {toastMsg && (

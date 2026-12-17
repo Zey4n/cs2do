@@ -18,9 +18,26 @@ interface CalendarViewProps {
   onToggleComplete?: (deadline: PublicDeadline) => void;
   onSelectDeadline: (deadline: PublicDeadline) => void;
   initialMonthKey?: string;
+  monthKey?: string;
+  selectedDayKey?: string;
+  onMonthKeyChange?: (monthKey: string) => void;
+  onSelectedDayKeyChange?: (dayKey: string) => void;
 }
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+const CALENDAR_MONTH_LABEL_FMT = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const CALENDAR_AGENDA_HEADING_FMT = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
 
 function getDaysInMonth(year: number, monthIndex: number): number {
   return new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
@@ -35,22 +52,13 @@ function pad2(n: number): string {
 }
 
 function formatMonthLabel(year: number, monthIndex: number): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, monthIndex, 1)));
+  return CALENDAR_MONTH_LABEL_FMT.format(new Date(Date.UTC(year, monthIndex, 1)));
 }
 
 function formatAgendaDateHeading(dayKey: string): string {
   const [y, m, d] = dayKey.split("-").map(Number);
   if (!y || !m || !d) return dayKey;
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(y, m - 1, d)));
+  return CALENDAR_AGENDA_HEADING_FMT.format(new Date(Date.UTC(y, m - 1, d)));
 }
 
 export function CalendarView({
@@ -61,6 +69,10 @@ export function CalendarView({
   onToggleComplete,
   onSelectDeadline,
   initialMonthKey,
+  monthKey: controlledMonthKey,
+  selectedDayKey: controlledSelectedDayKey,
+  onMonthKeyChange,
+  onSelectedDayKeyChange,
 }: CalendarViewProps) {
   const todayKey = getManilaDateKey(new Date());
   const semStartKey = semesterStartsAt
@@ -68,10 +80,23 @@ export function CalendarView({
     : "2027-01-18";
   const defaultMonth = initialMonthKey ?? todayKey.slice(0, 7);
 
-  const [monthKey, setMonthKey] = useState(defaultMonth);
-  const [selectedDayKey, setSelectedDayKey] = useState<string>(
+  const [localMonthKey, setLocalMonthKey] = useState(defaultMonth);
+  const [localSelectedDayKey, setLocalSelectedDayKey] = useState<string>(
     initialMonthKey ? `${initialMonthKey}-01` : todayKey
   );
+
+  const monthKey = controlledMonthKey ?? localMonthKey;
+  const selectedDayKey = controlledSelectedDayKey ?? localSelectedDayKey;
+
+  const setMonthKey = (nextKey: string) => {
+    setLocalMonthKey(nextKey);
+    onMonthKeyChange?.(nextKey);
+  };
+
+  const setSelectedDayKey = (nextDayKey: string) => {
+    setLocalSelectedDayKey(nextDayKey);
+    onSelectedDayKeyChange?.(nextDayKey);
+  };
 
   const [year, monthOneBased] = monthKey.split("-").map(Number);
   const monthIndex = monthOneBased - 1;

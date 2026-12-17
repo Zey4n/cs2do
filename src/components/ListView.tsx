@@ -34,6 +34,8 @@ interface ListViewProps {
   onSelectDeadline: (deadline: PublicDeadline) => void;
   onOpenAddDeadline: () => void;
   referenceDate?: Date;
+  pastExpanded?: boolean;
+  onPastExpandedChange?: (expanded: boolean) => void;
 }
 
 const CATEGORY_BADGE: Record<DeadlineCategory, { label: string; style: string }> = {
@@ -79,9 +81,18 @@ export function ListView({
   onSelectDeadline,
   onOpenAddDeadline,
   referenceDate,
+  pastExpanded: controlledPastExpanded,
+  onPastExpandedChange,
 }: ListViewProps) {
   const [liveNow, setLiveNow] = useState<Date | undefined>(undefined);
-  const [pastExpanded, setPastExpanded] = useState(false);
+  const [localPastExpanded, setLocalPastExpanded] = useState(false);
+
+  const pastExpanded = controlledPastExpanded ?? localPastExpanded;
+  const togglePastExpanded = () => {
+    const next = !pastExpanded;
+    setLocalPastExpanded(next);
+    onPastExpandedChange?.(next);
+  };
 
   useEffect(() => {
     if (referenceDate) return;
@@ -444,7 +455,7 @@ export function ListView({
               <button
                 type="button"
                 aria-expanded={pastExpanded}
-                onClick={() => setPastExpanded((prev) => !prev)}
+                onClick={togglePastExpanded}
                 className="group/past flex w-full items-center gap-2.5 rounded-[4px] py-1 text-left transition-colors"
               >
                 <m.span

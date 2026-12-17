@@ -244,17 +244,81 @@ export function compareDeadlinesChronologically(
   return diff !== 0 ? diff : a.title.localeCompare(b.title);
 }
 
+const MANILA_DATE_KEY_FMT = new Intl.DateTimeFormat("en-CA", {
+  timeZone: MANILA_TZ,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+const MANILA_SHORT_MONTH_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: MANILA_TZ,
+  month: "short",
+});
+
+const MANILA_LONG_MONTH_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: MANILA_TZ,
+  month: "long",
+});
+
+const MANILA_TIME_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: MANILA_TZ,
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+const MANILA_MONTH_DAY_LONG_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: MANILA_TZ,
+  month: "long",
+  day: "numeric",
+});
+
+const MANILA_WEEKDAY_LONG_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: MANILA_TZ,
+  weekday: "long",
+});
+
+const MANILA_ENTRY_DATE_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: MANILA_TZ,
+  month: "short",
+  day: "numeric",
+  weekday: "short",
+});
+
+const manilaDateFmtCache = new Map<string, Intl.DateTimeFormat>();
+
+function getCachedManilaDateFmt(options: {
+  shortMonth?: boolean;
+  includeWeekday?: boolean;
+  includeYear?: boolean;
+}): Intl.DateTimeFormat {
+  const shortMonth = Boolean(options.shortMonth);
+  const includeWeekday = Boolean(options.includeWeekday);
+  const includeYear = options.includeYear !== false;
+  const key = `${shortMonth ? "S" : "L"}-${includeWeekday ? "W" : "-"}-${includeYear ? "Y" : "-"}`;
+
+  let cached = manilaDateFmtCache.get(key);
+  if (!cached) {
+    const fmt: Intl.DateTimeFormatOptions = {
+      timeZone: MANILA_TZ,
+      month: shortMonth ? "short" : "long",
+      day: "numeric",
+    };
+    if (includeYear) fmt.year = "numeric";
+    if (includeWeekday) fmt.weekday = "short";
+    cached = new Intl.DateTimeFormat("en-US", fmt);
+    manilaDateFmtCache.set(key, cached);
+  }
+  return cached;
+}
+
 /**
  * Returns YYYY-MM-DD in Asia/Manila for any ISO timestamp or Date.
  */
 export function getManilaDateKey(input: string | Date): string {
   const date = typeof input === "string" ? new Date(input) : input;
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: MANILA_TZ,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
+  const parts = MANILA_DATE_KEY_FMT.formatToParts(date);
 
   const y = parts.find((p) => p.type === "year")?.value ?? "2027";
   const m = parts.find((p) => p.type === "month")?.value ?? "01";
@@ -267,29 +331,12 @@ export function formatManilaDate(
   options: { shortMonth?: boolean; includeWeekday?: boolean; includeYear?: boolean } = {}
 ): string {
   const date = typeof input === "string" ? new Date(input) : input;
-  const fmt: Intl.DateTimeFormatOptions = {
-    timeZone: MANILA_TZ,
-    month: options.shortMonth ? "short" : "long",
-    day: "numeric",
-  };
-  if (options.includeYear !== false) {
-    fmt.year = "numeric";
-  }
-  if (options.includeWeekday) {
-    fmt.weekday = "short";
-  }
-  return new Intl.DateTimeFormat("en-US", fmt).format(date);
+  return getCachedManilaDateFmt(options).format(date);
 }
 
 export function formatManilaTime(input: string | Date): string {
   const date = typeof input === "string" ? new Date(input) : input;
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  })
-    .format(date)
+  return MANILA_TIME_FMT.format(date)
     .replace(":00 ", "")
     .replace(" AM", "am")
     .replace(" PM", "pm");
@@ -331,10 +378,7 @@ export function formatDeadlineDateSummary(
     const startParts = startKey.split("-");
     const endParts = endKey.split("-");
     if (startParts[0] === endParts[0] && startParts[1] === endParts[1]) {
-      const monthName = new Intl.DateTimeFormat("en-US", {
-        timeZone: MANILA_TZ,
-        month: "short",
-      }).format(new Date(deadline.start_at));
+      const monthName = MANILA_SHORT_MONTH_FMT.format(new Date(deadline.start_at));
       return `${monthName} ${Number(startParts[2])}–${Number(endParts[2])}, ${startParts[0]}`;
     }
     const startShort = formatManilaDate(deadline.start_at, {
@@ -361,32 +405,19 @@ export function formatDeadlineDateSummary(
 
 function formatMonthDayLong(input: string | Date): string {
   const date = typeof input === "string" ? new Date(input) : input;
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    month: "long",
-    day: "numeric",
-  }).format(date);
+  return MANILA_MONTH_DAY_LONG_FMT.format(date);
 }
 
 function formatMonthDayWeekdayLong(input: string | Date): string {
   const date = typeof input === "string" ? new Date(input) : input;
   const monthDay = formatMonthDayLong(date);
-  const weekday = new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    weekday: "long",
-  }).format(date);
+  const weekday = MANILA_WEEKDAY_LONG_FMT.format(date);
   return `${monthDay}, ${weekday}`;
 }
 
 function formatCompactTime(input: string | Date): string {
   const date = typeof input === "string" ? new Date(input) : input;
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  })
-    .format(date)
+  return MANILA_TIME_FMT.format(date)
     .replace(":00", "")
     .replace(/\s+/g, "")
     .toUpperCase();
@@ -416,10 +447,7 @@ export function formatListRowDate(
     const startParts = startKey.split("-");
     const endParts = endKey.split("-");
     if (startParts[0] === endParts[0] && startParts[1] === endParts[1]) {
-      const fullMonth = new Intl.DateTimeFormat("en-US", {
-        timeZone: MANILA_TZ,
-        month: "long",
-      }).format(new Date(deadline.start_at));
+      const fullMonth = MANILA_LONG_MONTH_FMT.format(new Date(deadline.start_at));
       return `${fullMonth} ${Number(startParts[2])}–${Number(endParts[2])}`;
     }
     return `${formatMonthDayLong(deadline.start_at)} – ${formatMonthDayLong(deadline.end_at)}`;
@@ -652,17 +680,7 @@ export function formatEntryTimestamp(iso: string | null | undefined): string {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  const datePart = new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    month: "short",
-    day: "numeric",
-    weekday: "short",
-  }).format(date);
-  const timePart = new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  }).format(date);
+  const datePart = MANILA_ENTRY_DATE_FMT.format(date);
+  const timePart = MANILA_TIME_FMT.format(date);
   return `${datePart} · ${timePart}`;
 }

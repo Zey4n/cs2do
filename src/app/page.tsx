@@ -10,5 +10,10 @@ interface HomePageProps {
 export default async function HomePage({ searchParams }: HomePageProps) {
   const params = await searchParams;
   const snapshot = await getBoardSnapshot(params.auth_error ?? null);
-  return <CS2DOBoard initialSnapshot={snapshot} />;
+  return (
+    <CS2DOBoard
+      initialSnapshot={snapshot}
+      initialNowIso={new Date().toISOString()}
+    />
+  );
 }

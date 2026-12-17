@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
@@ -114,16 +114,30 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   } | null>(null);
   const [isRemovingAllowlist, setIsRemovingAllowlist] = useState(false);
 
+  const toastTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
     if (isDemo) {
       setDemoState(loadDemoState());
     }
   }, [isDemo]);
 
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMsg(msg);
-    setTimeout(() => {
-      setToastMsg((prev) => (prev === msg ? null : prev));
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
+      setToastMsg(null);
     }, 3200);
   };
 

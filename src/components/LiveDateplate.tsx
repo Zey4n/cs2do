@@ -8,25 +8,29 @@ interface ManilaDateplateState {
   timeLine: string;
 }
 
+const MANILA_MONTH_DAY_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: MANILA_TZ,
+  month: "long",
+  day: "numeric",
+});
+
+const MANILA_WEEKDAY_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: MANILA_TZ,
+  weekday: "long",
+});
+
+const MANILA_TIME_PART_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: MANILA_TZ,
+  hour: "numeric",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: true,
+});
+
 function getManilaClockState(now: Date): ManilaDateplateState {
-  const monthDay = new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    month: "long",
-    day: "numeric",
-  }).format(now);
-
-  const weekday = new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    weekday: "long",
-  }).format(now);
-
-  const timePart = new Intl.DateTimeFormat("en-US", {
-    timeZone: MANILA_TZ,
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  }).format(now);
+  const monthDay = MANILA_MONTH_DAY_FMT.format(now);
+  const weekday = MANILA_WEEKDAY_FMT.format(now);
+  const timePart = MANILA_TIME_PART_FMT.format(now);
 
   return {
     dateLine: `Today is ${weekday}, ${monthDay}`,
@@ -36,16 +40,47 @@ function getManilaClockState(now: Date): ManilaDateplateState {
 
 export function LiveDateplate({
   greetingName,
+  initialNowIso,
 }: {
   greetingName?: string | null;
+  initialNowIso?: string;
 }) {
-  const [state, setState] = useState<ManilaDateplateState | null>(null);
+  const [state, setState] = useState<ManilaDateplateState | null>(() => {
+    if (!initialNowIso) return null;
+    const parsed = new Date(initialNowIso);
+    return Number.isNaN(parsed.getTime()) ? null : getManilaClockState(parsed);
+  });
 
   useEffect(() => {
+    let intervalId: number | null = null;
     const tick = () => setState(getManilaClockState(new Date()));
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
+
+    const startClock = () => {
+      if (intervalId !== null || document.hidden) return;
+      tick();
+      intervalId = window.setInterval(tick, 1000);
+    };
+
+    const stopClock = () => {
+      if (intervalId === null) return;
+      window.clearInterval(intervalId);
+      intervalId = null;
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        stopClock();
+      } else {
+        startClock();
+      }
+    };
+
+    startClock();
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      stopClock();
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, []);
 
   const trimmedName = greetingName?.trim();
@@ -61,7 +96,10 @@ export function LiveDateplate({
             Hello, {trimmedName}!
           </p>
         )}
-        <p className="font-serif-display text-[20px] font-semibold italic leading-snug tracking-[-0.015em] text-ink sm:text-[22px]">
+        <p
+          suppressHydrationWarning
+          className="font-serif-display text-[20px] font-semibold italic leading-snug tracking-[-0.015em] text-ink sm:text-[22px]"
+        >
           {state ? (
             <>
               <span>{state.dateLine}</span>
@@ -71,9 +109,11 @@ export function LiveDateplate({
               >
                 —
               </span>
-              <span className="whitespace-nowrap tabular-nums">
+              <span className="whitespace-nowrap tabular-nums" suppressHydrationWarning>
                 it&rsquo;s{" "}
-                <span className="text-clock">{state.timeLine}</span>
+                <span className="text-clock" suppressHydrationWarning>
+                  {state.timeLine}
+                </span>
               </span>
             </>
           ) : (

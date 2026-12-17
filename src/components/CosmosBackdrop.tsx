@@ -35,6 +35,40 @@ const STAR_TINTS = [
   "190, 244, 242", // Aurora cyan
 ];
 
+const DIFFRACTION_SPRITE_PX = 64;
+
+function createDiffractionSprite(tint: string): HTMLCanvasElement {
+  const sprite = document.createElement("canvas");
+  sprite.width = DIFFRACTION_SPRITE_PX;
+  sprite.height = DIFFRACTION_SPRITE_PX;
+  const sctx = sprite.getContext("2d");
+  if (!sctx) return sprite;
+
+  const half = DIFFRACTION_SPRITE_PX / 2;
+  const gradH = sctx.createLinearGradient(0, half, DIFFRACTION_SPRITE_PX, half);
+  gradH.addColorStop(0, `rgba(${tint}, 0)`);
+  gradH.addColorStop(0.5, `rgba(${tint}, 0.9)`);
+  gradH.addColorStop(1, `rgba(${tint}, 0)`);
+  sctx.strokeStyle = gradH;
+  sctx.lineWidth = 1.8;
+  sctx.beginPath();
+  sctx.moveTo(2, half);
+  sctx.lineTo(DIFFRACTION_SPRITE_PX - 2, half);
+  sctx.stroke();
+
+  const gradV = sctx.createLinearGradient(half, 0, half, DIFFRACTION_SPRITE_PX);
+  gradV.addColorStop(0, `rgba(${tint}, 0)`);
+  gradV.addColorStop(0.5, `rgba(${tint}, 0.9)`);
+  gradV.addColorStop(1, `rgba(${tint}, 0)`);
+  sctx.strokeStyle = gradV;
+  sctx.beginPath();
+  sctx.moveTo(half, 2);
+  sctx.lineTo(half, DIFFRACTION_SPRITE_PX - 2);
+  sctx.stroke();
+
+  return sprite;
+}
+
 function createStars(width: number, height: number, isCompact: boolean): Star[] {
   const areaFactor = Math.min(1.4, Math.max(0.65, (width * height) / (1280 * 780)));
   const farCount = Math.round((isCompact ? 45 : 95) * areaFactor);
@@ -142,21 +176,35 @@ export function CosmosBackdrop() {
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
+    const finePointerQuery = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    );
+
+    const diffractionSprites = new Map<string, HTMLCanvasElement>();
+    for (const tint of STAR_TINTS) {
+      diffractionSprites.set(tint, createDiffractionSprite(tint));
+    }
+
     let width = 1280;
     let height = 720;
     let stars: Star[] = [];
     const meteors: Meteor[] = [];
     let nextMeteorIn = 3.2;
+    let minFrameMs = 0;
 
     const pointerTarget = { x: 0, y: 0 };
     const pointerSmooth = { x: 0, y: 0 };
 
     const updateSize = () => {
       const rect = container.getBoundingClientRect();
+      const isCompact = window.innerWidth < 768 || !finePointerQuery.matches;
+      minFrameMs = isCompact ? 33 : 0;
+
       const cssZoom =
         parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+      const dprCap = isCompact ? 1.5 : 2;
       const scaleFactor =
-        Math.min(2, window.devicePixelRatio || 1) *
+        Math.min(dprCap, window.devicePixelRatio || 1) *
         (Number.isFinite(cssZoom) && cssZoom > 0 ? cssZoom : 1);
 
       width = Math.max(320, container.clientWidth || Math.round(rect.width));
@@ -170,10 +218,6 @@ export function CosmosBackdrop() {
     };
 
     updateSize();
-
-    const finePointerQuery = window.matchMedia(
-      "(hover: hover) and (pointer: fine)"
-    );
 
     const handlePointerMove = (e: PointerEvent) => {
       if (!finePointerQuery.matches) return;
@@ -211,6 +255,11 @@ export function CosmosBackdrop() {
         return;
       }
 
+      if (minFrameMs > 0 && now - lastTime < minFrameMs) {
+        rafId = window.requestAnimationFrame(drawFrame);
+        return;
+      }
+
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
       elapsed += dt;
@@ -243,38 +292,20 @@ export function CosmosBackdrop() {
         ctx.fill();
 
         if (s.isDiffraction) {
-          const spikeLen = s.radius * (4.6 + 1.4 * twinkle);
-          const spikeAlpha = alpha * 0.68;
-          const gradH = ctx.createLinearGradient(
-            px - spikeLen,
-            py,
-            px + spikeLen,
-            py
-          );
-          gradH.addColorStop(0, `rgba(${s.tint}, 0)`);
-          gradH.addColorStop(0.5, `rgba(${s.tint}, ${spikeAlpha.toFixed(3)})`);
-          gradH.addColorStop(1, `rgba(${s.tint}, 0)`);
-          ctx.strokeStyle = gradH;
-          ctx.lineWidth = 0.9;
-          ctx.beginPath();
-          ctx.moveTo(px - spikeLen, py);
-          ctx.lineTo(px + spikeLen, py);
-          ctx.stroke();
-
-          const gradV = ctx.createLinearGradient(
-            px,
-            py - spikeLen,
-            px,
-            py + spikeLen
-          );
-          gradV.addColorStop(0, `rgba(${s.tint}, 0)`);
-          gradV.addColorStop(0.5, `rgba(${s.tint}, ${spikeAlpha.toFixed(3)})`);
-          gradV.addColorStop(1, `rgba(${s.tint}, 0)`);
-          ctx.strokeStyle = gradV;
-          ctx.beginPath();
-          ctx.moveTo(px, py - spikeLen);
-          ctx.lineTo(px, py + spikeLen);
-          ctx.stroke();
+          const sprite = diffractionSprites.get(s.tint);
+          if (sprite) {
+            const spikeSize = s.radius * (9.2 + 2.8 * twinkle);
+            const halfSize = spikeSize / 2;
+            ctx.globalAlpha = Math.min(1, alpha * 0.72);
+            ctx.drawImage(
+              sprite,
+              px - halfSize,
+              py - halfSize,
+              spikeSize,
+              spikeSize
+            );
+            ctx.globalAlpha = 1;
+          }
         }
       }
 
