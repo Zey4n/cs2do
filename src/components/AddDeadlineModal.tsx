@@ -11,6 +11,7 @@ import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
   PRESTIGE_AUTO_APPROVE_THRESHOLD,
   formatDeadlineDateSummary,
+  getManilaDateKey,
   isUserTrusted,
 } from "@/lib/filters";
 import type {
@@ -40,8 +41,8 @@ interface AddDeadlineModalProps {
 type ClassKind = "lec" | "lab";
 
 function isoToLocalDateInput(iso: string | null | undefined): string {
-  if (!iso) return "2027-02-05";
-  return iso.slice(0, 10);
+  if (!iso) return getManilaDateKey(new Date());
+  return getManilaDateKey(iso);
 }
 
 function isoToLocalTimeInput(
@@ -107,7 +108,7 @@ export function AddDeadlineModal({
   const [category, setCategory] = useState<DeadlineCategory>("task");
   const [classKind, setClassKind] = useState<ClassKind>("lec");
   const [sectionText, setSectionText] = useState("");
-  const [startDate, setStartDate] = useState("2027-02-05");
+  const [startDate, setStartDate] = useState("");
   const [startTime, setStartTime] = useState("23:59");
   const [endTime, setEndTime] = useState("19:00");
   const [description, setDescription] = useState("");
@@ -149,7 +150,7 @@ export function AddDeadlineModal({
       setCategory("task");
       setClassKind("lec");
       setSectionText("");
-      setStartDate("2027-02-05");
+      setStartDate(getManilaDateKey(new Date()));
       setStartTime("23:59");
       setEndTime("19:00");
       setDescription("");
