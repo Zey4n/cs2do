@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
-import { AlertTriangle, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, X } from "lucide-react";
 import {
   createDeadlineAction,
   deleteDeadlineAction,
@@ -438,10 +437,12 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           onIncludeHolidaysChange={setIncludeHolidays}
           canManageSubjects={Boolean(currentUser)}
           onOpenManageSubjects={() => setManualOnboardingOpen(true)}
+          showModeration={moderator}
+          pendingCount={pendingCount}
         />
 
         <main className="min-w-0 flex-1 bg-[#F8F6F1] lg:h-full lg:overflow-y-auto">
-          <div className="mx-auto flex min-h-full max-w-5xl flex-col justify-between px-4 pt-5 pb-8 sm:px-8 sm:py-6">
+          <div className="mx-auto max-w-5xl px-4 pt-5 pb-8 sm:px-8 sm:py-6">
             <div className="space-y-5">
               <AnimatePresence>
                 {authBanner && (
@@ -521,41 +522,6 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                 </m.div>
               </AnimatePresence>
             </div>
-
-            <footer className="mt-8 grid grid-cols-1 items-center gap-3 border-t border-[#E1DDD3] pt-4 text-xs text-[#5A626A] sm:mt-10 sm:grid-cols-3">
-              <div className="hidden sm:block" aria-hidden="true" />
-              <nav
-                aria-label="Footer links"
-                className="flex items-center justify-center gap-6"
-              >
-                <Link href="/about" className="hover:text-[#171B1F]">
-                  About
-                </Link>
-                <Link href="/privacy" className="hover:text-[#171B1F]">
-                  Privacy
-                </Link>
-                <Link href="/terms" className="hover:text-[#171B1F]">
-                  Terms
-                </Link>
-              </nav>
-              <div className="flex justify-end">
-                {moderator && (
-                  <Link
-                    href="/admin"
-                    title="Moderation Console"
-                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 text-[12.5px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#7B1113]" />
-                    <span>Moderation</span>
-                    {pendingCount > 0 && (
-                      <span className="rounded-[2px] bg-[#7B1113] px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-[#FFFFFF]">
-                        {pendingCount}
-                      </span>
-                    )}
-                  </Link>
-                )}
-              </div>
-            </footer>
           </div>
         </main>
       </div>

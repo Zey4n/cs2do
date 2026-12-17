@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
-import { Check, UserCog, X } from "lucide-react";
+import { Check, ShieldCheck, UserCog, X } from "lucide-react";
 import { CS2DOLogo } from "@/components/CS2DOLogo";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import type { Course, TrackTab } from "@/types/cs2do";
@@ -24,6 +25,8 @@ interface LedgerSidebarProps {
   onIncludeHolidaysChange: (value: boolean) => void;
   canManageSubjects: boolean;
   onOpenManageSubjects: () => void;
+  showModeration?: boolean;
+  pendingCount?: number;
 }
 
 interface SidebarContentProps
@@ -47,6 +50,8 @@ function SidebarContent({
   onIncludeHolidaysChange,
   canManageSubjects,
   onOpenManageSubjects,
+  showModeration = false,
+  pendingCount = 0,
   onAfterSelect,
 }: SidebarContentProps) {
   const selectTrack = (tab: TrackTab) => {
@@ -263,9 +268,9 @@ function SidebarContent({
         </div>
       </div>
 
-      {/* Bottom Action: Manage subjects */}
-      {canManageSubjects && (
-        <div className="border-t border-[#E1DDD3] pt-4">
+      {/* Bottom Actions & Links */}
+      <div className="space-y-2.5 border-t border-[#E1DDD3] pt-4">
+        {canManageSubjects && (
           <button
             type="button"
             onClick={() => {
@@ -277,8 +282,52 @@ function SidebarContent({
             <UserCog className="h-3.5 w-3.5 text-[#5A626A]" />
             <span>Edit Profile &amp; Subjects</span>
           </button>
-        </div>
-      )}
+        )}
+
+        {showModeration && (
+          <Link
+            href="/admin"
+            title="Moderation Console"
+            onClick={() => onAfterSelect?.()}
+            className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-[13px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-[#7B1113]" />
+            <span>Moderation</span>
+            {pendingCount > 0 && (
+              <span className="rounded-[2px] bg-[#7B1113] px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-[#FFFFFF]">
+                {pendingCount}
+              </span>
+            )}
+          </Link>
+        )}
+
+        <nav
+          aria-label="Footer links"
+          className="flex items-center justify-center gap-4 pt-1 text-[11.5px] text-[#5A626A]"
+        >
+          <Link
+            href="/about"
+            onClick={() => onAfterSelect?.()}
+            className="transition-colors hover:text-[#171B1F]"
+          >
+            About
+          </Link>
+          <Link
+            href="/privacy"
+            onClick={() => onAfterSelect?.()}
+            className="transition-colors hover:text-[#171B1F]"
+          >
+            Privacy
+          </Link>
+          <Link
+            href="/terms"
+            onClick={() => onAfterSelect?.()}
+            className="transition-colors hover:text-[#171B1F]"
+          >
+            Terms
+          </Link>
+        </nav>
+      </div>
     </div>
   );
 }
