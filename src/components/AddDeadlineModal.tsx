@@ -241,7 +241,7 @@ export function AddDeadlineModal({
         label: "UPM Academic Calendar",
         code: "UPM",
         sublabel: "Academic Calendar",
-        dotClassName: "bg-[#0F5132]",
+        dotClassName: "bg-forest",
         group:
           enrolledCourseIds && enrolledCourseIds.size > 0
             ? "Campus"
@@ -255,7 +255,7 @@ export function AddDeadlineModal({
   const categoryOptions: LedgerSelectOption[] = useMemo(() => {
     const opts: LedgerSelectOption[] = [
       { value: "task", label: "Deadline" },
-      { value: "exam", label: "Exam", dotClassName: "bg-[#7B1113]" },
+      { value: "exam", label: "Exam", dotClassName: "bg-accent" },
     ];
     if (
       editingDeadline?.category === "academic" ||
@@ -264,13 +264,13 @@ export function AddDeadlineModal({
       opts.push({
         value: "academic",
         label: "UPM Calendar",
-        dotClassName: "bg-[#0F5132]",
+        dotClassName: "bg-forest",
       });
     } else if (editingDeadline?.category === "holiday") {
       opts.push({
         value: "holiday",
         label: "Holiday",
-        dotClassName: "bg-[#0F5132]",
+        dotClassName: "bg-forest",
       });
     }
     return opts;
@@ -349,7 +349,7 @@ export function AddDeadlineModal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
             onClick={onClose}
-            className="fixed inset-0 touch-none bg-ink/35"
+            className="fixed inset-0 touch-none bg-[var(--cs2do-backdrop)]"
             aria-hidden="true"
           />
 
@@ -362,7 +362,7 @@ export function AddDeadlineModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 440, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 flex max-h-[calc(var(--cs2do-vh)*0.9)] w-full max-w-lg flex-col overflow-hidden rounded-[6px] border border-hairline bg-surface"
+            className="relative z-10 flex max-h-[calc(var(--cs2do-vh)*0.9)] w-full max-w-lg flex-col overflow-hidden rounded-[6px] border border-hairline bg-surface-solid"
           >
             <div className="flex touch-none items-center justify-between border-b border-hairline bg-subtle px-5 py-4">
               <h2 className="font-serif-display text-lg font-semibold text-ink">
@@ -372,7 +372,7 @@ export function AddDeadlineModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface-solid text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -383,7 +383,7 @@ export function AddDeadlineModal({
               className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4"
             >
               {!currentUser ? (
-                <div className="flex items-start gap-2 rounded-[4px] border border-[#E4D5B8] bg-[#FAF4E8] p-3 text-xs text-[#5C3D0E]">
+                <div className="flex items-start gap-2 rounded-[4px] border border-warning-border bg-warning-bg p-3 text-xs text-warning-ink">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
                     Sign in with your allowlisted <code>@up.edu.ph</code> email
@@ -394,8 +394,8 @@ export function AddDeadlineModal({
                 <div
                   className={`flex items-center gap-2 rounded-[4px] border px-3 py-2 text-xs font-medium ${
                     trusted
-                      ? "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
-                      : "border-[#E4D5B8] bg-[#FAF4E8] text-[#5C3D0E]"
+                      ? "border-forest-hairline bg-forest-tint text-forest"
+                      : "border-warning-border bg-warning-bg text-warning-ink"
                   }`}
                 >
                   {trusted ? (
@@ -424,7 +424,7 @@ export function AddDeadlineModal({
               <div>
                 <label
                   htmlFor="deadline-subject"
-                  className="block text-xs font-medium text-[#171B1F]"
+                  className="block text-xs font-medium text-ink"
                 >
                   Subject
                 </label>
@@ -448,11 +448,11 @@ export function AddDeadlineModal({
               >
                 {!isCampus && (
                   <div>
-                    <span className="block text-xs font-medium text-[#171B1F]">
+                    <span className="block text-xs font-medium text-ink">
                       Class type
                     </span>
                     <LayoutGroup id="modal-class-type">
-                      <div className="mt-1 grid grid-cols-2 rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] p-0.5">
+                      <div className="mt-1 grid grid-cols-2 rounded-[4px] border border-hairline bg-rail p-0.5">
                         {(["lec", "lab"] as const).map((kind) => {
                           const active = classKind === kind;
                           return (
@@ -462,14 +462,14 @@ export function AddDeadlineModal({
                               onClick={() => setClassKind(kind)}
                               className={`relative rounded-[2px] py-1.5 font-mono-tabular text-xs font-medium uppercase transition-colors ${
                                 active
-                                  ? "text-[#FFFFFF]"
-                                  : "text-[#5A626A] hover:text-[#171B1F]"
+                                  ? "text-on-accent"
+                                  : "text-ink-muted hover:text-ink"
                               }`}
                             >
                               {active && (
                                 <m.span
                                   layoutId="modal-class-type-pill"
-                                  className="pointer-events-none absolute inset-0 rounded-[2px] bg-[#7B1113]"
+                                  className="pointer-events-none absolute inset-0 rounded-[2px] bg-accent"
                                   transition={{
                                     type: "spring",
                                     stiffness: 460,
@@ -489,7 +489,7 @@ export function AddDeadlineModal({
                 <div>
                   <label
                     htmlFor="deadline-category"
-                    className="block text-xs font-medium text-[#171B1F]"
+                    className="block text-xs font-medium text-ink"
                   >
                     Category
                   </label>
@@ -512,7 +512,7 @@ export function AddDeadlineModal({
               <div>
                 <label
                   htmlFor="deadline-title"
-                  className="block text-xs font-medium text-[#171B1F]"
+                  className="block text-xs font-medium text-ink"
                 >
                   Title *
                 </label>
@@ -523,10 +523,10 @@ export function AddDeadlineModal({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g., MP1 Submission, First Long Exam"
-                  className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
+                  className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
                 />
                 {duplicateHints.length > 0 && !editingDeadline && (
-                  <p className="mt-1 truncate text-[11px] text-[#5A626A]">
+                  <p className="mt-1 truncate text-[11px] text-ink-muted">
                     Existing:{" "}
                     {duplicateHints
                       .map((d) => `${d.title} (${formatDeadlineDateSummary(d)})`)
@@ -540,7 +540,7 @@ export function AddDeadlineModal({
                 <div>
                   <label
                     htmlFor="deadline-section"
-                    className="block text-xs font-medium text-[#171B1F]"
+                    className="block text-xs font-medium text-ink"
                   >
                     Section (optional)
                   </label>
@@ -550,13 +550,13 @@ export function AddDeadlineModal({
                     value={sectionText}
                     onChange={(e) => setSectionText(e.target.value)}
                     placeholder="e.g., 1A, 1B"
-                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
+                    className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
                   />
                 </div>
               )}
 
               {/* Date & Time (Time Range when Exam) */}
-              <div className="rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] p-3">
+              <div className="rounded-[4px] border border-hairline bg-subtle p-3">
                 <div
                   className={`grid gap-3 ${
                     isCalendarEvent
@@ -569,7 +569,7 @@ export function AddDeadlineModal({
                   <div>
                     <label
                       htmlFor="deadline-date"
-                      className="block text-xs font-medium text-[#5A626A]"
+                      className="block text-xs font-medium text-ink-muted"
                     >
                       Date (PHT)
                     </label>
@@ -579,7 +579,7 @@ export function AddDeadlineModal({
                       required
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 font-mono-tabular text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                      className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-1.5 font-mono-tabular text-sm text-ink focus:border-accent focus:outline-none"
                     />
                   </div>
 
@@ -587,7 +587,7 @@ export function AddDeadlineModal({
                     <div>
                       <label
                         htmlFor="deadline-start-time"
-                        className="block text-xs font-medium text-[#5A626A]"
+                        className="block text-xs font-medium text-ink-muted"
                       >
                         {isExam ? "Start time" : "Time"}
                       </label>
@@ -597,7 +597,7 @@ export function AddDeadlineModal({
                         required
                         value={startTime}
                         onChange={(e) => setStartTime(e.target.value)}
-                        className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 font-mono-tabular text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                        className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-1.5 font-mono-tabular text-sm text-ink focus:border-accent focus:outline-none"
                       />
                     </div>
                   )}
@@ -606,7 +606,7 @@ export function AddDeadlineModal({
                     <div>
                       <label
                         htmlFor="deadline-end-time"
-                        className="block text-xs font-medium text-[#5A626A]"
+                        className="block text-xs font-medium text-ink-muted"
                       >
                         End time
                       </label>
@@ -616,7 +616,7 @@ export function AddDeadlineModal({
                         required
                         value={endTime}
                         onChange={(e) => setEndTime(e.target.value)}
-                        className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 font-mono-tabular text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                        className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-1.5 font-mono-tabular text-sm text-ink focus:border-accent focus:outline-none"
                       />
                     </div>
                   )}
@@ -634,7 +634,7 @@ export function AddDeadlineModal({
                   >
                     <label
                       htmlFor="deadline-notes"
-                      className="block text-xs font-medium text-[#171B1F]"
+                      className="block text-xs font-medium text-ink"
                     >
                       Room / notes (optional)
                     </label>
@@ -644,16 +644,16 @@ export function AddDeadlineModal({
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="e.g., CAS Room 302, bring bluebook, exam coverage..."
-                      className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] placeholder:text-[#5A626A] focus:border-[#7B1113] focus:outline-none"
+                      className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
                     />
                   </m.div>
                 )}
               </AnimatePresence>
 
               {/* Post / Edit Anonymously */}
-              <label className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] px-3 py-2.5">
-                <span className="flex items-center gap-2 text-xs font-medium text-[#171B1F]">
-                  <EyeOff className="h-3.5 w-3.5 text-[#5A626A]" />
+              <label className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-hairline bg-subtle px-3 py-2.5">
+                <span className="flex items-center gap-2 text-xs font-medium text-ink">
+                  <EyeOff className="h-3.5 w-3.5 text-ink-muted" />
                   <span>
                     {editingDeadline ? "Edit anonymously" : "Post anonymously"}
                   </span>
@@ -662,12 +662,12 @@ export function AddDeadlineModal({
                   type="checkbox"
                   checked={isAnonymous}
                   onChange={(e) => setIsAnonymous(e.target.checked)}
-                  className="h-4 w-4 rounded-[2px] border-[#E1DDD3] accent-[#7B1113]"
+                  className="h-4 w-4 rounded-[2px] border-hairline accent-[var(--cs2do-maroon)]"
                 />
               </label>
 
               {errorMsg && (
-                <div className="rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-3 py-2 text-xs font-medium text-[#7B1113]">
+                <div className="rounded-[4px] border border-accent-hairline bg-accent-tint px-3 py-2 text-xs font-medium text-accent">
                   {errorMsg}
                 </div>
               )}
@@ -676,14 +676,14 @@ export function AddDeadlineModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-[4px] border border-hairline bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
+                  className="rounded-[4px] border border-hairline bg-surface-solid px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || !currentUser}
-                  className="rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-surface transition-colors hover:bg-accent-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitting
                     ? "Saving..."

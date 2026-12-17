@@ -149,7 +149,7 @@ export function CopyForGcDrawer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
             onClick={onClose}
-            className="fixed inset-0 touch-none bg-ink/30"
+            className="fixed inset-0 touch-none bg-[var(--cs2do-backdrop)]"
             aria-hidden="true"
           />
 
@@ -162,7 +162,7 @@ export function CopyForGcDrawer({
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 420, damping: 38 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-hairline bg-surface"
+            className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-hairline bg-surface-solid"
           >
             <div className="flex touch-none items-center justify-between border-b border-hairline bg-subtle px-5 py-4">
               <div>
@@ -185,12 +185,12 @@ export function CopyForGcDrawer({
 
             <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
               {/* Controls */}
-              <div className="space-y-3 rounded-[6px] border border-hairline bg-canvas p-3.5">
+              <div className="space-y-3 rounded-[6px] border border-hairline bg-subtle p-3.5">
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
                     <label
                       htmlFor="gc-track-scope"
-                      className="block text-xs font-medium text-[#5A626A]"
+                      className="block text-xs font-medium text-ink-muted"
                     >
                       Track scope
                     </label>
@@ -216,7 +216,7 @@ export function CopyForGcDrawer({
                   <div>
                     <label
                       htmlFor="gc-timeframe"
-                      className="block text-xs font-medium text-[#5A626A]"
+                      className="block text-xs font-medium text-ink-muted"
                     >
                       Timeframe
                     </label>
@@ -243,7 +243,7 @@ export function CopyForGcDrawer({
                   <div>
                     <label
                       htmlFor="gc-template-style"
-                      className="block text-xs font-medium text-[#5A626A]"
+                      className="block text-xs font-medium text-ink-muted"
                     >
                       Template style
                     </label>
@@ -266,7 +266,7 @@ export function CopyForGcDrawer({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#E1DDD3] pt-2.5 text-xs text-[#171B1F]">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-hairline pt-2.5 text-xs text-ink">
                   <label className="flex cursor-pointer items-center gap-1.5">
                     <input
                       type="checkbox"
@@ -275,7 +275,7 @@ export function CopyForGcDrawer({
                         setCustomDraft(null);
                         setIncludeUpmCalendar(e.target.checked);
                       }}
-                      className="accent-[#0F5132]"
+                      className="accent-[var(--cs2do-forest)]"
                     />
                     Include UPM Calendar
                   </label>
@@ -287,7 +287,7 @@ export function CopyForGcDrawer({
                         setCustomDraft(null);
                         setIncludeHolidays(e.target.checked);
                       }}
-                      className="accent-[#0F5132]"
+                      className="accent-[var(--cs2do-forest)]"
                     />
                     Include Holiday
                   </label>
@@ -300,7 +300,7 @@ export function CopyForGcDrawer({
                           setCustomDraft(null);
                           setAnnotateTracks(e.target.checked);
                         }}
-                        className="accent-[#7B1113]"
+                        className="accent-[var(--cs2do-maroon)]"
                       />
                       Tag [StatComp] / [HI]
                     </label>
@@ -311,14 +311,14 @@ export function CopyForGcDrawer({
               {/* Editable Preview */}
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-[#171B1F]">
+                  <label className="text-xs font-semibold text-ink">
                     Live message preview (editable before copying)
                   </label>
                   {customDraft !== null && (
                     <button
                       type="button"
                       onClick={() => setCustomDraft(null)}
-                      className="text-xs font-medium text-[#7B1113] hover:underline"
+                      className="text-xs font-medium text-accent hover:underline"
                     >
                       Reset to auto-generated
                     </button>
@@ -328,7 +328,7 @@ export function CopyForGcDrawer({
                   rows={18}
                   value={previewText}
                   onChange={(e) => setCustomDraft(e.target.value)}
-                  className="mt-1.5 w-full rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] p-3 text-sm leading-relaxed text-[#171B1F] transition-colors focus:border-[#7B1113] focus:bg-[#FFFFFF] focus:outline-none"
+                  className="mt-1.5 w-full rounded-[4px] border border-hairline bg-subtle p-3 text-sm leading-relaxed text-ink transition-colors focus:border-accent focus:bg-surface-solid focus:outline-none"
                 />
               </div>
             </div>
@@ -337,7 +337,7 @@ export function CopyForGcDrawer({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-4 py-2 text-[13px] font-medium text-surface transition-colors hover:bg-accent-hover active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-4 py-2 text-[13px] font-medium text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98]"
               >
                 {justCopied ? (
                   <>

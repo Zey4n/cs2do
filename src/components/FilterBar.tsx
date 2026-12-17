@@ -82,7 +82,7 @@ export function FilterBar({
             onClick={() => onTrackTabChange(tab.id)}
             className={`shrink-0 rounded-full border px-3 py-1 text-[13px] font-medium transition-colors active:scale-[0.97] ${
               active
-                ? "border-accent bg-accent text-surface"
+                ? "border-accent bg-accent text-on-accent"
                 : "border-hairline bg-surface text-ink hover:border-hairline-strong hover:bg-hover"
             }`}
           >
@@ -111,7 +111,7 @@ export function FilterBar({
               onClick={() => onCategoryChange(cat.id)}
               className={`relative rounded-[4px] px-3 py-1.5 text-[13.5px] font-medium transition-colors whitespace-nowrap ${
                 active
-                  ? "text-surface"
+                  ? "text-on-ink"
                   : "text-ink-muted hover:bg-hover hover:text-ink"
               }`}
             >
@@ -135,7 +135,7 @@ export function FilterBar({
       <div
         role="tablist"
         aria-label="View mode"
-        className={`items-center rounded-[4px] border border-hairline bg-rail p-0.5 ${
+        className={`cs2do-glass-subtle items-center rounded-[4px] border border-hairline bg-rail p-0.5 ${
           fullWidth ? "grid w-full grid-cols-2" : "inline-flex"
         }`}
       >
@@ -220,7 +220,7 @@ export function FilterBar({
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>Controls</span>
             {activeFilterCount > 0 && (
-              <span className="rounded-full bg-accent px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-surface">
+              <span className="rounded-full bg-accent px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-on-accent">
                 {activeFilterCount}
               </span>
             )}
@@ -242,7 +242,7 @@ export function FilterBar({
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden"
             >
-              <div className="mt-3 space-y-3 rounded-[6px] border border-hairline bg-surface p-3">
+              <div className="cs2do-glass-subtle mt-3 space-y-3 rounded-[6px] border border-hairline bg-surface p-3">
                 <div className="space-y-2.5">
                   <p className="font-mono-tabular text-[11.5px] leading-relaxed tracking-[-0.01em] text-ink-muted">
                     {mastheadSummary}

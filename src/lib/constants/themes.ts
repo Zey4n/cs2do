@@ -1,6 +1,6 @@
 import type { ThemeId } from "@/types/cs2do";
 
-export const CS2DO_THEME_IDS = ["classic"] as const satisfies readonly ThemeId[];
+export const CS2DO_THEME_IDS = ["classic", "cosmos"] as const satisfies readonly ThemeId[];
 export const DEFAULT_THEME_ID: ThemeId = "classic";
 export const THEME_STORAGE_KEY = "cs2do.theme.v1";
 
@@ -26,6 +26,16 @@ export const CS2DO_THEMES: readonly ThemeDefinition[] = [
       accent: "#0F5132",
     },
   },
+  {
+    id: "cosmos",
+    name: "Cosmos",
+    description: "Interstellar nebula, cosmic glass & living starfield",
+    swatches: {
+      canvas: "#080614",
+      primary: "#DF577B",
+      accent: "#42BDB9",
+    },
+  },
 ] as const;
 
 export function normalizeThemeId(value: string | null | undefined): ThemeId {
@@ -49,7 +59,17 @@ export function applyThemeToDocument(
   persist = true
 ): void {
   if (typeof document !== "undefined") {
-    document.documentElement.dataset.theme = theme;
+    const html = document.documentElement;
+    if (html.dataset.theme !== theme) {
+      html.classList.add("cs2do-theme-switching");
+      html.dataset.theme = theme;
+      void html.offsetHeight;
+      window.requestAnimationFrame(() => {
+        html.classList.remove("cs2do-theme-switching");
+      });
+    } else {
+      html.dataset.theme = theme;
+    }
   }
   if (persist && typeof window !== "undefined") {
     try {

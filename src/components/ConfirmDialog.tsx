@@ -100,7 +100,7 @@ export function ConfirmDialog({
             onClick={() => {
               if (!busy) onCancel();
             }}
-            className="fixed inset-0 touch-none bg-ink/40"
+            className="fixed inset-0 touch-none bg-[var(--cs2do-backdrop)]"
             aria-hidden="true"
           />
 
@@ -110,7 +110,7 @@ export function ConfirmDialog({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 440, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-md rounded-[6px] border border-hairline bg-surface p-5"
+            className="relative z-10 w-full max-w-md rounded-[6px] border border-hairline bg-surface-solid p-5"
           >
             <div className="flex items-start gap-3">
               <span
@@ -177,7 +177,7 @@ export function ConfirmDialog({
                 type="button"
                 disabled={disabled}
                 onClick={onConfirm}
-                className="rounded-[4px] bg-accent px-3.5 py-2 font-mono-tabular text-xs font-medium text-surface transition-colors hover:bg-accent-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-[4px] bg-accent px-3.5 py-2 font-mono-tabular text-xs font-medium text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busy
                   ? loadingLabel

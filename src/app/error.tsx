@@ -9,17 +9,17 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <main className="flex min-h-[var(--cs2do-vh)] flex-col bg-[#F8F6F1]">
-      <div className="h-[3px] w-full bg-[#7B1113]" aria-hidden="true" />
+    <main className="cs2do-page-canvas relative z-10 flex min-h-[var(--cs2do-vh)] flex-col">
+      <div className="h-[3px] w-full bg-accent" aria-hidden="true" />
       <div className="flex flex-1 items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-8 text-center">
-          <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] font-mono-tabular text-sm font-bold text-[#7B1113]">
+        <div className="cs2do-glass-subtle w-full max-w-md rounded-[6px] border border-hairline bg-surface p-8 text-center">
+          <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-accent-hairline bg-accent-tint font-mono-tabular text-sm font-bold text-accent">
             !
           </div>
-          <h1 className="font-serif-display mt-4 text-xl font-semibold text-[#171B1F]">
+          <h1 className="font-serif-display mt-4 text-xl font-semibold text-ink">
             Something went wrong
           </h1>
-          <p className="mt-2 text-sm text-[#5A626A]">
+          <p className="mt-2 text-sm text-ink-muted">
             CS2DO ran into an unexpected error loading this view. Try refreshing
             or returning to the main board.
           </p>
@@ -27,13 +27,13 @@ export default function GlobalError({
             <button
               type="button"
               onClick={reset}
-              className="rounded-[4px] bg-[#7B1113] px-4 py-2 text-sm font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F]"
+              className="rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover"
             >
               Try again
             </button>
             <Link
               href="/"
-              className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+              className="rounded-[4px] border border-hairline bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover"
             >
               Home
             </Link>

@@ -2,7 +2,7 @@ export type Track = "statcomp" | "hi" | "both";
 export type GcTrackScope = "all" | "statcomp" | "hi";
 export type TrackTab = "my" | GcTrackScope;
 export type ViewMode = "list" | "calendar";
-export type ThemeId = "classic";
+export type ThemeId = "classic" | "cosmos";
 
 export type UserRole = "student" | "block_rep" | "admin";
 

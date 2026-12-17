@@ -6,6 +6,9 @@
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
   --color-canvas: var(--cs2do-canvas);
   --color-surface: var(--cs2do-surface);
+  --color-surface-solid: var(--cs2do-surface-solid);
+  --color-popover: var(--cs2do-popover);
+  --color-rail-solid: var(--cs2do-rail-solid);
   --color-subtle: var(--cs2do-surface-subtle);
   --color-rail: var(--cs2do-rail);
   --color-hover: var(--cs2do-hover);
@@ -20,14 +23,30 @@
   --color-forest: var(--cs2do-forest);
   --color-forest-tint: var(--cs2do-forest-tint);
   --color-forest-hairline: var(--cs2do-forest-border);
+  --color-on-accent: var(--cs2do-on-accent);
+  --color-on-forest: var(--cs2do-on-forest);
+  --color-on-ink: var(--cs2do-on-ink);
+  --color-clock: var(--cs2do-clock);
+  --color-past: var(--cs2do-past-surface);
+  --color-past-hover: var(--cs2do-past-surface-hover);
+  --color-past-border: var(--cs2do-past-border);
+  --color-past-pill: var(--cs2do-past-pill-bg);
+  --color-warning-bg: var(--cs2do-warning-bg);
+  --color-warning-border: var(--cs2do-warning-border);
+  --color-warning-ink: var(--cs2do-warning-ink);
 }
 
 :root,
 [data-theme="classic"] {
+  color-scheme: light;
   --cs2do-canvas: #f8f6f1;
   --cs2do-surface: #ffffff;
+  --cs2do-surface-solid: #ffffff;
+  --cs2do-popover: #ffffff;
   --cs2do-surface-subtle: #faf8f4;
   --cs2do-rail: #efece4;
+  --cs2do-rail-solid: #efece4;
+  --cs2do-header-bg: rgba(248, 246, 241, 0.95);
   --cs2do-hover: #f3f0e8;
   --cs2do-border: #e1ddd3;
   --cs2do-border-strong: #cfc9bc;
@@ -38,14 +57,369 @@
   --cs2do-maroon-tint: #fdf1f1;
   --cs2do-maroon-border: #e8cdcc;
   --cs2do-maroon-muted: #9b6b6b;
+  --cs2do-dateplate-bg: #fdf1f1;
+  --cs2do-clock: #7b1113;
   --cs2do-forest: #0f5132;
   --cs2do-forest-tint: #ecf6f0;
   --cs2do-forest-border: #c8dfd1;
+  --cs2do-on-accent: #ffffff;
+  --cs2do-on-forest: #ffffff;
+  --cs2do-on-ink: #ffffff;
   --cs2do-logo-primary: #7b1113;
   --cs2do-logo-accent: #0f5132;
   --cs2do-logo-ink: #171b1f;
+  --cs2do-past-surface: #f5f3ee;
+  --cs2do-past-surface-hover: #efece4;
+  --cs2do-past-border: #d6d1c6;
+  --cs2do-past-pill-bg: #ebe7de;
+  --cs2do-past-exam-bg: rgba(239, 236, 228, 0.8);
+  --cs2do-past-exam-border: #a8a296;
+  --cs2do-past-badge-bg: #eae6dc;
+  --cs2do-past-exam-badge-bg: #6e747a;
+  --cs2do-exam-cell: #fce8e8;
+  --cs2do-exam-cell-hover: #f9d8d8;
+  --cs2do-exam-cell-selected: #f8d4d4;
+  --cs2do-warning-bg: #faf4e8;
+  --cs2do-warning-border: #e4d5b8;
+  --cs2do-warning-ink: #5c3d0e;
+  --cs2do-backdrop: rgba(23, 27, 31, 0.3);
+  --cs2do-scrollbar-thumb: #cfc9bc;
+  --cs2do-scrollbar-thumb-hover: #a8a296;
+  --cs2do-skeleton-base: #efece4;
+  --cs2do-skeleton-shine: #f8f6f1;
+  --cs2do-upm-row-bg: #e6f3eb;
+  --cs2do-upm-row-hover: #d8ece0;
+  --cs2do-deadline-badge-bg: rgba(255, 255, 255, 0.85);
+  --cs2do-deadline-badge-border: #d6d1c6;
+  --cs2do-upm-badge-bg: rgba(255, 255, 255, 0.9);
+  --cs2do-upm-pill-bg: #ffffff;
+
+  /* 11 Classic course tokens */
+  --cs2do-c-maroon-badge-bg: #fbeceb;
+  --cs2do-c-maroon-badge-text: #6e1d1e;
+  --cs2do-c-maroon-badge-border: #e8cdcc;
+  --cs2do-c-maroon-dot: #a63a3b;
+  --cs2do-c-maroon-border: #7b1113;
+  --cs2do-c-maroon-soft: #fdf1f1;
+  --cs2do-c-maroon-row: #fce8e8;
+  --cs2do-c-maroon-row-hover: #f9dada;
+  --cs2do-c-maroon-pill-bg: #ffffff;
+  --cs2do-c-maroon-pill-text: #7b1113;
+  --cs2do-c-maroon-pill-border: #e0b7b8;
+
+  --cs2do-c-slate-badge-bg: #eceff3;
+  --cs2do-c-slate-badge-text: #283442;
+  --cs2do-c-slate-badge-border: #d3d9e2;
+  --cs2do-c-slate-dot: #5a6778;
+  --cs2do-c-slate-border: #5a6778;
+  --cs2do-c-slate-soft: #f4f6f9;
+  --cs2do-c-slate-row: #eaeff4;
+  --cs2do-c-slate-row-hover: #dfe6ee;
+  --cs2do-c-slate-pill-bg: #ffffff;
+  --cs2do-c-slate-pill-text: #283442;
+  --cs2do-c-slate-pill-border: #c2ccd8;
+
+  --cs2do-c-amber-badge-bg: #f7efe0;
+  --cs2do-c-amber-badge-text: #5c3d0e;
+  --cs2do-c-amber-badge-border: #e4d5b8;
+  --cs2do-c-amber-dot: #9c6e24;
+  --cs2do-c-amber-border: #9c6e24;
+  --cs2do-c-amber-soft: #faf4e8;
+  --cs2do-c-amber-row: #fbf0da;
+  --cs2do-c-amber-row-hover: #f6e4c2;
+  --cs2do-c-amber-pill-bg: #ffffff;
+  --cs2do-c-amber-pill-text: #6b470c;
+  --cs2do-c-amber-pill-border: #dfc79a;
+
+  --cs2do-c-indigo-badge-bg: #eaf0f6;
+  --cs2do-c-indigo-badge-text: #1d3b58;
+  --cs2do-c-indigo-badge-border: #cdd9e6;
+  --cs2do-c-indigo-dot: #3e6891;
+  --cs2do-c-indigo-border: #3e6891;
+  --cs2do-c-indigo-soft: #f2f6fa;
+  --cs2do-c-indigo-row: #e6eff8;
+  --cs2do-c-indigo-row-hover: #d8e6f4;
+  --cs2do-c-indigo-pill-bg: #ffffff;
+  --cs2do-c-indigo-pill-text: #1d3b58;
+  --cs2do-c-indigo-pill-border: #b8cbe0;
+
+  --cs2do-c-teal-badge-bg: #e6f2f2;
+  --cs2do-c-teal-badge-text: #16484a;
+  --cs2do-c-teal-badge-border: #c8dfdf;
+  --cs2do-c-teal-dot: #2e7478;
+  --cs2do-c-teal-border: #2e7478;
+  --cs2do-c-teal-soft: #eff7f7;
+  --cs2do-c-teal-row: #e1f3f2;
+  --cs2do-c-teal-row-hover: #d2eae8;
+  --cs2do-c-teal-pill-bg: #ffffff;
+  --cs2do-c-teal-pill-text: #144b4d;
+  --cs2do-c-teal-pill-border: #aed4d3;
+
+  --cs2do-c-emerald-badge-bg: #e8f2ec;
+  --cs2do-c-emerald-badge-text: #174a31;
+  --cs2do-c-emerald-badge-border: #c8dfd1;
+  --cs2do-c-emerald-dot: #2d7350;
+  --cs2do-c-emerald-border: #2d7350;
+  --cs2do-c-emerald-soft: #f0f7f3;
+  --cs2do-c-emerald-row: #e4f4ea;
+  --cs2do-c-emerald-row-hover: #d5ecdf;
+  --cs2do-c-emerald-pill-bg: #ffffff;
+  --cs2do-c-emerald-pill-text: #154d31;
+  --cs2do-c-emerald-pill-border: #b2d6c0;
+
+  --cs2do-c-cyan-badge-bg: #eff2e4;
+  --cs2do-c-cyan-badge-text: #3b4a18;
+  --cs2do-c-cyan-badge-border: #d7dec2;
+  --cs2do-c-cyan-dot: #657a32;
+  --cs2do-c-cyan-border: #657a32;
+  --cs2do-c-cyan-soft: #f5f8ee;
+  --cs2do-c-cyan-row: #eef4df;
+  --cs2do-c-cyan-row-hover: #e4ecce;
+  --cs2do-c-cyan-pill-bg: #ffffff;
+  --cs2do-c-cyan-pill-text: #3b4a18;
+  --cs2do-c-cyan-pill-border: #c7d3a9;
+
+  --cs2do-c-violet-badge-bg: #f2ecf6;
+  --cs2do-c-violet-badge-text: #472b5e;
+  --cs2do-c-violet-badge-border: #ddd0e8;
+  --cs2do-c-violet-dot: #755094;
+  --cs2do-c-violet-border: #755094;
+  --cs2do-c-violet-soft: #f7f3fa;
+  --cs2do-c-violet-row: #f2e9f9;
+  --cs2do-c-violet-row-hover: #e7d9f4;
+  --cs2do-c-violet-pill-bg: #ffffff;
+  --cs2do-c-violet-pill-text: #4c2a6a;
+  --cs2do-c-violet-pill-border: #d0bbe2;
+
+  --cs2do-c-blue-badge-bg: #eceef8;
+  --cs2do-c-blue-badge-text: #28326b;
+  --cs2do-c-blue-badge-border: #d0d5eb;
+  --cs2do-c-blue-dot: #4b589e;
+  --cs2do-c-blue-border: #4b589e;
+  --cs2do-c-blue-soft: #f3f4fb;
+  --cs2do-c-blue-row: #e8ecfa;
+  --cs2do-c-blue-row-hover: #dae0f6;
+  --cs2do-c-blue-pill-bg: #ffffff;
+  --cs2do-c-blue-pill-text: #28326b;
+  --cs2do-c-blue-pill-border: #bdc4e6;
+
+  --cs2do-c-orange-badge-bg: #f5ece6;
+  --cs2do-c-orange-badge-text: #5e2e18;
+  --cs2do-c-orange-badge-border: #e3cfc3;
+  --cs2do-c-orange-dot: #965436;
+  --cs2do-c-orange-border: #965436;
+  --cs2do-c-orange-soft: #faf4f0;
+  --cs2do-c-orange-row: #f9eae1;
+  --cs2do-c-orange-row-hover: #f3dcd0;
+  --cs2do-c-orange-pill-bg: #ffffff;
+  --cs2do-c-orange-pill-text: #662f16;
+  --cs2do-c-orange-pill-border: #dfbfa9;
+
+  --cs2do-c-rose-badge-bg: #f9ebf0;
+  --cs2do-c-rose-badge-text: #6b1f3a;
+  --cs2do-c-rose-badge-border: #e6ccd6;
+  --cs2do-c-rose-dot: #9e3d5f;
+  --cs2do-c-rose-border: #9e3d5f;
+  --cs2do-c-rose-soft: #fcf3f6;
+  --cs2do-c-rose-row: #fbe8f0;
+  --cs2do-c-rose-row-hover: #f6d8e5;
+  --cs2do-c-rose-pill-bg: #ffffff;
+  --cs2do-c-rose-pill-text: #6e1f3d;
+  --cs2do-c-rose-pill-border: #e0b9c8;
+
   --cs2do-zoom: 1;
   --cs2do-vh: 100dvh;
+}
+
+[data-theme="cosmos"] {
+  color-scheme: dark;
+  --cs2do-canvas: #060510;
+  --cs2do-surface: rgba(16, 14, 32, 0.78);
+  --cs2do-surface-solid: #121024;
+  --cs2do-popover: #1a1734;
+  --cs2do-surface-subtle: rgba(22, 19, 43, 0.82);
+  --cs2do-rail: rgba(13, 11, 26, 0.74);
+  --cs2do-rail-solid: #0e0c1f;
+  --cs2do-header-bg: rgba(12, 10, 24, 0.74);
+  --cs2do-hover: rgba(190, 178, 248, 0.12);
+  --cs2do-border: rgba(218, 206, 255, 0.16);
+  --cs2do-border-strong: rgba(224, 214, 255, 0.30);
+  --cs2do-ink: #f5f3fc;
+  --cs2do-ink-secondary: #b7b0d1;
+  --cs2do-maroon: #df577b;
+  --cs2do-maroon-hover: #c94468;
+  --cs2do-maroon-tint: rgba(223, 87, 123, 0.15);
+  --cs2do-maroon-border: rgba(223, 87, 123, 0.38);
+  --cs2do-maroon-muted: #9e8cb8;
+  --cs2do-dateplate-bg: rgba(15, 13, 30, 0.72);
+  --cs2do-clock: #eab86b;
+  --cs2do-forest: #42bdb9;
+  --cs2do-forest-tint: rgba(66, 189, 185, 0.16);
+  --cs2do-forest-border: rgba(66, 189, 185, 0.40);
+  --cs2do-on-accent: #ffffff;
+  --cs2do-on-forest: #061817;
+  --cs2do-on-ink: #080614;
+  --cs2do-logo-primary: #df577b;
+  --cs2do-logo-accent: #42bdb9;
+  --cs2do-logo-ink: #f5f3fc;
+  --cs2do-past-surface: rgba(18, 16, 34, 0.72);
+  --cs2do-past-surface-hover: rgba(28, 25, 50, 0.84);
+  --cs2do-past-border: rgba(184, 174, 220, 0.22);
+  --cs2do-past-pill-bg: rgba(28, 25, 48, 0.90);
+  --cs2do-past-exam-bg: rgba(34, 24, 48, 0.78);
+  --cs2do-past-exam-border: rgba(176, 152, 188, 0.42);
+  --cs2do-past-badge-bg: rgba(28, 25, 48, 0.85);
+  --cs2do-past-exam-badge-bg: #58526e;
+  --cs2do-exam-cell: rgba(223, 87, 123, 0.16);
+  --cs2do-exam-cell-hover: rgba(223, 87, 123, 0.24);
+  --cs2do-exam-cell-selected: rgba(223, 87, 123, 0.28);
+  --cs2do-warning-bg: rgba(234, 184, 107, 0.13);
+  --cs2do-warning-border: rgba(234, 184, 107, 0.36);
+  --cs2do-warning-ink: #f6d59b;
+  --cs2do-backdrop: rgba(4, 3, 10, 0.72);
+  --cs2do-scrollbar-thumb: rgba(196, 184, 240, 0.24);
+  --cs2do-scrollbar-thumb-hover: rgba(220, 210, 255, 0.42);
+  --cs2do-skeleton-base: #141226;
+  --cs2do-skeleton-shine: #221e3e;
+  --cs2do-upm-row-bg: rgba(24, 146, 142, 0.36);
+  --cs2do-upm-row-hover: rgba(32, 166, 162, 0.46);
+  --cs2do-deadline-badge-bg: rgba(12, 10, 24, 0.62);
+  --cs2do-deadline-badge-border: rgba(220, 210, 255, 0.26);
+  --cs2do-upm-badge-bg: rgba(10, 32, 34, 0.78);
+  --cs2do-upm-pill-bg: rgba(10, 34, 34, 0.88);
+
+  /* 11 Cosmos dark jewel course tokens */
+  --cs2do-c-maroon-badge-bg: rgba(186, 44, 82, 0.34);
+  --cs2do-c-maroon-badge-text: #ffd6df;
+  --cs2do-c-maroon-badge-border: rgba(238, 133, 155, 0.45);
+  --cs2do-c-maroon-dot: #e05a76;
+  --cs2do-c-maroon-border: #e05a76;
+  --cs2do-c-maroon-soft: rgba(186, 44, 82, 0.22);
+  --cs2do-c-maroon-row: rgba(186, 44, 82, 0.42);
+  --cs2do-c-maroon-row-hover: rgba(206, 56, 96, 0.52);
+  --cs2do-c-maroon-pill-bg: rgba(42, 12, 22, 0.88);
+  --cs2do-c-maroon-pill-text: #ffd6df;
+  --cs2do-c-maroon-pill-border: rgba(238, 133, 155, 0.55);
+
+  --cs2do-c-slate-badge-bg: rgba(100, 116, 148, 0.32);
+  --cs2do-c-slate-badge-text: #e2e9f5;
+  --cs2do-c-slate-badge-border: rgba(162, 180, 208, 0.45);
+  --cs2do-c-slate-dot: #94a8c9;
+  --cs2do-c-slate-border: #94a8c9;
+  --cs2do-c-slate-soft: rgba(100, 116, 148, 0.20);
+  --cs2do-c-slate-row: rgba(100, 116, 148, 0.38);
+  --cs2do-c-slate-row-hover: rgba(116, 134, 168, 0.48);
+  --cs2do-c-slate-pill-bg: rgba(20, 26, 40, 0.88);
+  --cs2do-c-slate-pill-text: #e2e9f5;
+  --cs2do-c-slate-pill-border: rgba(162, 180, 208, 0.50);
+
+  --cs2do-c-amber-badge-bg: rgba(194, 146, 30, 0.34);
+  --cs2do-c-amber-badge-text: #fff0c4;
+  --cs2do-c-amber-badge-border: rgba(242, 204, 108, 0.45);
+  --cs2do-c-amber-dot: #eab84a;
+  --cs2do-c-amber-border: #eab84a;
+  --cs2do-c-amber-soft: rgba(194, 146, 30, 0.22);
+  --cs2do-c-amber-row: rgba(194, 146, 30, 0.40);
+  --cs2do-c-amber-row-hover: rgba(214, 162, 38, 0.50);
+  --cs2do-c-amber-pill-bg: rgba(44, 32, 8, 0.88);
+  --cs2do-c-amber-pill-text: #fff0c4;
+  --cs2do-c-amber-pill-border: rgba(242, 204, 108, 0.55);
+
+  --cs2do-c-indigo-badge-bg: rgba(74, 88, 214, 0.34);
+  --cs2do-c-indigo-badge-text: #dde2ff;
+  --cs2do-c-indigo-badge-border: rgba(148, 162, 255, 0.45);
+  --cs2do-c-indigo-dot: #8192ff;
+  --cs2do-c-indigo-border: #8192ff;
+  --cs2do-c-indigo-soft: rgba(74, 88, 214, 0.22);
+  --cs2do-c-indigo-row: rgba(74, 88, 214, 0.44);
+  --cs2do-c-indigo-row-hover: rgba(88, 104, 232, 0.54);
+  --cs2do-c-indigo-pill-bg: rgba(18, 22, 58, 0.88);
+  --cs2do-c-indigo-pill-text: #dde2ff;
+  --cs2do-c-indigo-pill-border: rgba(148, 162, 255, 0.55);
+
+  --cs2do-c-teal-badge-bg: rgba(20, 142, 164, 0.34);
+  --cs2do-c-teal-badge-text: #d2f4fa;
+  --cs2do-c-teal-badge-border: rgba(106, 214, 232, 0.45);
+  --cs2do-c-teal-dot: #46c4d8;
+  --cs2do-c-teal-border: #46c4d8;
+  --cs2do-c-teal-soft: rgba(20, 142, 164, 0.22);
+  --cs2do-c-teal-row: rgba(20, 142, 164, 0.42);
+  --cs2do-c-teal-row-hover: rgba(28, 160, 184, 0.52);
+  --cs2do-c-teal-pill-bg: rgba(10, 34, 42, 0.88);
+  --cs2do-c-teal-pill-text: #d2f4fa;
+  --cs2do-c-teal-pill-border: rgba(106, 214, 232, 0.55);
+
+  --cs2do-c-emerald-badge-bg: rgba(28, 152, 92, 0.34);
+  --cs2do-c-emerald-badge-text: #d4fae6;
+  --cs2do-c-emerald-badge-border: rgba(106, 226, 166, 0.45);
+  --cs2do-c-emerald-dot: #4cd490;
+  --cs2do-c-emerald-border: #4cd490;
+  --cs2do-c-emerald-soft: rgba(28, 152, 92, 0.22);
+  --cs2do-c-emerald-row: rgba(28, 152, 92, 0.42);
+  --cs2do-c-emerald-row-hover: rgba(36, 170, 106, 0.52);
+  --cs2do-c-emerald-pill-bg: rgba(10, 38, 24, 0.88);
+  --cs2do-c-emerald-pill-text: #d4fae6;
+  --cs2do-c-emerald-pill-border: rgba(106, 226, 166, 0.55);
+
+  --cs2do-c-cyan-badge-bg: rgba(26, 168, 158, 0.34);
+  --cs2do-c-cyan-badge-text: #cef7f2;
+  --cs2do-c-cyan-badge-border: rgba(102, 220, 206, 0.45);
+  --cs2do-c-cyan-dot: #38c6b4;
+  --cs2do-c-cyan-border: #38c6b4;
+  --cs2do-c-cyan-soft: rgba(26, 168, 158, 0.22);
+  --cs2do-c-cyan-row: rgba(26, 168, 158, 0.42);
+  --cs2do-c-cyan-row-hover: rgba(34, 186, 176, 0.52);
+  --cs2do-c-cyan-pill-bg: rgba(10, 38, 38, 0.88);
+  --cs2do-c-cyan-pill-text: #cef7f2;
+  --cs2do-c-cyan-pill-border: rgba(102, 220, 206, 0.55);
+
+  --cs2do-c-violet-badge-bg: rgba(128, 70, 224, 0.34);
+  --cs2do-c-violet-badge-text: #e7daff;
+  --cs2do-c-violet-badge-border: rgba(194, 162, 250, 0.45);
+  --cs2do-c-violet-dot: #a87bf5;
+  --cs2do-c-violet-border: #a87bf5;
+  --cs2do-c-violet-soft: rgba(128, 70, 224, 0.22);
+  --cs2do-c-violet-row: rgba(128, 70, 224, 0.44);
+  --cs2do-c-violet-row-hover: rgba(144, 84, 240, 0.54);
+  --cs2do-c-violet-pill-bg: rgba(30, 16, 56, 0.88);
+  --cs2do-c-violet-pill-text: #e7daff;
+  --cs2do-c-violet-pill-border: rgba(194, 162, 250, 0.55);
+
+  --cs2do-c-blue-badge-bg: rgba(34, 96, 218, 0.34);
+  --cs2do-c-blue-badge-text: #d8e8ff;
+  --cs2do-c-blue-badge-border: rgba(125, 178, 255, 0.45);
+  --cs2do-c-blue-dot: #5b9bff;
+  --cs2do-c-blue-border: #5b9bff;
+  --cs2do-c-blue-soft: rgba(34, 96, 218, 0.22);
+  --cs2do-c-blue-row: rgba(34, 96, 218, 0.44);
+  --cs2do-c-blue-row-hover: rgba(46, 112, 236, 0.54);
+  --cs2do-c-blue-pill-bg: rgba(12, 28, 62, 0.88);
+  --cs2do-c-blue-pill-text: #d8e8ff;
+  --cs2do-c-blue-pill-border: rgba(125, 178, 255, 0.55);
+
+  --cs2do-c-orange-badge-bg: rgba(208, 102, 34, 0.34);
+  --cs2do-c-orange-badge-text: #ffe0c4;
+  --cs2do-c-orange-badge-border: rgba(243, 174, 115, 0.45);
+  --cs2do-c-orange-dot: #f0944d;
+  --cs2do-c-orange-border: #f0944d;
+  --cs2do-c-orange-soft: rgba(208, 102, 34, 0.22);
+  --cs2do-c-orange-row: rgba(208, 102, 34, 0.42);
+  --cs2do-c-orange-row-hover: rgba(226, 116, 44, 0.52);
+  --cs2do-c-orange-pill-bg: rgba(46, 22, 10, 0.88);
+  --cs2do-c-orange-pill-text: #ffe0c4;
+  --cs2do-c-orange-pill-border: rgba(243, 174, 115, 0.55);
+
+  --cs2do-c-rose-badge-bg: rgba(198, 56, 128, 0.34);
+  --cs2do-c-rose-badge-text: #ffd8ec;
+  --cs2do-c-rose-badge-border: rgba(245, 142, 196, 0.45);
+  --cs2do-c-rose-dot: #ee72b2;
+  --cs2do-c-rose-border: #ee72b2;
+  --cs2do-c-rose-soft: rgba(198, 56, 128, 0.22);
+  --cs2do-c-rose-row: rgba(198, 56, 128, 0.42);
+  --cs2do-c-rose-row-hover: rgba(216, 68, 142, 0.52);
+  --cs2do-c-rose-pill-bg: rgba(46, 14, 32, 0.88);
+  --cs2do-c-rose-pill-text: #ffd8ec;
+  --cs2do-c-rose-pill-border: rgba(245, 142, 196, 0.55);
 }
 
 @media (min-width: 768px) {
@@ -76,8 +450,8 @@ body {
 }
 
 ::selection {
-  background-color: #7b1113;
-  color: #ffffff;
+  background-color: var(--cs2do-maroon);
+  color: var(--cs2do-on-accent);
 }
 
 :focus-visible {
@@ -85,10 +459,10 @@ body {
   outline-offset: 2px;
 }
 
-/* Archival scrollbars */
+/* Archival & cosmic scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #cfc9bc transparent;
+  scrollbar-color: var(--cs2do-scrollbar-thumb) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -101,14 +475,14 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #cfc9bc;
+  background-color: var(--cs2do-scrollbar-thumb);
   border-radius: 4px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: #a8a296;
+  background-color: var(--cs2do-scrollbar-thumb-hover);
 }
 
 .font-serif-display {
@@ -118,6 +492,31 @@ body {
 .font-mono-tabular {
   font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
+}
+
+.cs2do-page-canvas {
+  background-color: var(--cs2do-canvas);
+}
+
+html.cs2do-theme-switching *,
+html.cs2do-theme-switching *::before,
+html.cs2do-theme-switching *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+[data-theme="cosmos"] .cs2do-page-canvas {
+  background-color: transparent;
+}
+
+[data-theme="cosmos"] .cs2do-glass {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+[data-theme="cosmos"] .cs2do-glass-subtle {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 @keyframes cs2do-opacity-in {
@@ -185,6 +584,51 @@ body {
   }
 }
 
+@keyframes cs2do-nebula-drift-a {
+  0% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) scale(1.07);
+  }
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+}
+
+@keyframes cs2do-nebula-drift-b {
+  0% {
+    transform: translate3d(4%, 2%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-5%, -4%, 0) scale(0.96);
+  }
+  100% {
+    transform: translate3d(4%, 2%, 0) scale(1.04);
+  }
+}
+
+@keyframes cs2do-nebula-drift-c {
+  0% {
+    transform: translate3d(-2%, 4%, 0) scale(0.98);
+  }
+  50% {
+    transform: translate3d(4%, -3%, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(-2%, 4%, 0) scale(0.98);
+  }
+}
+
+@keyframes cs2do-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .cs2do-backdrop-in {
   animation: cs2do-opacity-in 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -219,7 +663,12 @@ body {
 }
 
 .cs2do-skeleton {
-  background: linear-gradient(90deg, #efece4 25%, #f8f6f1 50%, #efece4 75%);
+  background: linear-gradient(
+    90deg,
+    var(--cs2do-skeleton-base) 25%,
+    var(--cs2do-skeleton-shine) 50%,
+    var(--cs2do-skeleton-base) 75%
+  );
   background-size: 200% 100%;
   animation: cs2do-shimmer 1.35s ease-in-out infinite;
 }

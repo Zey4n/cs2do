@@ -78,8 +78,8 @@ function SidebarContent({
                 aria-current={trackTab === "my" ? "page" : undefined}
                 className={`relative flex w-full items-center justify-between rounded-[4px] px-3 py-2 text-left text-[13.5px] font-medium transition-colors ${
                   trackTab === "my"
-                    ? "text-[#FFFFFF]"
-                    : "text-[#171B1F] hover:bg-[#F3F0E8]"
+                    ? "text-on-accent"
+                    : "text-ink hover:bg-hover"
                 }`}
               >
                 {trackTab === "my" && (
@@ -92,7 +92,7 @@ function SidebarContent({
                 <span className="relative z-10">My Subjects</span>
                 <span
                   className={`relative z-10 font-mono-tabular text-xs ${
-                    trackTab === "my" ? "text-surface/85" : "text-ink-muted"
+                    trackTab === "my" ? "text-on-accent/85" : "text-ink-muted"
                   }`}
                 >
                   {mySubjectsCount}
@@ -107,7 +107,7 @@ function SidebarContent({
                 aria-current={trackTab === "all" ? "page" : undefined}
                 className={`relative flex w-full items-center justify-between rounded-[4px] px-3 py-2 text-left text-[13.5px] font-medium transition-colors active:scale-[0.99] ${
                   trackTab === "all"
-                    ? "text-surface"
+                    ? "text-on-accent"
                     : "text-ink hover:bg-hover"
                 }`}
               >
@@ -121,14 +121,14 @@ function SidebarContent({
                 <span className="relative z-10">All Tracks</span>
               </button>
 
-              <div className="ml-3 mt-1 space-y-0.5 border-l border-[#D5CFC2] pl-2.5">
+              <div className="ml-3 mt-1 space-y-0.5 border-l border-hairline-strong pl-2.5">
                 <button
                   type="button"
                   onClick={() => selectTrack("statcomp")}
                   aria-current={trackTab === "statcomp" ? "page" : undefined}
                   className={`relative flex w-full items-center rounded-[4px] px-2.5 py-1.5 text-left text-[13px] transition-colors active:scale-[0.99] ${
                     trackTab === "statcomp"
-                      ? "font-medium text-surface"
+                      ? "font-medium text-on-accent"
                       : "text-ink-muted hover:bg-hover hover:text-ink"
                   }`}
                 >
@@ -148,7 +148,7 @@ function SidebarContent({
                   aria-current={trackTab === "hi" ? "page" : undefined}
                   className={`relative flex w-full items-center rounded-[4px] px-2.5 py-1.5 text-left text-[13px] transition-colors active:scale-[0.99] ${
                     trackTab === "hi"
-                      ? "font-medium text-surface"
+                      ? "font-medium text-on-accent"
                       : "text-ink-muted hover:bg-hover hover:text-ink"
                   }`}
                 >
@@ -238,7 +238,7 @@ function SidebarContent({
               <span
                 className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors ${
                   includeUpmCalendar
-                    ? "border-forest bg-forest text-surface"
+                    ? "border-forest bg-forest text-on-forest"
                     : "border-hairline-strong bg-surface"
                 }`}
               >
@@ -257,7 +257,7 @@ function SidebarContent({
               <span
                 className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors ${
                   includeHolidays
-                    ? "border-forest bg-forest text-surface"
+                    ? "border-forest bg-forest text-on-forest"
                     : "border-hairline-strong bg-surface"
                 }`}
               >
@@ -295,7 +295,7 @@ function SidebarContent({
             <ShieldCheck className="h-3.5 w-3.5 text-accent" />
             <span>Moderation</span>
             {pendingCount > 0 && (
-              <span className="rounded-[2px] bg-accent px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-surface">
+              <span className="rounded-[2px] bg-accent px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-on-accent">
                 {pendingCount}
               </span>
             )}
@@ -358,7 +358,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
         }}
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
         aria-hidden={!desktopOpen}
-        className={`hidden shrink-0 overflow-hidden bg-rail lg:block lg:h-full ${
+        className={`cs2do-glass hidden shrink-0 overflow-hidden bg-rail lg:block lg:h-full ${
           desktopOpen
             ? "border-r border-hairline"
             : "pointer-events-none border-r-0"
@@ -379,7 +379,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
               onClick={onCloseMobile}
-              className="fixed inset-0 touch-none bg-ink/30"
+              className="fixed inset-0 touch-none bg-[var(--cs2do-backdrop)]"
               aria-hidden="true"
             />
             <m.aside
@@ -390,7 +390,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 420, damping: 36 }}
-              className="relative z-10 flex h-full w-[292px] max-w-[85vw] flex-col border-r border-hairline bg-rail"
+              className="relative z-10 flex h-full w-[292px] max-w-[85vw] flex-col border-r border-hairline bg-rail-solid"
             >
               <div className="flex touch-none items-center justify-between border-b border-hairline px-4 py-3">
                 <CS2DOLogo size="sm" />

@@ -276,10 +276,10 @@ export function LedgerSelect({
           if (!open) updatePosition();
           setOpen((prev) => !prev);
         }}
-        className={`flex w-full items-center justify-between gap-2 rounded-[4px] border bg-[#FFFFFF] text-left font-medium text-[#171B1F] transition-colors focus:outline-none disabled:cursor-not-allowed disabled:bg-[#EFECE4] disabled:text-[#5A626A] ${sizeClasses} ${
+        className={`flex w-full items-center justify-between gap-2 rounded-[4px] border bg-surface-solid text-left font-medium text-ink transition-colors focus:outline-none disabled:cursor-not-allowed disabled:bg-rail disabled:text-ink-muted ${sizeClasses} ${
           open
-            ? "border-[#7B1113]"
-            : "border-[#E1DDD3] hover:border-[#CFC9BC] focus:border-[#7B1113]"
+            ? "border-accent"
+            : "border-hairline hover:border-hairline-strong focus:border-accent"
         } ${className}`}
       >
         <span className="flex min-w-0 flex-1 items-center gap-2">
@@ -292,12 +292,12 @@ export function LedgerSelect({
           {selectedOption ? (
             selectedOption.code ? (
               <span className="flex min-w-0 items-baseline gap-1.5 truncate">
-                <span className="shrink-0 font-mono-tabular font-semibold text-[#171B1F]">
+                <span className="shrink-0 font-mono-tabular font-semibold text-ink">
                   {selectedOption.code}
                   {selectedOption.sublabel ? ":" : ""}
                 </span>
                 {selectedOption.sublabel && (
-                  <span className="truncate font-normal text-[#5A626A]">
+                  <span className="truncate font-normal text-ink-muted">
                     {selectedOption.sublabel}
                   </span>
                 )}
@@ -306,14 +306,14 @@ export function LedgerSelect({
               <span className="truncate">{selectedOption.label}</span>
             )
           ) : (
-            <span className="truncate text-[#5A626A]">{placeholder}</span>
+            <span className="truncate text-ink-muted">{placeholder}</span>
           )}
         </span>
 
         <m.span
           animate={{ rotate: open ? 180 : 0 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          className="inline-flex shrink-0 items-center justify-center text-[#5A626A]"
+          className="inline-flex shrink-0 items-center justify-center text-ink-muted"
           aria-hidden="true"
         >
           <ChevronDown className={size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"} />
@@ -352,17 +352,17 @@ export function LedgerSelect({
                     ? "bottom center"
                     : "top center",
                 }}
-                className="z-[80] overflow-y-auto rounded-[6px] border border-[#CFC9BC] bg-[#FFFFFF] py-1"
+                className="z-[80] overflow-y-auto rounded-[6px] border border-hairline-strong bg-popover py-1"
               >
                 {groupedBlocks.map((block, bIdx) => (
                   <div
                     key={`${block.group ?? "ungrouped"}-${bIdx}`}
                     className={
-                      bIdx > 0 ? "mt-1 border-t border-[#E1DDD3] pt-1" : ""
+                      bIdx > 0 ? "mt-1 border-t border-hairline pt-1" : ""
                     }
                   >
                     {block.group && (
-                      <div className="bg-[#FAF8F4] px-3 py-1 font-mono-tabular text-[11px] font-medium text-[#5A626A]">
+                      <div className="bg-subtle px-3 py-1 font-mono-tabular text-[11px] font-medium text-ink-muted">
                         {block.group}
                       </div>
                     )}
@@ -382,10 +382,10 @@ export function LedgerSelect({
                             size === "sm" ? "text-xs" : "text-[13.5px]"
                           } ${
                             isSelected
-                              ? "bg-[#FDF1F1]/75 text-[#171B1F]"
+                              ? "bg-accent-tint text-ink"
                               : isHighlighted
-                              ? "bg-[#F3F0E8] text-[#171B1F]"
-                              : "text-[#171B1F] hover:bg-[#F3F0E8]"
+                              ? "bg-hover text-ink"
+                              : "text-ink hover:bg-hover"
                           }`}
                         >
                           <span className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -397,12 +397,12 @@ export function LedgerSelect({
                             )}
                             {opt.code ? (
                               <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
-                                <span className="shrink-0 font-mono-tabular font-semibold text-[#171B1F]">
+                                <span className="shrink-0 font-mono-tabular font-semibold text-ink">
                                   {opt.code}
                                   {opt.sublabel ? ":" : ""}
                                 </span>
                                 {opt.sublabel && (
-                                  <span className="truncate text-[#5A626A]">
+                                  <span className="truncate text-ink-muted">
                                     {opt.sublabel}
                                   </span>
                                 )}
@@ -416,7 +416,7 @@ export function LedgerSelect({
 
                           {isSelected && (
                             <Check
-                              className="h-3.5 w-3.5 shrink-0 text-[#7B1113]"
+                              className="h-3.5 w-3.5 shrink-0 text-accent"
                               aria-hidden="true"
                             />
                           )}

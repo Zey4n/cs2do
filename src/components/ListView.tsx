@@ -39,27 +39,32 @@ interface ListViewProps {
 const CATEGORY_BADGE: Record<DeadlineCategory, { label: string; style: string }> = {
   exam: {
     label: "Exam",
-    style: "bg-[#7B1113] text-[#FFFFFF] border border-[#7B1113]",
+    style: "bg-accent text-on-accent border border-accent",
   },
   task: {
     label: "Deadline",
-    style: "bg-[#FFFFFF]/85 text-[#171B1F] border border-[#D6D1C6]",
+    style:
+      "bg-[var(--cs2do-deadline-badge-bg)] text-ink border border-[var(--cs2do-deadline-badge-border)]",
   },
   activity: {
     label: "Deadline",
-    style: "bg-[#FFFFFF]/85 text-[#171B1F] border border-[#D6D1C6]",
+    style:
+      "bg-[var(--cs2do-deadline-badge-bg)] text-ink border border-[var(--cs2do-deadline-badge-border)]",
   },
   academic: {
     label: "UPM Calendar",
-    style: "bg-[#FFFFFF]/90 text-[#0F5132] border border-[#B2D6C0]",
+    style:
+      "bg-[var(--cs2do-upm-badge-bg)] text-forest border border-forest-hairline",
   },
   holiday: {
     label: "Holiday",
-    style: "bg-[#FFFFFF]/90 text-[#0F5132] border border-[#B2D6C0]",
+    style:
+      "bg-[var(--cs2do-upm-badge-bg)] text-forest border border-forest-hairline",
   },
   suspension: {
     label: "UPM Calendar",
-    style: "bg-[#FFFFFF]/90 text-[#7B1113] border border-[#E0B7B8]",
+    style:
+      "bg-[var(--cs2do-upm-badge-bg)] text-accent border border-accent-hairline",
   },
 };
 
@@ -129,7 +134,7 @@ export function ListView({
           <button
             type="button"
             onClick={onOpenAddDeadline}
-            className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-3.5 py-2 text-[13px] font-medium text-surface transition-colors hover:bg-accent-hover active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-3.5 py-2 text-[13px] font-medium text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98]"
           >
             <Plus className="h-4 w-4" />
             <span>Add deadline</span>
@@ -147,8 +152,8 @@ export function ListView({
 
         const sheet = (
           <div
-            className={`overflow-hidden rounded-[6px] border border-hairline ${
-              isPast ? "bg-[#F5F3EE]" : "bg-surface"
+            className={`cs2do-glass-subtle overflow-hidden rounded-[6px] border border-hairline ${
+              isPast ? "bg-past" : "bg-surface"
             }`}
           >
             {groupIdx === 0 && !isPast && (
@@ -173,14 +178,14 @@ export function ListView({
                   const isExam = item.category === "exam";
                   const cat = CATEGORY_BADGE[item.category];
                   const courseBadgeClass = isPast
-                    ? "border-[#D6D1C6] bg-[#EBE7DE] text-[#5A626A]"
+                    ? "border-past-border bg-past-pill text-ink-muted"
                     : course
                     ? token.pillOnTint
-                    : "border-[#B2D6C0] bg-[#FFFFFF] text-[#0F5132]";
+                    : "border-forest-hairline bg-[var(--cs2do-upm-pill-bg)] text-forest";
                   const badgeStyle = isPast
                     ? isExam
-                      ? "bg-[#6E747A] text-[#FFFFFF] border border-[#6E747A]"
-                      : "bg-[#EAE6DC] text-[#5A626A] border border-[#D6D1C6]"
+                      ? "bg-[var(--cs2do-past-exam-badge-bg)] text-on-accent border border-[var(--cs2do-past-exam-badge-bg)]"
+                      : "bg-[var(--cs2do-past-badge-bg)] text-ink-muted border border-past-border"
                     : cat.style;
                   const dateLabel = formatListRowDate(item);
                   const mobileDateLabel = formatMobileRowDate(item);
@@ -204,17 +209,17 @@ export function ListView({
                   }
 
                   const leftAccent = isExam
-                    ? "border-l-[#7B1113]"
+                    ? "border-l-accent"
                     : course
                     ? token.border
-                    : "border-l-[#0F5132]";
+                    : "border-l-forest";
                   const rowTint = course
                     ? token.rowBg
-                    : "bg-[#E6F3EB] hover:bg-[#D8ECE0]";
+                    : "bg-[var(--cs2do-upm-row-bg)] hover:bg-[var(--cs2do-upm-row-hover)]";
                   const rowSurfaceClass = isPast
                     ? isExam
-                      ? "border-l-[4px] border-l-[#A8A296] bg-[#EFECE4]/80 hover:bg-[#EAE6DC]"
-                      : "border-l-[4px] border-l-[#D6D1C6] bg-[#F5F3EE] hover:bg-[#EFECE4]"
+                      ? "border-l-[4px] border-l-[var(--cs2do-past-exam-border)] bg-[var(--cs2do-past-exam-bg)] hover:bg-past-hover"
+                      : "border-l-[4px] border-l-past-border bg-past hover:bg-past-hover"
                     : `border-l-[4px] ${leftAccent} ${rowTint}`;
 
                   return (
@@ -242,24 +247,20 @@ export function ListView({
                           <div className="flex min-w-0 items-baseline gap-1.5 truncate font-mono-tabular text-[12.5px]">
                             <span
                               className={`font-medium ${
-                                isPast ? "text-[#6E747A]" : "text-[#171B1F]"
+                                isPast ? "text-ink-muted" : "text-ink"
                               }`}
                             >
                               {mobileDateLabel}
                             </span>
                             {timeLabel && (
-                              <span
-                                className={
-                                  isPast ? "text-[#6E747A]" : "text-[#5A626A]"
-                                }
-                              >
+                              <span className="text-ink-muted">
                                 · {timeLabel}
                               </span>
                             )}
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5">
                             {isPast && isCompleted && (
-                              <span className="inline-flex items-center gap-0.5 rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-1.5 py-0.5 text-[10.5px] font-medium leading-tight text-[#0F5132] whitespace-nowrap">
+                              <span className="inline-flex items-center gap-0.5 rounded-[4px] border border-forest-hairline bg-forest-tint px-1.5 py-0.5 text-[10.5px] font-medium leading-tight text-forest whitespace-nowrap">
                                 <Check className="h-2.5 w-2.5" />
                                 <span>Done</span>
                               </span>
@@ -281,15 +282,15 @@ export function ListView({
                           <span
                             className={`min-w-0 flex-1 truncate text-[13.5px] font-medium transition-colors ${
                               isPast
-                                ? "text-[#5A626A] line-through decoration-[#A8A296]/80"
-                                : "text-[#171B1F] group-hover:text-[#7B1113]"
+                                ? "text-ink-muted line-through decoration-hairline-strong"
+                                : "text-ink group-hover:text-accent"
                             }`}
                           >
                             {requirementTitle}
                           </span>
                           {item.reference_url && (
                             <ExternalLink
-                              className="h-3 w-3 shrink-0 text-[#5A626A]"
+                              className="h-3 w-3 shrink-0 text-ink-muted"
                               aria-label="Has reference link"
                             />
                           )}
@@ -301,7 +302,7 @@ export function ListView({
                                 onToggleComplete(item);
                               }}
                               aria-label={`Mark ${item.title} as undone`}
-                              className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-1.5 py-0.5 text-[11px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-hairline bg-surface-solid px-1.5 py-0.5 text-[11px] font-medium text-ink transition-colors hover:bg-hover"
                             >
                               <RotateCcw className="h-2.5 w-2.5" />
                               <span>Undo</span>
@@ -311,8 +312,8 @@ export function ListView({
                             <span
                               className={`shrink-0 whitespace-nowrap font-mono-tabular text-[11px] ${
                                 countdown.isImminent
-                                  ? "font-semibold text-[#7B1113]"
-                                  : "font-medium text-[#5A626A]"
+                                  ? "font-semibold text-clock"
+                                  : "font-medium text-ink-muted"
                               }`}
                             >
                               {countdown.label}
@@ -326,7 +327,7 @@ export function ListView({
                         <div className="block">
                           <div
                             className={`font-mono-tabular text-[13.5px] font-medium ${
-                              isPast ? "text-[#6E747A]" : "text-[#171B1F]"
+                              isPast ? "text-ink-muted" : "text-ink"
                             }`}
                           >
                             {dateLabel}
@@ -335,8 +336,8 @@ export function ListView({
                             <div
                               className={`font-mono-tabular text-xs ${
                                 countdown.isImminent
-                                  ? "font-medium text-[#7B1113]"
-                                  : "text-[#5A626A]"
+                                  ? "font-medium text-clock"
+                                  : "text-ink-muted"
                               }`}
                             >
                               {countdown.label}
@@ -357,37 +358,33 @@ export function ListView({
                             <span
                               className={`text-[14.5px] font-medium transition-colors ${
                                 isPast
-                                  ? "text-[#5A626A] line-through decoration-[#A8A296]/80"
-                                  : "text-[#171B1F] group-hover:text-[#7B1113]"
+                                  ? "text-ink-muted line-through decoration-hairline-strong"
+                                  : "text-ink group-hover:text-accent"
                               }`}
                             >
                               {requirementTitle}
                             </span>
                             {timeLabel && (
-                              <span
-                                className={`font-mono-tabular text-[13px] font-medium ${
-                                  isPast ? "text-[#6E747A]" : "text-[#5A626A]"
-                                }`}
-                              >
+                              <span className="font-mono-tabular text-[13px] font-medium text-ink-muted">
                                 · {timeLabel}
                               </span>
                             )}
                             {item.group_label && (
-                              <span className="text-xs text-[#5A626A]">
+                              <span className="text-xs text-ink-muted">
                                 ({item.group_label})
                               </span>
                             )}
                             {metaTokens.map((tok, i) => (
                               <span
                                 key={`${tok}-${i}`}
-                                className="font-mono-tabular text-xs text-[#5A626A]"
+                                className="font-mono-tabular text-xs text-ink-muted"
                               >
                                 · {tok}
                               </span>
                             ))}
                             {item.reference_url && (
                               <ExternalLink
-                                className="inline h-3 w-3 shrink-0 self-center text-[#5A626A]"
+                                className="inline h-3 w-3 shrink-0 self-center text-ink-muted"
                                 aria-label="Has reference link"
                               />
                             )}
@@ -396,7 +393,7 @@ export function ListView({
 
                         <div className="flex items-center justify-end gap-2">
                           {isPast && isCompleted && (
-                            <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-2 py-0.5 text-xs font-medium text-[#0F5132] whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1 rounded-[4px] border border-forest-hairline bg-forest-tint px-2 py-0.5 text-xs font-medium text-forest whitespace-nowrap">
                               <Check className="h-3 w-3" />
                               <span>Done</span>
                             </span>
@@ -414,7 +411,7 @@ export function ListView({
                                 onToggleComplete(item);
                               }}
                               aria-label={`Mark ${item.title} as undone`}
-                              className="inline-flex items-center gap-1 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-0.5 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                              className="inline-flex items-center gap-1 rounded-[4px] border border-hairline bg-surface-solid px-2 py-0.5 text-xs font-medium text-ink transition-colors hover:bg-hover"
                             >
                               <RotateCcw className="h-3 w-3" />
                               <span>Undo</span>
@@ -427,7 +424,7 @@ export function ListView({
                               onSelectDeadline(item);
                             }}
                             aria-label={`Inspect ${item.title} details and entry history`}
-                            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#5A626A] transition-colors hover:bg-[#FFFFFF]/70 hover:text-[#171B1F]"
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface hover:text-ink"
                           >
                             <Info className="h-3.5 w-3.5" />
                           </button>

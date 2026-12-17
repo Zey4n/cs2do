@@ -335,91 +335,124 @@ export const COLOR_TOKEN_STYLES: Record<
   }
 > = {
   maroon: {
-    badge: "bg-[#FBECEB] text-[#6E1D1E] border-[#E8CDCC]",
-    dot: "bg-[#A63A3B]",
-    border: "border-l-[#7B1113]",
-    softBg: "bg-[#FDF1F1]",
-    rowBg: "bg-[#FCE8E8] hover:bg-[#F9DADA]",
-    pillOnTint: "bg-[#FFFFFF] text-[#7B1113] border-[#E0B7B8]",
+    badge:
+      "bg-[var(--cs2do-c-maroon-badge-bg)] text-[var(--cs2do-c-maroon-badge-text)] border-[var(--cs2do-c-maroon-badge-border)]",
+    dot: "bg-[var(--cs2do-c-maroon-dot)]",
+    border: "border-l-[var(--cs2do-c-maroon-border)]",
+    softBg: "bg-[var(--cs2do-c-maroon-soft)]",
+    rowBg:
+      "bg-[var(--cs2do-c-maroon-row)] hover:bg-[var(--cs2do-c-maroon-row-hover)]",
+    pillOnTint:
+      "bg-[var(--cs2do-c-maroon-pill-bg)] text-[var(--cs2do-c-maroon-pill-text)] border-[var(--cs2do-c-maroon-pill-border)]",
   },
   slate: {
-    badge: "bg-[#ECEFF3] text-[#283442] border-[#D3D9E2]",
-    dot: "bg-[#5A6778]",
-    border: "border-l-[#5A6778]",
-    softBg: "bg-[#F4F6F9]",
-    rowBg: "bg-[#EAEFF4] hover:bg-[#DFE6EE]",
-    pillOnTint: "bg-[#FFFFFF] text-[#283442] border-[#C2CCD8]",
+    badge:
+      "bg-[var(--cs2do-c-slate-badge-bg)] text-[var(--cs2do-c-slate-badge-text)] border-[var(--cs2do-c-slate-badge-border)]",
+    dot: "bg-[var(--cs2do-c-slate-dot)]",
+    border: "border-l-[var(--cs2do-c-slate-border)]",
+    softBg: "bg-[var(--cs2do-c-slate-soft)]",
+    rowBg:
+      "bg-[var(--cs2do-c-slate-row)] hover:bg-[var(--cs2do-c-slate-row-hover)]",
+    pillOnTint:
+      "bg-[var(--cs2do-c-slate-pill-bg)] text-[var(--cs2do-c-slate-pill-text)] border-[var(--cs2do-c-slate-pill-border)]",
   },
   amber: {
-    badge: "bg-[#F7EFE0] text-[#5C3D0E] border-[#E4D5B8]",
-    dot: "bg-[#9C6E24]",
-    border: "border-l-[#9C6E24]",
-    softBg: "bg-[#FAF4E8]",
-    rowBg: "bg-[#FBF0DA] hover:bg-[#F6E4C2]",
-    pillOnTint: "bg-[#FFFFFF] text-[#6B470C] border-[#DFC79A]",
+    badge:
+      "bg-[var(--cs2do-c-amber-badge-bg)] text-[var(--cs2do-c-amber-badge-text)] border-[var(--cs2do-c-amber-badge-border)]",
+    dot: "bg-[var(--cs2do-c-amber-dot)]",
+    border: "border-l-[var(--cs2do-c-amber-border)]",
+    softBg: "bg-[var(--cs2do-c-amber-soft)]",
+    rowBg:
+      "bg-[var(--cs2do-c-amber-row)] hover:bg-[var(--cs2do-c-amber-row-hover)]",
+    pillOnTint:
+      "bg-[var(--cs2do-c-amber-pill-bg)] text-[var(--cs2do-c-amber-pill-text)] border-[var(--cs2do-c-amber-pill-border)]",
   },
   indigo: {
-    badge: "bg-[#EAF0F6] text-[#1D3B58] border-[#CDD9E6]",
-    dot: "bg-[#3E6891]",
-    border: "border-l-[#3E6891]",
-    softBg: "bg-[#F2F6FA]",
-    rowBg: "bg-[#E6EFF8] hover:bg-[#D8E6F4]",
-    pillOnTint: "bg-[#FFFFFF] text-[#1D3B58] border-[#B8CBE0]",
+    badge:
+      "bg-[var(--cs2do-c-indigo-badge-bg)] text-[var(--cs2do-c-indigo-badge-text)] border-[var(--cs2do-c-indigo-badge-border)]",
+    dot: "bg-[var(--cs2do-c-indigo-dot)]",
+    border: "border-l-[var(--cs2do-c-indigo-border)]",
+    softBg: "bg-[var(--cs2do-c-indigo-soft)]",
+    rowBg:
+      "bg-[var(--cs2do-c-indigo-row)] hover:bg-[var(--cs2do-c-indigo-row-hover)]",
+    pillOnTint:
+      "bg-[var(--cs2do-c-indigo-pill-bg)] text-[var(--cs2do-c-indigo-pill-text)] border-[var(--cs2do-c-indigo-pill-border)]",
   },
   teal: {
-    badge: "bg-[#E6F2F2] text-[#16484A] border-[#C8DFDF]",
-    dot: "bg-[#2E7478]",
-    border: "border-l-[#2E7478]",
-    softBg: "bg-[#EFF7F7]",
-    rowBg: "bg-[#E1F3F2] hover:bg-[#D2EAE8]",
-    pillOnTint: "bg-[#FFFFFF] text-[#144B4D] border-[#AED4D3]",
+    badge:
+      "bg-[var(--cs2do-c-teal-badge-bg)] text-[var(--cs2do-c-teal-badge-text)] border-[var(--cs2do-c-teal-badge-border)]",
+    dot: "bg-[var(--cs2do-c-teal-dot)]",
+    border: "border-l-[var(--cs2do-c-teal-border)]",
+    softBg: "bg-[var(--cs2do-c-teal-soft)]",
+    rowBg:
+      "bg-[var(--cs2do-c-teal-row)] hover:bg-[var(--cs2do-c-teal-row-hover)]",
+    pillOnTint:
+      "bg-[var(--cs2do-c-teal-pill-bg)] text-[var(--cs2do-c-teal-pill-text)] border-[var(--cs2do-c-teal-pill-border)]",
   },
   emerald: {
-    badge: "bg-[#E8F2EC] text-[#174A31] border-[#C8DFD1]",
-    dot: "bg-[#2D7350]",
-    border: "border-l-[#2D7350]",
-    softBg: "bg-[#F0F7F3]",
-    rowBg: "bg-[#E4F4EA] hover:bg-[#D5ECDF]",
-    pillOnTint: "bg-[#FFFFFF] text-[#154D31] border-[#B2D6C0]",
+    badge:
+      "bg-[var(--cs2do-c-emerald-badge-bg)] text-[var(--cs2do-c-emerald-badge-text)] border-[var(--cs2do-c-emerald-badge-border)]",
+    dot: "bg-[var(--cs2do-c-emerald-dot)]",
+    border: "border-l-[var(--cs2do-c-emerald-border)]",
+    softBg: "bg-[var(--cs2do-c-emerald-soft)]",
+    rowBg:
+      "bg-[var(--cs2do-c-emerald-row)] hover:bg-[var(--cs2do-c-emerald-row-hover)]",
+    pillOnTint:
+      "bg-[var(--cs2do-c-emerald-pill-bg)] text-[var(--cs2do-c-emerald-pill-text)] border-[var(--cs2do-c-emerald-pill-border)]",
   },
   cyan: {
-    badge: "bg-[#EFF2E4] text-[#3B4A18] border-[#D7DEC2]",
-    dot: "bg-[#657A32]",
-    border: "border-l-[#657A32]",
-    softBg: "bg-[#F5F8EE]",
-    rowBg: "bg-[#EEF4DF] hover:bg-[#E4ECCE]",
-    pillOnTint: "bg-[#FFFFFF] text-[#3B4A18] border-[#C7D3A9]",
+    badge:
+      "bg-[var(--cs2do-c-cyan-badge-bg)] text-[var(--cs2do-c-cyan-badge-text)] border-[var(--cs2do-c-cyan-badge-border)]",
+    dot: "bg-[var(--cs2do-c-cyan-dot)]",
+    border: "border-l-[var(--cs2do-c-cyan-border)]",
+    softBg: "bg-[var(--cs2do-c-cyan-soft)]",
+    rowBg:
+      "bg-[var(--cs2do-c-cyan-row)] hover:bg-[var(--cs2do-c-cyan-row-hover)]",
+    pillOnTint:
+      "bg-[var(--cs2do-c-cyan-pill-bg)] text-[var(--cs2do-c-cyan-pill-text)] border-[var(--cs2do-c-cyan-pill-border)]",
   },
   violet: {
-    badge: "bg-[#F2ECF6] text-[#472B5E] border-[#DDD0E8]",
-    dot: "bg-[#755094]",
-    border: "border-l-[#755094]",
-    softBg: "bg-[#F7F3FA]",
-    rowBg: "bg-[#F2E9F9] hover:bg-[#E7D9F4]",
-    pillOnTint: "bg-[#FFFFFF] text-[#4C2A6A] border-[#D0BBE2]",
+    badge:
+      "bg-[var(--cs2do-c-violet-badge-bg)] text-[var(--cs2do-c-violet-badge-text)] border-[var(--cs2do-c-violet-badge-border)]",
+    dot: "bg-[var(--cs2do-c-violet-dot)]",
+    border: "border-l-[var(--cs2do-c-violet-border)]",
+    softBg: "bg-[var(--cs2do-c-violet-soft)]",
+    rowBg:
+      "bg-[var(--cs2do-c-violet-row)] hover:bg-[var(--cs2do-c-violet-row-hover)]",
+    pillOnTint:
+      "bg-[var(--cs2do-c-violet-pill-bg)] text-[var(--cs2do-c-violet-pill-text)] border-[var(--cs2do-c-violet-pill-border)]",
   },
   blue: {
-    badge: "bg-[#ECEEF8] text-[#28326B] border-[#D0D5EB]",
-    dot: "bg-[#4B589E]",
-    border: "border-l-[#4B589E]",
-    softBg: "bg-[#F3F4FB]",
-    rowBg: "bg-[#E8ECFA] hover:bg-[#DAE0F6]",
-    pillOnTint: "bg-[#FFFFFF] text-[#28326B] border-[#BDC4E6]",
+    badge:
+      "bg-[var(--cs2do-c-blue-badge-bg)] text-[var(--cs2do-c-blue-badge-text)] border-[var(--cs2do-c-blue-badge-border)]",
+    dot: "bg-[var(--cs2do-c-blue-dot)]",
+    border: "border-l-[var(--cs2do-c-blue-border)]",
+    softBg: "bg-[var(--cs2do-c-blue-soft)]",
+    rowBg:
+      "bg-[var(--cs2do-c-blue-row)] hover:bg-[var(--cs2do-c-blue-row-hover)]",
+    pillOnTint:
+      "bg-[var(--cs2do-c-blue-pill-bg)] text-[var(--cs2do-c-blue-pill-text)] border-[var(--cs2do-c-blue-pill-border)]",
   },
   orange: {
-    badge: "bg-[#F5ECE6] text-[#5E2E18] border-[#E3CFC3]",
-    dot: "bg-[#965436]",
-    border: "border-l-[#965436]",
-    softBg: "bg-[#FAF4F0]",
-    rowBg: "bg-[#F9EAE1] hover:bg-[#F3DCD0]",
-    pillOnTint: "bg-[#FFFFFF] text-[#662F16] border-[#DFBFA9]",
+    badge:
+      "bg-[var(--cs2do-c-orange-badge-bg)] text-[var(--cs2do-c-orange-badge-text)] border-[var(--cs2do-c-orange-badge-border)]",
+    dot: "bg-[var(--cs2do-c-orange-dot)]",
+    border: "border-l-[var(--cs2do-c-orange-border)]",
+    softBg: "bg-[var(--cs2do-c-orange-soft)]",
+    rowBg:
+      "bg-[var(--cs2do-c-orange-row)] hover:bg-[var(--cs2do-c-orange-row-hover)]",
+    pillOnTint:
+      "bg-[var(--cs2do-c-orange-pill-bg)] text-[var(--cs2do-c-orange-pill-text)] border-[var(--cs2do-c-orange-pill-border)]",
   },
   rose: {
-    badge: "bg-[#F9EBF0] text-[#6B1F3A] border-[#E6CCD6]",
-    dot: "bg-[#9E3D5F]",
-    border: "border-l-[#9E3D5F]",
-    softBg: "bg-[#FCF3F6]",
-    rowBg: "bg-[#FBE8F0] hover:bg-[#F6D8E5]",
-    pillOnTint: "bg-[#FFFFFF] text-[#6E1F3D] border-[#E0B9C8]",
+    badge:
+      "bg-[var(--cs2do-c-rose-badge-bg)] text-[var(--cs2do-c-rose-badge-text)] border-[var(--cs2do-c-rose-badge-border)]",
+    dot: "bg-[var(--cs2do-c-rose-dot)]",
+    border: "border-l-[var(--cs2do-c-rose-border)]",
+    softBg: "bg-[var(--cs2do-c-rose-soft)]",
+    rowBg:
+      "bg-[var(--cs2do-c-rose-row)] hover:bg-[var(--cs2do-c-rose-row-hover)]",
+    pillOnTint:
+      "bg-[var(--cs2do-c-rose-pill-bg)] text-[var(--cs2do-c-rose-pill-text)] border-[var(--cs2do-c-rose-pill-border)]",
   },
 };

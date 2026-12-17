@@ -150,11 +150,14 @@ export function OnboardingModal({
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        applyThemeToDocument(initialTheme, false);
+        onClose();
+      }
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [open, onClose]);
+  }, [open, initialTheme, onClose]);
 
   const statcompDefaults = activeCourses.filter(
     (c) => c.track === "statcomp" || c.track === "both"
@@ -270,8 +273,8 @@ export function OnboardingModal({
         key={course.id}
         className={`rounded-[4px] border p-3 transition-colors ${
           checked
-            ? "border-[#7B1113]/50 bg-[#FDF1F1]/40"
-            : "border-[#E1DDD3] bg-[#FFFFFF]"
+            ? "border-accent/50 bg-accent-tint"
+            : "border-hairline bg-subtle"
         }`}
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -280,7 +283,7 @@ export function OnboardingModal({
               type="checkbox"
               checked={checked}
               onChange={() => toggleCourse(course.id)}
-              className="mt-1 h-4 w-4 rounded-[2px] border-[#E1DDD3] accent-[#7B1113]"
+              className="mt-1 h-4 w-4 rounded-[2px] border-hairline accent-[var(--cs2do-maroon)]"
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -290,12 +293,12 @@ export function OnboardingModal({
                   {course.code}
                 </span>
                 {course.track === "both" && (
-                  <span className="rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-1.5 py-0.5 text-[11px] font-medium text-[#5A626A]">
+                  <span className="rounded-[4px] border border-hairline bg-rail px-1.5 py-0.5 text-[11px] font-medium text-ink-muted">
                     Shared
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-sm font-medium text-[#171B1F]">
+              <p className="mt-1 text-sm font-medium text-ink">
                 {course.title}
               </p>
             </div>
@@ -303,7 +306,7 @@ export function OnboardingModal({
 
           {checked && (
             <div className="flex shrink-0 items-center gap-1.5 pl-7 sm:pl-0">
-              <span className="text-[11px] font-medium text-[#5A626A]">
+              <span className="text-[11px] font-medium text-ink-muted">
                 Section:
               </span>
               <LedgerSelect
@@ -328,7 +331,7 @@ export function OnboardingModal({
                     setCourseSection(course.id, e.target.value)
                   }
                   placeholder="e.g. Lab 2A"
-                  className="w-24 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-1 text-xs text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                  className="w-24 rounded-[4px] border border-hairline bg-surface-solid px-2 py-1 text-xs text-ink focus:border-accent focus:outline-none"
                 />
               )}
             </div>
@@ -348,7 +351,7 @@ export function OnboardingModal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
             onClick={handleCancel}
-            className="fixed inset-0 touch-none bg-ink/35"
+            className="fixed inset-0 touch-none bg-[var(--cs2do-backdrop)]"
             aria-hidden="true"
           />
 
@@ -361,7 +364,7 @@ export function OnboardingModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 440, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 flex max-h-[calc(var(--cs2do-vh)*0.9)] w-full max-w-xl flex-col overflow-hidden rounded-[6px] border border-hairline bg-surface"
+            className="relative z-10 flex max-h-[calc(var(--cs2do-vh)*0.9)] w-full max-w-xl flex-col overflow-hidden rounded-[6px] border border-hairline bg-surface-solid"
           >
             {/* Top bar */}
             <div className="flex touch-none items-center justify-between border-b border-hairline bg-subtle px-6 py-4">
@@ -397,10 +400,10 @@ export function OnboardingModal({
                     className="space-y-5"
                   >
                     <div>
-                      <h2 className="font-serif-display text-2xl font-semibold tracking-tight text-[#171B1F]">
+                      <h2 className="font-serif-display text-2xl font-semibold tracking-tight text-ink">
                         Hi, {firstName.trim() || "there"}
                       </h2>
-                      <p className="mt-1 text-sm text-[#5A626A]">
+                      <p className="mt-1 text-sm text-ink-muted">
                         {isFirstTime
                           ? "Personalize your block ledger so you only see deadlines for your enrolled subjects."
                           : "Update your display name, BSCS track, theme, or enrolled subjects anytime."}
@@ -410,7 +413,7 @@ export function OnboardingModal({
                     <div>
                       <label
                         htmlFor="onboarding-first-name"
-                        className="block text-xs font-medium text-[#171B1F]"
+                        className="block text-xs font-medium text-ink"
                       >
                         What should CS2DO call you?
                       </label>
@@ -420,12 +423,12 @@ export function OnboardingModal({
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
                         placeholder="First name or nickname"
-                        className="mt-1.5 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3.5 py-2 text-sm font-medium text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
+                        className="mt-1.5 w-full rounded-[4px] border border-hairline bg-surface-solid px-3.5 py-2 text-sm font-medium text-ink focus:border-accent focus:outline-none"
                       />
                     </div>
 
                     <div className="space-y-2">
-                      <div className="text-xs font-medium text-[#171B1F]">
+                      <div className="text-xs font-medium text-ink">
                         Which BSCS track are you in?
                       </div>
                       <div className="grid gap-3 sm:grid-cols-2">
@@ -451,25 +454,25 @@ export function OnboardingModal({
                               onClick={() => handleSelectTrack(item.id)}
                               className={`rounded-[4px] border p-4 text-left transition-colors ${
                                 active
-                                  ? "border-[#7B1113] bg-[#FDF1F1]/50"
-                                  : "border-[#E1DDD3] bg-[#F8F6F1] hover:bg-[#F3F0E8]"
+                                  ? "border-accent bg-accent-tint"
+                                  : "border-hairline bg-subtle hover:bg-hover"
                               }`}
                             >
                               <div className="flex items-center justify-between">
-                                <span className="text-sm font-semibold text-[#171B1F]">
+                                <span className="text-sm font-semibold text-ink">
                                   {item.title}
                                 </span>
                                 <span
                                   className={`flex h-5 w-5 items-center justify-center rounded-full border ${
                                     active
-                                      ? "border-[#7B1113] bg-[#7B1113] text-[#FFFFFF]"
-                                      : "border-[#CFC9BC] bg-[#FFFFFF]"
+                                      ? "border-accent bg-accent text-on-accent"
+                                      : "border-hairline-strong bg-surface-solid"
                                   }`}
                                 >
                                   {active && <Check className="h-3 w-3" />}
                                 </span>
                               </div>
-                              <p className="mt-1.5 font-mono-tabular text-[11px] leading-relaxed text-[#5A626A]">
+                              <p className="mt-1.5 font-mono-tabular text-[11px] leading-relaxed text-ink-muted">
                                 {item.list.map((c) => c.code).join(" · ")}
                               </p>
                             </button>
@@ -479,7 +482,7 @@ export function OnboardingModal({
                     </div>
 
                     <div className="space-y-2">
-                      <div className="text-xs font-medium text-[#171B1F]">
+                      <div className="text-xs font-medium text-ink">
                         Choose your theme
                       </div>
                       <div className="grid gap-3 sm:grid-cols-2">
@@ -493,21 +496,21 @@ export function OnboardingModal({
                                 setSelectedTheme(theme.id);
                                 applyThemeToDocument(theme.id, false);
                               }}
-                              className={`rounded-[4px] border p-3.5 text-left transition-colors ${
+                              className={`rounded-[4px] border p-3.5 text-left transition-colors active:scale-[0.99] ${
                                 active
-                                  ? "border-[#7B1113] bg-[#FDF1F1]/50"
-                                  : "border-[#E1DDD3] bg-[#F8F6F1] hover:bg-[#F3F0E8]"
+                                  ? "border-accent bg-accent-tint"
+                                  : "border-hairline bg-subtle hover:bg-hover"
                               }`}
                             >
                               <div className="flex items-center justify-between">
-                                <span className="text-sm font-semibold text-[#171B1F]">
+                                <span className="text-sm font-semibold text-ink">
                                   {theme.name}
                                 </span>
                                 <span
                                   className={`flex h-5 w-5 items-center justify-center rounded-full border ${
                                     active
-                                      ? "border-[#7B1113] bg-[#7B1113] text-[#FFFFFF]"
-                                      : "border-[#CFC9BC] bg-[#FFFFFF]"
+                                      ? "border-accent bg-accent text-on-accent"
+                                      : "border-hairline-strong bg-surface-solid"
                                   }`}
                                 >
                                   {active && <Check className="h-3 w-3" />}
@@ -515,58 +518,27 @@ export function OnboardingModal({
                               </div>
                               <div className="mt-2 flex items-center gap-1.5">
                                 <span
-                                  className="h-3.5 w-3.5 rounded-full border border-[#171B1F]/15"
+                                  className="h-3.5 w-3.5 rounded-full border border-hairline-strong"
                                   style={{ backgroundColor: theme.swatches.canvas }}
                                   aria-hidden="true"
                                 />
                                 <span
-                                  className="h-3.5 w-3.5 rounded-full border border-[#171B1F]/15"
+                                  className="h-3.5 w-3.5 rounded-full border border-hairline-strong"
                                   style={{ backgroundColor: theme.swatches.primary }}
                                   aria-hidden="true"
                                 />
                                 <span
-                                  className="h-3.5 w-3.5 rounded-full border border-[#171B1F]/15"
+                                  className="h-3.5 w-3.5 rounded-full border border-hairline-strong"
                                   style={{ backgroundColor: theme.swatches.accent }}
                                   aria-hidden="true"
                                 />
                               </div>
-                              <p className="mt-1.5 text-[11px] leading-relaxed text-[#5A626A]">
+                              <p className="mt-1.5 text-[11px] leading-relaxed text-ink-muted">
                                 {theme.description}
                               </p>
                             </button>
                           );
                         })}
-
-                        <div
-                          aria-disabled="true"
-                          className="rounded-[4px] border border-dashed border-[#D6D0C4] bg-[#FAF8F4] p-3.5 text-left"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-medium text-[#5A626A]">
-                              More themes
-                            </span>
-                            <span className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-1.5 py-0.5 font-mono-tabular text-[10px] font-medium text-[#78746C]">
-                              Coming soon
-                            </span>
-                          </div>
-                          <div className="mt-2 flex items-center gap-1.5 opacity-45">
-                            <span
-                              className="h-3.5 w-3.5 rounded-full border border-[#171B1F]/15 bg-[#171B1F]"
-                              aria-hidden="true"
-                            />
-                            <span
-                              className="h-3.5 w-3.5 rounded-full border border-[#171B1F]/15 bg-[#3B5B6B]"
-                              aria-hidden="true"
-                            />
-                            <span
-                              className="h-3.5 w-3.5 rounded-full border border-[#171B1F]/15 bg-[#5F7A61]"
-                              aria-hidden="true"
-                            />
-                          </div>
-                          <p className="mt-1.5 text-[11px] leading-relaxed text-[#78746C]">
-                            Dark mode &amp; new styles are on the way.
-                          </p>
-                        </div>
                       </div>
                     </div>
                   </m.div>
@@ -580,10 +552,10 @@ export function OnboardingModal({
                     className="space-y-4"
                   >
                     <div>
-                      <h2 className="font-serif-display text-xl font-semibold text-[#171B1F]">
+                      <h2 className="font-serif-display text-xl font-semibold text-ink">
                         Confirm your subjects ({selectedMap.size} selected)
                       </h2>
-                      <p className="mt-1 text-xs text-[#5A626A]">
+                      <p className="mt-1 text-xs text-ink-muted">
                         Uncheck any subject you aren&apos;t taking this sem. You
                         can optionally pick your lab section (e.g. Lab 1A / 1B)
                         — lecture and untagged deadlines always stay visible.
@@ -599,7 +571,7 @@ export function OnboardingModal({
                         <button
                           type="button"
                           onClick={() => setShowOtherCourses((prev) => !prev)}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7B1113] hover:underline"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
                         >
                           {showOtherCourses ? (
                             <ChevronUp className="h-3.5 w-3.5" />
@@ -628,7 +600,7 @@ export function OnboardingModal({
               </AnimatePresence>
 
               {errorMsg && (
-                <div className="mt-4 rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-3 py-2 text-xs font-medium text-[#7B1113]">
+                <div className="mt-4 rounded-[4px] border border-accent-hairline bg-accent-tint px-3 py-2 text-xs font-medium text-accent">
                   {errorMsg}
                 </div>
               )}
@@ -655,7 +627,7 @@ export function OnboardingModal({
                       setErrorMsg(null);
                       setStep(2);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-surface transition-colors hover:bg-accent-hover active:scale-[0.98]"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98]"
                   >
                     <span>Continue</span>
                     <ChevronRight className="h-4 w-4" />
@@ -669,7 +641,7 @@ export function OnboardingModal({
                       setErrorMsg(null);
                       setStep(1);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface-solid px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
                   >
                     <ChevronLeft className="h-4 w-4" />
                     <span>Back</span>
@@ -678,7 +650,7 @@ export function OnboardingModal({
                     type="button"
                     disabled={saving}
                     onClick={handleSave}
-                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-surface transition-colors hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
                   >
                     <Check className="h-4 w-4" />
                     <span>{saving ? "Saving..." : "Save & open board"}</span>

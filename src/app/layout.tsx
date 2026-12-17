@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { CosmosBackdrop } from "@/components/CosmosBackdrop";
 import { MotionProvider } from "@/components/MotionProvider";
 import { RouteProgressBar } from "@/components/RouteProgressBar";
 import {
@@ -83,8 +84,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: themeBootstrapScript }}
         />
       </head>
-      <body className="min-h-[var(--cs2do-vh)] bg-canvas text-ink antialiased">
+      <body className="cs2do-page-canvas min-h-[var(--cs2do-vh)] text-ink antialiased">
         <MotionProvider>
+          <CosmosBackdrop />
           <Suspense fallback={null}>
             <RouteProgressBar />
           </Suspense>

@@ -99,10 +99,10 @@ export function RouteProgressBar() {
           animate={{ opacity: state === "finishing" ? 0 : 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: state === "finishing" ? 0.22 : 0.12 }}
-          className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px] overflow-hidden bg-[#E8CDCC]/60"
+          className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px] overflow-hidden bg-accent-hairline/60"
         >
           <m.div
-            className="h-full origin-left bg-[#7B1113]"
+            className="h-full origin-left bg-accent"
             initial={{ scaleX: 0.08 }}
             animate={{ scaleX: state === "finishing" ? 1 : 0.82 }}
             transition={{

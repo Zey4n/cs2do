@@ -130,7 +130,7 @@ export function CalendarView({
 
   return (
     <div className="space-y-5">
-      <div className="overflow-hidden rounded-[6px] border border-hairline bg-surface">
+      <div className="cs2do-glass-subtle overflow-hidden rounded-[6px] border border-hairline bg-surface">
         {/* Calendar Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3.5">
           <h2 className="font-serif-display text-[22px] font-semibold tracking-tight text-ink">
@@ -198,12 +198,12 @@ export function CalendarView({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="grid grid-cols-7 divide-x divide-y divide-[#E1DDD3]"
+            className="grid grid-cols-7 divide-x divide-y divide-hairline"
           >
             {Array.from({ length: leadingBlanks }).map((_, idx) => (
               <div
                 key={`blank-${idx}`}
-                className="min-h-[58px] bg-[#FAF8F4] sm:min-h-[106px]"
+                className="min-h-[58px] bg-subtle sm:min-h-[106px]"
               />
             ))}
 
@@ -222,8 +222,8 @@ export function CalendarView({
                   : "bg-subtle/75 hover:bg-hover"
                 : hasExam
                 ? isSelected
-                  ? "bg-[#F8D4D4] ring-1 ring-inset ring-accent/35"
-                  : "bg-[#FCE8E8] hover:bg-[#F9D8D8]"
+                  ? "bg-[var(--cs2do-exam-cell-selected)] ring-1 ring-inset ring-accent/35"
+                  : "bg-[var(--cs2do-exam-cell)] hover:bg-[var(--cs2do-exam-cell-hover)]"
                 : isSelected
                 ? "bg-canvas ring-1 ring-inset ring-ink/20"
                 : "bg-surface hover:bg-hover";
@@ -245,18 +245,18 @@ export function CalendarView({
                         aria-label={`Select ${dayKey}`}
                         className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-mono-tabular text-xs font-medium transition-colors ${
                           isToday
-                            ? "bg-[#7B1113] text-[#FFFFFF]"
+                            ? "bg-accent text-on-accent"
                             : isSelected
-                            ? "bg-[#171B1F] text-[#FFFFFF]"
+                            ? "bg-ink text-on-ink"
                             : isPastDay
-                            ? "text-[#7A8188]"
-                            : "text-[#171B1F]"
+                            ? "text-ink-muted"
+                            : "text-ink"
                         }`}
                       >
                         {dayNum}
                       </button>
                       {isToday && (
-                        <span className="hidden rounded-[3px] border border-[#E8CDCC] bg-[#FDF1F1] px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold leading-none text-[#7B1113] sm:inline-block">
+                        <span className="hidden rounded-[3px] border border-accent-hairline bg-accent-tint px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold leading-none text-accent sm:inline-block">
                           Today
                         </span>
                       )}
@@ -264,7 +264,7 @@ export function CalendarView({
                     {dayEvents.length > 0 && (
                       <span
                         className={`font-mono-tabular text-[10px] font-semibold sm:hidden ${
-                          isPastDay ? "text-[#8E897E]" : "text-[#7B1113]"
+                          isPastDay ? "text-ink-muted" : "text-accent"
                         }`}
                       >
                         {dayEvents.length}
@@ -297,12 +297,12 @@ export function CalendarView({
 
                       const pillClass = isPastEvent
                         ? isExam
-                          ? "border-[#C9C3B7] bg-[#E5E0D5] text-[#5A626A] line-through decoration-[#7A756B]"
-                          : "border-[#D6D1C6] bg-[#EBE7DE] text-[#6E747A] line-through decoration-[#8E897E]"
+                          ? "border-past-border bg-[var(--cs2do-past-badge-bg)] text-ink-muted line-through decoration-hairline-strong"
+                          : "border-past-border bg-past-pill text-ink-muted line-through decoration-hairline-strong"
                         : isExam
-                        ? "border-[#7B1113] bg-[#7B1113] text-[#FFFFFF]"
+                        ? "border-accent bg-accent text-on-accent"
                         : isUpmCalOrHoliday
-                        ? "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
+                        ? "border-forest-hairline bg-forest-tint text-forest"
                         : token.badge;
 
                       return (
@@ -322,7 +322,7 @@ export function CalendarView({
                       );
                     })}
                     {dayEvents.length > 3 && (
-                      <span className="block px-1 font-mono-tabular text-[11px] font-medium text-[#5A626A]">
+                      <span className="block px-1 font-mono-tabular text-[11px] font-medium text-ink-muted">
                         +{dayEvents.length - 3} more
                       </span>
                     )}
@@ -346,12 +346,12 @@ export function CalendarView({
                         const isPastEvent =
                           evEndKey < todayKey || Boolean(completedIds?.has(ev.id));
                         const dotClass = isPastEvent
-                          ? "bg-[#B5AFA3]"
+                          ? "bg-hairline-strong"
                           : ev.category === "exam"
-                          ? "bg-[#7B1113]"
+                          ? "bg-accent"
                           : ev.category === "academic" ||
                             ev.category === "holiday"
-                          ? "bg-[#0F5132]"
+                          ? "bg-forest"
                           : token.dot;
                         return (
                           <span
@@ -369,30 +369,30 @@ export function CalendarView({
         </AnimatePresence>
 
         {/* Selected Day Agenda */}
-        <div className="border-t border-[#E1DDD3] bg-[#FAF8F4] px-4 py-3.5">
+        <div className="border-t border-hairline bg-subtle px-4 py-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h3 className="text-[13.5px] font-semibold text-[#171B1F]">
+              <h3 className="text-[13.5px] font-semibold text-ink">
                 Agenda — {formatAgendaDateHeading(selectedDayKey)}
               </h3>
               {selectedDayKey === todayKey ? (
-                <span className="rounded-[3px] border border-[#E8CDCC] bg-[#FDF1F1] px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-semibold leading-none text-[#7B1113]">
+                <span className="rounded-[3px] border border-accent-hairline bg-accent-tint px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-semibold leading-none text-accent">
                   Today
                 </span>
               ) : selectedDayKey < todayKey ? (
-                <span className="rounded-[3px] border border-[#D6D1C6] bg-[#EBE7DE] px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-medium leading-none text-[#5A626A]">
+                <span className="rounded-[3px] border border-past-border bg-past-pill px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-medium leading-none text-ink-muted">
                   Past
                 </span>
               ) : null}
             </div>
-            <span className="font-mono-tabular text-xs text-[#5A626A]">
+            <span className="font-mono-tabular text-xs text-ink-muted">
               {selectedDayEvents.length}{" "}
               {selectedDayEvents.length === 1 ? "item" : "items"}
             </span>
           </div>
 
           {selectedDayEvents.length === 0 ? (
-            <p className="mt-1 text-xs text-[#5A626A]">
+            <p className="mt-1 text-xs text-ink-muted">
               No deadlines scheduled on this date.
             </p>
           ) : (
@@ -413,26 +413,26 @@ export function CalendarView({
                 const isCompleted = Boolean(completedIds?.has(ev.id));
                 const isPastEvent = evEndKey < todayKey || isCompleted;
                 const courseBadgeClass = isPastEvent
-                  ? "border-[#D6D1C6] bg-[#EBE7DE] text-[#5A626A]"
+                  ? "border-past-border bg-past-pill text-ink-muted"
                   : course
                   ? token.pillOnTint
-                  : "border-[#B2D6C0] bg-[#FFFFFF] text-[#0F5132]";
+                  : "border-forest-hairline bg-[var(--cs2do-upm-pill-bg)] text-forest";
                 const leftAccent = isPastEvent
                   ? isExam
-                    ? "border-l-[#A8A296]"
-                    : "border-l-[#D6D1C6]"
+                    ? "border-l-[var(--cs2do-past-exam-border)]"
+                    : "border-l-past-border"
                   : isExam
-                  ? "border-l-[#7B1113]"
+                  ? "border-l-accent"
                   : course
                   ? token.border
-                  : "border-l-[#0F5132]";
+                  : "border-l-forest";
                 const rowTint = isPastEvent
                   ? isExam
-                    ? "bg-[#EFECE4]/80 hover:bg-[#EAE6DC]"
-                    : "bg-[#F5F3EE] hover:bg-[#EFECE4]"
+                    ? "bg-[var(--cs2do-past-exam-bg)] hover:bg-past-hover"
+                    : "bg-past hover:bg-past-hover"
                   : course
                   ? token.rowBg
-                  : "bg-[#E6F3EB] hover:bg-[#D8ECE0]";
+                  : "bg-[var(--cs2do-upm-row-bg)] hover:bg-[var(--cs2do-upm-row-hover)]";
                 return (
                   <div
                     key={ev.id}
@@ -445,7 +445,7 @@ export function CalendarView({
                         onSelectDeadline(ev);
                       }
                     }}
-                    className={`flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#E1DDD3] border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
+                    className={`flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-[4px] border border-hairline border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       <span
@@ -456,21 +456,21 @@ export function CalendarView({
                       <span
                         className={`truncate text-[13.5px] font-medium ${
                           isPastEvent
-                            ? "text-[#5A626A] line-through decoration-[#A8A296]/80"
-                            : "text-[#171B1F]"
+                            ? "text-ink-muted line-through decoration-hairline-strong"
+                            : "text-ink"
                         }`}
                       >
                         {ev.title}
                       </span>
                       {ev.section_label && (
-                        <span className="font-mono-tabular text-xs text-[#5A626A]">
+                        <span className="font-mono-tabular text-xs text-ink-muted">
                           · {ev.section_label.toUpperCase()}
                         </span>
                       )}
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
                       {isCompleted && (
-                        <span className="inline-flex items-center gap-0.5 rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-1.5 py-0.5 text-[10.5px] font-medium text-[#0F5132]">
+                        <span className="inline-flex items-center gap-0.5 rounded-[4px] border border-forest-hairline bg-forest-tint px-1.5 py-0.5 text-[10.5px] font-medium text-forest">
                           <Check className="h-2.5 w-2.5" />
                           <span>Done</span>
                         </span>
@@ -479,14 +479,14 @@ export function CalendarView({
                         <span
                           className={`rounded-[4px] px-1.5 py-0.5 text-[10.5px] font-medium ${
                             isPastEvent
-                              ? "bg-[#6E747A] text-[#FFFFFF]"
-                              : "bg-[#7B1113] text-[#FFFFFF]"
+                              ? "bg-[var(--cs2do-past-exam-badge-bg)] text-on-accent"
+                              : "bg-accent text-on-accent"
                           }`}
                         >
                           Exam
                         </span>
                       )}
-                      <span className="font-mono-tabular text-xs text-[#5A626A]">
+                      <span className="font-mono-tabular text-xs text-ink-muted">
                         {formatDeadlineDateSummary(ev)}
                       </span>
                       {isCompleted && onToggleComplete && (
@@ -497,7 +497,7 @@ export function CalendarView({
                             onToggleComplete(ev);
                           }}
                           aria-label={`Mark ${ev.title} as undone`}
-                          className="inline-flex items-center gap-1 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-1.5 py-0.5 text-[11px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                          className="inline-flex items-center gap-1 rounded-[4px] border border-hairline bg-surface-solid px-1.5 py-0.5 text-[11px] font-medium text-ink transition-colors hover:bg-hover"
                         >
                           <RotateCcw className="h-2.5 w-2.5" />
                           <span>Undo</span>
@@ -514,7 +514,7 @@ export function CalendarView({
 
       {/* Date TBA Ledger Tray */}
       {tbaDeadlines.length > 0 && (
-        <div className="rounded-[6px] border border-hairline bg-surface p-4">
+        <div className="cs2do-glass-subtle rounded-[6px] border border-hairline bg-surface p-4">
           <div className="flex items-center justify-between border-b border-hairline pb-2.5">
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-accent" />
@@ -538,26 +538,26 @@ export function CalendarView({
               const isExam = ev.category === "exam";
               const isCompleted = Boolean(completedIds?.has(ev.id));
               const courseBadgeClass = isCompleted
-                ? "border-[#D6D1C6] bg-[#EBE7DE] text-[#5A626A]"
+                ? "border-past-border bg-past-pill text-ink-muted"
                 : course
                 ? token.pillOnTint
-                : "border-[#B2D6C0] bg-[#FFFFFF] text-[#0F5132]";
+                : "border-forest-hairline bg-[var(--cs2do-upm-pill-bg)] text-forest";
               const leftAccent = isCompleted
                 ? isExam
-                  ? "border-l-[#A8A296]"
-                  : "border-l-[#D6D1C6]"
+                  ? "border-l-[var(--cs2do-past-exam-border)]"
+                  : "border-l-past-border"
                 : isExam
-                ? "border-l-[#7B1113]"
+                ? "border-l-accent"
                 : course
                 ? token.border
-                : "border-l-[#0F5132]";
+                : "border-l-forest";
               const rowTint = isCompleted
                 ? isExam
-                  ? "bg-[#EFECE4]/80 hover:bg-[#EAE6DC]"
-                  : "bg-[#F5F3EE] hover:bg-[#EFECE4]"
+                  ? "bg-[var(--cs2do-past-exam-bg)] hover:bg-past-hover"
+                  : "bg-past hover:bg-past-hover"
                 : course
                 ? token.rowBg
-                : "bg-[#E6F3EB] hover:bg-[#D8ECE0]";
+                : "bg-[var(--cs2do-upm-row-bg)] hover:bg-[var(--cs2do-upm-row-hover)]";
               return (
                 <div
                   key={ev.id}
@@ -570,7 +570,7 @@ export function CalendarView({
                       onSelectDeadline(ev);
                     }
                   }}
-                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-[#E1DDD3] border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-hairline border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
@@ -581,21 +581,21 @@ export function CalendarView({
                     <span
                       className={`truncate text-[13.5px] font-medium ${
                         isCompleted
-                          ? "text-[#5A626A] line-through decoration-[#A8A296]/80"
-                          : "text-[#171B1F]"
+                          ? "text-ink-muted line-through decoration-hairline-strong"
+                          : "text-ink"
                       }`}
                     >
                       {ev.title}
                     </span>
                     {ev.section_label && (
-                      <span className="hidden font-mono-tabular text-xs text-[#5A626A] sm:inline">
+                      <span className="hidden font-mono-tabular text-xs text-ink-muted sm:inline">
                         · {ev.section_label.toUpperCase()}
                       </span>
                     )}
                   </div>
                   <span className="flex shrink-0 items-center gap-2">
                     {isCompleted && (
-                      <span className="inline-flex items-center gap-0.5 rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-1.5 py-0.5 text-[10.5px] font-medium text-[#0F5132]">
+                      <span className="inline-flex items-center gap-0.5 rounded-[4px] border border-forest-hairline bg-forest-tint px-1.5 py-0.5 text-[10.5px] font-medium text-forest">
                         <Check className="h-2.5 w-2.5" />
                         <span>Done</span>
                       </span>
@@ -604,14 +604,14 @@ export function CalendarView({
                       <span
                         className={`rounded-[4px] px-1.5 py-0.5 text-[10.5px] font-medium ${
                           isCompleted
-                            ? "bg-[#6E747A] text-[#FFFFFF]"
-                            : "bg-[#7B1113] text-[#FFFFFF]"
+                            ? "bg-[var(--cs2do-past-exam-badge-bg)] text-on-accent"
+                            : "bg-accent text-on-accent"
                         }`}
                       >
                         Exam
                       </span>
                     )}
-                    <span className="font-mono-tabular text-xs text-[#5A626A]">
+                    <span className="font-mono-tabular text-xs text-ink-muted">
                       Unscheduled
                     </span>
                     {isCompleted && onToggleComplete && (
@@ -622,7 +622,7 @@ export function CalendarView({
                           onToggleComplete(ev);
                         }}
                         aria-label={`Mark ${ev.title} as undone`}
-                        className="inline-flex items-center gap-1 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-1.5 py-0.5 text-[11px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+                        className="inline-flex items-center gap-1 rounded-[4px] border border-hairline bg-surface-solid px-1.5 py-0.5 text-[11px] font-medium text-ink transition-colors hover:bg-hover"
                       >
                         <RotateCcw className="h-2.5 w-2.5" />
                         <span>Undo</span>

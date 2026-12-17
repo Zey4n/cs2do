@@ -62,7 +62,14 @@ components:
 - **Brand Mark:** Vector `{ ●—●—● } CS2DO` lockup (plump C-style curly braces, 3-node graph checkmark, soft-serif display lettering, and 3-pixel burst on `O`), colored dynamically via `--cs2do-logo-primary`, `--cs2do-logo-accent`, and `--cs2do-logo-ink`.
 - **Signature Move:** **Registrar Timetable Rail & Subject-Coded Rows** — aligned tabular `IBM Plex Mono` dates, course-identifying pastel row tints paired with crisp white code pills, `4px` left accent stripes (solid UP Maroon for Exams), `Today` / `Tomorrow` / `This Week` / `Next Week` / `Upcoming` / `Past` urgency groups, and a true italic `Source Serif 4` PHT Dateplate.
 
-## Theme Tokens (`globals.css`)
+## Themes (`globals.css`)
+
+CS2DO ships two first-class themes selectable in onboarding/profile setup (`src/lib/constants/themes.ts`) and persisted in `profiles.theme` + `cs2do.theme.v1`:
+
+1. **`Classic` (`data-theme="classic"`, default):** Daylight-first archival paper ground, limestone rails, UP Maroon `#7B1113`, UP Forest `#0F5132`, crisp white sheets, and 11 pastel full-row course fills.
+2. **`Cosmos` (`data-theme="cosmos"`):** Interstellar Nebula night-sky counterpart layered over `CosmosBackdrop.tsx`:
+   - Deep cosmic void (`#060510`) with 3 pure-GPU drifting JWST nebula clouds (`translate3d`/`scale`), slow-rotating celestial orbital coordinate arcs, a `<canvas>` 3-depth parallax starfield + 4-point JWST diffraction stars + periodic shooting stars, and desktop cursor starlight sheen (`--cosmos-mx`/`--cosmos-my`). All animations stay force-enabled (`<MotionConfig reducedMotion="never">`).
+   - Frosted cosmic glass chrome (`rgba(16, 14, 32, 0.78)` with `backdrop-filter: blur(16px)` and starlight rim hairlines `rgba(218, 206, 255, 0.16)`), starlight ink (`#F5F3FC`), starlight rose-crimson (`#DF577B`), celestial gold clock/countdowns (`#EAB86B`), aurora teal (`#42BDB9`), and 11 dark-mode translucent jewel course row fills (`--cs2do-c-*`).
 
 | CSS Variable | Tailwind Token | Classic Value | Role |
 |---|---|---|---|
@@ -79,7 +86,9 @@ components:
 | `--cs2do-maroon-hover` | `bg-accent-hover` | `#610D0F` | UP Maroon hover fill |
 | `--cs2do-maroon-tint` | `bg-accent-tint` | `#FDF1F1` | LiveDateplate background, confirmation alerts |
 | `--cs2do-maroon-border` | `border-accent-hairline` | `#E8CDCC` | LiveDateplate & destructive action borders |
-| `--cs2do-forest` | `bg-forest` / `text-forest` | `#0F5132` | UP Forest — `Mark as done` badges, calendar/holiday toggles, logo accent nodes |
+| `--cs2do-clock` | `text-clock` | `#7B1113` | LiveDateplate PHT time & imminent countdowns (`#EAB86B` in Cosmos) |
+| `--cs2do-on-accent` | `text-on-accent` | `#FFFFFF` | High-contrast ink on `bg-accent` controls |
+| `--cs2do-forest` | `bg-forest` / `text-forest` | `#0F5132` | UP Forest (`#42BDB9` in Cosmos) — `Mark as done` badges, calendar/holiday toggles, logo accent nodes |
 | `--cs2do-forest-tint` | `bg-forest-tint` | `#ECF6F0` | Completion pills & holiday/academic tints |
 | `--cs2do-forest-border` | `border-forest-hairline` | `#C8DFD1` | Completion badge borders |
 

@@ -62,7 +62,7 @@ export function Header({
   const initial = shortName ? shortName.charAt(0).toUpperCase() : "U";
 
   return (
-    <header className="sticky top-0 z-30 shrink-0 border-b border-hairline bg-canvas/95">
+    <header className="cs2do-glass sticky top-0 z-30 shrink-0 border-b border-hairline bg-[var(--cs2do-header-bg)]">
       {/* 3px UP Maroon bookmark accent bar */}
       <div className="h-[3px] w-full bg-accent" aria-hidden="true" />
 
@@ -157,12 +157,12 @@ export function Header({
             }}
             className="flex shrink-0 items-center focus:outline-none"
           >
-            <CS2DOLogo size="md" surfaceColor="#F8F6F1" />
+            <CS2DOLogo size="md" />
           </Link>
 
           <div className="hidden min-w-0 items-center lg:flex">
             <span className="translate-y-[1px] truncate font-mono text-[12px] font-medium tracking-[-0.01em] text-ink-muted">
-              <span className="mr-1.5 text-[#9C968A]" aria-hidden="true">
+              <span className="mr-1.5 text-ink-muted/70" aria-hidden="true">
                 {"//"}
               </span>
               UP Manila · BSCS
@@ -188,7 +188,7 @@ export function Header({
           <button
             type="button"
             onClick={onOpenAddDeadline}
-            className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-accent px-2.5 text-[12.5px] font-medium whitespace-nowrap text-surface transition-colors hover:bg-accent-hover active:scale-[0.98] sm:h-auto sm:px-3.5 sm:py-1.5 sm:text-[13px]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-accent px-2.5 text-[12.5px] font-medium whitespace-nowrap text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98] sm:h-auto sm:px-3.5 sm:py-1.5 sm:text-[13px]"
           >
             <Plus className="h-3.5 w-3.5" />
             <span className="sm:hidden">Add</span>
@@ -213,7 +213,7 @@ export function Header({
                 }`}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-hairline bg-rail p-0.5 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/40 hover:bg-surface active:scale-[0.98] sm:py-1 sm:pl-1 sm:pr-3"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent font-mono-tabular text-[11px] font-semibold text-surface">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent font-mono-tabular text-[11px] font-semibold text-on-accent">
                   {initial}
                 </span>
                 <span className="hidden max-w-[180px] truncate sm:inline">

@@ -77,13 +77,13 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
   };
 
   return (
-    <div className="min-h-[var(--cs2do-vh)] bg-[#F8F6F1]">
-      <div className="sticky top-0 z-30 border-b border-[#E1DDD3] bg-[#F8F6F1]/95">
-        <div className="h-[3px] w-full bg-[#7B1113]" aria-hidden="true" />
+    <div className="cs2do-page-canvas relative z-10 min-h-[var(--cs2do-vh)]">
+      <div className="cs2do-glass sticky top-0 z-30 border-b border-hairline bg-[var(--cs2do-header-bg)]">
+        <div className="h-[3px] w-full bg-accent" aria-hidden="true" />
         <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8]"
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to CS2DO</span>
@@ -92,7 +92,7 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
           <LayoutGroup id="handbook-tabs">
             <nav
               aria-label="Handbook sections"
-              className="inline-flex items-center rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] p-0.5"
+              className="cs2do-glass-subtle inline-flex items-center rounded-[4px] border border-hairline bg-rail p-0.5"
             >
               {SECTIONS.map((sec) => {
                 const active = activeSection === sec.id;
@@ -103,14 +103,14 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
                     onClick={() => jumpToSection(sec.id)}
                     className={`relative rounded-[2px] px-3 py-1 text-xs font-medium transition-colors ${
                       active
-                        ? "text-[#171B1F]"
-                        : "text-[#5A626A] hover:text-[#171B1F]"
+                        ? "text-ink"
+                        : "text-ink-muted hover:text-ink"
                     }`}
                   >
                     {active && (
                       <m.span
                         layoutId="handbook-tab-pill"
-                        className="pointer-events-none absolute inset-0 rounded-[2px] border border-[#E1DDD3] bg-[#FFFFFF]"
+                        className="pointer-events-none absolute inset-0 rounded-[2px] border border-hairline bg-surface"
                         transition={{
                           type: "spring",
                           stiffness: 460,
@@ -128,12 +128,12 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
       </div>
 
       <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
-        <article className="space-y-8 rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF] p-6 sm:p-8">
-          <header className="border-b border-[#E1DDD3] pb-4">
-            <h1 className="font-serif-display text-2xl font-semibold text-[#171B1F]">
+        <article className="cs2do-glass-subtle space-y-8 rounded-[6px] border border-hairline bg-surface p-6 sm:p-8">
+          <header className="border-b border-hairline pb-4">
+            <h1 className="font-serif-display text-2xl font-semibold text-ink">
               About, Privacy &amp; Terms
             </h1>
-            <p className="mt-1 font-mono-tabular text-xs text-[#5A626A]">
+            <p className="mt-1 font-mono-tabular text-xs text-ink-muted">
               CS2DO · UP Manila BS Computer Science Calendar &amp; Deadlines
             </p>
           </header>
@@ -141,22 +141,22 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
           {/* ABOUT */}
           <section id="about" className="scroll-mt-20 space-y-4">
             <div className="flex items-center gap-2.5">
-              <span className="rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-2 py-0.5 font-mono-tabular text-[11px] font-semibold uppercase tracking-wide text-[#7B1113]">
+              <span className="rounded-[4px] border border-hairline bg-rail px-2 py-0.5 font-mono-tabular text-[11px] font-semibold uppercase tracking-wide text-accent">
                 About
               </span>
-              <div className="h-px flex-1 bg-[#E1DDD3]" aria-hidden="true" />
+              <div className="h-px flex-1 bg-hairline" aria-hidden="true" />
             </div>
 
             <div className="space-y-1.5 text-sm leading-relaxed">
-              <h2 className="font-semibold text-[#171B1F]">1. What CS2DO Is</h2>
-              <p className="text-[#5A626A]">
+              <h2 className="font-semibold text-ink">1. What CS2DO Is</h2>
+              <p className="text-ink-muted">
                 CS2DO is a shared exam and deadline calendar for UP Manila BS
                 Computer Science students across{" "}
-                <strong className="font-medium text-[#171B1F]">
+                <strong className="font-medium text-ink">
                   Health Informatics
                 </strong>{" "}
                 and{" "}
-                <strong className="font-medium text-[#171B1F]">
+                <strong className="font-medium text-ink">
                   Statistical Computing
                 </strong>
                 .
@@ -164,10 +164,10 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
             </div>
 
             <div className="space-y-1.5 text-sm leading-relaxed">
-              <h2 className="font-semibold text-[#171B1F]">
+              <h2 className="font-semibold text-ink">
                 2. Personalization &amp; Posting
               </h2>
-              <p className="text-[#5A626A]">
+              <p className="text-ink-muted">
                 Anyone can browse upcoming deadlines without signing in.
                 Allowlisted UP Mail (<code>@up.edu.ph</code>) members can
                 personalize their greeting name, track, enrolled subjects, and
@@ -176,14 +176,14 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
             </div>
 
             <div className="space-y-1.5 text-sm leading-relaxed">
-              <h2 className="font-semibold text-[#171B1F]">
+              <h2 className="font-semibold text-ink">
                 3. Moderation &amp; Prestige
               </h2>
-              <p className="text-[#5A626A]">
+              <p className="text-ink-muted">
                 Submissions from unverified contributors enter Moderator and Admin
                 review to keep dates accurate. Approved posts earn Prestige,
                 unlocking instant auto-publish at{" "}
-                <strong className="font-medium text-[#171B1F]">
+                <strong className="font-medium text-ink">
                   30 Prestige
                 </strong>
                 .
@@ -194,20 +194,20 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
           {/* PRIVACY */}
           <section
             id="privacy"
-            className="scroll-mt-20 space-y-4 border-t border-[#E1DDD3] pt-7"
+            className="scroll-mt-20 space-y-4 border-t border-hairline pt-7"
           >
             <div className="flex items-center gap-2.5">
-              <span className="rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-2 py-0.5 font-mono-tabular text-[11px] font-semibold uppercase tracking-wide text-[#0F5132]">
+              <span className="rounded-[4px] border border-hairline bg-rail px-2 py-0.5 font-mono-tabular text-[11px] font-semibold uppercase tracking-wide text-forest">
                 Privacy Policy
               </span>
-              <div className="h-px flex-1 bg-[#E1DDD3]" aria-hidden="true" />
+              <div className="h-px flex-1 bg-hairline" aria-hidden="true" />
             </div>
 
             <div className="space-y-1.5 text-sm leading-relaxed">
-              <h2 className="font-semibold text-[#171B1F]">
+              <h2 className="font-semibold text-ink">
                 1. Data Collected
               </h2>
-              <p className="text-[#5A626A]">
+              <p className="text-ink-muted">
                 Browsing requires no login. When an allowlisted member signs in
                 with Google, CS2DO stores only your Google OAuth basic profile:
                 email address, display name, and avatar URL.
@@ -215,10 +215,10 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
             </div>
 
             <div className="space-y-1.5 text-sm leading-relaxed">
-              <h2 className="font-semibold text-[#171B1F]">
+              <h2 className="font-semibold text-ink">
                 2. Anonymous Submissions
               </h2>
-              <p className="text-[#5A626A]">
+              <p className="text-ink-muted">
                 Toggling &ldquo;Post anonymously&rdquo; masks your name and
                 avatar at the public database view level. Moderators and Admins
                 can still view the submitter inside the private review queue to
@@ -227,10 +227,10 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
             </div>
 
             <div className="space-y-1.5 text-sm leading-relaxed">
-              <h2 className="font-semibold text-[#171B1F]">
+              <h2 className="font-semibold text-ink">
                 3. Storage &amp; Sharing
               </h2>
-              <p className="text-[#5A626A]">
+              <p className="text-ink-muted">
                 CS2DO does not sell, rent, or share user data with advertisers or
                 third-party trackers. Data is stored in Supabase (PostgreSQL
                 with Row-Level Security) and hosted on Vercel.
@@ -238,14 +238,14 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
             </div>
 
             <div className="space-y-1.5 text-sm leading-relaxed">
-              <h2 className="font-semibold text-[#171B1F]">
+              <h2 className="font-semibold text-ink">
                 4. Account Removal &amp; Contact
               </h2>
-              <p className="text-[#5A626A]">
+              <p className="text-ink-muted">
                 To request allowlist removal or profile deletion, email{" "}
                 <a
                   href="mailto:irabagonzeyan@gmail.com"
-                  className="font-medium text-[#7B1113] underline-offset-2 hover:underline"
+                  className="font-medium text-accent underline-offset-2 hover:underline"
                 >
                   irabagonzeyan@gmail.com
                 </a>
@@ -257,20 +257,20 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
           {/* TERMS */}
           <section
             id="terms"
-            className="scroll-mt-20 space-y-4 border-t border-[#E1DDD3] pt-7"
+            className="scroll-mt-20 space-y-4 border-t border-hairline pt-7"
           >
             <div className="flex items-center gap-2.5">
-              <span className="rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-2 py-0.5 font-mono-tabular text-[11px] font-semibold uppercase tracking-wide text-[#171B1F]">
+              <span className="rounded-[4px] border border-hairline bg-rail px-2 py-0.5 font-mono-tabular text-[11px] font-semibold uppercase tracking-wide text-ink">
                 Terms of Use
               </span>
-              <div className="h-px flex-1 bg-[#E1DDD3]" aria-hidden="true" />
+              <div className="h-px flex-1 bg-hairline" aria-hidden="true" />
             </div>
 
             <div className="space-y-1.5 text-sm leading-relaxed">
-              <h2 className="font-semibold text-[#171B1F]">
+              <h2 className="font-semibold text-ink">
                 1. Student-Run Access
               </h2>
-              <p className="text-[#5A626A]">
+              <p className="text-ink-muted">
                 CS2DO is a non-commercial, student-maintained academic tool.
                 Posting and editing entries are restricted to allowlisted block
                 members.
@@ -278,10 +278,10 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
             </div>
 
             <div className="space-y-1.5 text-sm leading-relaxed">
-              <h2 className="font-semibold text-[#171B1F]">
+              <h2 className="font-semibold text-ink">
                 2. Accuracy &amp; Moderation
               </h2>
-              <p className="text-[#5A626A]">
+              <p className="text-ink-muted">
                 Contributors agree to submit accurate dates and class
                 schedules. Moderators and Admins may edit, reject, or remove
                 entries and adjust contributor Prestige accordingly.
@@ -289,10 +289,10 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
             </div>
 
             <div className="space-y-1.5 text-sm leading-relaxed">
-              <h2 className="font-semibold text-[#171B1F]">
+              <h2 className="font-semibold text-ink">
                 3. Official Sources Prevail
               </h2>
-              <p className="text-[#5A626A]">
+              <p className="text-ink-muted">
                 Official syllabus dates and announcements from professors,
                 UVLe/Canvas, and UP Manila administration always take precedence
                 over entries on this board.

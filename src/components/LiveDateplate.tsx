@@ -53,7 +53,7 @@ export function LiveDateplate({
   return (
     <div
       aria-label="Current Philippine Standard Time"
-      className="w-full rounded-[6px] border border-accent-hairline border-l-[3px] border-l-accent bg-accent-tint px-4 py-3.5 sm:px-5 sm:py-4"
+      className="cs2do-glass-subtle w-full rounded-[6px] border border-accent-hairline border-l-[3px] border-l-accent bg-[var(--cs2do-dateplate-bg)] px-4 py-3.5 sm:px-5 sm:py-4"
     >
       <div className="flex flex-col gap-1">
         {trimmedName && (
@@ -73,7 +73,7 @@ export function LiveDateplate({
               </span>
               <span className="whitespace-nowrap tabular-nums">
                 it&rsquo;s{" "}
-                <span className="text-accent">{state.timeLine}</span>
+                <span className="text-clock">{state.timeLine}</span>
               </span>
             </>
           ) : (

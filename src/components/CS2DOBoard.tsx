@@ -524,7 +524,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     effectiveTrackTab !== defaultTrackTab;
 
   return (
-    <div className="flex min-h-[var(--cs2do-vh)] flex-col bg-canvas lg:h-[var(--cs2do-vh)] lg:overflow-hidden">
+    <div className="cs2do-page-canvas relative z-10 flex min-h-[var(--cs2do-vh)] flex-col lg:h-[var(--cs2do-vh)] lg:overflow-hidden">
       <Header
         mode={initialSnapshot.mode}
         currentUser={currentUser}
@@ -566,7 +566,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
           pendingCount={pendingCount}
         />
 
-        <main className="min-w-0 flex-1 bg-canvas lg:h-full lg:overflow-y-auto">
+        <main className="cs2do-page-canvas min-w-0 flex-1 lg:h-full lg:overflow-y-auto">
           <div className="mx-auto max-w-5xl px-4 pt-5 pb-8 sm:px-8 sm:py-6">
             <div className="space-y-5">
               <AnimatePresence>
@@ -575,7 +575,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    className="flex items-start justify-between gap-3 rounded-[4px] border border-accent-hairline bg-accent-tint px-4 py-3 text-sm text-[#6E1D1E]"
+                    className="flex items-start justify-between gap-3 rounded-[4px] border border-accent-hairline bg-accent-tint px-4 py-3 text-sm text-ink"
                   >
                     <div className="flex items-start gap-2.5">
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
@@ -686,13 +686,13 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
         details={
           pendingDeleteDeadline ? (
             <div className="space-y-0.5">
-              <div className="font-mono-tabular font-semibold text-[#171B1F]">
+              <div className="font-mono-tabular font-semibold text-ink">
                 {pendingDeleteCourse
                   ? pendingDeleteCourse.code
                   : "UPM Calendar"}{" "}
                 · {pendingDeleteDeadline.title}
               </div>
-              <div className="font-mono-tabular text-[#5A626A]">
+              <div className="font-mono-tabular text-ink-muted">
                 {formatDeadlineDateSummary(pendingDeleteDeadline)}
               </div>
             </div>
@@ -756,7 +756,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 460, damping: 32 }}
-            className="fixed bottom-5 right-5 z-50 rounded-[4px] border border-hairline bg-ink px-4 py-2.5 text-[13px] font-medium text-surface"
+            className="fixed bottom-5 right-5 z-50 rounded-[4px] border border-hairline bg-ink px-4 py-2.5 text-[13px] font-medium text-on-ink"
           >
             {toastMsg}
           </m.div>
