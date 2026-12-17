@@ -36,7 +36,6 @@ interface LedgerSidebarProps {
 interface SidebarContentProps
   extends Omit<LedgerSidebarProps, "mobileOpen" | "onCloseMobile" | "desktopOpen"> {
   idPrefix: string;
-  showMobileThemeSwitcher?: boolean;
   onAfterSelect?: () => void;
 }
 
@@ -57,7 +56,6 @@ function SidebarContent({
   onOpenManageSubjects,
   activeTheme = "classic",
   onSelectTheme,
-  showMobileThemeSwitcher = false,
   showModeration = false,
   pendingCount = 0,
   onAfterSelect,
@@ -278,7 +276,7 @@ function SidebarContent({
 
       {/* Bottom Actions & Links */}
       <div className="space-y-2.5 border-t border-hairline pt-4">
-        {canManageSubjects && showMobileThemeSwitcher && onSelectTheme && (
+        {canManageSubjects && onSelectTheme && (
           <ThemeSwitcher
             variant="sidebar"
             activeTheme={activeTheme}
@@ -421,7 +419,6 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
               <div className="flex-1 overflow-y-auto overscroll-contain">
                 <SidebarContent
                   idPrefix="mobile"
-                  showMobileThemeSwitcher
                   {...rest}
                   onAfterSelect={onCloseMobile}
                 />
