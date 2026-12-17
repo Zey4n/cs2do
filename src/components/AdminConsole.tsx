@@ -33,7 +33,7 @@ import {
 import {
   applyThemeToDocument,
   normalizeThemeId,
-  readStoredTheme,
+  resetThemeToDefault,
 } from "@/lib/constants/themes";
 import { DEMO_PERSONAS, type DemoPersonaId, type DemoState } from "@/lib/data/demo-seed";
 import {
@@ -139,7 +139,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     if (currentUser) {
       applyThemeToDocument(normalizeThemeId(currentUser.theme), true);
     } else {
-      applyThemeToDocument(readStoredTheme(), false);
+      resetThemeToDefault();
     }
   }, [currentUser]);
 

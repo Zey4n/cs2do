@@ -5,10 +5,10 @@ import { CosmosBackdrop } from "@/components/CosmosBackdrop";
 import { MotionProvider } from "@/components/MotionProvider";
 import { RouteProgressBar } from "@/components/RouteProgressBar";
 import {
-  CS2DO_THEME_IDS,
   DEFAULT_THEME_ID,
-  THEME_STORAGE_KEY,
+  buildThemeBootstrapScript,
 } from "@/lib/constants/themes";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import "./globals.css";
 
 const sourceSerif = localFont({
@@ -65,13 +65,13 @@ export const metadata: Metadata = {
   },
 };
 
-const themeBootstrapScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});var valid=${JSON.stringify(CS2DO_THEME_IDS)};if(t&&valid.indexOf(t)!==-1){document.documentElement.dataset.theme=t;}}catch(e){}})();`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const themeBootstrapScript = buildThemeBootstrapScript(isSupabaseConfigured());
+
   return (
     <html
       lang="en"

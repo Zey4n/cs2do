@@ -54,6 +54,15 @@ export function readStoredTheme(): ThemeId {
   }
 }
 
+export function clearStoredTheme(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
+  } catch {
+    // Ignore storage failures in restricted/private browsing contexts
+  }
+}
+
 export function applyThemeToDocument(
   theme: ThemeId,
   persist = true
@@ -78,4 +87,21 @@ export function applyThemeToDocument(
       // Ignore storage failures in restricted/private browsing contexts
     }
   }
+}
+
+export function resetThemeToDefault(): void {
+  clearStoredTheme();
+  applyThemeToDocument(DEFAULT_THEME_ID, false);
+}
+
+export function buildThemeBootstrapScript(supabaseConfigured: boolean): string {
+  const key = JSON.stringify(THEME_STORAGE_KEY);
+  const valid = JSON.stringify(CS2DO_THEME_IDS);
+  const fallback = JSON.stringify(DEFAULT_THEME_ID);
+
+  if (supabaseConfigured) {
+    return `(function(){try{var hasSession=/(?:^|;\\s*)sb-[^=]+-auth-token(?:\\.\\d+)?=/.test(document.cookie||"");if(!hasSession){localStorage.removeItem(${key});document.documentElement.dataset.theme=${fallback};return;}var t=localStorage.getItem(${key});var valid=${valid};document.documentElement.dataset.theme=t&&valid.indexOf(t)!==-1?t:${fallback};}catch(e){}})();`;
+  }
+
+  return `(function(){try{var raw=localStorage.getItem("cs2do_demo_state_v1");var isGuest=!raw;if(raw){var parsed=JSON.parse(raw);isGuest=!parsed||parsed.activePersona==="guest";}if(isGuest){localStorage.removeItem(${key});document.documentElement.dataset.theme=${fallback};return;}var t=localStorage.getItem(${key});var valid=${valid};document.documentElement.dataset.theme=t&&valid.indexOf(t)!==-1?t:${fallback};}catch(e){}})();`;
 }

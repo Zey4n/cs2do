@@ -25,7 +25,7 @@ import { OnboardingModal } from "@/components/OnboardingModal";
 import {
   applyThemeToDocument,
   normalizeThemeId,
-  readStoredTheme,
+  resetThemeToDefault,
 } from "@/lib/constants/themes";
 import type { DemoPersonaId, DemoState } from "@/lib/data/demo-seed";
 import {
@@ -199,7 +199,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
     if (currentUser) {
       applyThemeToDocument(normalizeThemeId(currentUser.theme), true);
     } else {
-      applyThemeToDocument(readStoredTheme(), false);
+      resetThemeToDefault();
     }
   }, [currentUser]);
 
@@ -371,6 +371,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
   const handleSignOut = async () => {
     const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut();
+    resetThemeToDefault();
     setTrackTab("all");
     setSelectedCourseId("all");
     router.refresh();

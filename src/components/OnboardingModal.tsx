@@ -18,7 +18,6 @@ import {
   DEFAULT_THEME_ID,
   applyThemeToDocument,
   normalizeThemeId,
-  readStoredTheme,
 } from "@/lib/constants/themes";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import { getGreetingFirstName } from "@/lib/filters";
@@ -105,9 +104,7 @@ export function OnboardingModal({
       currentUser.track === "statcomp" ? "statcomp" : "hi";
     setSelectedTrack(initialTrack);
 
-    const resolvedTheme = normalizeThemeId(
-      currentUser.theme ?? readStoredTheme()
-    );
+    const resolvedTheme = normalizeThemeId(currentUser.theme);
     setSelectedTheme(resolvedTheme);
     setInitialTheme(resolvedTheme);
 
