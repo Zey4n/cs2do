@@ -20,6 +20,7 @@ import {
 import {
   PRESTIGE_AUTO_APPROVE_THRESHOLD,
   getGreetingFirstName,
+  isModerator,
   isUserTrusted,
 } from "@/lib/filters";
 import type { UserProfile } from "@/types/cs2do";
@@ -56,6 +57,7 @@ export function Header({
   onSignOut,
 }: HeaderProps) {
   const trusted = isUserTrusted(currentUser);
+  const moderator = isModerator(currentUser);
   const shortName = currentUser ? getGreetingFirstName(currentUser) : null;
   const initial = shortName ? shortName.charAt(0).toUpperCase() : "U";
 
@@ -147,18 +149,20 @@ export function Header({
           </Link>
         </div>
 
-        {/* Right: Copy for Announcement, + Add deadline, User */}
+        {/* Right: Copy for Announcement (mods/admins), + Add deadline, User */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-          <button
-            type="button"
-            onClick={onOpenCopyForGc}
-            title="Copy for Announcement"
-            aria-label="Copy for Announcement"
-            className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[13px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8] sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5"
-          >
-            <ClipboardCopy className="h-3.5 w-3.5 text-[#5A626A]" />
-            <span className="hidden sm:inline">Copy for Announcement</span>
-          </button>
+          {moderator && (
+            <button
+              type="button"
+              onClick={onOpenCopyForGc}
+              title="Copy for Announcement"
+              aria-label="Copy for Announcement"
+              className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[13px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8] sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5"
+            >
+              <ClipboardCopy className="h-3.5 w-3.5 text-[#5A626A]" />
+              <span className="hidden sm:inline">Copy for Announcement</span>
+            </button>
+          )}
 
           <button
             type="button"

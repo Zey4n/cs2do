@@ -571,7 +571,7 @@ export function CS2DOBoard({ initialSnapshot }: CS2DOBoardProps) {
       />
 
       <CopyForGcDrawer
-        open={gcDrawerOpen}
+        open={moderator && gcDrawerOpen}
         deadlines={activeDeadlines}
         courses={activeCourses}
         initialTrackTab={
