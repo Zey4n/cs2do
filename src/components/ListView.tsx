@@ -226,11 +226,6 @@ export function ListView({
                                 · {timeLabel}
                               </span>
                             )}
-                            {countdown?.isImminent && (
-                              <span className="font-semibold text-[#7B1113]">
-                                {countdown.label}
-                              </span>
-                            )}
                           </div>
                           <span
                             className={`inline-flex shrink-0 items-center rounded-[4px] px-2 py-0.5 text-[11px] font-medium leading-tight whitespace-nowrap ${badgeStyle}`}
@@ -259,6 +254,11 @@ export function ListView({
                               className="h-3 w-3 shrink-0 text-[#5A626A]"
                               aria-label="Has reference link"
                             />
+                          )}
+                          {countdown?.isImminent && (
+                            <span className="shrink-0 whitespace-nowrap font-mono-tabular text-[11px] font-semibold text-[#7B1113]">
+                              {countdown.label}
+                            </span>
                           )}
                         </div>
                       </div>
