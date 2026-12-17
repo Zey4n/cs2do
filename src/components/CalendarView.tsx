@@ -205,41 +205,59 @@ export function CalendarView({
               const hasExam = dayEvents.some((ev) => ev.category === "exam");
               const isSelected = selectedDayKey === dayKey;
               const isToday = todayKey === dayKey;
+              const isPastDay = dayKey < todayKey;
+
+              const cellSurfaceClass = isPastDay
+                ? isSelected
+                  ? "bg-[#EFECE4]"
+                  : "bg-[#FAF8F4]/75 hover:bg-[#F3F0E8]"
+                : hasExam
+                ? isSelected
+                  ? "bg-[#F8D4D4]"
+                  : "bg-[#FCE8E8] hover:bg-[#F9D8D8]"
+                : isSelected
+                ? "bg-[#F8F6F1]"
+                : "bg-[#FFFFFF] hover:bg-[#F3F0E8]";
 
               return (
                 <div
                   key={dayKey}
                   onClick={() => setSelectedDayKey(dayKey)}
-                  className={`min-h-[58px] cursor-pointer p-1.5 transition-colors sm:min-h-[106px] sm:p-2 ${
-                    hasExam
-                      ? isSelected
-                        ? "bg-[#F8D4D4]"
-                        : "bg-[#FCE8E8] hover:bg-[#F9D8D8]"
-                      : isSelected
-                      ? "bg-[#F8F6F1]"
-                      : "bg-[#FFFFFF] hover:bg-[#F3F0E8]"
-                  }`}
+                  className={`min-h-[58px] cursor-pointer p-1.5 transition-colors sm:min-h-[106px] sm:p-2 ${cellSurfaceClass}`}
                 >
-                  <div className="flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedDayKey(dayKey);
-                      }}
-                      aria-label={`Select ${dayKey}`}
-                      className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-mono-tabular text-xs font-medium transition-colors ${
-                        isToday
-                          ? "bg-[#7B1113] text-[#FFFFFF]"
-                          : isSelected
-                          ? "bg-[#171B1F] text-[#FFFFFF]"
-                          : "text-[#171B1F]"
-                      }`}
-                    >
-                      {dayNum}
-                    </button>
+                  <div className="flex items-center justify-between gap-1">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedDayKey(dayKey);
+                        }}
+                        aria-label={`Select ${dayKey}`}
+                        className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-mono-tabular text-xs font-medium transition-colors ${
+                          isToday
+                            ? "bg-[#7B1113] text-[#FFFFFF]"
+                            : isSelected
+                            ? "bg-[#171B1F] text-[#FFFFFF]"
+                            : isPastDay
+                            ? "text-[#7A8188]"
+                            : "text-[#171B1F]"
+                        }`}
+                      >
+                        {dayNum}
+                      </button>
+                      {isToday && (
+                        <span className="hidden rounded-[3px] border border-[#E8CDCC] bg-[#FDF1F1] px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold leading-none text-[#7B1113] sm:inline-block">
+                          Today
+                        </span>
+                      )}
+                    </div>
                     {dayEvents.length > 0 && (
-                      <span className="font-mono-tabular text-[10px] font-semibold text-[#7B1113] sm:hidden">
+                      <span
+                        className={`font-mono-tabular text-[10px] font-semibold sm:hidden ${
+                          isPastDay ? "text-[#8E897E]" : "text-[#7B1113]"
+                        }`}
+                      >
                         {dayEvents.length}
                       </span>
                     )}
@@ -260,7 +278,18 @@ export function CalendarView({
                         ev.category === "holiday" ||
                         ev.category === "suspension";
 
-                      const pillClass = isExam
+                      const evEndKey = ev.end_at
+                        ? getManilaDateKey(ev.end_at)
+                        : ev.start_at
+                        ? getManilaDateKey(ev.start_at)
+                        : dayKey;
+                      const isPastEvent = evEndKey < todayKey;
+
+                      const pillClass = isPastEvent
+                        ? isExam
+                          ? "border-[#C9C3B7] bg-[#E5E0D5] text-[#5A626A] line-through decoration-[#7A756B]"
+                          : "border-[#D6D1C6] bg-[#EBE7DE] text-[#6E747A] line-through decoration-[#8E897E]"
+                        : isExam
                         ? "border-[#7B1113] bg-[#7B1113] text-[#FFFFFF]"
                         : isUpmCalOrHoliday
                         ? "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
@@ -298,13 +327,20 @@ export function CalendarView({
                         const token = course
                           ? COLOR_TOKEN_STYLES[course.color_token]
                           : COLOR_TOKEN_STYLES.slate;
-                        const dotClass =
-                          ev.category === "exam"
-                            ? "bg-[#7B1113]"
-                            : ev.category === "academic" ||
-                              ev.category === "holiday"
-                            ? "bg-[#0F5132]"
-                            : token.dot;
+                        const evEndKey = ev.end_at
+                          ? getManilaDateKey(ev.end_at)
+                          : ev.start_at
+                          ? getManilaDateKey(ev.start_at)
+                          : dayKey;
+                        const isPastEvent = evEndKey < todayKey;
+                        const dotClass = isPastEvent
+                          ? "bg-[#B5AFA3]"
+                          : ev.category === "exam"
+                          ? "bg-[#7B1113]"
+                          : ev.category === "academic" ||
+                            ev.category === "holiday"
+                          ? "bg-[#0F5132]"
+                          : token.dot;
                         return (
                           <span
                             key={ev.id}
@@ -323,9 +359,20 @@ export function CalendarView({
         {/* Selected Day Agenda */}
         <div className="border-t border-[#E1DDD3] bg-[#FAF8F4] px-4 py-3.5">
           <div className="flex items-center justify-between">
-            <h3 className="text-[13.5px] font-semibold text-[#171B1F]">
-              Agenda — {formatAgendaDateHeading(selectedDayKey)}
-            </h3>
+            <div className="flex items-center gap-2">
+              <h3 className="text-[13.5px] font-semibold text-[#171B1F]">
+                Agenda — {formatAgendaDateHeading(selectedDayKey)}
+              </h3>
+              {selectedDayKey === todayKey ? (
+                <span className="rounded-[3px] border border-[#E8CDCC] bg-[#FDF1F1] px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-semibold leading-none text-[#7B1113]">
+                  Today
+                </span>
+              ) : selectedDayKey < todayKey ? (
+                <span className="rounded-[3px] border border-[#D6D1C6] bg-[#EBE7DE] px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-medium leading-none text-[#5A626A]">
+                  Past
+                </span>
+              ) : null}
+            </div>
             <span className="font-mono-tabular text-xs text-[#5A626A]">
               {selectedDayEvents.length}{" "}
               {selectedDayEvents.length === 1 ? "item" : "items"}
@@ -346,15 +393,31 @@ export function CalendarView({
                   ? COLOR_TOKEN_STYLES[course.color_token]
                   : COLOR_TOKEN_STYLES.slate;
                 const isExam = ev.category === "exam";
-                const courseBadgeClass = course
+                const evEndKey = ev.end_at
+                  ? getManilaDateKey(ev.end_at)
+                  : ev.start_at
+                  ? getManilaDateKey(ev.start_at)
+                  : selectedDayKey;
+                const isPastEvent = evEndKey < todayKey;
+                const courseBadgeClass = isPastEvent
+                  ? "border-[#D6D1C6] bg-[#EBE7DE] text-[#5A626A]"
+                  : course
                   ? token.pillOnTint
                   : "border-[#B2D6C0] bg-[#FFFFFF] text-[#0F5132]";
-                const leftAccent = isExam
+                const leftAccent = isPastEvent
+                  ? isExam
+                    ? "border-l-[#A8A296]"
+                    : "border-l-[#D6D1C6]"
+                  : isExam
                   ? "border-l-[#7B1113]"
                   : course
                   ? token.border
                   : "border-l-[#0F5132]";
-                const rowTint = course
+                const rowTint = isPastEvent
+                  ? isExam
+                    ? "bg-[#EFECE4]/80 hover:bg-[#EAE6DC]"
+                    : "bg-[#F5F3EE] hover:bg-[#EFECE4]"
+                  : course
                   ? token.rowBg
                   : "bg-[#E6F3EB] hover:bg-[#D8ECE0]";
                 return (
@@ -370,7 +433,13 @@ export function CalendarView({
                       >
                         {course ? course.code : "UPM"}
                       </span>
-                      <span className="truncate text-[13.5px] font-medium text-[#171B1F]">
+                      <span
+                        className={`truncate text-[13.5px] font-medium ${
+                          isPastEvent
+                            ? "text-[#5A626A] line-through decoration-[#A8A296]/80"
+                            : "text-[#171B1F]"
+                        }`}
+                      >
                         {ev.title}
                       </span>
                       {ev.section_label && (
@@ -381,7 +450,13 @@ export function CalendarView({
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
                       {isExam && (
-                        <span className="rounded-[4px] bg-[#7B1113] px-1.5 py-0.5 text-[10.5px] font-medium text-[#FFFFFF]">
+                        <span
+                          className={`rounded-[4px] px-1.5 py-0.5 text-[10.5px] font-medium ${
+                            isPastEvent
+                              ? "bg-[#6E747A] text-[#FFFFFF]"
+                              : "bg-[#7B1113] text-[#FFFFFF]"
+                          }`}
+                        >
                           Exam
                         </span>
                       )}
