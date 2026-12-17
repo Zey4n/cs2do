@@ -306,21 +306,21 @@ function SidebarContent({
           className="flex items-center justify-center gap-4 pt-1 text-[11.5px] text-[#5A626A]"
         >
           <Link
-            href="/about"
+            href="/about#about"
             onClick={() => onAfterSelect?.()}
             className="transition-colors hover:text-[#171B1F]"
           >
             About
           </Link>
           <Link
-            href="/privacy"
+            href="/about#privacy"
             onClick={() => onAfterSelect?.()}
             className="transition-colors hover:text-[#171B1F]"
           >
             Privacy
           </Link>
           <Link
-            href="/terms"
+            href="/about#terms"
             onClick={() => onAfterSelect?.()}
             className="transition-colors hover:text-[#171B1F]"
           >
