@@ -278,7 +278,6 @@ function SidebarContent({
       <div className="space-y-2.5 border-t border-hairline pt-4">
         {canManageSubjects && onSelectTheme && (
           <ThemeSwitcher
-            variant="sidebar"
             activeTheme={activeTheme}
             onSelectTheme={onSelectTheme}
           />

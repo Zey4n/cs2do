@@ -664,8 +664,6 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
         }}
         onOpenCopyForGc={() => setGcDrawerOpen(true)}
         onOpenEditProfile={() => setManualOnboardingOpen(true)}
-        activeTheme={activeTheme}
-        onSelectTheme={handleSelectTheme}
         onSignInGoogle={handleSignInGoogle}
         onSignOut={handleSignOut}
       />

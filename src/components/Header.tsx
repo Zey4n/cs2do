@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { CS2DOLogo } from "@/components/CS2DOLogo";
 import { LedgerSelect } from "@/components/LedgerSelect";
-import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import {
   LogIn,
   LogOut,
@@ -24,7 +23,7 @@ import {
   isModerator,
   isUserTrusted,
 } from "@/lib/filters";
-import type { ThemeId, UserProfile } from "@/types/cs2do";
+import type { UserProfile } from "@/types/cs2do";
 
 interface HeaderProps {
   mode: "supabase" | "demo";
@@ -38,8 +37,6 @@ interface HeaderProps {
   onOpenAddDeadline: () => void;
   onOpenCopyForGc: () => void;
   onOpenEditProfile?: () => void;
-  activeTheme?: ThemeId;
-  onSelectTheme?: (theme: ThemeId) => void;
   onSignInGoogle?: () => void;
   onSignOut?: () => void;
 }
@@ -56,8 +53,6 @@ export function Header({
   onOpenAddDeadline,
   onOpenCopyForGc,
   onOpenEditProfile,
-  activeTheme = "classic",
-  onSelectTheme,
   onSignInGoogle,
   onSignOut,
 }: HeaderProps) {
@@ -207,16 +202,6 @@ export function Header({
 
           {currentUser ? (
             <div className="flex items-center gap-1.5 sm:gap-2">
-              {onSelectTheme && (
-                <div className="hidden lg:inline-flex">
-                  <ThemeSwitcher
-                    variant="popover"
-                    activeTheme={activeTheme}
-                    onSelectTheme={onSelectTheme}
-                  />
-                </div>
-              )}
-
               <button
                 type="button"
                 onClick={onOpenEditProfile}
