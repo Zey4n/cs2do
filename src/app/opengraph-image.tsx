@@ -45,7 +45,7 @@ export default function OpenGraphImage() {
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            padding: "56px 88px 52px",
+            padding: "42px 64px 40px",
           }}
         >
           {/* Top Row */}
@@ -60,7 +60,7 @@ export default function OpenGraphImage() {
             <div
               style={{
                 display: "flex",
-                fontSize: "20px",
+                fontSize: "22px",
                 fontWeight: 600,
                 color: "#5A626A",
               }}
@@ -74,13 +74,13 @@ export default function OpenGraphImage() {
                 backgroundColor: "#FFFFFF",
                 border: "1.5px solid #E1DDD3",
                 borderRadius: "6px",
-                padding: "9px 20px",
-                fontSize: "18px",
+                padding: "9px 22px",
+                fontSize: "20px",
                 fontWeight: 600,
                 color: "#5A626A",
               }}
             >
-              2nd Sem AY 2026–2027
+              2nd Semester, AY 2026-2027
             </div>
           </div>
 
@@ -89,12 +89,14 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
               gap: "24px",
             }}
           >
             <svg
-              width="740"
-              height="172"
+              width="980"
+              height="228"
               viewBox={CS2DO_LOCKUP_VIEWBOX}
               fill="none"
             >
@@ -137,14 +139,16 @@ export default function OpenGraphImage() {
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: "8px",
+                alignItems: "center",
+                textAlign: "center",
+                gap: "10px",
               }}
             >
               <div
                 style={{
                   display: "flex",
-                  fontSize: "34px",
-                  fontWeight: 600,
+                  fontSize: "42px",
+                  fontWeight: 700,
                   letterSpacing: "-0.02em",
                   color: "#171B1F",
                 }}
@@ -154,9 +158,9 @@ export default function OpenGraphImage() {
               <div
                 style={{
                   display: "flex",
-                  fontSize: "24px",
+                  fontSize: "28px",
                   fontWeight: 500,
-                  lineHeight: 1.4,
+                  lineHeight: 1.35,
                   color: "#5A626A",
                 }}
               >
@@ -171,9 +175,9 @@ export default function OpenGraphImage() {
               display: "flex",
               flexDirection: "row",
               alignItems: "center",
-              justifyContent: "space-between",
+              justifyContent: "center",
               borderTop: "1.5px solid #E1DDD3",
-              paddingTop: "24px",
+              paddingTop: "22px",
             }}
           >
             <div
@@ -195,40 +199,12 @@ export default function OpenGraphImage() {
               />
               <span
                 style={{
-                  fontSize: "22px",
+                  fontSize: "24px",
                   fontWeight: 700,
                   color: "#7B1113",
                 }}
               >
                 cs2do.vercel.app
-              </span>
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                alignItems: "center",
-                gap: "10px",
-              }}
-            >
-              <div
-                style={{
-                  width: "10px",
-                  height: "10px",
-                  borderRadius: "999px",
-                  backgroundColor: "#0F5132",
-                  display: "flex",
-                }}
-              />
-              <span
-                style={{
-                  fontSize: "20px",
-                  fontWeight: 600,
-                  color: "#5A626A",
-                }}
-              >
-                Live PHT Schedule
               </span>
             </div>
           </div>
