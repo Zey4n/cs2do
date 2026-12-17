@@ -40,8 +40,6 @@ export function CopyForGcDrawer({
   const [includeHolidays, setIncludeHolidays] = useState(false);
   const [includeUpmCalendar, setIncludeUpmCalendar] = useState(false);
   const [annotateTracks, setAnnotateTracks] = useState(true);
-  const [greeting, setGreeting] = useState(() => getManilaGreeting());
-  const [signOff, setSignOff] = useState("Thank you!");
   const [excludedIds, setExcludedIds] = useState<Set<string>>(new Set());
   const [customDraft, setCustomDraft] = useState<string | null>(null);
   const [generatedAt, setGeneratedAt] = useState<Date>(() => new Date());
@@ -103,8 +101,8 @@ export function CopyForGcDrawer({
         trackScope,
         includeHolidays,
         includeUpmCalendar,
-        greeting,
-        signOff,
+        greeting: getManilaGreeting(generatedAt),
+        signOff: "Thank you!",
         annotateTracksInCombined: annotateTracks,
         siteUrl: "https://cs2do.vercel.app",
         generatedAt,
@@ -116,8 +114,6 @@ export function CopyForGcDrawer({
       trackScope,
       includeHolidays,
       includeUpmCalendar,
-      greeting,
-      signOff,
       annotateTracks,
       generatedAt,
     ]
@@ -146,8 +142,8 @@ export function CopyForGcDrawer({
           trackScope,
           includeHolidays,
           includeUpmCalendar,
-          greeting,
-          signOff,
+          greeting: getManilaGreeting(now),
+          signOff: "Thank you!",
           annotateTracksInCombined: annotateTracks,
           siteUrl: "https://cs2do.vercel.app",
           generatedAt: now,
@@ -208,116 +204,88 @@ export function CopyForGcDrawer({
 
             <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
               {/* Controls */}
-              <div className="grid gap-3 rounded-[6px] border border-[#E1DDD3] bg-[#F8F6F1] p-3.5 sm:grid-cols-3">
-                <div>
-                  <label
-                    htmlFor="gc-track-scope"
-                    className="block text-xs font-medium text-[#5A626A]"
-                  >
-                    Track scope
-                  </label>
-                  <div className="mt-1">
-                    <LedgerSelect
-                      id="gc-track-scope"
-                      ariaLabel="Track scope"
-                      size="sm"
-                      value={trackScope}
-                      onChange={(val) => {
-                        setCustomDraft(null);
-                        setTrackScope(val as GcTrackScope);
-                      }}
-                      options={[
-                        { value: "all", label: "Combined (StatComp + HI)" },
-                        { value: "statcomp", label: "StatComp + Shared" },
-                        { value: "hi", label: "HI + Shared" },
-                      ]}
-                    />
+              <div className="space-y-3 rounded-[6px] border border-[#E1DDD3] bg-[#F8F6F1] p-3.5">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <label
+                      htmlFor="gc-track-scope"
+                      className="block text-xs font-medium text-[#5A626A]"
+                    >
+                      Track scope
+                    </label>
+                    <div className="mt-1">
+                      <LedgerSelect
+                        id="gc-track-scope"
+                        ariaLabel="Track scope"
+                        size="sm"
+                        value={trackScope}
+                        onChange={(val) => {
+                          setCustomDraft(null);
+                          setTrackScope(val as GcTrackScope);
+                        }}
+                        options={[
+                          { value: "all", label: "StatComp + HI" },
+                          { value: "statcomp", label: "StatComp Only" },
+                          { value: "hi", label: "HI Only" },
+                        ]}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="gc-timeframe"
+                      className="block text-xs font-medium text-[#5A626A]"
+                    >
+                      Timeframe
+                    </label>
+                    <div className="mt-1">
+                      <LedgerSelect
+                        id="gc-timeframe"
+                        ariaLabel="Timeframe"
+                        size="sm"
+                        value={timeframe}
+                        onChange={(val) => {
+                          setCustomDraft(null);
+                          setTimeframe(val as GcTimeframe);
+                        }}
+                        options={[
+                          { value: "all_upcoming", label: "All upcoming" },
+                          { value: "next_7_days", label: "Next 7 days" },
+                          { value: "next_14_days", label: "Next 14 days" },
+                          { value: "this_month", label: "This month" },
+                        ]}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="gc-template-style"
+                      className="block text-xs font-medium text-[#5A626A]"
+                    >
+                      Template style
+                    </label>
+                    <div className="mt-1">
+                      <LedgerSelect
+                        id="gc-template-style"
+                        ariaLabel="Template style"
+                        size="sm"
+                        value={style}
+                        onChange={(val) => {
+                          setCustomDraft(null);
+                          setStyle(val as "steph" | "plain");
+                        }}
+                        options={[
+                          { value: "steph", label: "Steph GC Format (🄲🄼🅂🄲)" },
+                          { value: "plain", label: "Clean Plain Text" },
+                        ]}
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="gc-timeframe"
-                    className="block text-xs font-medium text-[#5A626A]"
-                  >
-                    Timeframe
-                  </label>
-                  <div className="mt-1">
-                    <LedgerSelect
-                      id="gc-timeframe"
-                      ariaLabel="Timeframe"
-                      size="sm"
-                      value={timeframe}
-                      onChange={(val) => {
-                        setCustomDraft(null);
-                        setTimeframe(val as GcTimeframe);
-                      }}
-                      options={[
-                        { value: "all_upcoming", label: "All upcoming" },
-                        { value: "next_7_days", label: "Next 7 days" },
-                        { value: "next_14_days", label: "Next 14 days" },
-                        { value: "this_month", label: "This month" },
-                      ]}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="gc-template-style"
-                    className="block text-xs font-medium text-[#5A626A]"
-                  >
-                    Template style
-                  </label>
-                  <div className="mt-1">
-                    <LedgerSelect
-                      id="gc-template-style"
-                      ariaLabel="Template style"
-                      size="sm"
-                      value={style}
-                      onChange={(val) => {
-                        setCustomDraft(null);
-                        setStyle(val as "steph" | "plain");
-                      }}
-                      options={[
-                        { value: "steph", label: "Steph GC Format (🄲🄼🅂🄲)" },
-                        { value: "plain", label: "Clean Plain Text" },
-                      ]}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#5A626A]">
-                    Greeting
-                  </label>
-                  <input
-                    type="text"
-                    value={greeting}
-                    onChange={(e) => {
-                      setCustomDraft(null);
-                      setGreeting(e.target.value);
-                    }}
-                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#5A626A]">
-                    Sign-off
-                  </label>
-                  <input
-                    type="text"
-                    value={signOff}
-                    onChange={(e) => {
-                      setCustomDraft(null);
-                      setSignOff(e.target.value);
-                    }}
-                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
-                  />
-                </div>
-
-                <div className="flex flex-col justify-end gap-1.5 text-xs text-[#171B1F]">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#E1DDD3] pt-2.5 text-xs text-[#171B1F]">
                   <label className="flex cursor-pointer items-center gap-1.5">
                     <input
                       type="checkbox"
