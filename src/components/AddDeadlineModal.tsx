@@ -4,6 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import { AlertCircle, CheckCircle2, EyeOff, ShieldAlert, X } from "lucide-react";
 import {
+  LedgerSelect,
+  type LedgerSelectOption,
+} from "@/components/LedgerSelect";
+import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
+import {
   PRESTIGE_AUTO_APPROVE_THRESHOLD,
   formatDeadlineDateSummary,
   isUserTrusted,
@@ -206,6 +211,57 @@ export function AddDeadlineModal({
     return courses.find((c) => c.id === courseId)?.track ?? "both";
   }, [isCampus, courses, courseId]);
 
+  const subjectOptions: LedgerSelectOption[] = useMemo(() => {
+    const mapCourse = (c: Course, group?: string): LedgerSelectOption => ({
+      value: c.id,
+      label: `${c.code} — ${c.title}${c.is_active ? "" : " (Archived)"}`,
+      code: c.code,
+      sublabel: `${c.title}${c.is_active ? "" : " (Archived)"}`,
+      dotClassName: COLOR_TOKEN_STYLES[c.color_token].dot,
+      group,
+    });
+
+    const opts: LedgerSelectOption[] = [];
+    if (enrolledCourseIds && enrolledCourseIds.size > 0) {
+      selectableCourses
+        .filter((c) => enrolledCourseIds.has(c.id))
+        .forEach((c) => opts.push(mapCourse(c, "My subjects")));
+      selectableCourses
+        .filter((c) => !enrolledCourseIds.has(c.id))
+        .forEach((c) => opts.push(mapCourse(c, "Other BSCS subjects")));
+    } else {
+      selectableCourses.forEach((c) => opts.push(mapCourse(c)));
+    }
+
+    opts.push({
+      value: "campus",
+      label: "UPM Academic Calendar",
+      code: "UPM",
+      sublabel: "Academic Calendar",
+      dotClassName: "bg-[#0F5132]",
+      group:
+        enrolledCourseIds && enrolledCourseIds.size > 0
+          ? "Campus"
+          : undefined,
+    });
+
+    return opts;
+  }, [selectableCourses, enrolledCourseIds]);
+
+  const categoryOptions: LedgerSelectOption[] = useMemo(
+    () => [
+      { value: "task", label: "Deadline" },
+      { value: "exam", label: "Exam", dotClassName: "bg-[#7B1113]" },
+      {
+        value: "academic",
+        label: "UPM Calendar",
+        dotClassName: "bg-[#0F5132]",
+      },
+      { value: "holiday", label: "Holiday", dotClassName: "bg-[#0F5132]" },
+    ],
+    []
+  );
+
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser) {
@@ -355,53 +411,16 @@ export function AddDeadlineModal({
                 >
                   Subject
                 </label>
-                <select
-                  id="deadline-subject"
-                  value={courseId}
-                  onChange={(e) => handleCourseChange(e.target.value)}
-                  className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
-                >
-                  {enrolledCourseIds && enrolledCourseIds.size > 0 ? (
-                    <>
-                      {selectableCourses.some((c) => enrolledCourseIds.has(c.id)) && (
-                        <optgroup label="My subjects">
-                          {selectableCourses
-                            .filter((c) => enrolledCourseIds.has(c.id))
-                            .map((c) => (
-                              <option key={c.id} value={c.id}>
-                                {c.code} — {c.title}
-                                {c.is_active ? "" : " (Archived)"}
-                              </option>
-                            ))}
-                        </optgroup>
-                      )}
-                      {selectableCourses.some(
-                        (c) => !enrolledCourseIds.has(c.id)
-                      ) && (
-                        <optgroup label="Other BSCS subjects">
-                          {selectableCourses
-                            .filter((c) => !enrolledCourseIds.has(c.id))
-                            .map((c) => (
-                              <option key={c.id} value={c.id}>
-                                {c.code} — {c.title}
-                                {c.is_active ? "" : " (Archived)"}
-                              </option>
-                            ))}
-                        </optgroup>
-                      )}
-                    </>
-                  ) : (
-                    selectableCourses.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.code} — {c.title}
-                        {c.is_active ? "" : " (Archived)"}
-                      </option>
-                    ))
-                  )}
-                  <option value="campus">
-                    UPM Academic Calendar
-                  </option>
-                </select>
+                <div className="mt-1">
+                  <LedgerSelect
+                    id="deadline-subject"
+                    ariaLabel="Subject"
+                    value={courseId}
+                    onChange={handleCourseChange}
+                    options={subjectOptions}
+                    size="md"
+                  />
+                </div>
               </div>
 
               {/* Class type -> Category */}
@@ -457,19 +476,18 @@ export function AddDeadlineModal({
                   >
                     Category
                   </label>
-                  <select
-                    id="deadline-category"
-                    value={category}
-                    onChange={(e) =>
-                      handleCategoryChange(e.target.value as DeadlineCategory)
-                    }
-                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
-                  >
-                    <option value="task">Deadline</option>
-                    <option value="exam">Exam</option>
-                    <option value="academic">UPM Calendar</option>
-                    <option value="holiday">Holiday</option>
-                  </select>
+                  <div className="mt-1">
+                    <LedgerSelect
+                      id="deadline-category"
+                      ariaLabel="Category"
+                      value={category}
+                      onChange={(val) =>
+                        handleCategoryChange(val as DeadlineCategory)
+                      }
+                      options={categoryOptions}
+                      size="md"
+                    />
+                  </div>
                 </div>
               </div>
 

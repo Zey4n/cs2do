@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 import { Check, ClipboardCopy, X } from "lucide-react";
+import { LedgerSelect } from "@/components/LedgerSelect";
 import { formatDeadlineDateSummary } from "@/lib/filters";
 import {
   filterDeadlinesByTimeframe,
@@ -209,57 +210,81 @@ export function CopyForGcDrawer({
               {/* Controls */}
               <div className="grid gap-3 rounded-[6px] border border-[#E1DDD3] bg-[#F8F6F1] p-3.5 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#5A626A]">
+                  <label
+                    htmlFor="gc-track-scope"
+                    className="block text-xs font-medium text-[#5A626A]"
+                  >
                     Track scope
                   </label>
-                  <select
-                    value={trackScope}
-                    onChange={(e) => {
-                      setCustomDraft(null);
-                      setTrackScope(e.target.value as GcTrackScope);
-                    }}
-                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
-                  >
-                    <option value="all">Combined (StatComp + HI)</option>
-                    <option value="statcomp">StatComp + Shared</option>
-                    <option value="hi">HI + Shared</option>
-                  </select>
+                  <div className="mt-1">
+                    <LedgerSelect
+                      id="gc-track-scope"
+                      ariaLabel="Track scope"
+                      size="sm"
+                      value={trackScope}
+                      onChange={(val) => {
+                        setCustomDraft(null);
+                        setTrackScope(val as GcTrackScope);
+                      }}
+                      options={[
+                        { value: "all", label: "Combined (StatComp + HI)" },
+                        { value: "statcomp", label: "StatComp + Shared" },
+                        { value: "hi", label: "HI + Shared" },
+                      ]}
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#5A626A]">
+                  <label
+                    htmlFor="gc-timeframe"
+                    className="block text-xs font-medium text-[#5A626A]"
+                  >
                     Timeframe
                   </label>
-                  <select
-                    value={timeframe}
-                    onChange={(e) => {
-                      setCustomDraft(null);
-                      setTimeframe(e.target.value as GcTimeframe);
-                    }}
-                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
-                  >
-                    <option value="all_upcoming">All upcoming</option>
-                    <option value="next_7_days">Next 7 days</option>
-                    <option value="next_14_days">Next 14 days</option>
-                    <option value="this_month">This month</option>
-                  </select>
+                  <div className="mt-1">
+                    <LedgerSelect
+                      id="gc-timeframe"
+                      ariaLabel="Timeframe"
+                      size="sm"
+                      value={timeframe}
+                      onChange={(val) => {
+                        setCustomDraft(null);
+                        setTimeframe(val as GcTimeframe);
+                      }}
+                      options={[
+                        { value: "all_upcoming", label: "All upcoming" },
+                        { value: "next_7_days", label: "Next 7 days" },
+                        { value: "next_14_days", label: "Next 14 days" },
+                        { value: "this_month", label: "This month" },
+                      ]}
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#5A626A]">
+                  <label
+                    htmlFor="gc-template-style"
+                    className="block text-xs font-medium text-[#5A626A]"
+                  >
                     Template style
                   </label>
-                  <select
-                    value={style}
-                    onChange={(e) => {
-                      setCustomDraft(null);
-                      setStyle(e.target.value as "steph" | "plain");
-                    }}
-                    className="mt-1 w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
-                  >
-                    <option value="steph">Steph GC Format (🄲🄼🅂🄲)</option>
-                    <option value="plain">Clean Plain Text</option>
-                  </select>
+                  <div className="mt-1">
+                    <LedgerSelect
+                      id="gc-template-style"
+                      ariaLabel="Template style"
+                      size="sm"
+                      value={style}
+                      onChange={(val) => {
+                        setCustomDraft(null);
+                        setStyle(val as "steph" | "plain");
+                      }}
+                      options={[
+                        { value: "steph", label: "Steph GC Format (🄲🄼🅂🄲)" },
+                        { value: "plain", label: "Clean Plain Text" },
+                      ]}
+                    />
+                  </div>
                 </div>
 
                 <div>

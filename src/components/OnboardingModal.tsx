@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
+import { LedgerSelect } from "@/components/LedgerSelect";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import { getGreetingFirstName } from "@/lib/filters";
 import type {
@@ -280,23 +281,19 @@ export function OnboardingModal({
               <span className="text-[11px] font-medium text-[#5A626A]">
                 Section:
               </span>
-              <select
-                aria-label={`Section for ${course.code}`}
+              <LedgerSelect
+                ariaLabel={`Section for ${course.code}`}
+                size="sm"
+                className="w-24"
+                menuMinWidth={112}
                 value={presetMatch}
-                onChange={(e) => {
-                  const val = e.target.value;
+                onChange={(val) => {
                   if (val === "All") setCourseSection(course.id, null);
                   else if (val === "Custom") setCourseSection(course.id, "Lab ");
                   else setCourseSection(course.id, val);
                 }}
-                className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-1 text-xs font-medium text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
-              >
-                {SECTION_PRESETS.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
+                options={SECTION_PRESETS.map((p) => ({ value: p, label: p }))}
+              />
 
               {presetMatch === "Custom" && (
                 <input

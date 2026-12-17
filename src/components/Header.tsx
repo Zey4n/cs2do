@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { CS2DOLogo } from "@/components/CS2DOLogo";
+import { LedgerSelect } from "@/components/LedgerSelect";
 import {
   ClipboardCopy,
   LogIn,
@@ -77,20 +78,19 @@ export function Header({
               <label htmlFor="demo-persona" className="text-[#5A626A]">
                 Persona:
               </label>
-              <select
+              <LedgerSelect
                 id="demo-persona"
+                ariaLabel="Demo persona"
+                size="sm"
+                className="w-48 sm:w-64"
+                menuMinWidth={240}
                 value={activePersona}
-                onChange={(e) =>
-                  onPersonaChange?.(e.target.value as DemoPersonaId)
-                }
-                className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-1 text-xs font-medium text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
-              >
-                {DEMO_PERSONAS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label} — {p.subtitle}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => onPersonaChange?.(val as DemoPersonaId)}
+                options={DEMO_PERSONAS.map((p) => ({
+                  value: p.id,
+                  label: `${p.label} — ${p.subtitle}`,
+                }))}
+              />
               {onResetDemo && (
                 <button
                   type="button"

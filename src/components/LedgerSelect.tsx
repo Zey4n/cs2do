@@ -1,0 +1,402 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, m } from "motion/react";
+import { Check, ChevronDown } from "lucide-react";
+
+export interface LedgerSelectOption {
+  value: string;
+  label: string;
+  code?: string;
+  sublabel?: string;
+  dotClassName?: string;
+  group?: string;
+}
+
+interface LedgerSelectProps {
+  id?: string;
+  ariaLabel?: string;
+  value: string;
+  onChange: (nextValue: string) => void;
+  options: LedgerSelectOption[];
+  placeholder?: string;
+  disabled?: boolean;
+  size?: "sm" | "md";
+  className?: string;
+  menuMinWidth?: number;
+}
+
+interface MenuCoords {
+  top: number;
+  left: number;
+  width: number;
+  maxHeight: number;
+  openUpward: boolean;
+}
+
+export function LedgerSelect({
+  id,
+  ariaLabel,
+  value,
+  onChange,
+  options,
+  placeholder = "Select...",
+  disabled = false,
+  size = "md",
+  className = "",
+  menuMinWidth,
+}: LedgerSelectProps) {
+  const generatedId = useId();
+  const listboxId = `${id ?? generatedId}-listbox`;
+
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [activeIndex, setActiveIndex] = useState<number>(-1);
+  const [coords, setCoords] = useState<MenuCoords>({
+    top: 0,
+    left: 0,
+    width: 240,
+    maxHeight: 288,
+    openUpward: false,
+  });
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const selectedIndex = useMemo(
+    () => options.findIndex((o) => o.value === value),
+    [options, value]
+  );
+  const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : null;
+
+  const updatePosition = useCallback(() => {
+    const el = triggerRef.current;
+    if (!el) return;
+
+    const rect = el.getBoundingClientRect();
+    const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
+    const gutter = 8;
+    const gap = 4;
+
+    const width = Math.min(
+      Math.max(rect.width, menuMinWidth ?? rect.width),
+      viewportW - gutter * 2
+    );
+    const left = Math.max(
+      gutter,
+      Math.min(rect.left, viewportW - width - gutter)
+    );
+
+    const spaceBelow = viewportH - rect.bottom - gutter - gap;
+    const spaceAbove = rect.top - gutter - gap;
+    const openUpward = spaceBelow < 200 && spaceAbove > spaceBelow;
+    const availableSpace = openUpward ? spaceAbove : spaceBelow;
+    const maxHeight = Math.max(120, Math.min(288, availableSpace));
+
+    setCoords({
+      top: openUpward ? rect.top - gap : rect.bottom + gap,
+      left,
+      width,
+      maxHeight,
+      openUpward,
+    });
+  }, [menuMinWidth]);
+
+  useEffect(() => {
+    if (!open) return;
+    updatePosition();
+    setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
+
+    const handleScrollOrResize = (e: Event) => {
+      if (
+        e.type === "scroll" &&
+        menuRef.current &&
+        e.target instanceof Node &&
+        menuRef.current.contains(e.target)
+      ) {
+        return;
+      }
+      updatePosition();
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (
+        triggerRef.current?.contains(target) ||
+        menuRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setOpen(false);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        e.stopPropagation();
+        setActiveIndex((prev) =>
+          options.length === 0 ? -1 : (prev + 1) % options.length
+        );
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        e.stopPropagation();
+        setActiveIndex((prev) =>
+          options.length === 0
+            ? -1
+            : (prev - 1 + options.length) % options.length
+        );
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+        setActiveIndex((curr) => {
+          const picked = options[curr];
+          if (picked) {
+            onChange(picked.value);
+            setOpen(false);
+            triggerRef.current?.focus();
+          }
+          return curr;
+        });
+      }
+    };
+
+    window.addEventListener("resize", handleScrollOrResize);
+    window.addEventListener("scroll", handleScrollOrResize, true);
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown, true);
+
+    return () => {
+      window.removeEventListener("resize", handleScrollOrResize);
+      window.removeEventListener("scroll", handleScrollOrResize, true);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown, true);
+    };
+  }, [open, options, selectedIndex, onChange, updatePosition]);
+
+  useEffect(() => {
+    if (!open || activeIndex < 0 || !menuRef.current) return;
+    const item = menuRef.current.querySelector<HTMLElement>(
+      `[data-option-index="${activeIndex}"]`
+    );
+    item?.scrollIntoView({ block: "nearest" });
+  }, [open, activeIndex]);
+
+  const handleSelect = (opt: LedgerSelectOption) => {
+    onChange(opt.value);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const sizeClasses =
+    size === "sm"
+      ? "px-2.5 py-1.5 text-xs"
+      : "px-3 py-2 text-sm";
+
+  // Group options while preserving exact order and flat option indices
+  const groupedBlocks = useMemo(() => {
+    const blocks: Array<{
+      group: string | null;
+      items: Array<{ opt: LedgerSelectOption; flatIndex: number }>;
+    }> = [];
+    options.forEach((opt, idx) => {
+      const grp = opt.group ?? null;
+      const last = blocks[blocks.length - 1];
+      if (!last || last.group !== grp) {
+        blocks.push({ group: grp, items: [{ opt, flatIndex: idx }] });
+      } else {
+        last.items.push({ opt, flatIndex: idx });
+      }
+    });
+    return blocks;
+  }, [options]);
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        disabled={disabled}
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listboxId : undefined}
+        onClick={() => {
+          if (disabled) return;
+          if (!open) updatePosition();
+          setOpen((prev) => !prev);
+        }}
+        className={`flex w-full items-center justify-between gap-2 rounded-[4px] border bg-[#FFFFFF] text-left font-medium text-[#171B1F] transition-colors focus:outline-none disabled:cursor-not-allowed disabled:bg-[#EFECE4] disabled:text-[#5A626A] ${sizeClasses} ${
+          open
+            ? "border-[#7B1113]"
+            : "border-[#E1DDD3] hover:border-[#CFC9BC] focus:border-[#7B1113]"
+        } ${className}`}
+      >
+        <span className="flex min-w-0 flex-1 items-center gap-2">
+          {selectedOption?.dotClassName && (
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 shrink-0 rounded-full ${selectedOption.dotClassName}`}
+            />
+          )}
+          {selectedOption ? (
+            selectedOption.code ? (
+              <span className="flex min-w-0 items-baseline gap-1.5 truncate">
+                <span className="shrink-0 font-mono-tabular font-semibold text-[#171B1F]">
+                  {selectedOption.code}
+                </span>
+                {selectedOption.sublabel && (
+                  <span className="truncate font-normal text-[#5A626A]">
+                    — {selectedOption.sublabel}
+                  </span>
+                )}
+              </span>
+            ) : (
+              <span className="truncate">{selectedOption.label}</span>
+            )
+          ) : (
+            <span className="truncate text-[#5A626A]">{placeholder}</span>
+          )}
+        </span>
+
+        <m.span
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+          className="inline-flex shrink-0 items-center justify-center text-[#5A626A]"
+          aria-hidden="true"
+        >
+          <ChevronDown className={size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"} />
+        </m.span>
+      </button>
+
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {open && (
+              <m.div
+                ref={menuRef}
+                id={listboxId}
+                role="listbox"
+                aria-label={ariaLabel ?? "Options"}
+                initial={{
+                  opacity: 0,
+                  y: coords.openUpward ? 6 : -6,
+                  scale: 0.985,
+                }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{
+                  opacity: 0,
+                  y: coords.openUpward ? 4 : -4,
+                  scale: 0.985,
+                }}
+                transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                style={{
+                  position: "fixed",
+                  top: coords.top,
+                  left: coords.left,
+                  width: coords.width,
+                  maxHeight: coords.maxHeight,
+                  transform: coords.openUpward ? "translateY(-100%)" : undefined,
+                  transformOrigin: coords.openUpward
+                    ? "bottom center"
+                    : "top center",
+                }}
+                className="z-[80] overflow-y-auto rounded-[6px] border border-[#CFC9BC] bg-[#FFFFFF] py-1"
+              >
+                {groupedBlocks.map((block, bIdx) => (
+                  <div
+                    key={`${block.group ?? "ungrouped"}-${bIdx}`}
+                    className={
+                      bIdx > 0 ? "mt-1 border-t border-[#E1DDD3] pt-1" : ""
+                    }
+                  >
+                    {block.group && (
+                      <div className="bg-[#FAF8F4] px-3 py-1 font-mono-tabular text-[11px] font-medium text-[#5A626A]">
+                        {block.group}
+                      </div>
+                    )}
+                    {block.items.map(({ opt, flatIndex }) => {
+                      const isSelected = opt.value === value;
+                      const isHighlighted = flatIndex === activeIndex;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          data-option-index={flatIndex}
+                          onMouseEnter={() => setActiveIndex(flatIndex)}
+                          onClick={() => handleSelect(opt)}
+                          className={`flex w-full items-center justify-between gap-2.5 px-3 py-2 text-left transition-colors ${
+                            size === "sm" ? "text-xs" : "text-[13.5px]"
+                          } ${
+                            isSelected
+                              ? "bg-[#FDF1F1]/75 text-[#171B1F]"
+                              : isHighlighted
+                              ? "bg-[#F3F0E8] text-[#171B1F]"
+                              : "text-[#171B1F] hover:bg-[#F3F0E8]"
+                          }`}
+                        >
+                          <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                            {opt.dotClassName && (
+                              <span
+                                aria-hidden="true"
+                                className={`h-2 w-2 shrink-0 rounded-full ${opt.dotClassName}`}
+                              />
+                            )}
+                            {opt.code ? (
+                              <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+                                <span className="shrink-0 font-mono-tabular font-semibold text-[#171B1F]">
+                                  {opt.code}
+                                </span>
+                                {opt.sublabel && (
+                                  <span className="truncate text-[#5A626A]">
+                                    {opt.sublabel}
+                                  </span>
+                                )}
+                              </span>
+                            ) : (
+                              <span className="truncate font-medium">
+                                {opt.label}
+                              </span>
+                            )}
+                          </span>
+
+                          {isSelected && (
+                            <Check
+                              className="h-3.5 w-3.5 shrink-0 text-[#7B1113]"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </m.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
+    </>
+  );
+}

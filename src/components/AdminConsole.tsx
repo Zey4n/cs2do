@@ -14,6 +14,7 @@ import {
   UserCheck,
   XCircle,
 } from "lucide-react";
+import { LedgerSelect } from "@/components/LedgerSelect";
 import {
   deleteCourseAction,
   importAllowlistAction,
@@ -409,19 +410,18 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                 Demo mode · Moderator &amp; Admin Console
               </span>
               <div className="flex items-center gap-2">
-                <select
+                <LedgerSelect
+                  ariaLabel="Demo persona"
+                  size="sm"
+                  className="w-44"
+                  menuMinWidth={200}
                   value={demoState?.activePersona ?? "block_rep"}
-                  onChange={(e) =>
-                    handlePersonaChange(e.target.value as DemoPersonaId)
-                  }
-                  className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-1 text-xs font-medium text-[#171B1F]"
-                >
-                  {DEMO_PERSONAS.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => handlePersonaChange(val as DemoPersonaId)}
+                  options={DEMO_PERSONAS.map((p) => ({
+                    value: p.id,
+                    label: p.label,
+                  }))}
+                />
                 <button
                   type="button"
                   onClick={() => {
@@ -734,30 +734,30 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       className="w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
                     />
                     <div className="grid grid-cols-2 gap-2">
-                      <select
+                      <LedgerSelect
+                        ariaLabel="Course track"
+                        size="sm"
                         value={courseTrack}
-                        onChange={(e) =>
-                          setCourseTrack(e.target.value as Track)
-                        }
-                        className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F]"
-                      >
-                        <option value="both">Both tracks</option>
-                        <option value="statcomp">StatComp</option>
-                        <option value="hi">HI</option>
-                      </select>
-                      <select
+                        onChange={(val) => setCourseTrack(val as Track)}
+                        options={[
+                          { value: "both", label: "Both tracks" },
+                          { value: "statcomp", label: "StatComp" },
+                          { value: "hi", label: "HI" },
+                        ]}
+                      />
+                      <LedgerSelect
+                        ariaLabel="Course color"
+                        size="sm"
                         value={courseColor}
-                        onChange={(e) =>
-                          setCourseColor(e.target.value as ColorToken)
-                        }
-                        className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F]"
-                      >
-                        {Object.keys(COLOR_TOKEN_STYLES).map((token) => (
-                          <option key={token} value={token}>
-                            {token}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => setCourseColor(val as ColorToken)}
+                        options={(
+                          Object.keys(COLOR_TOKEN_STYLES) as ColorToken[]
+                        ).map((token) => ({
+                          value: token,
+                          label: token,
+                          dotClassName: COLOR_TOKEN_STYLES[token].dot,
+                        }))}
+                      />
                     </div>
                     <button
                       type="submit"
@@ -776,17 +776,16 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       Pre-verified major courses from UP Manila BSCS 2018 &amp;
                       StatComp tracks (no GEs/PEs).
                     </p>
-                    <select
+                    <LedgerSelect
+                      ariaLabel="Curriculum preset"
+                      size="sm"
                       value={selectedPresetId}
-                      onChange={(e) => setSelectedPresetId(e.target.value)}
-                      className="w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F]"
-                    >
-                      {UPM_CURRICULUM_PRESETS.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setSelectedPresetId}
+                      options={UPM_CURRICULUM_PRESETS.map((p) => ({
+                        value: p.id,
+                        label: p.label,
+                      }))}
+                    />
                     <button
                       type="button"
                       onClick={handleLoadPreset}
@@ -875,20 +874,21 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                   <span>Admin</span>
                                 </span>
                               ) : (
-                                <select
+                                <LedgerSelect
+                                  ariaLabel={`Role for ${p.display_name}`}
+                                  size="sm"
+                                  className="w-28"
+                                  menuMinWidth={128}
                                   value={p.role}
                                   disabled={!canManageAdminSettings}
-                                  onChange={(e) =>
-                                    handleRoleChange(
-                                      p.id,
-                                      e.target.value as UserRole
-                                    )
+                                  onChange={(val) =>
+                                    handleRoleChange(p.id, val as UserRole)
                                   }
-                                  className="rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-1 text-xs font-medium text-[#171B1F] disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                  <option value="student">User</option>
-                                  <option value="block_rep">Moderator</option>
-                                </select>
+                                  options={[
+                                    { value: "student", label: "User" },
+                                    { value: "block_rep", label: "Moderator" },
+                                  ]}
+                                />
                               )}
                             </div>
                           </div>
@@ -1025,19 +1025,21 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       placeholder="student1@up.edu.ph&#10;student2@up.edu.ph"
                       className="w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] p-2.5 font-mono-tabular text-xs text-[#171B1F] focus:border-[#7B1113] focus:outline-none"
                     />
-                    <select
+                    <LedgerSelect
+                      ariaLabel="Default allowlist role"
+                      size="sm"
                       disabled={!canManageAdminSettings}
                       value={canManageAdminSettings ? defaultRole : "student"}
-                      onChange={(e) =>
-                        setDefaultRole(e.target.value as UserRole)
+                      onChange={(val) => setDefaultRole(val as UserRole)}
+                      options={
+                        canManageAdminSettings
+                          ? [
+                              { value: "student", label: "Role: User" },
+                              { value: "block_rep", label: "Role: Moderator" },
+                            ]
+                          : [{ value: "student", label: "Role: User" }]
                       }
-                      className="w-full rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#171B1F] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      <option value="student">Role: User</option>
-                      {canManageAdminSettings && (
-                        <option value="block_rep">Role: Moderator</option>
-                      )}
-                    </select>
+                    />
                     <button
                       type="submit"
                       className="w-full rounded-[4px] bg-[#7B1113] px-3 py-2 text-xs font-medium text-[#FFFFFF] transition-colors hover:bg-[#610D0F]"
