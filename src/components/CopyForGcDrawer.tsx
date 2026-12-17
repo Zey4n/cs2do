@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 import { Check, ClipboardCopy, X } from "lucide-react";
 import { LedgerSelect } from "@/components/LedgerSelect";
-import { formatDeadlineDateSummary } from "@/lib/filters";
 import {
   filterDeadlinesByTimeframe,
   formatForGc,
@@ -40,15 +39,9 @@ export function CopyForGcDrawer({
   const [includeHolidays, setIncludeHolidays] = useState(false);
   const [includeUpmCalendar, setIncludeUpmCalendar] = useState(false);
   const [annotateTracks, setAnnotateTracks] = useState(true);
-  const [excludedIds, setExcludedIds] = useState<Set<string>>(new Set());
   const [customDraft, setCustomDraft] = useState<string | null>(null);
   const [generatedAt, setGeneratedAt] = useState<Date>(() => new Date());
   const [justCopied, setJustCopied] = useState(false);
-
-  const courseById = useMemo(
-    () => new Map(courses.map((c) => [c.id, c])),
-    [courses]
-  );
 
   useEffect(() => {
     if (open) {
@@ -89,14 +82,9 @@ export function CopyForGcDrawer({
     trackScope,
   ]);
 
-  const selectedItems = useMemo(
-    () => candidateItems.filter((d) => !excludedIds.has(d.id)),
-    [candidateItems, excludedIds]
-  );
-
   const generatedText = useMemo(
     () =>
-      formatForGc(selectedItems, courses, {
+      formatForGc(candidateItems, courses, {
         style,
         trackScope,
         includeHolidays,
@@ -108,7 +96,7 @@ export function CopyForGcDrawer({
         generatedAt,
       }),
     [
-      selectedItems,
+      candidateItems,
       courses,
       style,
       trackScope,
@@ -121,23 +109,13 @@ export function CopyForGcDrawer({
 
   const previewText = customDraft ?? generatedText;
 
-  const toggleItem = (id: string) => {
-    setCustomDraft(null);
-    setExcludedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
   const handleCopy = async () => {
     try {
       let textToCopy = previewText;
       if (customDraft === null) {
         const now = new Date();
         setGeneratedAt(now);
-        textToCopy = formatForGc(selectedItems, courses, {
+        textToCopy = formatForGc(candidateItems, courses, {
           style,
           trackScope,
           includeHolidays,
@@ -327,66 +305,6 @@ export function CopyForGcDrawer({
                 </div>
               </div>
 
-              {/* Item Selector */}
-              <div>
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-semibold text-[#171B1F]">
-                    Included items ({selectedItems.length} of{" "}
-                    {candidateItems.length})
-                  </h3>
-                  {excludedIds.size > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setExcludedIds(new Set());
-                        setCustomDraft(null);
-                      }}
-                      className="text-xs font-medium text-[#7B1113] hover:underline"
-                    >
-                      Select all
-                    </button>
-                  )}
-                </div>
-                <div className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-[4px] border border-[#E1DDD3] bg-[#FAF8F4] p-2">
-                  {candidateItems.length === 0 ? (
-                    <p className="p-2 text-xs text-[#5A626A]">
-                      {!includeUpmCalendar && !includeHolidays
-                        ? "No upcoming exams or deadlines match this timeframe and track."
-                        : "No upcoming items match this timeframe and track."}
-                    </p>
-                  ) : (
-                    candidateItems.map((item) => {
-                      const course = item.course_id
-                        ? courseById.get(item.course_id)
-                        : null;
-                      const checked = !excludedIds.has(item.id);
-                      return (
-                        <label
-                          key={item.id}
-                          className="flex cursor-pointer items-center justify-between gap-2 rounded-[4px] px-2 py-1 text-xs transition-colors hover:bg-[#F3F0E8]"
-                        >
-                          <span className="flex min-w-0 items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleItem(item.id)}
-                              className="accent-[#7B1113]"
-                            />
-                            <span className="truncate font-medium text-[#171B1F]">
-                              {course ? `${course.code}: ` : "UPM: "}
-                              {item.title}
-                            </span>
-                          </span>
-                          <span className="shrink-0 font-mono-tabular text-[11px] text-[#5A626A]">
-                            {formatDeadlineDateSummary(item)}
-                          </span>
-                        </label>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-
               {/* Editable Preview */}
               <div>
                 <div className="flex items-center justify-between">
@@ -404,7 +322,7 @@ export function CopyForGcDrawer({
                   )}
                 </div>
                 <textarea
-                  rows={13}
+                  rows={18}
                   value={previewText}
                   onChange={(e) => setCustomDraft(e.target.value)}
                   className="mt-1.5 w-full rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] p-3 text-sm leading-relaxed text-[#171B1F] transition-colors focus:border-[#7B1113] focus:bg-[#FFFFFF] focus:outline-none"
