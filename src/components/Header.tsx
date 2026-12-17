@@ -4,9 +4,9 @@ import Link from "next/link";
 import { CS2DOLogo } from "@/components/CS2DOLogo";
 import { LedgerSelect } from "@/components/LedgerSelect";
 import {
-  ClipboardCopy,
   LogIn,
   LogOut,
+  Megaphone,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -169,7 +169,7 @@ export function Header({
               aria-label="Copy for Announcement"
               className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] text-[13px] font-medium text-[#171B1F] transition-colors hover:bg-[#F3F0E8] sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5"
             >
-              <ClipboardCopy className="h-3.5 w-3.5 text-[#5A626A]" />
+              <Megaphone className="h-3.5 w-3.5 text-[#5A626A]" />
               <span className="hidden sm:inline">Copy for Announcement</span>
             </button>
           )}
