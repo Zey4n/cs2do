@@ -712,11 +712,6 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                 >
                                   {c.code}
                                 </span>
-                                {c.nickname && (
-                                  <span className="text-xs text-[#5A626A]">
-                                    ({c.nickname})
-                                  </span>
-                                )}
                                 <span className="rounded-[4px] border border-[#E1DDD3] bg-[#EFECE4] px-2 py-0.5 text-[11px] font-medium text-[#5A626A]">
                                   {getTrackLabel(c.track)}
                                 </span>
