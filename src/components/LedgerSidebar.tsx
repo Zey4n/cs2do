@@ -344,6 +344,48 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
     return () => window.removeEventListener("keydown", handleKey);
   }, [mobileOpen, onCloseMobile]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const scrollY = window.scrollY;
+    const html = document.documentElement;
+    const body = document.body;
+    const zoom = parseFloat(getComputedStyle(html).zoom || "1") || 1;
+
+    const prevHtmlOverflow = html.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyOverscroll = body.style.overscrollBehavior;
+    const prevBodyPosition = body.style.position;
+    const prevBodyTop = body.style.top;
+    const prevBodyLeft = body.style.left;
+    const prevBodyRight = body.style.right;
+    const prevBodyWidth = body.style.width;
+
+    html.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    body.style.overflow = "hidden";
+    body.style.overscrollBehavior = "none";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY / zoom}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+
+    return () => {
+      html.style.overflow = prevHtmlOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      body.style.overflow = prevBodyOverflow;
+      body.style.overscrollBehavior = prevBodyOverscroll;
+      body.style.position = prevBodyPosition;
+      body.style.top = prevBodyTop;
+      body.style.left = prevBodyLeft;
+      body.style.right = prevBodyRight;
+      body.style.width = prevBodyWidth;
+      window.scrollTo(0, scrollY);
+    };
+  }, [mobileOpen]);
+
   return (
     <>
       {/* Persistent Collapsible Desktop Limestone Rail */}
@@ -369,14 +411,14 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
       {/* Animated Mobile Slide-Over Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div className="fixed inset-0 z-50 flex overscroll-none lg:hidden">
             <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
               onClick={onCloseMobile}
-              className="fixed inset-0 bg-[#171B1F]/30"
+              className="fixed inset-0 touch-none bg-[#171B1F]/30"
               aria-hidden="true"
             />
             <m.aside
@@ -389,7 +431,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
               transition={{ type: "spring", stiffness: 420, damping: 36 }}
               className="relative z-10 flex h-full w-[292px] max-w-[85vw] flex-col border-r border-[#E1DDD3] bg-[#EFECE4]"
             >
-              <div className="flex items-center justify-between border-b border-[#E1DDD3] px-4 py-3">
+              <div className="flex touch-none items-center justify-between border-b border-[#E1DDD3] px-4 py-3">
                 <CS2DOLogo size="sm" surfaceColor="#EFECE4" />
                 <button
                   type="button"
@@ -400,7 +442,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto">
+              <div className="flex-1 overflow-y-auto overscroll-contain">
                 <SidebarContent
                   idPrefix="mobile"
                   {...rest}
