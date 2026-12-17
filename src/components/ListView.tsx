@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
-import { CalendarClock, ExternalLink, Info, Plus } from "lucide-react";
+import { CalendarClock, ChevronRight, ExternalLink, Info, Plus } from "lucide-react";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
   formatListRowDate,
@@ -60,6 +60,7 @@ export function ListView({
   referenceDate,
 }: ListViewProps) {
   const [liveNow, setLiveNow] = useState<Date | undefined>(undefined);
+  const [pastExpanded, setPastExpanded] = useState(false);
 
   useEffect(() => {
     if (referenceDate) return;
@@ -110,21 +111,17 @@ export function ListView({
 
   return (
     <div className="space-y-7">
-      {grouped.map((group, groupIdx) => (
-        <section key={group.bucket} className="space-y-2.5">
-          {/* Urgency Section Header with Full-Width Hairline Rule */}
-          <div className="flex items-center gap-3">
-            <h2 className="font-serif-display shrink-0 text-[20px] font-semibold tracking-tight text-[#171B1F]">
-              {group.bucket}
-            </h2>
-            <div className="h-px flex-1 bg-[#E1DDD3]" aria-hidden="true" />
-            <span className="shrink-0 font-mono-tabular text-xs text-[#5A626A]">
-              {group.items.length} {group.items.length === 1 ? "item" : "items"}
-            </span>
-          </div>
+      {grouped.map((group, groupIdx) => {
+        const isPast = group.bucket === "Past";
+        const isOpen = !isPast || pastExpanded;
 
-          <div className="overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]">
-            {groupIdx === 0 && (
+        const sheet = (
+          <div
+            className={`overflow-hidden rounded-[6px] border border-[#E1DDD3] ${
+              isPast ? "bg-[#F5F3EE]" : "bg-[#FFFFFF]"
+            }`}
+          >
+            {groupIdx === 0 && !isPast && (
               <div className="hidden border-b border-[#E1DDD3] bg-[#FAF8F4] px-4 py-2 text-xs font-medium text-[#5A626A] md:grid md:grid-cols-[200px_124px_1fr_auto] md:items-center md:gap-4">
                 <span>Due (PHT)</span>
                 <span>Course</span>
@@ -144,10 +141,16 @@ export function ListView({
                     : COLOR_TOKEN_STYLES.slate;
                   const isExam = item.category === "exam";
                   const cat = CATEGORY_BADGE[item.category];
-                  const courseBadgeClass =
-                    isExam && course?.color_token === "maroon"
-                      ? "border-[#7B1113]/35 bg-[#FFFFFF] text-[#7B1113]"
-                      : token.badge;
+                  const courseBadgeClass = isPast
+                    ? "border-[#D6D1C6] bg-[#EBE7DE] text-[#5A626A]"
+                    : isExam && course?.color_token === "maroon"
+                    ? "border-[#7B1113]/35 bg-[#FFFFFF] text-[#7B1113]"
+                    : token.badge;
+                  const badgeStyle = isPast
+                    ? isExam
+                      ? "bg-[#6E747A] text-[#FFFFFF] border border-[#6E747A]"
+                      : "bg-[#EAE6DC] text-[#5A626A] border border-[#D6D1C6]"
+                    : cat.style;
                   const dateLabel = formatListRowDate(item);
                   const mobileDateLabel = formatMobileRowDate(item);
                   const timeLabel = formatListRowTime(item);
@@ -155,7 +158,9 @@ export function ListView({
                     item.title,
                     item.section_label
                   );
-                  const countdown = formatRelativeCountdown(item, effectiveNow);
+                  const countdown = isPast
+                    ? null
+                    : formatRelativeCountdown(item, effectiveNow);
 
                   const metaTokens: string[] = [];
                   if (activeTrackTab === "all" && item.track !== "both") {
@@ -167,6 +172,14 @@ export function ListView({
                   if (item.is_anonymous) {
                     metaTokens.push("Anonymous");
                   }
+
+                  const rowSurfaceClass = isPast
+                    ? isExam
+                      ? "border-l-[4px] border-l-[#A8A296] bg-[#EFECE4]/80 hover:bg-[#EAE6DC]"
+                      : "bg-[#F5F3EE] hover:bg-[#EFECE4]"
+                    : isExam
+                    ? "border-l-[4px] border-l-[#7B1113] bg-[#FCE4E4] hover:bg-[#F9D6D6]"
+                    : "bg-[#FFFFFF] hover:bg-[#F3F0E8]";
 
                   return (
                     <m.li
@@ -185,22 +198,25 @@ export function ListView({
                           onSelectDeadline(item);
                         }
                       }}
-                      className={`group grid cursor-pointer grid-cols-1 gap-2 px-3.5 py-2.5 transition-colors md:grid-cols-[200px_124px_1fr_auto] md:items-center md:gap-4 md:px-4 md:py-3.5 ${
-                        isExam
-                          ? "border-l-[4px] border-l-[#7B1113] bg-[#FCE4E4] hover:bg-[#F9D6D6]"
-                          : "bg-[#FFFFFF] hover:bg-[#F3F0E8]"
-                      }`}
+                      className={`group grid cursor-pointer grid-cols-1 gap-2 px-3.5 py-2.5 transition-colors md:grid-cols-[200px_124px_1fr_auto] md:items-center md:gap-4 md:px-4 md:py-3.5 ${rowSurfaceClass}`}
                     >
                       {/* Mobile Compact 2-Line Row */}
                       <div className="flex flex-col gap-1.5 md:hidden">
-                        {/* Line 1: Short Date & Time + Imminent Countdown + Classification Badge */}
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex min-w-0 items-baseline gap-1.5 truncate font-mono-tabular text-[12.5px]">
-                            <span className="font-medium text-[#171B1F]">
+                            <span
+                              className={`font-medium ${
+                                isPast ? "text-[#6E747A]" : "text-[#171B1F]"
+                              }`}
+                            >
                               {mobileDateLabel}
                             </span>
                             {timeLabel && (
-                              <span className="text-[#5A626A]">
+                              <span
+                                className={
+                                  isPast ? "text-[#6E747A]" : "text-[#5A626A]"
+                                }
+                              >
                                 · {timeLabel}
                               </span>
                             )}
@@ -211,26 +227,31 @@ export function ListView({
                             )}
                           </div>
                           <span
-                            className={`inline-flex shrink-0 items-center rounded-[4px] px-2 py-0.5 text-[11px] font-medium leading-tight whitespace-nowrap ${cat.style}`}
+                            className={`inline-flex shrink-0 items-center rounded-[4px] px-2 py-0.5 text-[11px] font-medium leading-tight whitespace-nowrap ${badgeStyle}`}
                           >
                             {cat.label}
                           </span>
                         </div>
 
-                        {/* Line 2: Tinted Course Pill + Requirement Title */}
                         <div className="flex min-w-0 items-center gap-2">
-                          {course ? (
-                            <span
-                              className={`inline-flex shrink-0 items-center rounded-[4px] border px-1.5 py-0.5 font-mono-tabular text-[12px] font-semibold leading-tight whitespace-nowrap ${courseBadgeClass}`}
-                            >
-                              {course.code}
-                            </span>
-                          ) : (
-                            <span className="inline-flex shrink-0 items-center rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-1.5 py-0.5 font-mono-tabular text-[12px] font-semibold leading-tight text-[#0F5132] whitespace-nowrap">
-                              UPM
-                            </span>
-                          )}
-                          <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-[#171B1F] transition-colors group-hover:text-[#7B1113]">
+                          <span
+                            className={`inline-flex shrink-0 items-center rounded-[4px] border px-1.5 py-0.5 font-mono-tabular text-[12px] font-semibold leading-tight whitespace-nowrap ${
+                              course
+                                ? courseBadgeClass
+                                : isPast
+                                ? "border-[#D6D1C6] bg-[#EBE7DE] text-[#5A626A]"
+                                : "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
+                            }`}
+                          >
+                            {course ? course.code : "UPM"}
+                          </span>
+                          <span
+                            className={`min-w-0 flex-1 truncate text-[13.5px] font-medium transition-colors ${
+                              isPast
+                                ? "text-[#5A626A] line-through decoration-[#A8A296]/80"
+                                : "text-[#171B1F] group-hover:text-[#7B1113]"
+                            }`}
+                          >
                             {requirementTitle}
                           </span>
                           {item.reference_url && (
@@ -244,9 +265,12 @@ export function ListView({
 
                       {/* Desktop 4-Column Timetable Row */}
                       <div className="hidden md:contents">
-                        {/* Column 1: Due Date + Relative Countdown */}
                         <div className="block">
-                          <div className="font-mono-tabular text-[13.5px] font-medium text-[#171B1F]">
+                          <div
+                            className={`font-mono-tabular text-[13.5px] font-medium ${
+                              isPast ? "text-[#6E747A]" : "text-[#171B1F]"
+                            }`}
+                          >
                             {dateLabel}
                           </div>
                           {countdown && (
@@ -262,29 +286,37 @@ export function ListView({
                           )}
                         </div>
 
-                        {/* Column 2: Course Stamp */}
                         <div className="block">
-                          {course ? (
-                            <span
-                              className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold whitespace-nowrap ${courseBadgeClass}`}
-                            >
-                              {course.code}
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center rounded-[4px] border border-[#C8DFD1] bg-[#ECF6F0] px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold text-[#0F5132] whitespace-nowrap">
-                              UPM
-                            </span>
-                          )}
+                          <span
+                            className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold whitespace-nowrap ${
+                              course
+                                ? courseBadgeClass
+                                : isPast
+                                ? "border-[#D6D1C6] bg-[#EBE7DE] text-[#5A626A]"
+                                : "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
+                            }`}
+                          >
+                            {course ? course.code : "UPM"}
+                          </span>
                         </div>
 
-                        {/* Column 3: Requirement Title + Time + Inline Metadata */}
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                            <span className="text-[14.5px] font-medium text-[#171B1F] transition-colors group-hover:text-[#7B1113]">
+                            <span
+                              className={`text-[14.5px] font-medium transition-colors ${
+                                isPast
+                                  ? "text-[#5A626A] line-through decoration-[#A8A296]/80"
+                                  : "text-[#171B1F] group-hover:text-[#7B1113]"
+                              }`}
+                            >
                               {requirementTitle}
                             </span>
                             {timeLabel && (
-                              <span className="font-mono-tabular text-[13px] font-medium text-[#5A626A]">
+                              <span
+                                className={`font-mono-tabular text-[13px] font-medium ${
+                                  isPast ? "text-[#6E747A]" : "text-[#5A626A]"
+                                }`}
+                              >
                                 · {timeLabel}
                               </span>
                             )}
@@ -310,10 +342,9 @@ export function ListView({
                           </div>
                         </div>
 
-                        {/* Column 4: Desktop Type Badge & Info Icon */}
                         <div className="flex items-center justify-end gap-2">
                           <span
-                            className={`inline-flex items-center rounded-[4px] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${cat.style}`}
+                            className={`inline-flex items-center rounded-[4px] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${badgeStyle}`}
                           >
                             {cat.label}
                           </span>
@@ -336,8 +367,70 @@ export function ListView({
               </AnimatePresence>
             </ul>
           </div>
-        </section>
-      ))}
+        );
+
+        return (
+          <section key={group.bucket} className="space-y-2.5">
+            {isPast ? (
+              <button
+                type="button"
+                aria-expanded={pastExpanded}
+                onClick={() => setPastExpanded((prev) => !prev)}
+                className="group/past flex w-full items-center gap-2.5 rounded-[4px] py-1 text-left transition-colors"
+              >
+                <m.span
+                  animate={{ rotate: pastExpanded ? 90 : 0 }}
+                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  className="inline-flex shrink-0 items-center justify-center text-[#5A626A] transition-colors group-hover/past:text-[#171B1F]"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </m.span>
+                <h2 className="font-serif-display shrink-0 text-[20px] font-semibold tracking-tight text-[#5A626A] transition-colors group-hover/past:text-[#171B1F]">
+                  Past
+                </h2>
+                <div className="h-px flex-1 bg-[#E1DDD3]" aria-hidden="true" />
+                <span className="shrink-0 font-mono-tabular text-xs text-[#5A626A]">
+                  {group.items.length}{" "}
+                  {group.items.length === 1 ? "item" : "items"}
+                </span>
+                <span className="shrink-0 rounded-[4px] border border-[#E1DDD3] bg-[#FFFFFF] px-2 py-0.5 text-xs font-medium text-[#5A626A] transition-colors group-hover/past:bg-[#F3F0E8] group-hover/past:text-[#171B1F]">
+                  {pastExpanded ? "Hide" : "Show"}
+                </span>
+              </button>
+            ) : (
+              <div className="flex items-center gap-3">
+                <h2 className="font-serif-display shrink-0 text-[20px] font-semibold tracking-tight text-[#171B1F]">
+                  {group.bucket}
+                </h2>
+                <div className="h-px flex-1 bg-[#E1DDD3]" aria-hidden="true" />
+                <span className="shrink-0 font-mono-tabular text-xs text-[#5A626A]">
+                  {group.items.length}{" "}
+                  {group.items.length === 1 ? "item" : "items"}
+                </span>
+              </div>
+            )}
+
+            {isPast ? (
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <m.div
+                    key="past-panel"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    className="overflow-hidden"
+                  >
+                    {sheet}
+                  </m.div>
+                )}
+              </AnimatePresence>
+            ) : (
+              sheet
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
