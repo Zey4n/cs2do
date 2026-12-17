@@ -5,9 +5,10 @@ import Link from "next/link";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import { Check, ShieldCheck, UserCog, X } from "lucide-react";
 import { CS2DOLogo } from "@/components/CS2DOLogo";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
-import type { Course, TrackTab } from "@/types/cs2do";
+import type { Course, ThemeId, TrackTab } from "@/types/cs2do";
 
 interface LedgerSidebarProps {
   mobileOpen: boolean;
@@ -26,6 +27,8 @@ interface LedgerSidebarProps {
   onIncludeHolidaysChange: (value: boolean) => void;
   canManageSubjects: boolean;
   onOpenManageSubjects: () => void;
+  activeTheme?: ThemeId;
+  onSelectTheme?: (theme: ThemeId) => void;
   showModeration?: boolean;
   pendingCount?: number;
 }
@@ -33,6 +36,7 @@ interface LedgerSidebarProps {
 interface SidebarContentProps
   extends Omit<LedgerSidebarProps, "mobileOpen" | "onCloseMobile" | "desktopOpen"> {
   idPrefix: string;
+  showMobileThemeSwitcher?: boolean;
   onAfterSelect?: () => void;
 }
 
@@ -51,6 +55,9 @@ function SidebarContent({
   onIncludeHolidaysChange,
   canManageSubjects,
   onOpenManageSubjects,
+  activeTheme = "classic",
+  onSelectTheme,
+  showMobileThemeSwitcher = false,
   showModeration = false,
   pendingCount = 0,
   onAfterSelect,
@@ -271,6 +278,14 @@ function SidebarContent({
 
       {/* Bottom Actions & Links */}
       <div className="space-y-2.5 border-t border-hairline pt-4">
+        {canManageSubjects && showMobileThemeSwitcher && onSelectTheme && (
+          <ThemeSwitcher
+            variant="sidebar"
+            activeTheme={activeTheme}
+            onSelectTheme={onSelectTheme}
+          />
+        )}
+
         {canManageSubjects && (
           <button
             type="button"
@@ -406,6 +421,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
               <div className="flex-1 overflow-y-auto overscroll-contain">
                 <SidebarContent
                   idPrefix="mobile"
+                  showMobileThemeSwitcher
                   {...rest}
                   onAfterSelect={onCloseMobile}
                 />

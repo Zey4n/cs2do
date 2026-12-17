@@ -25,6 +25,7 @@ import type {
   PublicDeadline,
   SaveOnboardingInput,
   SubmissionStatus,
+  ThemeId,
   Track,
   UserCourseEnrollment,
   UserProfile,
@@ -652,6 +653,23 @@ export function saveDemoOnboarding(
       ...(state.userCoursesByUserId ?? {}),
       [user.id]: input.enrollments,
     },
+  };
+  saveDemoState(nextState);
+  return nextState;
+}
+
+export function updateDemoUserTheme(
+  state: DemoState,
+  theme: ThemeId
+): DemoState {
+  const user = getActiveDemoUser(state);
+  if (!user) return state;
+
+  const nextState: DemoState = {
+    ...state,
+    profiles: state.profiles.map((p) =>
+      p.id === user.id ? { ...p, theme } : p
+    ),
   };
   saveDemoState(nextState);
   return nextState;

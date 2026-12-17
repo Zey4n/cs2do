@@ -37,6 +37,7 @@ interface OnboardingModalProps {
   semester: Semester;
   courses: Course[];
   currentUser: UserProfile | null;
+  currentTheme?: ThemeId;
   initialEnrollments: UserCourseEnrollment[];
   onClose: () => void;
   onSave: (
@@ -52,6 +53,7 @@ export function OnboardingModal({
   semester,
   courses,
   currentUser,
+  currentTheme,
   initialEnrollments,
   onClose,
   onSave,
@@ -104,7 +106,7 @@ export function OnboardingModal({
       currentUser.track === "statcomp" ? "statcomp" : "hi";
     setSelectedTrack(initialTrack);
 
-    const resolvedTheme = normalizeThemeId(currentUser.theme);
+    const resolvedTheme = normalizeThemeId(currentTheme ?? currentUser.theme);
     setSelectedTheme(resolvedTheme);
     setInitialTheme(resolvedTheme);
 
@@ -142,7 +144,7 @@ export function OnboardingModal({
       setSelectedMap(map);
       setShowOtherCourses(false);
     }
-  }, [open, currentUser, initialEnrollments, activeCourses]);
+  }, [open, currentUser, currentTheme, initialEnrollments, activeCourses]);
 
   useEffect(() => {
     if (!open) return;

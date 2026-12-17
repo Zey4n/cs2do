@@ -11,6 +11,7 @@ import {
   saveOnboardingAction,
   toggleDeadlineCompletionAction,
   updateDeadlineAction,
+  updateUserThemeAction,
 } from "@/app/actions";
 import { FilterBar } from "@/components/FilterBar";
 import { Header } from "@/components/Header";
@@ -59,6 +60,8 @@ const CopyForGcDrawer = dynamic(
   { ssr: false }
 );
 import {
+  CS2DO_THEMES,
+  DEFAULT_THEME_ID,
   applyThemeToDocument,
   normalizeThemeId,
   resetThemeToDefault,
@@ -75,6 +78,7 @@ import {
   saveDemoOnboarding,
   switchDemoPersona,
   updateDemoDeadline,
+  updateDemoUserTheme,
 } from "@/lib/data/demo-store";
 import {
   filterCoursesForTab,
@@ -91,6 +95,7 @@ import type {
   DataStoreSnapshot,
   PublicDeadline,
   SaveOnboardingInput,
+  ThemeId,
   TrackTab,
   ViewMode,
 } from "@/types/cs2do";
@@ -161,6 +166,9 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   const [mountGcDrawer, setMountGcDrawer] = useState(false);
   const [completedIds, setCompletedIds] = useState<Set<string>>(
     () => new Set(initialSnapshot.completedDeadlineIds ?? [])
+  );
+  const [activeTheme, setActiveTheme] = useState<ThemeId>(() =>
+    normalizeThemeId(initialSnapshot.currentUser?.theme)
   );
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -259,8 +267,11 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
 
   useEffect(() => {
     if (currentUser) {
-      applyThemeToDocument(normalizeThemeId(currentUser.theme), true);
+      const nextTheme = normalizeThemeId(currentUser.theme);
+      setActiveTheme(nextTheme);
+      applyThemeToDocument(nextTheme, true);
     } else {
+      setActiveTheme(DEFAULT_THEME_ID);
       resetThemeToDefault();
     }
   }, [currentUser]);
@@ -416,7 +427,9 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
       try {
         const next = saveDemoOnboarding(demoState, input);
         setDemoState(next);
-        applyThemeToDocument(normalizeThemeId(input.theme), true);
+        const savedTheme = normalizeThemeId(input.theme);
+        setActiveTheme(savedTheme);
+        applyThemeToDocument(savedTheme, true);
         handleTrackTabChange("my");
         showToast(
           `Saved ${input.enrollments.length} subjects for ${input.first_name}`
@@ -432,12 +445,41 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
 
     const res = await saveOnboardingAction(input);
     if (res.ok) {
-      applyThemeToDocument(normalizeThemeId(input.theme), true);
+      const savedTheme = normalizeThemeId(input.theme);
+      setActiveTheme(savedTheme);
+      applyThemeToDocument(savedTheme, true);
       handleTrackTabChange("my");
       showToast(`Saved ${input.enrollments.length} subjects`);
       router.refresh();
     }
     return res;
+  };
+
+  const handleSelectTheme = async (nextTheme: ThemeId) => {
+    if (!currentUser || nextTheme === activeTheme) return;
+
+    const prevTheme = activeTheme;
+    const themeLabel =
+      CS2DO_THEMES.find((t) => t.id === nextTheme)?.name ?? nextTheme;
+
+    setActiveTheme(nextTheme);
+    applyThemeToDocument(nextTheme, true);
+
+    if (isDemo && demoState) {
+      setDemoState(updateDemoUserTheme(demoState, nextTheme));
+      showToast(`Switched to ${themeLabel} theme`);
+      return;
+    }
+
+    const res = await updateUserThemeAction(nextTheme);
+    if (!res.ok) {
+      setActiveTheme(prevTheme);
+      applyThemeToDocument(prevTheme, true);
+      showToast(res.error ?? "Unable to save theme.");
+      return;
+    }
+
+    showToast(`Switched to ${themeLabel} theme`);
   };
 
   const handleResetDemo = () => {
@@ -453,6 +495,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   const handleSignOut = async () => {
     const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut();
+    setActiveTheme(DEFAULT_THEME_ID);
     resetThemeToDefault();
     setTrackTab("all");
     setSelectedCourseId("all");
@@ -621,6 +664,8 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
         }}
         onOpenCopyForGc={() => setGcDrawerOpen(true)}
         onOpenEditProfile={() => setManualOnboardingOpen(true)}
+        activeTheme={activeTheme}
+        onSelectTheme={handleSelectTheme}
         onSignInGoogle={handleSignInGoogle}
         onSignOut={handleSignOut}
       />
@@ -643,6 +688,8 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
           onIncludeHolidaysChange={setIncludeHolidays}
           canManageSubjects={Boolean(currentUser)}
           onOpenManageSubjects={() => setManualOnboardingOpen(true)}
+          activeTheme={activeTheme}
+          onSelectTheme={handleSelectTheme}
           showModeration={moderator}
           pendingCount={pendingCount}
         />
@@ -824,6 +871,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
           semester={initialSnapshot.semester}
           courses={activeCourses}
           currentUser={currentUser}
+          currentTheme={activeTheme}
           initialEnrollments={activeUserCourses}
           onClose={() => {
             setManualOnboardingOpen(false);

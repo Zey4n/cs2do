@@ -6,7 +6,7 @@ import { UPM_CURRICULUM_PRESETS } from "@/lib/constants/curriculum";
 import { CS2DO_THEME_IDS, DEFAULT_THEME_ID } from "@/lib/constants/themes";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { CreateDeadlineInput, SaveOnboardingInput } from "@/types/cs2do";
+import type { CreateDeadlineInput, SaveOnboardingInput, ThemeId } from "@/types/cs2do";
 
 const deadlineSchema = z
   .object({
@@ -648,5 +648,39 @@ export async function toggleDeadlineCompletionAction(
   }
 
   revalidatePath("/");
+  return { ok: true };
+}
+
+const themePreferenceSchema = z.enum(CS2DO_THEME_IDS);
+
+export async function updateUserThemeAction(
+  theme: ThemeId
+): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase is not configured in Demo Mode." };
+  }
+
+  const parsed = themePreferenceSchema.safeParse(theme);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid theme selection." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: authData } = await supabase.auth.getUser();
+  if (!authData.user) {
+    return { ok: false, error: "Sign in required." };
+  }
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ theme: parsed.data })
+    .eq("id", authData.user.id);
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin");
   return { ok: true };
 }
