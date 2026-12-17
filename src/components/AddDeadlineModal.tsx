@@ -250,19 +250,29 @@ export function AddDeadlineModal({
     return opts;
   }, [selectableCourses, enrolledCourseIds, editingDeadline]);
 
-  const categoryOptions: LedgerSelectOption[] = useMemo(
-    () => [
+  const categoryOptions: LedgerSelectOption[] = useMemo(() => {
+    const opts: LedgerSelectOption[] = [
       { value: "task", label: "Deadline" },
       { value: "exam", label: "Exam", dotClassName: "bg-[#7B1113]" },
-      {
+    ];
+    if (
+      editingDeadline?.category === "academic" ||
+      editingDeadline?.category === "suspension"
+    ) {
+      opts.push({
         value: "academic",
         label: "UPM Calendar",
         dotClassName: "bg-[#0F5132]",
-      },
-      { value: "holiday", label: "Holiday", dotClassName: "bg-[#0F5132]" },
-    ],
-    []
-  );
+      });
+    } else if (editingDeadline?.category === "holiday") {
+      opts.push({
+        value: "holiday",
+        label: "Holiday",
+        dotClassName: "bg-[#0F5132]",
+      });
+    }
+    return opts;
+  }, [editingDeadline]);
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -350,14 +360,9 @@ export function AddDeadlineModal({
             className="relative z-10 flex max-h-[calc(var(--cs2do-vh)*0.9)] w-full max-w-lg flex-col overflow-hidden rounded-[6px] border border-[#E1DDD3] bg-[#FFFFFF]"
           >
             <div className="flex items-center justify-between border-b border-[#E1DDD3] bg-[#FAF8F4] px-5 py-4">
-              <div>
-                <h2 className="font-serif-display text-lg font-semibold text-[#171B1F]">
-                  {editingDeadline ? "Edit deadline" : "Add deadline"}
-                </h2>
-                <p className="text-xs text-[#5A626A]">
-                  Major subjects only (no GEs/PEs)
-                </p>
-              </div>
+              <h2 className="font-serif-display text-lg font-semibold text-[#171B1F]">
+                {editingDeadline ? "Edit deadline" : "Add deadline"}
+              </h2>
               <button
                 type="button"
                 onClick={onClose}
