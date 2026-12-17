@@ -542,6 +542,10 @@ export interface GroupedDeadlines {
   items: PublicDeadline[];
 }
 
+/**
+ * Groups deadlines into urgency buckets using Monday–Sunday calendar weeks in PHT.
+ * Start of week: Monday, Last day of week: Sunday.
+ */
 export function groupDeadlinesByUrgency(
   deadlines: PublicDeadline[],
   referenceDate: Date = new Date()
@@ -549,6 +553,13 @@ export function groupDeadlinesByUrgency(
   const refKey = getManilaDateKey(referenceDate);
   const refMidnight = new Date(`${refKey}T00:00:00+08:00`).getTime();
   const dayMs = 86_400_000;
+
+  // Calendar week boundaries in PHT: Start of week = Monday (0), Last day = Sunday (6)
+  const [refYear, refMonth, refDay] = refKey.split("-").map(Number);
+  const weekdayMon0 =
+    (new Date(Date.UTC(refYear, refMonth - 1, refDay)).getUTCDay() + 6) % 7;
+  const thisWeekEndMs = refMidnight + (6 - weekdayMon0) * dayMs;
+  const nextWeekEndMs = thisWeekEndMs + 7 * dayMs;
 
   const buckets: Record<UrgencyBucket, PublicDeadline[]> = {
     "Urgent / Today": [],
@@ -578,9 +589,9 @@ export function groupDeadlinesByUrgency(
     const diffDays = Math.round((startMs - refMidnight) / dayMs);
     if (diffDays <= 1) {
       buckets["Urgent / Today"].push(item);
-    } else if (diffDays <= 7) {
+    } else if (startMs <= thisWeekEndMs) {
       buckets["This Week"].push(item);
-    } else if (diffDays <= 14) {
+    } else if (startMs <= nextWeekEndMs) {
       buckets["Next Week"].push(item);
     } else {
       buckets.Upcoming.push(item);

@@ -171,6 +171,70 @@ describe("filterDeadlines & groupDeadlinesByUrgency", () => {
       "Date TBA",
     ]);
   });
+
+  it("buckets This Week and Next Week by Monday–Sunday calendar weeks", () => {
+    // Saturday reference (Dec 19, 2026) -> Mon Dec 21 & Sun Dec 27 are Next Week; Mon Dec 28 is Upcoming
+    const satItems = [
+      makeItem({ id: "sat", start_at: "2026-12-19T23:59:00+08:00" }),
+      makeItem({ id: "sun-this", start_at: "2026-12-20T23:59:00+08:00" }),
+      makeItem({ id: "mon-next", start_at: "2026-12-21T23:59:00+08:00" }),
+      makeItem({ id: "sun-next", start_at: "2026-12-27T23:59:00+08:00" }),
+      makeItem({ id: "mon-later", start_at: "2026-12-28T23:59:00+08:00" }),
+    ];
+    const satGrouped = groupDeadlinesByUrgency(
+      satItems,
+      new Date("2026-12-19T09:00:00+08:00")
+    );
+    expect(
+      satGrouped.map((g) => [g.bucket, g.items.map((i) => i.id)])
+    ).toEqual([
+      ["Urgent / Today", ["sat", "sun-this"]],
+      ["Next Week", ["mon-next", "sun-next"]],
+      ["Upcoming", ["mon-later"]],
+    ]);
+
+    // Monday reference (Dec 21, 2026) -> Wed Dec 23..Sun Dec 27 are This Week; Mon Dec 28..Sun Jan 3 are Next Week
+    const monItems = [
+      makeItem({ id: "mon-today", start_at: "2026-12-21T23:59:00+08:00" }),
+      makeItem({ id: "tue-tmrw", start_at: "2026-12-22T23:59:00+08:00" }),
+      makeItem({ id: "wed-this", start_at: "2026-12-23T23:59:00+08:00" }),
+      makeItem({ id: "sun-this", start_at: "2026-12-27T23:59:00+08:00" }),
+      makeItem({ id: "mon-next", start_at: "2026-12-28T23:59:00+08:00" }),
+      makeItem({ id: "sun-next", start_at: "2027-01-03T23:59:00+08:00" }),
+      makeItem({ id: "mon-later", start_at: "2027-01-04T23:59:00+08:00" }),
+    ];
+    const monGrouped = groupDeadlinesByUrgency(
+      monItems,
+      new Date("2026-12-21T09:00:00+08:00")
+    );
+    expect(
+      monGrouped.map((g) => [g.bucket, g.items.map((i) => i.id)])
+    ).toEqual([
+      ["Urgent / Today", ["mon-today", "tue-tmrw"]],
+      ["This Week", ["wed-this", "sun-this"]],
+      ["Next Week", ["mon-next", "sun-next"]],
+      ["Upcoming", ["mon-later"]],
+    ]);
+
+    // Friday reference (Dec 18, 2026) -> Sun Dec 20 is This Week; Fri Dec 25 (7 days) & Sat Dec 26 (8 days) are Next Week; Mon Dec 28 is Upcoming
+    const friItems = [
+      makeItem({ id: "sun-this", start_at: "2026-12-20T23:59:00+08:00" }),
+      makeItem({ id: "fri-7d", start_at: "2026-12-25T23:59:00+08:00" }),
+      makeItem({ id: "sat-8d", start_at: "2026-12-26T23:59:00+08:00" }),
+      makeItem({ id: "mon-later", start_at: "2026-12-28T23:59:00+08:00" }),
+    ];
+    const friGrouped = groupDeadlinesByUrgency(
+      friItems,
+      new Date("2026-12-18T01:30:00+08:00")
+    );
+    expect(
+      friGrouped.map((g) => [g.bucket, g.items.map((i) => i.id)])
+    ).toEqual([
+      ["This Week", ["sun-this"]],
+      ["Next Week", ["fri-7d", "sat-8d"]],
+      ["Upcoming", ["mon-later"]],
+    ]);
+  });
 });
 
 describe("onboarding greeting & My Subjects section filtering", () => {
