@@ -141,6 +141,7 @@ export type Database = {
           id: string;
           is_all_day: boolean;
           is_anonymous: boolean;
+          last_edit_anonymous: boolean;
           reference_url: string | null;
           rejection_reason: string | null;
           reviewed_at: string | null;
@@ -168,6 +169,7 @@ export type Database = {
           id?: string;
           is_all_day?: boolean;
           is_anonymous?: boolean;
+          last_edit_anonymous?: boolean;
           reference_url?: string | null;
           rejection_reason?: string | null;
           reviewed_at?: string | null;
@@ -194,6 +196,7 @@ export type Database = {
           id?: string;
           is_all_day?: boolean;
           is_anonymous?: boolean;
+          last_edit_anonymous?: boolean;
           reference_url?: string | null;
           rejection_reason?: string | null;
           reviewed_at?: string | null;
@@ -463,6 +466,7 @@ export type Database = {
           id: string;
           is_all_day: boolean;
           is_anonymous: boolean;
+          last_edit_anonymous: boolean;
           reference_url: string | null;
           rejection_reason: string | null;
           reviewed_at: string | null;

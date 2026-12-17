@@ -75,6 +75,7 @@ export interface Deadline {
   custom_date_text: string | null;
   reference_url: string | null;
   is_anonymous: boolean;
+  last_edit_anonymous?: boolean;
   status: SubmissionStatus;
   rejection_reason: string | null;
   created_by: string | null;
@@ -165,6 +166,7 @@ export interface CreateDeadlineInput {
   custom_date_text?: string | null;
   reference_url?: string | null;
   is_anonymous: boolean;
+  edit_anonymously?: boolean;
 }
 
 export type GcTimeframe = "all_upcoming" | "next_7_days" | "next_14_days" | "this_month";

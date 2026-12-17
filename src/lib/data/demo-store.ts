@@ -255,10 +255,9 @@ export function updateDemoDeadline(
       ? [
           {
             updated_at: now,
-            updated_by_name:
-              target.is_anonymous && user.id === target.created_by
-                ? "Anonymous"
-                : user.display_name,
+            updated_by_name: input.edit_anonymously
+              ? "Anonymous"
+              : user.display_name,
             summary: `Updated ${changed.join(", ")}`,
           },
           ...(target.update_history ?? []),

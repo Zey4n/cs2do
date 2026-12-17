@@ -47,6 +47,7 @@ const deadlineSchema = z
       .nullable()
       .optional(),
     is_anonymous: z.boolean(),
+    edit_anonymously: z.boolean().optional(),
   })
   .refine(
     (v) => v.date_precision === "tba" || Boolean(v.start_at),
@@ -102,11 +103,14 @@ export async function createDeadlineAction(
     return { ok: false, error: "Sign in with your UP email to post." };
   }
 
+  const { edit_anonymously: _unusedEditAnon, ...insertFields } = parsed.data;
+  void _unusedEditAnon;
+
   const { data, error } = await supabase
     .from("deadlines")
     .insert({
-      ...parsed.data,
-      reference_url: parsed.data.reference_url || null,
+      ...insertFields,
+      reference_url: insertFields.reference_url || null,
       created_by: authData.user.id,
     })
     .select("status")
@@ -138,7 +142,11 @@ export async function updateDeadlineAction(
     };
   }
 
-  const { is_anonymous: _ignoredAnonymous, ...editableFields } = parsed.data;
+  const {
+    is_anonymous: _ignoredAnonymous,
+    edit_anonymously,
+    ...editableFields
+  } = parsed.data;
   void _ignoredAnonymous;
 
   const supabase = await createSupabaseServerClient();
@@ -147,6 +155,7 @@ export async function updateDeadlineAction(
     .update({
       ...editableFields,
       reference_url: editableFields.reference_url || null,
+      last_edit_anonymous: Boolean(edit_anonymously),
     })
     .eq("id", deadlineId);
 
