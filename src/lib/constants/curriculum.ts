@@ -325,72 +325,101 @@ export const UPM_SECOND_SEM_2027_CALENDAR: AcademicEventPreset[] = [
 
 export const COLOR_TOKEN_STYLES: Record<
   ColorToken,
-  { badge: string; dot: string; border: string; softBg: string }
+  {
+    badge: string;
+    dot: string;
+    border: string;
+    softBg: string;
+    rowBg: string;
+    pillOnTint: string;
+  }
 > = {
   maroon: {
     badge: "bg-[#FBECEB] text-[#6E1D1E] border-[#E8CDCC]",
     dot: "bg-[#A63A3B]",
     border: "border-l-[#7B1113]",
     softBg: "bg-[#FDF1F1]",
+    rowBg: "bg-[#FCE8E8] hover:bg-[#F9DADA]",
+    pillOnTint: "bg-[#FFFFFF] text-[#7B1113] border-[#E0B7B8]",
   },
   slate: {
     badge: "bg-[#ECEFF3] text-[#283442] border-[#D3D9E2]",
     dot: "bg-[#5A6778]",
     border: "border-l-[#5A6778]",
     softBg: "bg-[#F4F6F9]",
+    rowBg: "bg-[#EAEFF4] hover:bg-[#DFE6EE]",
+    pillOnTint: "bg-[#FFFFFF] text-[#283442] border-[#C2CCD8]",
   },
   amber: {
     badge: "bg-[#F7EFE0] text-[#5C3D0E] border-[#E4D5B8]",
     dot: "bg-[#9C6E24]",
     border: "border-l-[#9C6E24]",
     softBg: "bg-[#FAF4E8]",
+    rowBg: "bg-[#FBF0DA] hover:bg-[#F6E4C2]",
+    pillOnTint: "bg-[#FFFFFF] text-[#6B470C] border-[#DFC79A]",
   },
   indigo: {
     badge: "bg-[#EAF0F6] text-[#1D3B58] border-[#CDD9E6]",
     dot: "bg-[#3E6891]",
     border: "border-l-[#3E6891]",
     softBg: "bg-[#F2F6FA]",
+    rowBg: "bg-[#E6EFF8] hover:bg-[#D8E6F4]",
+    pillOnTint: "bg-[#FFFFFF] text-[#1D3B58] border-[#B8CBE0]",
   },
   teal: {
     badge: "bg-[#E6F2F2] text-[#16484A] border-[#C8DFDF]",
     dot: "bg-[#2E7478]",
     border: "border-l-[#2E7478]",
     softBg: "bg-[#EFF7F7]",
+    rowBg: "bg-[#E1F3F2] hover:bg-[#D2EAE8]",
+    pillOnTint: "bg-[#FFFFFF] text-[#144B4D] border-[#AED4D3]",
   },
   emerald: {
     badge: "bg-[#E8F2EC] text-[#174A31] border-[#C8DFD1]",
     dot: "bg-[#2D7350]",
     border: "border-l-[#2D7350]",
     softBg: "bg-[#F0F7F3]",
+    rowBg: "bg-[#E4F4EA] hover:bg-[#D5ECDF]",
+    pillOnTint: "bg-[#FFFFFF] text-[#154D31] border-[#B2D6C0]",
   },
   cyan: {
     badge: "bg-[#EFF2E4] text-[#3B4A18] border-[#D7DEC2]",
     dot: "bg-[#657A32]",
     border: "border-l-[#657A32]",
     softBg: "bg-[#F5F8EE]",
+    rowBg: "bg-[#EEF4DF] hover:bg-[#E4ECCE]",
+    pillOnTint: "bg-[#FFFFFF] text-[#3B4A18] border-[#C7D3A9]",
   },
   violet: {
     badge: "bg-[#F2ECF6] text-[#472B5E] border-[#DDD0E8]",
     dot: "bg-[#755094]",
     border: "border-l-[#755094]",
     softBg: "bg-[#F7F3FA]",
+    rowBg: "bg-[#F2E9F9] hover:bg-[#E7D9F4]",
+    pillOnTint: "bg-[#FFFFFF] text-[#4C2A6A] border-[#D0BBE2]",
   },
   blue: {
     badge: "bg-[#ECEEF8] text-[#28326B] border-[#D0D5EB]",
     dot: "bg-[#4B589E]",
     border: "border-l-[#4B589E]",
     softBg: "bg-[#F3F4FB]",
+    rowBg: "bg-[#E8ECFA] hover:bg-[#DAE0F6]",
+    pillOnTint: "bg-[#FFFFFF] text-[#28326B] border-[#BDC4E6]",
   },
   orange: {
     badge: "bg-[#F5ECE6] text-[#5E2E18] border-[#E3CFC3]",
     dot: "bg-[#965436]",
     border: "border-l-[#965436]",
     softBg: "bg-[#FAF4F0]",
+    rowBg: "bg-[#F9EAE1] hover:bg-[#F3DCD0]",
+    pillOnTint: "bg-[#FFFFFF] text-[#662F16] border-[#DFBFA9]",
   },
   rose: {
     badge: "bg-[#F9EBF0] text-[#6B1F3A] border-[#E6CCD6]",
     dot: "bg-[#9E3D5F]",
     border: "border-l-[#9E3D5F]",
     softBg: "bg-[#FCF3F6]",
+    rowBg: "bg-[#FBE8F0] hover:bg-[#F6D8E5]",
+    pillOnTint: "bg-[#FFFFFF] text-[#6E1F3D] border-[#E0B9C8]",
   },
 };

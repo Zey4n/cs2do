@@ -351,25 +351,27 @@ export function CalendarView({
                   ? COLOR_TOKEN_STYLES[course.color_token]
                   : COLOR_TOKEN_STYLES.slate;
                 const isExam = ev.category === "exam";
-                const courseBadgeClass = !course
-                  ? "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
-                  : isExam && course.color_token === "maroon"
-                  ? "border-[#7B1113]/35 bg-[#FFFFFF] text-[#7B1113]"
-                  : token.badge;
+                const courseBadgeClass = course
+                  ? token.pillOnTint
+                  : "border-[#B2D6C0] bg-[#FFFFFF] text-[#0F5132]";
+                const leftAccent = isExam
+                  ? "border-l-[#7B1113]"
+                  : course
+                  ? token.border
+                  : "border-l-[#0F5132]";
+                const rowTint = course
+                  ? token.rowBg
+                  : "bg-[#E6F3EB] hover:bg-[#D8ECE0]";
                 return (
                   <button
                     key={ev.id}
                     type="button"
                     onClick={() => onSelectDeadline(ev)}
-                    className={`flex w-full flex-wrap items-center justify-between gap-2 rounded-[4px] border px-3 py-2 text-left transition-colors ${
-                      isExam
-                        ? "border-[#E5B8B8] border-l-[4px] border-l-[#7B1113] bg-[#FCE4E4] hover:bg-[#F9D6D6]"
-                        : "border-[#E1DDD3] bg-[#FFFFFF] hover:border-[#7B1113] hover:bg-[#F3F0E8]"
-                    }`}
+                    className={`flex w-full flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#E1DDD3] border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       <span
-                        className={`shrink-0 rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${courseBadgeClass}`}
+                        className={`shrink-0 rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-semibold ${courseBadgeClass}`}
                       >
                         {course ? course.code : "UPM"}
                       </span>
@@ -382,8 +384,15 @@ export function CalendarView({
                         </span>
                       )}
                     </span>
-                    <span className="shrink-0 font-mono-tabular text-xs text-[#5A626A]">
-                      {formatDeadlineDateSummary(ev)}
+                    <span className="flex shrink-0 items-center gap-2">
+                      {isExam && (
+                        <span className="rounded-[4px] bg-[#7B1113] px-1.5 py-0.5 text-[10.5px] font-medium text-[#FFFFFF]">
+                          Exam
+                        </span>
+                      )}
+                      <span className="font-mono-tabular text-xs text-[#5A626A]">
+                        {formatDeadlineDateSummary(ev)}
+                      </span>
                     </span>
                   </button>
                 );
@@ -408,7 +417,7 @@ export function CalendarView({
             </span>
           </div>
 
-          <div className="mt-3 divide-y divide-[#E1DDD3]">
+          <div className="mt-3 space-y-1.5">
             {tbaDeadlines.map((ev) => {
               const course = ev.course_id
                 ? courseById.get(ev.course_id)
@@ -417,24 +426,27 @@ export function CalendarView({
                 ? COLOR_TOKEN_STYLES[course.color_token]
                 : COLOR_TOKEN_STYLES.slate;
               const isExam = ev.category === "exam";
-              const courseBadgeClass =
-                isExam && course?.color_token === "maroon"
-                  ? "border-[#7B1113]/35 bg-[#FFFFFF] text-[#7B1113]"
-                  : token.badge;
+              const courseBadgeClass = course
+                ? token.pillOnTint
+                : "border-[#B2D6C0] bg-[#FFFFFF] text-[#0F5132]";
+              const leftAccent = isExam
+                ? "border-l-[#7B1113]"
+                : course
+                ? token.border
+                : "border-l-[#0F5132]";
+              const rowTint = course
+                ? token.rowBg
+                : "bg-[#E6F3EB] hover:bg-[#D8ECE0]";
               return (
                 <button
                   key={ev.id}
                   type="button"
                   onClick={() => onSelectDeadline(ev)}
-                  className={`flex w-full items-center justify-between gap-3 rounded-[4px] px-2 py-2.5 text-left transition-colors ${
-                    isExam
-                      ? "border-l-[4px] border-l-[#7B1113] bg-[#FCE4E4] hover:bg-[#F9D6D6]"
-                      : "hover:bg-[#F3F0E8]"
-                  }`}
+                  className={`flex w-full items-center justify-between gap-3 rounded-[4px] border border-[#E1DDD3] border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className={`inline-block shrink-0 rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${courseBadgeClass}`}
+                      className={`inline-block shrink-0 rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-semibold ${courseBadgeClass}`}
                     >
                       {course ? course.code : "UPM"}
                     </span>
@@ -447,8 +459,15 @@ export function CalendarView({
                       </span>
                     )}
                   </div>
-                  <span className="shrink-0 font-mono-tabular text-xs text-[#5A626A]">
-                    Unscheduled
+                  <span className="flex shrink-0 items-center gap-2">
+                    {isExam && (
+                      <span className="rounded-[4px] bg-[#7B1113] px-1.5 py-0.5 text-[10.5px] font-medium text-[#FFFFFF]">
+                        Exam
+                      </span>
+                    )}
+                    <span className="font-mono-tabular text-xs text-[#5A626A]">
+                      Unscheduled
+                    </span>
                   </span>
                 </button>
               );

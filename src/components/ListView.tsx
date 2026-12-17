@@ -31,23 +31,23 @@ const CATEGORY_BADGE: Record<DeadlineCategory, { label: string; style: string }>
   },
   task: {
     label: "Deadline",
-    style: "bg-[#EFECE4] text-[#171B1F] border border-[#E1DDD3]",
+    style: "bg-[#FFFFFF]/85 text-[#171B1F] border border-[#D6D1C6]",
   },
   activity: {
     label: "Deadline",
-    style: "bg-[#EFECE4] text-[#171B1F] border border-[#E1DDD3]",
+    style: "bg-[#FFFFFF]/85 text-[#171B1F] border border-[#D6D1C6]",
   },
   academic: {
     label: "UPM Calendar",
-    style: "bg-[#ECF6F0] text-[#0F5132] border border-[#C8DFD1]",
+    style: "bg-[#FFFFFF]/90 text-[#0F5132] border border-[#B2D6C0]",
   },
   holiday: {
     label: "Holiday",
-    style: "bg-[#ECF6F0] text-[#0F5132] border border-[#C8DFD1]",
+    style: "bg-[#FFFFFF]/90 text-[#0F5132] border border-[#B2D6C0]",
   },
   suspension: {
     label: "UPM Calendar",
-    style: "bg-[#FDF1F1] text-[#7B1113] border border-[#E8CDCC]",
+    style: "bg-[#FFFFFF]/90 text-[#7B1113] border border-[#E0B7B8]",
   },
 };
 
@@ -143,9 +143,9 @@ export function ListView({
                   const cat = CATEGORY_BADGE[item.category];
                   const courseBadgeClass = isPast
                     ? "border-[#D6D1C6] bg-[#EBE7DE] text-[#5A626A]"
-                    : isExam && course?.color_token === "maroon"
-                    ? "border-[#7B1113]/35 bg-[#FFFFFF] text-[#7B1113]"
-                    : token.badge;
+                    : course
+                    ? token.pillOnTint
+                    : "border-[#B2D6C0] bg-[#FFFFFF] text-[#0F5132]";
                   const badgeStyle = isPast
                     ? isExam
                       ? "bg-[#6E747A] text-[#FFFFFF] border border-[#6E747A]"
@@ -173,13 +173,19 @@ export function ListView({
                     metaTokens.push("Anonymous");
                   }
 
+                  const leftAccent = isExam
+                    ? "border-l-[#7B1113]"
+                    : course
+                    ? token.border
+                    : "border-l-[#0F5132]";
+                  const rowTint = course
+                    ? token.rowBg
+                    : "bg-[#E6F3EB] hover:bg-[#D8ECE0]";
                   const rowSurfaceClass = isPast
                     ? isExam
                       ? "border-l-[4px] border-l-[#A8A296] bg-[#EFECE4]/80 hover:bg-[#EAE6DC]"
-                      : "bg-[#F5F3EE] hover:bg-[#EFECE4]"
-                    : isExam
-                    ? "border-l-[4px] border-l-[#7B1113] bg-[#FCE4E4] hover:bg-[#F9D6D6]"
-                    : "bg-[#FFFFFF] hover:bg-[#F3F0E8]";
+                      : "border-l-[4px] border-l-[#D6D1C6] bg-[#F5F3EE] hover:bg-[#EFECE4]"
+                    : `border-l-[4px] ${leftAccent} ${rowTint}`;
 
                   return (
                     <m.li
@@ -235,13 +241,7 @@ export function ListView({
 
                         <div className="flex min-w-0 items-center gap-2">
                           <span
-                            className={`inline-flex shrink-0 items-center rounded-[4px] border px-1.5 py-0.5 font-mono-tabular text-[12px] font-semibold leading-tight whitespace-nowrap ${
-                              course
-                                ? courseBadgeClass
-                                : isPast
-                                ? "border-[#D6D1C6] bg-[#EBE7DE] text-[#5A626A]"
-                                : "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
-                            }`}
+                            className={`inline-flex shrink-0 items-center rounded-[4px] border px-1.5 py-0.5 font-mono-tabular text-[12px] font-semibold leading-tight whitespace-nowrap ${courseBadgeClass}`}
                           >
                             {course ? course.code : "UPM"}
                           </span>
@@ -288,13 +288,7 @@ export function ListView({
 
                         <div className="block">
                           <span
-                            className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold whitespace-nowrap ${
-                              course
-                                ? courseBadgeClass
-                                : isPast
-                                ? "border-[#D6D1C6] bg-[#EBE7DE] text-[#5A626A]"
-                                : "border-[#C8DFD1] bg-[#ECF6F0] text-[#0F5132]"
-                            }`}
+                            className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold whitespace-nowrap ${courseBadgeClass}`}
                           >
                             {course ? course.code : "UPM"}
                           </span>
@@ -355,7 +349,7 @@ export function ListView({
                               onSelectDeadline(item);
                             }}
                             aria-label={`Inspect ${item.title} details and entry history`}
-                            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#5A626A] transition-colors hover:bg-[#EFECE4] hover:text-[#171B1F]"
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#5A626A] transition-colors hover:bg-[#FFFFFF]/70 hover:text-[#171B1F]"
                           >
                             <Info className="h-3.5 w-3.5" />
                           </button>
