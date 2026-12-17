@@ -184,9 +184,6 @@ export function ListView({
                   if (item.date_precision === "approximate") {
                     metaTokens.push("Tentative");
                   }
-                  if (item.is_anonymous) {
-                    metaTokens.push("Anonymous");
-                  }
 
                   const leftAccent = isExam
                     ? "border-l-[#7B1113]"

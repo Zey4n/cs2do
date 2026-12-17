@@ -138,12 +138,15 @@ export async function updateDeadlineAction(
     };
   }
 
+  const { is_anonymous: _ignoredAnonymous, ...editableFields } = parsed.data;
+  void _ignoredAnonymous;
+
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase
     .from("deadlines")
     .update({
-      ...parsed.data,
-      reference_url: parsed.data.reference_url || null,
+      ...editableFields,
+      reference_url: editableFields.reference_url || null,
     })
     .eq("id", deadlineId);
 

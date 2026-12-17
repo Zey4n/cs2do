@@ -256,7 +256,7 @@ export function updateDemoDeadline(
           {
             updated_at: now,
             updated_by_name:
-              input.is_anonymous && user.id === target.created_by
+              target.is_anonymous && user.id === target.created_by
                 ? "Anonymous"
                 : user.display_name,
             summary: `Updated ${changed.join(", ")}`,
@@ -284,7 +284,7 @@ export function updateDemoDeadline(
             is_all_day: input.is_all_day,
             custom_date_text: nextCustomDate,
             reference_url: nextRefUrl,
-            is_anonymous: input.is_anonymous,
+            is_anonymous: d.is_anonymous,
             updated_at: now,
             update_history: nextHistory,
           }

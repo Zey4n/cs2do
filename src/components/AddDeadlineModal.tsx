@@ -322,7 +322,7 @@ export function AddDeadlineModal({
       is_all_day: isCalendarEvent,
       custom_date_text: null,
       reference_url: editingDeadline?.reference_url ?? null,
-      is_anonymous: isAnonymous,
+      is_anonymous: editingDeadline ? editingDeadline.is_anonymous : isAnonymous,
     };
 
     const res = await onSubmit(payload, editingDeadline?.id);
@@ -646,19 +646,21 @@ export function AddDeadlineModal({
                 )}
               </AnimatePresence>
 
-              {/* Post Anonymously */}
-              <label className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] px-3 py-2.5">
-                <span className="flex items-center gap-2 text-xs font-medium text-[#171B1F]">
-                  <EyeOff className="h-3.5 w-3.5 text-[#5A626A]" />
-                  <span>Post anonymously</span>
-                </span>
-                <input
-                  type="checkbox"
-                  checked={isAnonymous}
-                  onChange={(e) => setIsAnonymous(e.target.checked)}
-                  className="h-4 w-4 rounded-[2px] border-[#E1DDD3] accent-[#7B1113]"
-                />
-              </label>
+              {/* Post Anonymously (only selectable on creation; creator attribution stays locked on edits) */}
+              {!editingDeadline && (
+                <label className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-[#E1DDD3] bg-[#F8F6F1] px-3 py-2.5">
+                  <span className="flex items-center gap-2 text-xs font-medium text-[#171B1F]">
+                    <EyeOff className="h-3.5 w-3.5 text-[#5A626A]" />
+                    <span>Post anonymously</span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={isAnonymous}
+                    onChange={(e) => setIsAnonymous(e.target.checked)}
+                    className="h-4 w-4 rounded-[2px] border-[#E1DDD3] accent-[#7B1113]"
+                  />
+                </label>
+              )}
 
               {errorMsg && (
                 <div className="rounded-[4px] border border-[#E8CDCC] bg-[#FDF1F1] px-3 py-2 text-xs font-medium text-[#7B1113]">
