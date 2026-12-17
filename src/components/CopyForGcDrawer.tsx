@@ -224,9 +224,9 @@ export function CopyForGcDrawer({
                           setTrackScope(val as GcTrackScope);
                         }}
                         options={[
-                          { value: "all", label: "StatComp + HI" },
-                          { value: "statcomp", label: "StatComp Only" },
-                          { value: "hi", label: "HI Only" },
+                          { value: "all", label: "Both Tracks" },
+                          { value: "hi", label: "Health Informatics" },
+                          { value: "statcomp", label: "Statistical Computing" },
                         ]}
                       />
                     </div>
