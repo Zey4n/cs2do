@@ -101,7 +101,7 @@ export function AddDeadlineModal({
   );
 
   const [courseId, setCourseId] = useState<string>(
-    selectableCourses[0]?.id ?? "campus"
+    selectableCourses[0]?.id ?? ""
   );
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<DeadlineCategory>("task");
@@ -144,7 +144,7 @@ export function AddDeadlineModal({
       setIsAnonymous(editingDeadline.is_anonymous);
     } else {
       const first = selectableCourses[0];
-      setCourseId(first?.id ?? "campus");
+      setCourseId(first?.id ?? "");
       setTitle("");
       setCategory("task");
       setClassKind("lec");
@@ -233,20 +233,22 @@ export function AddDeadlineModal({
       selectableCourses.forEach((c) => opts.push(mapCourse(c)));
     }
 
-    opts.push({
-      value: "campus",
-      label: "UPM Academic Calendar",
-      code: "UPM",
-      sublabel: "Academic Calendar",
-      dotClassName: "bg-[#0F5132]",
-      group:
-        enrolledCourseIds && enrolledCourseIds.size > 0
-          ? "Campus"
-          : undefined,
-    });
+    if (editingDeadline && editingDeadline.course_id === null) {
+      opts.push({
+        value: "campus",
+        label: "UPM Academic Calendar",
+        code: "UPM",
+        sublabel: "Academic Calendar",
+        dotClassName: "bg-[#0F5132]",
+        group:
+          enrolledCourseIds && enrolledCourseIds.size > 0
+            ? "Campus"
+            : undefined,
+      });
+    }
 
     return opts;
-  }, [selectableCourses, enrolledCourseIds]);
+  }, [selectableCourses, enrolledCourseIds, editingDeadline]);
 
   const categoryOptions: LedgerSelectOption[] = useMemo(
     () => [
@@ -268,6 +270,11 @@ export function AddDeadlineModal({
       setErrorMsg(
         "Sign in with your UP email (or pick a student persona in Demo mode) first."
       );
+      return;
+    }
+
+    if (!courseId) {
+      setErrorMsg("Select a subject first.");
       return;
     }
 
@@ -348,7 +355,7 @@ export function AddDeadlineModal({
                   {editingDeadline ? "Edit deadline" : "Add deadline"}
                 </h2>
                 <p className="text-xs text-[#5A626A]">
-                  Major subjects &amp; UPM calendar only (no GEs/PEs)
+                  Major subjects only (no GEs/PEs)
                 </p>
               </div>
               <button
