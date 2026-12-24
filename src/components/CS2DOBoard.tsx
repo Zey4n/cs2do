@@ -495,7 +495,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
 
   const handleSignOut = async () => {
     const supabase = createSupabaseBrowserClient();
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     setActiveTheme(DEFAULT_THEME_ID);
     resetThemeToDefault();
     setTrackTab("all");
