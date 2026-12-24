@@ -56,13 +56,13 @@ export function FilterBar({
     ? [
         { id: "my", label: "My Subjects" },
         { id: "all", label: "All Tracks" },
-        { id: "statcomp", label: "StatComp" },
-        { id: "hi", label: "HI" },
+        { id: "statcomp", label: "Statistical Computing" },
+        { id: "hi", label: "Health Informatics" },
       ]
     : [
         { id: "all", label: "All Tracks" },
-        { id: "statcomp", label: "StatComp" },
-        { id: "hi", label: "HI" },
+        { id: "statcomp", label: "Statistical Computing" },
+        { id: "hi", label: "Health Informatics" },
       ];
 
   const activeFilterCount = selectedCategory !== "exams_deadlines" ? 1 : 0;
@@ -71,7 +71,7 @@ export function FilterBar({
     <div
       role="tablist"
       aria-label="BSCS Track"
-      className={`flex items-center gap-1.5 overflow-x-auto pb-0.5 ${extraClass}`}
+      className={`flex flex-wrap items-center gap-1.5 ${extraClass}`}
     >
       {mobileTracks.map((tab) => {
         const active = trackTab === tab.id;
