@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LayoutGroup, m } from "motion/react";
 import { ArrowLeft } from "lucide-react";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export type HandbookSectionId = "about" | "privacy" | "terms";
 
@@ -127,7 +128,7 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
         </div>
       </div>
 
-      <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto min-h-[calc(var(--cs2do-vh)-3.75rem)] max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
         <article className="cs2do-glass-subtle space-y-8 rounded-[6px] border border-hairline bg-surface p-6 sm:p-8">
           <header className="border-b border-hairline pb-4">
             <h1 className="font-serif-display text-2xl font-semibold text-ink">
@@ -301,6 +302,7 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
           </section>
         </article>
       </main>
+      <SiteFooter maxWidthClass="max-w-2xl" />
     </div>
   );
 }

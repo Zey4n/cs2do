@@ -18,6 +18,7 @@ import { Header } from "@/components/Header";
 import { LedgerSidebar } from "@/components/LedgerSidebar";
 import { ListView } from "@/components/ListView";
 import { LiveDateplate } from "@/components/LiveDateplate";
+import { SiteFooter } from "@/components/SiteFooter";
 
 const CalendarView = dynamic(
   () => import("@/components/CalendarView").then((mod) => mod.CalendarView),
@@ -693,7 +694,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
         />
 
         <main className="cs2do-page-canvas min-w-0 flex-1 lg:h-full lg:overflow-y-auto">
-          <div className="mx-auto max-w-5xl px-4 pt-5 pb-8 sm:px-8 sm:py-6">
+          <div className="mx-auto min-h-[calc(var(--cs2do-vh)-3.75rem)] max-w-5xl px-4 pt-5 pb-8 sm:px-8 sm:py-6">
             <div className="space-y-5">
               <AnimatePresence>
                 {authBanner && (
@@ -793,6 +794,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
               </AnimatePresence>
             </div>
           </div>
+          <SiteFooter />
         </main>
       </div>
 

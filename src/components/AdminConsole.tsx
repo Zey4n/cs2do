@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LedgerSelect } from "@/components/LedgerSelect";
+import { SiteFooter } from "@/components/SiteFooter";
 import {
   deleteCourseAction,
   importAllowlistAction,
@@ -529,7 +530,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
+      <main className="mx-auto min-h-[calc(var(--cs2do-vh)-4rem)] max-w-5xl space-y-5 px-4 py-6 sm:px-6">
         {!authorized ? (
           <div className="cs2do-glass-subtle rounded-[6px] border border-hairline bg-surface p-8 text-center">
             <ShieldCheck className="mx-auto h-8 w-8 text-accent" />
@@ -1115,6 +1116,8 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
           </>
         )}
       </main>
+
+      <SiteFooter />
 
       <ConfirmDialog
         open={Boolean(pendingCourseDeletion)}
