@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 export default function NotFound() {
   return (
     <main className="cs2do-page-canvas relative z-10 flex min-h-[var(--cs2do-svh)] flex-col">
-      <div className="h-[3px] w-full bg-accent" aria-hidden="true" />
+      <div className="cs2do-top-ribbon h-[3px] w-full" aria-hidden="true" />
       <div className="flex min-h-[calc(var(--cs2do-svh)-3px)] items-center justify-center px-4 py-12">
         <div className="cs2do-glass-subtle w-full max-w-md rounded-[6px] border border-hairline bg-surface p-8 text-center">
           <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-[4px] bg-accent font-mono-tabular text-sm font-bold text-on-accent">

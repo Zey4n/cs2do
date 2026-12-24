@@ -94,7 +94,7 @@ export function LiveDateplate({
     >
       <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-2 text-center sm:gap-2.5">
         {trimmedName && (
-          <p className="text-[13px] font-medium leading-snug tracking-[0.015em] text-accent sm:text-[14px]">
+          <p className="text-[13px] font-medium leading-snug tracking-[0.015em] text-forest sm:text-[14px]">
             Hello, {trimmedName}!
           </p>
         )}

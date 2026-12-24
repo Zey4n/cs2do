@@ -501,6 +501,16 @@ body {
   background-color: var(--cs2do-canvas);
 }
 
+.cs2do-top-ribbon {
+  background: linear-gradient(
+    90deg,
+    var(--cs2do-maroon) 0%,
+    var(--cs2do-maroon) 70%,
+    var(--cs2do-forest) 70%,
+    var(--cs2do-forest) 100%
+  );
+}
+
 html.cs2do-theme-switching *,
 html.cs2do-theme-switching *::before,
 html.cs2do-theme-switching *::after {

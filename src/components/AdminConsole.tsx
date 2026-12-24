@@ -472,7 +472,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   return (
     <div className="cs2do-page-canvas relative z-10 min-h-[var(--cs2do-svh)]">
       <header className="cs2do-glass border-b border-hairline bg-[var(--cs2do-header-bg)]">
-        <div className="h-[3px] w-full bg-accent" aria-hidden="true" />
+        <div className="cs2do-top-ribbon h-[3px] w-full" aria-hidden="true" />
         {isDemo && (
           <div className="border-b border-hairline bg-rail px-4 py-1.5 text-xs text-ink-muted sm:px-6">
             <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">

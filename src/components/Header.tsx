@@ -66,7 +66,7 @@ export function Header({
   return (
     <header className="cs2do-glass sticky top-0 z-30 shrink-0 border-b border-hairline bg-[var(--cs2do-header-bg)]">
       {/* 3px UP Maroon bookmark accent bar */}
-      <div className="h-[3px] w-full bg-accent" aria-hidden="true" />
+      <div className="cs2do-top-ribbon h-[3px] w-full" aria-hidden="true" />
 
       {mode === "demo" && (
         <div className="border-b border-hairline bg-rail px-4 py-1.5 text-xs text-ink-muted sm:px-6">
@@ -164,7 +164,7 @@ export function Header({
 
           <div className="hidden min-w-0 items-center lg:flex">
             <span className="translate-y-[1px] truncate font-mono text-[12px] font-medium tracking-[-0.01em] text-ink-muted">
-              <span className="mr-1.5 text-ink-muted/70" aria-hidden="true">
+              <span className="mr-1.5 font-semibold text-forest" aria-hidden="true">
                 {"//"}
               </span>
               UP Manila · BSCS

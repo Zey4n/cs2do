@@ -113,14 +113,14 @@ export function FilterBar({
               onClick={() => onCategoryChange(cat.id)}
               className={`relative rounded-[4px] px-3 py-1.5 text-[13.5px] font-medium transition-colors whitespace-nowrap ${
                 active
-                  ? "text-on-ink"
+                  ? "text-on-forest"
                   : "text-ink-muted hover:bg-hover hover:text-ink"
               }`}
             >
               {active && (
                 <m.span
                   layoutId={`${idPrefix}-category-tab-pill`}
-                  className="pointer-events-none absolute inset-0 rounded-[4px] bg-ink"
+                  className="pointer-events-none absolute inset-0 rounded-[4px] bg-forest"
                   transition={{ type: "spring", stiffness: 460, damping: 36 }}
                 />
               )}
@@ -159,7 +159,11 @@ export function FilterBar({
               transition={{ type: "spring", stiffness: 480, damping: 38 }}
             />
           )}
-          <List className="relative z-10 h-3.5 w-3.5" />
+          <List
+            className={`relative z-10 h-3.5 w-3.5 ${
+              viewMode === "list" ? "text-forest" : ""
+            }`}
+          />
           <span className="relative z-10">List View</span>
         </button>
 
@@ -181,7 +185,11 @@ export function FilterBar({
               transition={{ type: "spring", stiffness: 480, damping: 38 }}
             />
           )}
-          <CalendarDays className="relative z-10 h-3.5 w-3.5" />
+          <CalendarDays
+            className={`relative z-10 h-3.5 w-3.5 ${
+              viewMode === "calendar" ? "text-forest" : ""
+            }`}
+          />
           <span className="relative z-10">Calendar View</span>
         </button>
       </div>

@@ -80,7 +80,7 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
   return (
     <div className="cs2do-page-canvas relative z-10 min-h-[var(--cs2do-svh)]">
       <div className="cs2do-glass sticky top-0 z-30 border-b border-hairline bg-[var(--cs2do-header-bg)]">
-        <div className="h-[3px] w-full bg-accent" aria-hidden="true" />
+        <div className="cs2do-top-ribbon h-[3px] w-full" aria-hidden="true" />
         <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <Link
             href="/"
