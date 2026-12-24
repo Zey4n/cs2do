@@ -462,11 +462,20 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
         if (seq !== syncSeqRef.current) return;
 
         if (Array.isArray(data.courses)) {
-          setLiveCourses(data.courses);
+          const nextCourses = data.courses;
+          setLiveCourses((prev) =>
+            JSON.stringify(prev) === JSON.stringify(nextCourses)
+              ? prev
+              : nextCourses
+          );
         }
         if (Array.isArray(data.publicDeadlines)) {
           const nextDeadlines = data.publicDeadlines;
-          setLiveDeadlines(nextDeadlines);
+          setLiveDeadlines((prev) =>
+            JSON.stringify(prev) === JSON.stringify(nextDeadlines)
+              ? prev
+              : nextDeadlines
+          );
           setNotificationNow(new Date());
           setSelectedDeadline((curr) => {
             if (!curr) return curr;
@@ -475,7 +484,9 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
               showToast("This deadline was removed");
               return null;
             }
-            return match;
+            return JSON.stringify(curr) === JSON.stringify(match)
+              ? curr
+              : match;
           });
         }
         if (typeof data.pendingCount === "number") {

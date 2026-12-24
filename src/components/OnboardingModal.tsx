@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 import {
   Check,
@@ -96,8 +96,17 @@ export function OnboardingModal({
     return map;
   };
 
+  const initializedSessionRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (!open || !currentUser) return;
+    if (!open || !currentUser) {
+      initializedSessionRef.current = null;
+      return;
+    }
+    const sessionKey = currentUser.id;
+    if (initializedSessionRef.current === sessionKey) return;
+    initializedSessionRef.current = sessionKey;
+
     setStep(1);
     setErrorMsg(null);
     setFirstName(getGreetingFirstName(currentUser));
