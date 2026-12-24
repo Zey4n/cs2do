@@ -6,7 +6,6 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   EyeOff,
   ShieldAlert,
   X,
@@ -641,34 +640,17 @@ export function AddDeadlineModal({
                             </span>
                           </div>
                         ) : (
-                          <div
-                            className={`flex items-center gap-2 rounded-[4px] border px-3 py-2 text-xs font-medium ${
-                              trusted
-                                ? "border-forest-hairline bg-forest-tint text-forest"
-                                : "border-warning-border bg-warning-bg text-warning-ink"
-                            }`}
-                          >
-                            {trusted ? (
-                              <>
-                                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                                <span>
-                                  Trusted contributor (
-                                  {currentUser.prestige_score} Prestige) —
-                                  publishes immediately.
-                                </span>
-                              </>
-                            ) : (
-                              <>
-                                <ShieldAlert className="h-4 w-4 shrink-0" />
-                                <span>
-                                  Goes to Moderator approval queue (
-                                  {currentUser.prestige_score}/
-                                  {PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige to
-                                  auto-approve).
-                                </span>
-                              </>
-                            )}
-                          </div>
+                          !trusted && (
+                            <div className="flex items-center gap-2 rounded-[4px] border border-warning-border bg-warning-bg px-3 py-2 text-xs font-medium text-warning-ink">
+                              <ShieldAlert className="h-4 w-4 shrink-0" />
+                              <span>
+                                Goes to Moderator approval queue (
+                                {currentUser.prestige_score}/
+                                {PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige to
+                                auto-approve).
+                              </span>
+                            </div>
+                          )
                         )}
 
                         <div>
