@@ -15,6 +15,7 @@ interface FilterBarProps {
   mastheadTitle: string;
   mastheadSubtitle?: string | null;
   mastheadSummary: string;
+  isSubjectView?: boolean;
   showProfileButton?: boolean;
   profileButtonLabel?: string;
   onOpenManageSubjects?: () => void;
@@ -37,6 +38,7 @@ export function FilterBar({
   mastheadTitle,
   mastheadSubtitle = null,
   mastheadSummary,
+  isSubjectView = false,
   showProfileButton = false,
   profileButtonLabel = "Edit Profile & Subjects",
   onOpenManageSubjects,
@@ -64,6 +66,8 @@ export function FilterBar({
       ];
 
   const activeFilterCount = selectedCategory !== "exams_deadlines" ? 1 : 0;
+  const showMobileProfile =
+    !isSubjectView && showProfileButton && Boolean(onOpenManageSubjects);
 
   const renderTrackChips = (extraClass = "") => (
     <div
@@ -243,7 +247,7 @@ export function FilterBar({
               className="overflow-hidden"
             >
               <div className="cs2do-glass-subtle mt-3 space-y-3 rounded-[6px] border border-hairline bg-surface p-3">
-                {showProfileButton && onOpenManageSubjects && (
+                {showMobileProfile && onOpenManageSubjects && (
                   <button
                     type="button"
                     onClick={() => {
@@ -259,16 +263,14 @@ export function FilterBar({
 
                 <div
                   className={
-                    showProfileButton && onOpenManageSubjects
-                      ? "border-t border-hairline pt-3"
-                      : ""
+                    showMobileProfile ? "border-t border-hairline pt-3" : ""
                   }
                 >
                   {renderViewSwitch("mobile", true)}
                 </div>
 
                 <div className="space-y-2.5 border-t border-hairline pt-3">
-                  {renderTrackChips()}
+                  {!isSubjectView && renderTrackChips()}
                   {renderCategoryTabs("mobile")}
                 </div>
               </div>

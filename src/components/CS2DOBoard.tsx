@@ -731,6 +731,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                 mastheadTitle={mastheadTitle}
                 mastheadSubtitle={mastheadSubtitle}
                 mastheadSummary={mastheadSummary}
+                isSubjectView={Boolean(selectedCourseObj)}
                 showProfileButton={Boolean(currentUser)}
                 profileButtonLabel={
                   activeUserCourses.length === 0
