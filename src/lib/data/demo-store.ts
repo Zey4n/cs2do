@@ -2,6 +2,7 @@ import {
   MAX_PENDING_PER_USER,
   PRESTIGE_APPROVE_DELTA,
   PRESTIGE_REJECT_DELTA,
+  buildDeadlineUpdateSummary,
   isAdmin,
   isModerator,
   isUserTrusted,
@@ -234,37 +235,38 @@ export function updateDemoDeadline(
   const nextCustomDate = input.custom_date_text?.trim() || null;
   const nextRefUrl = input.reference_url?.trim() || null;
 
-  const changed: string[] = [];
-  if (nextTitle !== target.title) changed.push("title");
-  if (input.course_id !== target.course_id) changed.push("subject");
-  if (nextSection !== target.section_label) changed.push("section");
-  if (input.category !== target.category) changed.push("category");
-  if (input.track !== target.track) changed.push("track");
-  if (
-    input.date_precision !== target.date_precision ||
-    nextStart !== target.start_at ||
-    nextEnd !== target.end_at ||
-    input.is_all_day !== target.is_all_day ||
-    nextCustomDate !== target.custom_date_text
-  ) {
-    changed.push("schedule");
-  }
-  if (nextDesc !== target.description) changed.push("notes");
-  if (nextRefUrl !== target.reference_url) changed.push("link");
+  const courseCodeById = new Map(state.courses.map((c) => [c.id, c.code]));
+  const summary = buildDeadlineUpdateSummary(
+    target,
+    {
+      title: nextTitle,
+      course_id: input.course_id,
+      section_label: nextSection,
+      category: input.category,
+      track: input.track,
+      date_precision: input.date_precision,
+      start_at: nextStart,
+      end_at: nextEnd,
+      is_all_day: input.is_all_day,
+      custom_date_text: nextCustomDate,
+      description: nextDesc,
+      reference_url: nextRefUrl,
+    },
+    courseCodeById
+  );
 
-  const nextHistory: DeadlineUpdateEntry[] =
-    changed.length > 0
-      ? [
-          {
-            updated_at: now,
-            updated_by_name: input.edit_anonymously
-              ? "Anonymous"
-              : user.display_name,
-            summary: `Updated ${changed.join(", ")}`,
-          },
-          ...(target.update_history ?? []),
-        ].slice(0, 50)
-      : target.update_history ?? [];
+  const nextHistory: DeadlineUpdateEntry[] = summary
+    ? [
+        {
+          updated_at: now,
+          updated_by_name: input.edit_anonymously
+            ? "Anonymous"
+            : user.display_name,
+          summary,
+        },
+        ...(target.update_history ?? []),
+      ].slice(0, 50)
+    : target.update_history ?? [];
 
   const nextState: DemoState = {
     ...state,

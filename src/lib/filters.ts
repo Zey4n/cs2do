@@ -1,6 +1,7 @@
 import type {
   CategoryFilter,
   Course,
+  DeadlineCategory,
   GcTrackScope,
   PublicDeadline,
   Track,
@@ -683,4 +684,204 @@ export function formatEntryTimestamp(iso: string | null | undefined): string {
   const datePart = MANILA_ENTRY_DATE_FMT.format(date);
   const timePart = MANILA_TIME_FMT.format(date);
   return `${datePart} · ${timePart}`;
+}
+
+type UpdateHistorySnapshot = Pick<
+  PublicDeadline,
+  | "title"
+  | "course_id"
+  | "section_label"
+  | "category"
+  | "track"
+  | "date_precision"
+  | "start_at"
+  | "end_at"
+  | "is_all_day"
+  | "custom_date_text"
+  | "description"
+  | "reference_url"
+>;
+
+function formatCategorySummaryLabel(category: DeadlineCategory): string {
+  switch (category) {
+    case "exam":
+      return "Exam";
+    case "task":
+    case "activity":
+      return "Deadline";
+    case "academic":
+    case "suspension":
+      return "UPM Calendar";
+    case "holiday":
+      return "Holiday";
+    default:
+      return category;
+  }
+}
+
+function formatTrackSummaryLabel(track: Track): string {
+  switch (track) {
+    case "both":
+      return "Both Tracks";
+    case "hi":
+      return "Health Informatics";
+    case "statcomp":
+      return "Statistical Computing";
+    default:
+      return track;
+  }
+}
+
+function formatScheduleSummaryLabel(s: UpdateHistorySnapshot): string {
+  const custom = s.custom_date_text?.trim();
+  if (custom) return custom;
+  if (s.date_precision === "tba" || !s.start_at) return "Date TBA";
+
+  const startDate = formatManilaDate(s.start_at, {
+    shortMonth: true,
+    includeYear: false,
+  });
+  if (s.date_precision === "approximate") return `Around ${startDate}`;
+
+  const startKey = getManilaDateKey(s.start_at);
+  const endKey = s.end_at ? getManilaDateKey(s.end_at) : null;
+
+  if (s.date_precision === "range" && s.end_at && endKey && endKey !== startKey) {
+    const endDate = formatManilaDate(s.end_at, {
+      shortMonth: true,
+      includeYear: false,
+    });
+    return `${startDate} – ${endDate}`;
+  }
+
+  if (s.is_all_day) return `${startDate} (All day)`;
+
+  const startTime = MANILA_TIME_FMT.format(new Date(s.start_at));
+  if (s.end_at) {
+    const endTime = MANILA_TIME_FMT.format(new Date(s.end_at));
+    if (endKey === startKey) {
+      return `${startDate}, ${startTime}–${endTime}`;
+    }
+    const endDate = formatManilaDate(s.end_at, {
+      shortMonth: true,
+      includeYear: false,
+    });
+    return `${startDate}, ${startTime} – ${endDate}, ${endTime}`;
+  }
+
+  return `${startDate}, ${startTime}`;
+}
+
+function isSingleDayStandardSchedule(s: UpdateHistorySnapshot): boolean {
+  if (s.custom_date_text?.trim()) return false;
+  if (s.date_precision === "tba" || s.date_precision === "approximate") {
+    return false;
+  }
+  if (!s.start_at) return false;
+  if (!s.end_at) return true;
+  return getManilaDateKey(s.start_at) === getManilaDateKey(s.end_at);
+}
+
+export function buildDeadlineUpdateSummary(
+  prev: UpdateHistorySnapshot,
+  next: UpdateHistorySnapshot,
+  courseCodeById: ReadonlyMap<string, string>
+): string | null {
+  const changes: string[] = [];
+
+  if (next.title !== prev.title) {
+    changes.push(`Updated title from "${prev.title}" to "${next.title}"`);
+  }
+
+  if (next.course_id !== prev.course_id) {
+    const oldCode = prev.course_id
+      ? (courseCodeById.get(prev.course_id) ?? "UPM Calendar")
+      : "UPM Calendar";
+    const newCode = next.course_id
+      ? (courseCodeById.get(next.course_id) ?? "UPM Calendar")
+      : "UPM Calendar";
+    changes.push(`Updated subject from ${oldCode} to ${newCode}`);
+  }
+
+  const oldSec = prev.section_label?.trim() || null;
+  const newSec = next.section_label?.trim() || null;
+  if (newSec !== oldSec) {
+    if (!oldSec && newSec) changes.push(`Set section to ${newSec}`);
+    else if (oldSec && !newSec) changes.push(`Cleared section (was ${oldSec})`);
+    else changes.push(`Updated section from ${oldSec} to ${newSec}`);
+  }
+
+  if (next.category !== prev.category) {
+    changes.push(
+      `Updated category from ${formatCategorySummaryLabel(prev.category)} to ${formatCategorySummaryLabel(next.category)}`
+    );
+  }
+
+  if (next.track !== prev.track) {
+    changes.push(
+      `Updated track from ${formatTrackSummaryLabel(prev.track)} to ${formatTrackSummaryLabel(next.track)}`
+    );
+  }
+
+  const prevCustom = prev.custom_date_text?.trim() || null;
+  const nextCustom = next.custom_date_text?.trim() || null;
+  if (
+    next.date_precision !== prev.date_precision ||
+    next.start_at !== prev.start_at ||
+    next.end_at !== prev.end_at ||
+    next.is_all_day !== prev.is_all_day ||
+    nextCustom !== prevCustom
+  ) {
+    const sameDayChange =
+      isSingleDayStandardSchedule(prev) &&
+      isSingleDayStandardSchedule(next) &&
+      prev.start_at &&
+      next.start_at &&
+      getManilaDateKey(prev.start_at) === getManilaDateKey(next.start_at);
+
+    let oldLabel: string;
+    let newLabel: string;
+
+    if (sameDayChange && prev.start_at && next.start_at) {
+      oldLabel = prev.is_all_day
+        ? "All day"
+        : prev.end_at
+        ? `${MANILA_TIME_FMT.format(new Date(prev.start_at))}–${MANILA_TIME_FMT.format(new Date(prev.end_at))}`
+        : MANILA_TIME_FMT.format(new Date(prev.start_at));
+      newLabel = next.is_all_day
+        ? "All day"
+        : next.end_at
+        ? `${MANILA_TIME_FMT.format(new Date(next.start_at))}–${MANILA_TIME_FMT.format(new Date(next.end_at))}`
+        : MANILA_TIME_FMT.format(new Date(next.start_at));
+    } else {
+      oldLabel = formatScheduleSummaryLabel(prev);
+      newLabel = formatScheduleSummaryLabel(next);
+    }
+
+    changes.push(`Updated schedule from ${oldLabel} to ${newLabel}`);
+  }
+
+  const oldDesc = prev.description?.trim() || null;
+  const newDesc = next.description?.trim() || null;
+  if (newDesc !== oldDesc) {
+    if (!oldDesc && newDesc) {
+      changes.push(
+        newDesc.length <= 60 ? `Added note: "${newDesc}"` : "Added notes"
+      );
+    } else if (oldDesc && !newDesc) {
+      changes.push("Removed notes");
+    } else {
+      changes.push("Updated notes");
+    }
+  }
+
+  const oldRef = prev.reference_url?.trim() || null;
+  const newRef = next.reference_url?.trim() || null;
+  if (newRef !== oldRef) {
+    if (!oldRef && newRef) changes.push("Added reference link");
+    else if (oldRef && !newRef) changes.push("Removed reference link");
+    else changes.push("Updated reference link");
+  }
+
+  return changes.length > 0 ? changes.join("\n") : null;
 }

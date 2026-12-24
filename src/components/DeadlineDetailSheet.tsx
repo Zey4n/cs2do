@@ -219,14 +219,19 @@ export function DeadlineDetailSheet({
                   Entry History
                 </div>
                 <div className="space-y-2.5 text-xs">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="shrink-0 whitespace-nowrap text-ink-muted">
-                      Added by
-                    </span>
-                    <span className="font-mono-tabular text-right text-ink">
-                      {deadline.author_display_name} ·{" "}
-                      {formatEntryTimestamp(deadline.created_at)}
-                    </span>
+                  <div className="space-y-1.5">
+                    <div className="text-ink-muted">Added by</div>
+                    <div className="flex items-center justify-between gap-2 rounded-[4px] border border-hairline bg-surface-solid px-2.5 py-2">
+                      <span
+                        title={deadline.author_display_name}
+                        className="min-w-0 truncate font-medium text-ink"
+                      >
+                        {deadline.author_display_name}
+                      </span>
+                      <span className="shrink-0 whitespace-nowrap font-mono-tabular text-[11px] text-ink-muted">
+                        {formatEntryTimestamp(deadline.created_at)}
+                      </span>
+                    </div>
                   </div>
 
                   {deadline.update_history &&
@@ -242,26 +247,38 @@ export function DeadlineDetailSheet({
                         </span>
                       </div>
                       <ul className="space-y-2">
-                        {deadline.update_history.map((entry, idx) => (
-                          <li
-                            key={`${entry.updated_at}-${idx}`}
-                            className="rounded-[4px] border border-hairline bg-surface-solid px-2.5 py-2"
-                          >
-                            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                              <span className="font-medium text-ink">
-                                {entry.updated_by_name}
-                              </span>
-                              <span className="font-mono-tabular text-[11px] text-ink-muted">
-                                {formatEntryTimestamp(entry.updated_at)}
-                              </span>
-                            </div>
-                            {entry.summary && (
-                              <p className="mt-0.5 text-[11.5px] text-ink-muted">
-                                {entry.summary}
-                              </p>
-                            )}
-                          </li>
-                        ))}
+                        {deadline.update_history.map((entry, idx) => {
+                          const summaryLines = entry.summary
+                            ? entry.summary.split("\n").filter(Boolean)
+                            : [];
+                          return (
+                            <li
+                              key={`${entry.updated_at}-${idx}`}
+                              className="rounded-[4px] border border-hairline bg-surface-solid px-2.5 py-2"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  title={entry.updated_by_name}
+                                  className="min-w-0 truncate font-medium text-ink"
+                                >
+                                  {entry.updated_by_name}
+                                </span>
+                                <span className="shrink-0 whitespace-nowrap font-mono-tabular text-[11px] text-ink-muted">
+                                  {formatEntryTimestamp(entry.updated_at)}
+                                </span>
+                              </div>
+                              {summaryLines.length > 0 && (
+                                <div className="mt-1 space-y-0.5 text-[11.5px] leading-relaxed text-ink-muted">
+                                  {summaryLines.map((line, lineIdx) => (
+                                    <p key={lineIdx} className="break-words">
+                                      {line}
+                                    </p>
+                                  ))}
+                                </div>
+                              )}
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                   ) : deadline.updated_at &&

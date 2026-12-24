@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildDeadlineUpdateSummary,
   filterCoursesForTab,
   filterDeadlines,
   formatListRowDate,
@@ -664,5 +665,94 @@ describe("list row date, time, and requirement formatting", () => {
         custom_date_text: null,
       })
     ).toBe("Date TBA");
+  });
+});
+
+describe("buildDeadlineUpdateSummary", () => {
+  const courseMap = new Map([
+    ["c-shared", "CMSC 121"],
+    ["c-hi", "CMSC 127"],
+  ]);
+
+  const base = {
+    title: "Activity #1",
+    course_id: "c-shared",
+    section_label: "Lab 1A",
+    category: "task" as const,
+    track: "both" as const,
+    date_precision: "exact" as const,
+    start_at: "2027-02-19T16:59:00+08:00",
+    end_at: null,
+    is_all_day: false,
+    custom_date_text: null,
+    description: null,
+    reference_url: null,
+  };
+
+  it("summarizes same-day time changes concisely", () => {
+    expect(
+      buildDeadlineUpdateSummary(
+        base,
+        { ...base, start_at: "2027-02-19T23:59:00+08:00" },
+        courseMap
+      )
+    ).toBe("Updated schedule from 4:59 PM to 11:59 PM");
+  });
+
+  it("summarizes same-day exam time-range changes cleanly", () => {
+    const examBase = {
+      ...base,
+      category: "exam" as const,
+      start_at: "2027-02-05T17:00:00+08:00",
+      end_at: "2027-02-05T19:00:00+08:00",
+    };
+    expect(
+      buildDeadlineUpdateSummary(
+        examBase,
+        {
+          ...examBase,
+          start_at: "2027-02-05T17:30:00+08:00",
+          end_at: "2027-02-05T19:30:00+08:00",
+        },
+        courseMap
+      )
+    ).toBe("Updated schedule from 5:00 PM–7:00 PM to 5:30 PM–7:30 PM");
+  });
+
+  it("includes dates when schedule moves across days", () => {
+    expect(
+      buildDeadlineUpdateSummary(
+        base,
+        { ...base, start_at: "2027-02-21T23:59:00+08:00" },
+        courseMap
+      )
+    ).toBe("Updated schedule from Feb 19, 4:59 PM to Feb 21, 11:59 PM");
+  });
+
+  it("describes multiple field edits line-by-line", () => {
+    expect(
+      buildDeadlineUpdateSummary(
+        base,
+        {
+          ...base,
+          title: "Lab Exercise #1",
+          course_id: "c-hi",
+          category: "exam",
+          description: "Bring bluebook",
+        },
+        courseMap
+      )
+    ).toBe(
+      [
+        'Updated title from "Activity #1" to "Lab Exercise #1"',
+        "Updated subject from CMSC 121 to CMSC 127",
+        "Updated category from Deadline to Exam",
+        'Added note: "Bring bluebook"',
+      ].join("\n")
+    );
+  });
+
+  it("returns null when no tracked fields changed", () => {
+    expect(buildDeadlineUpdateSummary(base, { ...base }, courseMap)).toBeNull();
   });
 });
