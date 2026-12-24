@@ -401,13 +401,8 @@ export function AddDeadlineModal({
     goToStep(target);
   };
 
-  const handleFormSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (step < 4) {
-      handleNextStep();
-      return;
-    }
+  const submitDeadline = async () => {
+    if (submitting) return;
 
     if (!currentUser) {
       setErrorMsg(
@@ -466,6 +461,17 @@ export function AddDeadlineModal({
       return;
     }
     onClose();
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (step < 4) {
+      handleNextStep();
+      return;
+    }
+
+    void submitDeadline();
   };
 
   useBodyScrollLock(open);
@@ -957,6 +963,7 @@ export function AddDeadlineModal({
 
                 {step < 4 ? (
                   <button
+                    key="wizard-next"
                     type="button"
                     onClick={handleNextStep}
                     className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98]"
@@ -966,7 +973,9 @@ export function AddDeadlineModal({
                   </button>
                 ) : (
                   <button
-                    type="submit"
+                    key="wizard-submit"
+                    type="button"
+                    onClick={() => void submitDeadline()}
                     disabled={submitting || !currentUser}
                     className="rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                   >
