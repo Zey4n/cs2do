@@ -595,3 +595,104 @@ html.cs2do-theme-switching *::after {
   background-size: 200% 100%;
   animation: cs2do-shimmer 1.35s ease-in-out infinite;
 }
+
+@keyframes cs2do-brace-left {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  42% {
+    transform: translate3d(-5.5px, 0, 0);
+  }
+  75% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cs2do-brace-right {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  42% {
+    transform: translate3d(5.5px, 0, 0);
+  }
+  75% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cs2do-check-draw {
+  0% {
+    stroke-dashoffset: 104;
+  }
+  54%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cs2do-check-fade {
+  0%,
+  76% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cs2do-node-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  30% {
+    opacity: 0.42;
+    transform: scale(1.15);
+  }
+  65%,
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes cs2do-progress-sweep {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+  }
+  100% {
+    transform: translate3d(260%, 0, 0);
+  }
+}
+
+.cs2do-loader-brace-left {
+  animation: cs2do-brace-left 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.cs2do-loader-brace-right {
+  animation: cs2do-brace-right 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.cs2do-loader-check-mask-stroke {
+  stroke-dasharray: 104;
+  stroke-dashoffset: 104;
+  animation: cs2do-check-draw 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.cs2do-loader-check-fg {
+  animation: cs2do-check-fade 1.8s ease-out infinite;
+}
+
+.cs2do-loader-node-pulse {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cs2do-node-pulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.cs2do-loader-sweep {
+  animation: cs2do-progress-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
