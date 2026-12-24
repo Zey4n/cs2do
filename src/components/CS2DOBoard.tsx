@@ -588,7 +588,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
 
     showToast(
       nextCompleted
-        ? "Marked as done — moved to Past"
+        ? "Marked as done — moved to Archive"
         : "Moved back to active list"
     );
 

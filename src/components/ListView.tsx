@@ -474,7 +474,7 @@ export function ListView({
                   <ChevronRight className="h-4 w-4" />
                 </m.span>
                 <h2 className="font-serif-display shrink-0 text-[20px] font-semibold tracking-tight text-ink-muted transition-colors group-hover/past:text-ink">
-                  Past
+                  Archive
                 </h2>
                 <div className="h-px flex-1 bg-hairline" aria-hidden="true" />
                 <span className="shrink-0 font-mono-tabular text-xs text-ink-muted">
