@@ -462,8 +462,14 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   );
 
   const mastheadSummary = useMemo(() => {
+    const taskDeadlines = visibleDeadlines.filter(
+      (d) =>
+        d.category === "exam" ||
+        d.category === "task" ||
+        d.category === "activity"
+    );
     const grouped = groupDeadlinesByUrgency(
-      visibleDeadlines,
+      taskDeadlines,
       new Date(),
       completedIds
     );
