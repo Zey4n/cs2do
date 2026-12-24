@@ -37,7 +37,7 @@ export function CS2DOIcon({
 }
 
 interface CS2DOLogoProps {
-  size?: "sm" | "md";
+  size?: "xs" | "sm" | "md";
   surfaceColor?: string;
 }
 
@@ -45,9 +45,11 @@ export function CS2DOLogo({
   size = "md",
 }: CS2DOLogoProps) {
   const logoClass =
-    size === "sm"
-      ? "h-[26px] w-auto shrink-0"
-      : "h-[25px] w-auto shrink-0 sm:h-[31px]";
+    size === "xs"
+      ? "h-[21px] w-auto shrink-0"
+      : size === "sm"
+        ? "h-[26px] w-auto shrink-0"
+        : "h-[25px] w-auto shrink-0 sm:h-[31px]";
 
   return (
     <svg
