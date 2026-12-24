@@ -3,6 +3,7 @@ import {
   buildNotificationFeed,
   countUnreadNotifications,
   extractScheduleChange,
+  getNotificationScopeLabel,
 } from "@/lib/notifications";
 import type { Course, PublicDeadline, UserCourseEnrollment } from "@/types/cs2do";
 
@@ -130,7 +131,7 @@ describe("extractScheduleChange", () => {
 describe("buildNotificationFeed", () => {
   const now = new Date("2026-12-24T10:00:00Z");
 
-  it("scopes notifications to enrolled subjects (with section match) + UPM Calendar", () => {
+  it("scopes notifications to enrolled subjects (with section match) and excludes UPM Calendar & Holidays", () => {
     const deadlines: PublicDeadline[] = [
       makeDeadline({ id: "enrolled-lec", section_label: "LEC" }),
       makeDeadline({ id: "enrolled-lab-match", section_label: "LAB 1" }),
@@ -147,6 +148,14 @@ describe("buildNotificationFeed", () => {
         category: "academic",
         track: "both",
         title: "Start of Classes",
+        section_label: null,
+      }),
+      makeDeadline({
+        id: "holiday-item",
+        course_id: null,
+        category: "holiday",
+        track: "both",
+        title: "Labor Day",
         section_label: null,
       }),
     ];
@@ -166,7 +175,6 @@ describe("buildNotificationFeed", () => {
     expect(items.map((i) => i.deadline.id).sort()).toEqual([
       "enrolled-lab-match",
       "enrolled-lec",
-      "upm-cal",
     ]);
   });
 
@@ -188,10 +196,26 @@ describe("buildNotificationFeed", () => {
     expect(items.map((i) => i.deadline.id).sort()).toEqual(["both-dl", "sc-dl"]);
   });
 
-  it("includes all tracks for logged-out users", () => {
+  it("includes all tracks for logged-out users while excluding UPM Calendar & Holidays", () => {
     const deadlines: PublicDeadline[] = [
       makeDeadline({ id: "hi-dl", course_id: "c-cmsc124", track: "hi" }),
       makeDeadline({ id: "sc-dl", course_id: "c-math120", track: "statcomp" }),
+      makeDeadline({
+        id: "upm-cal",
+        course_id: null,
+        category: "academic",
+        track: "both",
+        title: "Deadline for Dropping Subjects",
+        section_label: null,
+      }),
+      makeDeadline({
+        id: "holiday-item",
+        course_id: null,
+        category: "holiday",
+        track: "both",
+        title: "Labor Day",
+        section_label: null,
+      }),
     ];
 
     const items = buildNotificationFeed({
@@ -298,5 +322,23 @@ describe("countUnreadNotifications", () => {
     expect(countUnreadNotifications(sample, "2026-12-24T09:00:00Z", true)).toBe(
       0
     );
+  });
+});
+
+describe("getNotificationScopeLabel", () => {
+  it("omits UPM Calendar from all notification scope labels", () => {
+    expect(getNotificationScopeLabel(null, [])).toBe("All Tracks");
+    expect(
+      getNotificationScopeLabel({ track: "hi" }, [
+        { course_id: "c-cmsc124", section_label: "LAB 1" },
+      ])
+    ).toBe("My Subjects");
+    expect(getNotificationScopeLabel({ track: "statcomp" }, [])).toBe(
+      "Statistical Computing"
+    );
+    expect(getNotificationScopeLabel({ track: "hi" }, [])).toBe(
+      "Health Informatics"
+    );
+    expect(getNotificationScopeLabel({ track: "both" }, [])).toBe("All Tracks");
   });
 });

@@ -87,27 +87,41 @@ export function extractScheduleChange(
   return null;
 }
 
+function isCourseworkDeadline(
+  d: Pick<PublicDeadline, "course_id" | "category">
+): boolean {
+  return (
+    d.course_id !== null &&
+    (d.category === "exam" ||
+      d.category === "task" ||
+      d.category === "activity")
+  );
+}
+
 /**
- * Filters deadlines for the notification feed:
- * - Logged out: all tracks + UPM Calendar & Holidays.
- * - Logged in with enrolled subjects: enrolled subjects (matching section) + UPM Calendar & Holidays.
- * - Logged in without enrolled subjects: falls back to user's track + UPM Calendar & Holidays.
+ * Filters deadlines for the notification feed (coursework only — excludes UPM
+ * Calendar, suspensions, and holidays):
+ * - Logged out: all tracks.
+ * - Logged in with enrolled subjects: enrolled subjects (matching section).
+ * - Logged in without enrolled subjects: falls back to user's track.
  */
 export function filterDeadlinesForNotifications(
   deadlines: PublicDeadline[],
   currentUser: Pick<UserProfile, "track"> | null | undefined,
   userCourses: UserCourseEnrollment[] = []
 ): PublicDeadline[] {
+  const courseDeadlines = deadlines.filter(isCourseworkDeadline);
+
   if (!currentUser) {
-    return deadlines;
+    return courseDeadlines;
   }
 
   if (userCourses.length > 0) {
     const enrollmentByCourseId = new Map(
       userCourses.map((uc) => [uc.course_id, uc])
     );
-    return deadlines.filter((d) => {
-      if (d.course_id === null) return true;
+    return courseDeadlines.filter((d) => {
+      if (d.course_id === null) return false;
       const enrollment = enrollmentByCourseId.get(d.course_id);
       if (!enrollment) return false;
       return matchesUserSection(d.section_label, enrollment.section_label);
@@ -115,7 +129,7 @@ export function filterDeadlinesForNotifications(
   }
 
   const trackTab = currentUser.track === "both" ? "all" : currentUser.track;
-  return deadlines.filter((d) => matchesTrackTab(d.track, trackTab, false));
+  return courseDeadlines.filter((d) => matchesTrackTab(d.track, trackTab, false));
 }
 
 export function formatNotificationTarget(
@@ -274,12 +288,12 @@ export function getNotificationScopeLabel(
   userCourses: UserCourseEnrollment[] = []
 ): string {
   if (!currentUser) return "All Tracks";
-  if (userCourses.length > 0) return "My Subjects · UPM Calendar";
+  if (userCourses.length > 0) return "My Subjects";
   if (currentUser.track === "statcomp") {
-    return "Statistical Computing · UPM Calendar";
+    return "Statistical Computing";
   }
   if (currentUser.track === "hi") {
-    return "Health Informatics · UPM Calendar";
+    return "Health Informatics";
   }
   return "All Tracks";
 }
