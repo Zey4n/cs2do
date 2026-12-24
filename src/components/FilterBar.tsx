@@ -243,26 +243,27 @@ export function FilterBar({
               className="overflow-hidden"
             >
               <div className="cs2do-glass-subtle mt-3 space-y-3 rounded-[6px] border border-hairline bg-surface p-3">
-                <div className="space-y-2.5">
-                  <p className="font-mono-tabular text-[11.5px] leading-relaxed tracking-[-0.01em] text-ink-muted">
-                    {mastheadSummary}
-                  </p>
-                  {showProfileButton && onOpenManageSubjects && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileControlsOpen(false);
-                        onOpenManageSubjects();
-                      }}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent/40 hover:bg-hover hover:text-accent active:scale-[0.98]"
-                    >
-                      <UserCog className="h-3.5 w-3.5" />
-                      <span>{profileButtonLabel}</span>
-                    </button>
-                  )}
-                </div>
+                {showProfileButton && onOpenManageSubjects && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileControlsOpen(false);
+                      onOpenManageSubjects();
+                    }}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent/40 hover:bg-hover hover:text-accent active:scale-[0.98]"
+                  >
+                    <UserCog className="h-3.5 w-3.5" />
+                    <span>{profileButtonLabel}</span>
+                  </button>
+                )}
 
-                <div className="border-t border-hairline pt-3">
+                <div
+                  className={
+                    showProfileButton && onOpenManageSubjects
+                      ? "border-t border-hairline pt-3"
+                      : ""
+                  }
+                >
                   {renderViewSwitch("mobile", true)}
                 </div>
 
