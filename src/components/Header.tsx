@@ -110,7 +110,7 @@ export function Header({
 
       <div className="flex h-14 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
         {/* Left: Mobile Drawer Button + Desktop Sidebar Toggle + Logo */}
-        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
           <button
             type="button"
             onClick={onOpenMobileNav}
@@ -159,9 +159,12 @@ export function Header({
             <CS2DOLogo size="md" />
           </Link>
 
-          <div className="hidden min-w-0 items-center lg:flex">
-            <span className="translate-y-[1px] truncate font-mono text-[12px] font-medium tracking-[-0.01em] text-ink-muted">
-              <span className="mr-1.5 font-semibold text-forest" aria-hidden="true">
+          <div className="flex min-w-0 items-center">
+            <span className="translate-y-[0.5px] truncate font-mono text-[10px] font-medium tracking-[-0.02em] text-ink-muted sm:translate-y-[1px] sm:text-[12px] sm:tracking-[-0.01em]">
+              <span
+                className="mr-1 font-semibold text-forest sm:mr-1.5"
+                aria-hidden="true"
+              >
                 {"//"}
               </span>
               UP Manila · BSCS

@@ -397,19 +397,8 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
               transition={{ type: "spring", stiffness: 420, damping: 36 }}
               className="relative z-10 flex h-full w-[292px] max-w-[85vw] flex-col border-r border-hairline bg-rail-solid"
             >
-              <div className="flex touch-none items-center justify-between gap-2 border-b border-hairline px-3.5 py-3">
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <CS2DOLogo size="xs" />
-                  <span className="translate-y-[0.5px] truncate font-mono text-[10.5px] font-medium tracking-[-0.02em] text-ink-muted">
-                    <span
-                      className="mr-1 font-semibold text-forest"
-                      aria-hidden="true"
-                    >
-                      {"//"}
-                    </span>
-                    UP Manila · BSCS
-                  </span>
-                </div>
+              <div className="flex touch-none items-center justify-between border-b border-hairline px-4 py-3">
+                <CS2DOLogo size="sm" />
                 <button
                   type="button"
                   onClick={onCloseMobile}

@@ -49,7 +49,7 @@ export function CS2DOLogo({
       ? "h-[21px] w-auto shrink-0"
       : size === "sm"
         ? "h-[26px] w-auto shrink-0"
-        : "h-[25px] w-auto shrink-0 sm:h-[31px]";
+        : "h-[22px] w-auto shrink-0 sm:h-[31px]";
 
   return (
     <svg
