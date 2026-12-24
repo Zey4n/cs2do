@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CS2DOIcon } from "@/components/CS2DOLogo";
 
 interface SiteFooterProps {
@@ -26,6 +27,35 @@ export function SiteFooter({
           <p className="mt-1 text-[11.5px] text-ink-muted/80">
             Student-maintained · Not officially affiliated with UP Manila
           </p>
+          <nav
+            aria-label="Footer links"
+            className="mt-4 flex items-center justify-center gap-4 text-[12px] text-ink-muted"
+          >
+            <Link
+              href="/about#about"
+              className="transition-colors hover:text-ink"
+            >
+              About
+            </Link>
+            <span aria-hidden="true" className="text-hairline-strong">
+              ·
+            </span>
+            <Link
+              href="/about#privacy"
+              className="transition-colors hover:text-ink"
+            >
+              Privacy
+            </Link>
+            <span aria-hidden="true" className="text-hairline-strong">
+              ·
+            </span>
+            <Link
+              href="/about#terms"
+              className="transition-colors hover:text-ink"
+            >
+              Terms
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>

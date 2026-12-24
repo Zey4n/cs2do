@@ -274,73 +274,48 @@ function SidebarContent({
         </div>
       </div>
 
-      {/* Bottom Actions & Links */}
-      <div className="space-y-2.5 border-t border-hairline pt-4">
-        {canManageSubjects && onSelectTheme && (
-          <ThemeSwitcher
-            activeTheme={activeTheme}
-            onSelectTheme={onSelectTheme}
-          />
-        )}
+      {/* Bottom Actions */}
+      {(canManageSubjects || showModeration) && (
+        <div className="space-y-2.5 border-t border-hairline pt-4">
+          {canManageSubjects && onSelectTheme && (
+            <ThemeSwitcher
+              activeTheme={activeTheme}
+              onSelectTheme={onSelectTheme}
+            />
+          )}
 
-        {canManageSubjects && (
-          <button
-            type="button"
-            onClick={() => {
-              onOpenManageSubjects();
-              onAfterSelect?.();
-            }}
-            className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
-          >
-            <UserCog className="h-3.5 w-3.5 text-ink-muted" />
-            <span>Edit Profile &amp; Subjects</span>
-          </button>
-        )}
+          {canManageSubjects && (
+            <button
+              type="button"
+              onClick={() => {
+                onOpenManageSubjects();
+                onAfterSelect?.();
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
+            >
+              <UserCog className="h-3.5 w-3.5 text-ink-muted" />
+              <span>Edit Profile &amp; Subjects</span>
+            </button>
+          )}
 
-        {showModeration && (
-          <Link
-            href="/admin"
-            title="Moderation Console"
-            onClick={() => onAfterSelect?.()}
-            className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
-          >
-            <ShieldCheck className="h-3.5 w-3.5 text-accent" />
-            <span>Moderation</span>
-            {pendingCount > 0 && (
-              <span className="rounded-[2px] bg-accent px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-on-accent">
-                {pendingCount}
-              </span>
-            )}
-          </Link>
-        )}
-
-        <nav
-          aria-label="Footer links"
-          className="flex items-center justify-center gap-4 pt-1 text-[11.5px] text-ink-muted"
-        >
-          <Link
-            href="/about#about"
-            onClick={() => onAfterSelect?.()}
-            className="transition-colors hover:text-ink"
-          >
-            About
-          </Link>
-          <Link
-            href="/about#privacy"
-            onClick={() => onAfterSelect?.()}
-            className="transition-colors hover:text-ink"
-          >
-            Privacy
-          </Link>
-          <Link
-            href="/about#terms"
-            onClick={() => onAfterSelect?.()}
-            className="transition-colors hover:text-ink"
-          >
-            Terms
-          </Link>
-        </nav>
-      </div>
+          {showModeration && (
+            <Link
+              href="/admin"
+              title="Moderation Console"
+              onClick={() => onAfterSelect?.()}
+              className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-accent" />
+              <span>Moderation</span>
+              {pendingCount > 0 && (
+                <span className="rounded-[2px] bg-accent px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-on-accent">
+                  {pendingCount}
+                </span>
+              )}
+            </Link>
+          )}
+        </div>
+      )}
     </div>
   );
 }
