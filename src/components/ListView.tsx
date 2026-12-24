@@ -7,7 +7,6 @@ import {
   Check,
   ChevronRight,
   ExternalLink,
-  Info,
   Plus,
   RotateCcw,
 } from "lucide-react";
@@ -15,7 +14,6 @@ import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
   formatListRowDate,
   formatListRowTime,
-  formatMobileRowDate,
   formatRelativeCountdown,
   formatRequirementTitle,
   getTrackLabel,
@@ -157,7 +155,7 @@ export function ListView({
 
   return (
     <div className="space-y-7">
-      {grouped.map((group, groupIdx) => {
+      {grouped.map((group) => {
         const isPast = group.bucket === "Past";
         const isOpen = !isPast || pastExpanded;
 
@@ -167,15 +165,6 @@ export function ListView({
               isPast ? "bg-past" : "bg-surface"
             }`}
           >
-            {groupIdx === 0 && !isPast && (
-              <div className="hidden border-b border-hairline border-l-[4px] border-l-transparent bg-subtle px-4 py-2 text-xs font-medium text-ink-muted md:grid md:grid-cols-[200px_124px_1fr_auto] md:items-center md:gap-4">
-                <span>Due (PHT)</span>
-                <span>Course</span>
-                <span>Requirement</span>
-                <span aria-hidden="true" />
-              </div>
-            )}
-
             <ul className="divide-y divide-hairline">
               <AnimatePresence mode="popLayout" initial={false}>
                 {group.items.map((item) => {
@@ -201,7 +190,6 @@ export function ListView({
                       : "bg-[var(--cs2do-past-badge-bg)] text-ink-muted border border-past-border"
                     : cat.style;
                   const dateLabel = formatListRowDate(item);
-                  const mobileDateLabel = formatMobileRowDate(item);
                   const timeLabel = formatListRowTime(item);
                   const requirementTitle = formatRequirementTitle(
                     item.title,
@@ -252,52 +240,53 @@ export function ListView({
                           onSelectDeadline(item);
                         }
                       }}
-                      className={`group grid cursor-pointer grid-cols-1 gap-2 px-3.5 py-2.5 transition-colors md:grid-cols-[200px_124px_1fr_auto] md:items-center md:gap-4 md:px-4 md:py-3.5 ${rowSurfaceClass}`}
+                      className={`group flex cursor-pointer flex-col gap-1.5 px-3.5 py-2.5 transition-colors md:gap-2 md:px-5 md:py-3.5 ${rowSurfaceClass}`}
                     >
-                      {/* Mobile Compact 2-Line Row */}
-                      <div className="flex flex-col gap-1.5 md:hidden">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex min-w-0 items-baseline gap-1.5 truncate font-mono-tabular text-[12.5px]">
-                            <span
-                              className={`font-medium ${
-                                isPast ? "text-ink-muted" : "text-ink"
-                              }`}
-                            >
-                              {mobileDateLabel}
+                      {/* Line 1: Date · Time + Optional Badge */}
+                      <div className="flex items-center justify-between gap-2 md:gap-4">
+                        <div className="flex min-w-0 items-baseline gap-1.5 truncate font-mono-tabular text-[12.5px] md:text-[13.5px]">
+                          <span
+                            className={`font-medium ${
+                              isPast ? "text-ink-muted" : "text-ink"
+                            }`}
+                          >
+                            {dateLabel}
+                          </span>
+                          {timeLabel && (
+                            <span className="text-ink-muted">
+                              · {timeLabel}
                             </span>
-                            {timeLabel && (
-                              <span className="text-ink-muted">
-                                · {timeLabel}
+                          )}
+                        </div>
+                        {((isPast && isCompleted) || showCategoryBadge) && (
+                          <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
+                            {isPast && isCompleted && (
+                              <span className="inline-flex items-center gap-0.5 rounded-[4px] border border-forest-hairline bg-forest-tint px-1.5 py-0.5 text-[10.5px] font-medium leading-tight text-forest whitespace-nowrap md:gap-1 md:px-2 md:text-xs">
+                                <Check className="h-2.5 w-2.5 md:h-3 md:w-3" />
+                                <span>Done</span>
+                              </span>
+                            )}
+                            {showCategoryBadge && (
+                              <span
+                                className={`inline-flex shrink-0 items-center rounded-[4px] px-2 py-0.5 text-[11px] font-medium leading-tight whitespace-nowrap md:px-2.5 md:text-xs ${badgeStyle}`}
+                              >
+                                {cat.label}
                               </span>
                             )}
                           </div>
-                          {((isPast && isCompleted) || showCategoryBadge) && (
-                            <div className="flex shrink-0 items-center gap-1.5">
-                              {isPast && isCompleted && (
-                                <span className="inline-flex items-center gap-0.5 rounded-[4px] border border-forest-hairline bg-forest-tint px-1.5 py-0.5 text-[10.5px] font-medium leading-tight text-forest whitespace-nowrap">
-                                  <Check className="h-2.5 w-2.5" />
-                                  <span>Done</span>
-                                </span>
-                              )}
-                              {showCategoryBadge && (
-                                <span
-                                  className={`inline-flex shrink-0 items-center rounded-[4px] px-2 py-0.5 text-[11px] font-medium leading-tight whitespace-nowrap ${badgeStyle}`}
-                                >
-                                  {cat.label}
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </div>
+                        )}
+                      </div>
 
-                        <div className="flex min-w-0 items-center gap-2">
+                      {/* Line 2: Course Pill + Requirement + Countdown/Undo */}
+                      <div className="flex min-w-0 items-center justify-between gap-2 md:gap-3">
+                        <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-2.5">
                           <span
-                            className={`inline-flex shrink-0 items-center rounded-[4px] border px-1.5 py-0.5 font-mono-tabular text-[12px] font-semibold leading-tight whitespace-nowrap ${courseBadgeClass}`}
+                            className={`inline-flex shrink-0 items-center rounded-[4px] border px-1.5 py-0.5 font-mono-tabular text-[12px] font-semibold leading-tight whitespace-nowrap md:px-2.5 md:text-[13.5px] ${courseBadgeClass}`}
                           >
                             {course ? course.code : "UPM"}
                           </span>
                           <span
-                            className={`min-w-0 flex-1 truncate text-[13.5px] font-medium transition-colors ${
+                            className={`min-w-0 truncate text-[13.5px] font-medium transition-colors md:text-[14.5px] ${
                               isPast
                                 ? "text-ink-muted line-through decoration-hairline-strong"
                                 : "text-ink group-hover:text-accent"
@@ -305,149 +294,56 @@ export function ListView({
                           >
                             {requirementTitle}
                           </span>
+                          {item.group_label && (
+                            <span className="hidden shrink-0 whitespace-nowrap text-xs text-ink-muted md:inline">
+                              ({item.group_label})
+                            </span>
+                          )}
+                          {metaTokens.map((tok, i) => (
+                            <span
+                              key={`${tok}-${i}`}
+                              className="hidden shrink-0 whitespace-nowrap font-mono-tabular text-xs text-ink-muted md:inline"
+                            >
+                              · {tok}
+                            </span>
+                          ))}
                           {item.reference_url && (
                             <ExternalLink
                               className="h-3 w-3 shrink-0 text-ink-muted"
                               aria-label="Has reference link"
                             />
                           )}
-                          {isPast && isCompleted && onToggleComplete && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onToggleComplete(item);
-                              }}
-                              aria-label={`Mark ${item.title} as undone`}
-                              className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-hairline bg-surface-solid px-1.5 py-0.5 text-[11px] font-medium text-ink transition-colors hover:bg-hover"
-                            >
-                              <RotateCcw className="h-2.5 w-2.5" />
-                              <span>Undo</span>
-                            </button>
-                          )}
-                          {countdown && (
-                            <span
-                              className={`shrink-0 whitespace-nowrap font-mono-tabular text-[11px] ${
-                                countdown.isImminent
-                                  ? "font-semibold text-clock"
-                                  : "font-medium text-ink-muted"
-                              }`}
-                            >
-                              {countdown.label}
-                            </span>
-                          )}
                         </div>
-                      </div>
-
-                      {/* Desktop 4-Column Timetable Row */}
-                      <div className="hidden md:contents">
-                        <div className="block">
-                          <div
-                            className={`font-mono-tabular text-[13.5px] font-medium ${
-                              isPast ? "text-ink-muted" : "text-ink"
-                            }`}
-                          >
-                            {dateLabel}
-                          </div>
-                          {countdown && (
-                            <div
-                              className={`font-mono-tabular text-xs ${
-                                countdown.isImminent
-                                  ? "font-medium text-clock"
-                                  : "text-ink-muted"
-                              }`}
-                            >
-                              {countdown.label}
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="block">
-                          <span
-                            className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 font-mono-tabular text-[15px] font-semibold whitespace-nowrap ${courseBadgeClass}`}
-                          >
-                            {course ? course.code : "UPM"}
-                          </span>
-                        </div>
-
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                            <span
-                              className={`text-[14.5px] font-medium transition-colors ${
-                                isPast
-                                  ? "text-ink-muted line-through decoration-hairline-strong"
-                                  : "text-ink group-hover:text-accent"
-                              }`}
-                            >
-                              {requirementTitle}
-                            </span>
-                            {timeLabel && (
-                              <span className="font-mono-tabular text-[13px] font-medium text-ink-muted">
-                                · {timeLabel}
-                              </span>
-                            )}
-                            {item.group_label && (
-                              <span className="text-xs text-ink-muted">
-                                ({item.group_label})
-                              </span>
-                            )}
-                            {metaTokens.map((tok, i) => (
-                              <span
-                                key={`${tok}-${i}`}
-                                className="font-mono-tabular text-xs text-ink-muted"
+                        {((isPast && isCompleted && onToggleComplete) ||
+                          countdown) && (
+                          <div className="flex shrink-0 items-center gap-2">
+                            {isPast && isCompleted && onToggleComplete && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onToggleComplete(item);
+                                }}
+                                aria-label={`Mark ${item.title} as undone`}
+                                className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-hairline bg-surface-solid px-1.5 py-0.5 text-[11px] font-medium text-ink transition-colors hover:bg-hover md:px-2 md:text-xs"
                               >
-                                · {tok}
+                                <RotateCcw className="h-2.5 w-2.5 md:h-3 md:w-3" />
+                                <span>Undo</span>
+                              </button>
+                            )}
+                            {countdown && (
+                              <span
+                                className={`shrink-0 whitespace-nowrap font-mono-tabular text-[11px] md:text-xs ${
+                                  countdown.isImminent
+                                    ? "font-semibold text-clock"
+                                    : "font-medium text-ink-muted"
+                                }`}
+                              >
+                                {countdown.label}
                               </span>
-                            ))}
-                            {item.reference_url && (
-                              <ExternalLink
-                                className="inline h-3 w-3 shrink-0 self-center text-ink-muted"
-                                aria-label="Has reference link"
-                              />
                             )}
                           </div>
-                        </div>
-
-                        <div className="flex items-center justify-end gap-2">
-                          {isPast && isCompleted && (
-                            <span className="inline-flex items-center gap-1 rounded-[4px] border border-forest-hairline bg-forest-tint px-2 py-0.5 text-xs font-medium text-forest whitespace-nowrap">
-                              <Check className="h-3 w-3" />
-                              <span>Done</span>
-                            </span>
-                          )}
-                          {showCategoryBadge && (
-                            <span
-                              className={`inline-flex items-center rounded-[4px] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${badgeStyle}`}
-                            >
-                              {cat.label}
-                            </span>
-                          )}
-                          {isPast && isCompleted && onToggleComplete && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onToggleComplete(item);
-                              }}
-                              aria-label={`Mark ${item.title} as undone`}
-                              className="inline-flex items-center gap-1 rounded-[4px] border border-hairline bg-surface-solid px-2 py-0.5 text-xs font-medium text-ink transition-colors hover:bg-hover"
-                            >
-                              <RotateCcw className="h-3 w-3" />
-                              <span>Undo</span>
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onSelectDeadline(item);
-                            }}
-                            aria-label={`Inspect ${item.title} details and entry history`}
-                            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface hover:text-ink"
-                          >
-                            <Info className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
+                        )}
                       </div>
                     </m.li>
                   );
