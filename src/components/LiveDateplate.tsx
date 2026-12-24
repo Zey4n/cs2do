@@ -90,33 +90,41 @@ export function LiveDateplate({
   return (
     <div
       aria-label="Current Philippine Standard Time"
-      className="cs2do-glass-subtle w-full rounded-[6px] border border-accent-hairline bg-[var(--cs2do-dateplate-bg)] px-3 py-4 sm:px-6 sm:py-5"
+      className="w-full py-2 sm:py-3"
     >
-      <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-2.5 text-center sm:gap-3">
+      <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-2 text-center sm:gap-2.5">
         {trimmedName && (
-          <p className="text-[13px] font-medium leading-snug tracking-[0.01em] text-accent sm:text-[14px]">
+          <p className="text-[13px] font-medium leading-snug tracking-[0.015em] text-accent sm:text-[14px]">
             Hello, {trimmedName}!
           </p>
         )}
         <div
           suppressHydrationWarning
-          className="grid w-full grid-cols-[1fr_auto_1fr] items-baseline gap-2 sm:gap-6"
+          className="grid w-full grid-cols-[1fr_auto_auto_auto_1fr] items-center gap-x-3 sm:gap-x-7"
         >
           <span
             suppressHydrationWarning
-            className="font-serif-display justify-self-center whitespace-nowrap text-[15px] font-semibold tracking-[-0.01em] text-ink sm:text-[21px]"
+            className="font-serif-display justify-self-end whitespace-nowrap text-[15px] font-semibold tracking-[-0.01em] text-ink sm:text-[22px]"
           >
             {state ? state.monthDay : "—"}
           </span>
           <span
+            aria-hidden="true"
+            className="h-3.5 w-px bg-hairline-strong sm:h-4"
+          />
+          <span
             suppressHydrationWarning
-            className="font-serif-display justify-self-center whitespace-nowrap text-[15px] font-medium tracking-[-0.01em] text-ink sm:text-[21px]"
+            className="font-serif-display justify-self-center whitespace-nowrap text-[15px] font-medium tracking-[-0.01em] text-ink/80 sm:text-[22px]"
           >
             {state ? state.weekday : "—"}
           </span>
           <span
+            aria-hidden="true"
+            className="h-3.5 w-px bg-hairline-strong sm:h-4"
+          />
+          <span
             suppressHydrationWarning
-            className="font-serif-display justify-self-center whitespace-nowrap text-[15px] font-semibold tracking-[-0.01em] text-clock tabular-nums sm:text-[21px]"
+            className="font-serif-display justify-self-start whitespace-nowrap text-[15px] font-semibold tracking-[-0.01em] text-clock tabular-nums sm:text-[22px]"
           >
             {state ? state.time : "—"}
           </span>
