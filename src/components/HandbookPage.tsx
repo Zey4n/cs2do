@@ -302,7 +302,7 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
           </section>
         </article>
       </main>
-      <SiteFooter maxWidthClass="max-w-2xl" />
+      <SiteFooter maxWidthClass="max-w-2xl" showLinks={false} />
     </div>
   );
 }
