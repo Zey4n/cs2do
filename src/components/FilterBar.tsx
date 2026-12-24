@@ -66,8 +66,6 @@ export function FilterBar({
       ];
 
   const activeFilterCount = selectedCategory !== "exams_deadlines" ? 1 : 0;
-  const showMobileProfile =
-    !isSubjectView && showProfileButton && Boolean(onOpenManageSubjects);
 
   const renderTrackChips = (extraClass = "") => (
     <div
@@ -247,27 +245,7 @@ export function FilterBar({
               className="overflow-hidden"
             >
               <div className="cs2do-glass-subtle mt-3 space-y-3 rounded-[6px] border border-hairline bg-surface p-3">
-                {showMobileProfile && onOpenManageSubjects && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileControlsOpen(false);
-                      onOpenManageSubjects();
-                    }}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent/40 hover:bg-hover hover:text-accent active:scale-[0.98]"
-                  >
-                    <UserCog className="h-3.5 w-3.5" />
-                    <span>{profileButtonLabel}</span>
-                  </button>
-                )}
-
-                <div
-                  className={
-                    showMobileProfile ? "border-t border-hairline pt-3" : ""
-                  }
-                >
-                  {renderViewSwitch("mobile", true)}
-                </div>
+                {renderViewSwitch("mobile", true)}
 
                 <div className="space-y-2.5 border-t border-hairline pt-3">
                   {!isSubjectView && renderTrackChips()}
