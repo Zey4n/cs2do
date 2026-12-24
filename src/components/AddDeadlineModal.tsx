@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
-import { AlertCircle, CheckCircle2, EyeOff, ShieldAlert, X } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  EyeOff,
+  ShieldAlert,
+  X,
+} from "lucide-react";
 import {
   LedgerSelect,
   type LedgerSelectOption,
@@ -40,6 +48,35 @@ interface AddDeadlineModalProps {
 }
 
 type ClassKind = "lec" | "lab";
+type WizardStep = 1 | 2 | 3 | 4;
+
+const STEP_ORDER: WizardStep[] = [1, 2, 3, 4];
+
+const STEP_META: Record<
+  WizardStep,
+  { shortLabel: string; heading: string; subtitle: string }
+> = {
+  1: {
+    shortLabel: "Subject",
+    heading: "Subject & class type",
+    subtitle: "Pick the course this requirement belongs to.",
+  },
+  2: {
+    shortLabel: "Details",
+    heading: "Category & title",
+    subtitle: "Choose whether this is a deadline or an exam and name it clearly.",
+  },
+  3: {
+    shortLabel: "Schedule",
+    heading: "Date & time",
+    subtitle: "Set when it is due (Philippine Standard Time).",
+  },
+  4: {
+    shortLabel: "Finish",
+    heading: "Optional details",
+    subtitle: "Add a section or post anonymously before publishing.",
+  },
+};
 
 function isoToLocalDateInput(iso: string | null | undefined): string {
   if (!iso) return getManilaDateKey(new Date());
@@ -102,6 +139,8 @@ export function AddDeadlineModal({
     [courses, editingDeadline?.course_id]
   );
 
+  const [step, setStep] = useState<WizardStep>(1);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [courseId, setCourseId] = useState<string>(
     selectableCourses[0]?.id ?? ""
   );
@@ -119,6 +158,8 @@ export function AddDeadlineModal({
 
   useEffect(() => {
     if (!open) return;
+    setStep(1);
+    setDirection(1);
     setErrorMsg(null);
     if (editingDeadline) {
       const nextCat =
@@ -170,6 +211,7 @@ export function AddDeadlineModal({
 
   const handleCourseChange = (nextId: string) => {
     setCourseId(nextId);
+    setErrorMsg(null);
     if (nextId === "campus") {
       if (category === "task" || category === "exam") {
         setCategory("academic");
@@ -208,10 +250,12 @@ export function AddDeadlineModal({
   const isCalendarEvent = category === "academic" || category === "holiday";
   const showNotes = isExam || Boolean(editingDeadline && description.trim());
 
-  const resolvedTrack: Track = useMemo(() => {
-    if (isCampus) return "both";
-    return courses.find((c) => c.id === courseId)?.track ?? "both";
-  }, [isCampus, courses, courseId]);
+  const selectedCourse = useMemo(
+    () => (isCampus ? null : courses.find((c) => c.id === courseId) ?? null),
+    [isCampus, courses, courseId]
+  );
+
+  const resolvedTrack: Track = selectedCourse?.track ?? "both";
 
   const subjectOptions: LedgerSelectOption[] = useMemo(() => {
     const mapCourse = (c: Course, group?: string): LedgerSelectOption => ({
@@ -276,8 +320,95 @@ export function AddDeadlineModal({
     return opts;
   }, [editingDeadline]);
 
+  const previewScheduleSummary = useMemo(() => {
+    if (!startDate) return "No date selected";
+    const startAtIso = isCalendarEvent
+      ? `${startDate}T00:00:00+08:00`
+      : `${startDate}T${startTime || "23:59"}:00+08:00`;
+    const endAtIso = isExam
+      ? `${startDate}T${endTime || "19:00"}:00+08:00`
+      : null;
+    return formatDeadlineDateSummary({
+      date_precision: "exact",
+      start_at: startAtIso,
+      end_at: endAtIso,
+      is_all_day: isCalendarEvent,
+      custom_date_text: null,
+    });
+  }, [startDate, startTime, endTime, isExam, isCalendarEvent]);
+
+  const validateStep = (targetStep: WizardStep): string | null => {
+    if (targetStep === 1) {
+      if (!courseId) return "Select a subject first.";
+      return null;
+    }
+    if (targetStep === 2) {
+      if (title.trim().length < 2) {
+        return "Title must be at least 2 characters.";
+      }
+      return null;
+    }
+    if (targetStep === 3) {
+      if (!startDate) return "Pick a date first.";
+      if (isExam && endTime <= startTime) {
+        return "Exam end time must be later than start time.";
+      }
+      return null;
+    }
+    return null;
+  };
+
+  const goToStep = (next: WizardStep) => {
+    setErrorMsg(null);
+    setDirection(next > step ? 1 : -1);
+    setStep(next);
+  };
+
+  const handleNextStep = () => {
+    const err = validateStep(step);
+    if (err) {
+      setErrorMsg(err);
+      return;
+    }
+    if (step < 4) {
+      goToStep((step + 1) as WizardStep);
+    }
+  };
+
+  const handlePrevStep = () => {
+    if (step > 1) {
+      goToStep((step - 1) as WizardStep);
+    }
+  };
+
+  const handleProgressClick = (target: WizardStep) => {
+    if (target === step) return;
+    if (target < step || editingDeadline) {
+      goToStep(target);
+      return;
+    }
+    for (let s = step; s < target; s++) {
+      const err = validateStep(s as WizardStep);
+      if (err) {
+        setErrorMsg(err);
+        if (s !== step) {
+          setDirection(1);
+          setStep(s as WizardStep);
+        }
+        return;
+      }
+    }
+    goToStep(target);
+  };
+
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (step < 4) {
+      handleNextStep();
+      return;
+    }
+
     if (!currentUser) {
       setErrorMsg(
         "Sign in with your UP email (or pick a student persona in Demo mode) first."
@@ -285,14 +416,14 @@ export function AddDeadlineModal({
       return;
     }
 
-    if (!courseId) {
-      setErrorMsg("Select a subject first.");
-      return;
-    }
-
-    if (isExam && endTime <= startTime) {
-      setErrorMsg("Exam end time must be later than start time.");
-      return;
+    for (const s of [1, 2, 3] as const) {
+      const err = validateStep(s);
+      if (err) {
+        setErrorMsg(err);
+        setDirection(-1);
+        setStep(s);
+        return;
+      }
     }
 
     setErrorMsg(null);
@@ -339,6 +470,20 @@ export function AddDeadlineModal({
 
   useBodyScrollLock(open);
 
+  const meta = STEP_META[step];
+  const step3Subtitle = isCalendarEvent
+    ? "Pick the date for this campus calendar entry (PHT)."
+    : isExam
+    ? "Set the exam date, start time, and end time (PHT)."
+    : "Set the due date and cutoff time (PHT).";
+  const categoryBadgeLabel = isExam
+    ? "Exam"
+    : category === "holiday"
+    ? "Holiday"
+    : category === "academic"
+    ? "UPM Calendar"
+    : "Deadline";
+
   return (
     <AnimatePresence>
       {open && (
@@ -364,335 +509,476 @@ export function AddDeadlineModal({
             onClick={(e) => e.stopPropagation()}
             className="relative z-10 flex max-h-[calc(var(--cs2do-vh)*0.9)] w-full max-w-lg flex-col overflow-hidden rounded-[6px] border border-hairline bg-surface-solid"
           >
-            <div className="flex touch-none items-center justify-between border-b border-hairline bg-subtle px-5 py-4">
-              <h2 className="font-serif-display text-lg font-semibold text-ink">
-                {editingDeadline ? "Edit deadline" : "Add deadline"}
-              </h2>
+            {/* Header */}
+            <div className="flex touch-none items-center justify-between gap-3 border-b border-hairline bg-subtle px-5 py-3.5">
+              <div className="min-w-0">
+                <h2 className="font-serif-display text-lg font-semibold leading-tight text-ink">
+                  {editingDeadline ? "Edit deadline" : "Add deadline"}
+                </h2>
+                <p className="mt-0.5 font-mono-tabular text-[11px] font-medium text-ink-muted">
+                  Step {step} of 4 · {meta.shortLabel}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface-solid text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-surface-solid text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
+            {/* 4-segment progress bar */}
+            <div
+              aria-label="Form progress"
+              className="grid shrink-0 grid-cols-4 gap-1.5 px-5 pt-3.5"
+            >
+              {STEP_ORDER.map((s) => {
+                const isDone = s < step;
+                const isCurrent = s === step;
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => handleProgressClick(s)}
+                    aria-label={`Step ${s}: ${STEP_META[s].shortLabel}`}
+                    aria-current={isCurrent ? "step" : undefined}
+                    className="group py-1 focus:outline-none"
+                  >
+                    <span
+                      className={`block h-1.5 w-full rounded-full transition-colors ${
+                        isDone
+                          ? "bg-forest"
+                          : isCurrent
+                          ? "bg-accent"
+                          : "bg-hairline-strong/60 group-hover:bg-hairline-strong"
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
             <form
               onSubmit={handleFormSubmit}
-              className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4"
+              className="flex min-h-0 flex-1 flex-col"
             >
-              {!currentUser ? (
-                <div className="flex items-start gap-2 rounded-[4px] border border-warning-border bg-warning-bg p-3 text-xs text-warning-ink">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>
-                    Sign in with your allowlisted <code>@up.edu.ph</code> email
-                    (or switch Persona in Demo mode) to post.
-                  </span>
-                </div>
-              ) : (
-                <div
-                  className={`flex items-center gap-2 rounded-[4px] border px-3 py-2 text-xs font-medium ${
-                    trusted
-                      ? "border-forest-hairline bg-forest-tint text-forest"
-                      : "border-warning-border bg-warning-bg text-warning-ink"
-                  }`}
-                >
-                  {trusted ? (
-                    <>
-                      <CheckCircle2 className="h-4 w-4 shrink-0" />
-                      <span>
-                        Trusted contributor ({currentUser.prestige_score}{" "}
-                        Prestige) — publishes immediately.
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <ShieldAlert className="h-4 w-4 shrink-0" />
-                      <span>
-                        Goes to Moderator approval queue (
-                        {currentUser.prestige_score}/
-                        {PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige to
-                        auto-approve).
-                      </span>
-                    </>
-                  )}
-                </div>
-              )}
+              <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+                <AnimatePresence mode="wait" initial={false}>
+                  <m.div
+                    key={step}
+                    initial={{ opacity: 0, x: direction * 14 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: direction * -14 }}
+                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-4"
+                  >
+                    <div>
+                      <h3 className="font-serif-display text-[19px] font-semibold leading-snug text-ink">
+                        {meta.heading}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-ink-muted">
+                        {step === 3 ? step3Subtitle : meta.subtitle}
+                      </p>
+                    </div>
 
-              {/* Subject */}
-              <div>
-                <label
-                  htmlFor="deadline-subject"
-                  className="block text-xs font-medium text-ink"
-                >
-                  Subject
-                </label>
-                <div className="mt-1">
-                  <LedgerSelect
-                    id="deadline-subject"
-                    ariaLabel="Subject"
-                    value={courseId}
-                    onChange={handleCourseChange}
-                    options={subjectOptions}
-                    size="md"
-                  />
-                </div>
-              </div>
+                    {step === 1 && (
+                      <>
+                        {!currentUser ? (
+                          <div className="flex items-start gap-2 rounded-[4px] border border-warning-border bg-warning-bg p-3 text-xs text-warning-ink">
+                            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                            <span>
+                              Sign in with your allowlisted{" "}
+                              <code>@up.edu.ph</code> email (or switch Persona
+                              in Demo mode) to post.
+                            </span>
+                          </div>
+                        ) : (
+                          <div
+                            className={`flex items-center gap-2 rounded-[4px] border px-3 py-2 text-xs font-medium ${
+                              trusted
+                                ? "border-forest-hairline bg-forest-tint text-forest"
+                                : "border-warning-border bg-warning-bg text-warning-ink"
+                            }`}
+                          >
+                            {trusted ? (
+                              <>
+                                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                                <span>
+                                  Trusted contributor (
+                                  {currentUser.prestige_score} Prestige) —
+                                  publishes immediately.
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <ShieldAlert className="h-4 w-4 shrink-0" />
+                                <span>
+                                  Goes to Moderator approval queue (
+                                  {currentUser.prestige_score}/
+                                  {PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige to
+                                  auto-approve).
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        )}
 
-              {/* Class type -> Category */}
-              <div
-                className={`grid gap-3 ${
-                  !isCampus ? "sm:grid-cols-2" : "grid-cols-1"
-                }`}
-              >
-                {!isCampus && (
-                  <div>
-                    <span className="block text-xs font-medium text-ink">
-                      Class type
-                    </span>
-                    <LayoutGroup id="modal-class-type">
-                      <div className="mt-1 grid grid-cols-2 rounded-[4px] border border-hairline bg-rail p-0.5">
-                        {(["lec", "lab"] as const).map((kind) => {
-                          const active = classKind === kind;
-                          return (
-                            <button
-                              key={kind}
-                              type="button"
-                              onClick={() => setClassKind(kind)}
-                              className={`relative rounded-[2px] py-1.5 font-mono-tabular text-xs font-medium uppercase transition-colors ${
-                                active
-                                  ? "text-on-accent"
-                                  : "text-ink-muted hover:text-ink"
+                        <div>
+                          <label
+                            htmlFor="deadline-subject"
+                            className="block text-xs font-medium text-ink"
+                          >
+                            Subject
+                          </label>
+                          <div className="mt-1">
+                            <LedgerSelect
+                              id="deadline-subject"
+                              ariaLabel="Subject"
+                              value={courseId}
+                              onChange={handleCourseChange}
+                              options={subjectOptions}
+                              size="md"
+                            />
+                          </div>
+                        </div>
+
+                        {!isCampus && (
+                          <div>
+                            <span className="block text-xs font-medium text-ink">
+                              Class type
+                            </span>
+                            <LayoutGroup id="modal-class-type">
+                              <div className="mt-1 grid grid-cols-2 rounded-[4px] border border-hairline bg-rail p-0.5">
+                                {(["lec", "lab"] as const).map((kind) => {
+                                  const active = classKind === kind;
+                                  return (
+                                    <button
+                                      key={kind}
+                                      type="button"
+                                      onClick={() => setClassKind(kind)}
+                                      className={`relative rounded-[2px] py-2 font-mono-tabular text-xs font-medium uppercase transition-colors ${
+                                        active
+                                          ? "text-on-accent"
+                                          : "text-ink-muted hover:text-ink"
+                                      }`}
+                                    >
+                                      {active && (
+                                        <m.span
+                                          layoutId="modal-class-type-pill"
+                                          className="pointer-events-none absolute inset-0 rounded-[2px] bg-accent"
+                                          transition={{
+                                            type: "spring",
+                                            stiffness: 460,
+                                            damping: 36,
+                                          }}
+                                        />
+                                      )}
+                                      <span className="relative z-10">
+                                        {kind}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </LayoutGroup>
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {step === 2 && (
+                      <>
+                        <div>
+                          <label
+                            htmlFor="deadline-category"
+                            className="block text-xs font-medium text-ink"
+                          >
+                            Category
+                          </label>
+                          <div className="mt-1">
+                            <LedgerSelect
+                              id="deadline-category"
+                              ariaLabel="Category"
+                              value={category}
+                              onChange={(val) =>
+                                handleCategoryChange(val as DeadlineCategory)
+                              }
+                              options={categoryOptions}
+                              size="md"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="deadline-title"
+                            className="block text-xs font-medium text-ink"
+                          >
+                            Title *
+                          </label>
+                          <input
+                            id="deadline-title"
+                            type="text"
+                            autoFocus
+                            value={title}
+                            onChange={(e) => {
+                              setTitle(e.target.value);
+                              if (errorMsg) setErrorMsg(null);
+                            }}
+                            placeholder="e.g., MP1 Submission, First Long Exam"
+                            className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                          />
+                          {duplicateHints.length > 0 && !editingDeadline && (
+                            <p className="mt-1.5 text-[11px] text-ink-muted">
+                              Existing:{" "}
+                              {duplicateHints
+                                .map(
+                                  (d) =>
+                                    `${d.title} (${formatDeadlineDateSummary(d)})`
+                                )
+                                .join(" · ")}
+                            </p>
+                          )}
+                        </div>
+                      </>
+                    )}
+
+                    {step === 3 && (
+                      <div className="rounded-[4px] border border-hairline bg-subtle p-3.5">
+                        <div className="grid gap-3.5">
+                          <div>
+                            <label
+                              htmlFor="deadline-date"
+                              className="block text-xs font-medium text-ink-muted"
+                            >
+                              Date (PHT)
+                            </label>
+                            <input
+                              id="deadline-date"
+                              type="date"
+                              value={startDate}
+                              onChange={(e) => {
+                                setStartDate(e.target.value);
+                                if (errorMsg) setErrorMsg(null);
+                              }}
+                              className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 font-mono-tabular text-sm text-ink focus:border-accent focus:outline-none"
+                            />
+                          </div>
+
+                          {!isCalendarEvent && (
+                            <div
+                              className={`grid gap-3.5 ${
+                                isExam ? "sm:grid-cols-2" : "grid-cols-1"
                               }`}
                             >
-                              {active && (
-                                <m.span
-                                  layoutId="modal-class-type-pill"
-                                  className="pointer-events-none absolute inset-0 rounded-[2px] bg-accent"
-                                  transition={{
-                                    type: "spring",
-                                    stiffness: 460,
-                                    damping: 36,
+                              <div>
+                                <label
+                                  htmlFor="deadline-start-time"
+                                  className="block text-xs font-medium text-ink-muted"
+                                >
+                                  {isExam ? "Start time" : "Time"}
+                                </label>
+                                <input
+                                  id="deadline-start-time"
+                                  type="time"
+                                  value={startTime}
+                                  onChange={(e) => {
+                                    setStartTime(e.target.value);
+                                    if (errorMsg) setErrorMsg(null);
                                   }}
+                                  className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 font-mono-tabular text-sm text-ink focus:border-accent focus:outline-none"
                                 />
+                              </div>
+
+                              {isExam && (
+                                <div>
+                                  <label
+                                    htmlFor="deadline-end-time"
+                                    className="block text-xs font-medium text-ink-muted"
+                                  >
+                                    End time
+                                  </label>
+                                  <input
+                                    id="deadline-end-time"
+                                    type="time"
+                                    value={endTime}
+                                    onChange={(e) => {
+                                      setEndTime(e.target.value);
+                                      if (errorMsg) setErrorMsg(null);
+                                    }}
+                                    className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 font-mono-tabular text-sm text-ink focus:border-accent focus:outline-none"
+                                  />
+                                </div>
                               )}
-                              <span className="relative z-10">{kind}</span>
-                            </button>
-                          );
-                        })}
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </LayoutGroup>
-                  </div>
-                )}
+                    )}
 
-                <div>
-                  <label
-                    htmlFor="deadline-category"
-                    className="block text-xs font-medium text-ink"
-                  >
-                    Category
-                  </label>
-                  <div className="mt-1">
-                    <LedgerSelect
-                      id="deadline-category"
-                      ariaLabel="Category"
-                      value={category}
-                      onChange={(val) =>
-                        handleCategoryChange(val as DeadlineCategory)
-                      }
-                      options={categoryOptions}
-                      size="md"
-                    />
-                  </div>
-                </div>
-              </div>
+                    {step === 4 && (
+                      <>
+                        {/* Compact review summary */}
+                        <div className="rounded-[5px] border border-hairline bg-subtle p-3">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface-solid px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-ink">
+                              <span
+                                aria-hidden="true"
+                                className={`h-2 w-2 rounded-full ${
+                                  selectedCourse
+                                    ? COLOR_TOKEN_STYLES[
+                                        selectedCourse.color_token
+                                      ].dot
+                                    : "bg-forest"
+                                }`}
+                              />
+                              <span>
+                                {selectedCourse
+                                  ? selectedCourse.code
+                                  : "UPM Calendar"}
+                              </span>
+                            </span>
 
-              {/* Title */}
-              <div>
-                <label
-                  htmlFor="deadline-title"
-                  className="block text-xs font-medium text-ink"
-                >
-                  Title *
-                </label>
-                <input
-                  id="deadline-title"
-                  type="text"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g., MP1 Submission, First Long Exam"
-                  className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
-                />
-                {duplicateHints.length > 0 && !editingDeadline && (
-                  <p className="mt-1 truncate text-[11px] text-ink-muted">
-                    Existing:{" "}
-                    {duplicateHints
-                      .map((d) => `${d.title} (${formatDeadlineDateSummary(d)})`)
-                      .join(" · ")}
-                  </p>
-                )}
-              </div>
+                            {!isCampus && (
+                              <span className="rounded-[4px] border border-hairline bg-surface-solid px-2 py-0.5 font-mono-tabular text-[11px] font-medium uppercase text-ink-muted">
+                                {composeSectionLabel(classKind, sectionText)}
+                              </span>
+                            )}
 
-              {/* Section (optional) */}
-              {!isCampus && (
-                <div>
-                  <label
-                    htmlFor="deadline-section"
-                    className="block text-xs font-medium text-ink"
-                  >
-                    Section (optional)
-                  </label>
-                  <input
-                    id="deadline-section"
-                    type="text"
-                    value={sectionText}
-                    onChange={(e) => setSectionText(e.target.value)}
-                    placeholder="e.g., 1A, 1B"
-                    className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
-                  />
-                </div>
-              )}
+                            <span
+                              className={`rounded-[4px] border px-2 py-0.5 text-[11px] font-medium ${
+                                isExam
+                                  ? "border-accent bg-accent text-on-accent"
+                                  : isCalendarEvent
+                                  ? "border-forest-hairline bg-forest-tint text-forest"
+                                  : "border-hairline bg-surface-solid text-ink-muted"
+                              }`}
+                            >
+                              {categoryBadgeLabel}
+                            </span>
+                          </div>
 
-              {/* Date & Time (Time Range when Exam) */}
-              <div className="rounded-[4px] border border-hairline bg-subtle p-3">
-                <div
-                  className={`grid gap-3 ${
-                    isCalendarEvent
-                      ? "grid-cols-1"
-                      : isExam
-                      ? "sm:grid-cols-3"
-                      : "sm:grid-cols-2"
-                  }`}
-                >
-                  <div>
-                    <label
-                      htmlFor="deadline-date"
-                      className="block text-xs font-medium text-ink-muted"
-                    >
-                      Date (PHT)
-                    </label>
-                    <input
-                      id="deadline-date"
-                      type="date"
-                      required
-                      value={startDate}
-                      onChange={(e) => setStartDate(e.target.value)}
-                      className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-1.5 font-mono-tabular text-sm text-ink focus:border-accent focus:outline-none"
-                    />
-                  </div>
+                          <p className="mt-2 text-sm font-semibold text-ink">
+                            {title.trim() || "Untitled"}
+                          </p>
+                          <p className="mt-0.5 font-mono-tabular text-[11.5px] text-ink-muted">
+                            {previewScheduleSummary}
+                          </p>
+                        </div>
 
-                  {!isCalendarEvent && (
-                    <div>
-                      <label
-                        htmlFor="deadline-start-time"
-                        className="block text-xs font-medium text-ink-muted"
-                      >
-                        {isExam ? "Start time" : "Time"}
-                      </label>
-                      <input
-                        id="deadline-start-time"
-                        type="time"
-                        required
-                        value={startTime}
-                        onChange={(e) => setStartTime(e.target.value)}
-                        className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-1.5 font-mono-tabular text-sm text-ink focus:border-accent focus:outline-none"
-                      />
-                    </div>
-                  )}
+                        {!isCampus && (
+                          <div>
+                            <label
+                              htmlFor="deadline-section"
+                              className="block text-xs font-medium text-ink"
+                            >
+                              Section (optional)
+                            </label>
+                            <input
+                              id="deadline-section"
+                              type="text"
+                              value={sectionText}
+                              onChange={(e) => setSectionText(e.target.value)}
+                              placeholder="e.g., 1A, 1B"
+                              className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                            />
+                          </div>
+                        )}
 
-                  {isExam && (
-                    <div>
-                      <label
-                        htmlFor="deadline-end-time"
-                        className="block text-xs font-medium text-ink-muted"
-                      >
-                        End time
-                      </label>
-                      <input
-                        id="deadline-end-time"
-                        type="time"
-                        required
-                        value={endTime}
-                        onChange={(e) => setEndTime(e.target.value)}
-                        className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-1.5 font-mono-tabular text-sm text-ink focus:border-accent focus:outline-none"
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
+                        {showNotes && (
+                          <div>
+                            <label
+                              htmlFor="deadline-notes"
+                              className="block text-xs font-medium text-ink"
+                            >
+                              Room / notes (optional)
+                            </label>
+                            <textarea
+                              id="deadline-notes"
+                              rows={2}
+                              value={description}
+                              onChange={(e) => setDescription(e.target.value)}
+                              placeholder="e.g., CAS Room 302, bring bluebook, exam coverage..."
+                              className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                            />
+                          </div>
+                        )}
 
-              {/* Room / Notes (shown for Exams) */}
-              <AnimatePresence initial={false}>
-                {showNotes && (
-                  <m.div
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <label
-                      htmlFor="deadline-notes"
-                      className="block text-xs font-medium text-ink"
-                    >
-                      Room / notes (optional)
-                    </label>
-                    <textarea
-                      id="deadline-notes"
-                      rows={2}
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      placeholder="e.g., CAS Room 302, bring bluebook, exam coverage..."
-                      className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
-                    />
+                        <label className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-hairline bg-subtle px-3 py-2.5 transition-colors hover:border-hairline-strong">
+                          <span className="flex items-center gap-2 text-xs font-medium text-ink">
+                            <EyeOff className="h-3.5 w-3.5 text-ink-muted" />
+                            <span>
+                              {editingDeadline
+                                ? "Edit anonymously"
+                                : "Post anonymously"}
+                            </span>
+                          </span>
+                          <input
+                            type="checkbox"
+                            checked={isAnonymous}
+                            onChange={(e) => setIsAnonymous(e.target.checked)}
+                            className="h-4 w-4 rounded-[2px] border-hairline accent-[var(--cs2do-maroon)]"
+                          />
+                        </label>
+                      </>
+                    )}
+
+                    {errorMsg && (
+                      <div className="rounded-[4px] border border-accent-hairline bg-accent-tint px-3 py-2 text-xs font-medium text-accent">
+                        {errorMsg}
+                      </div>
+                    )}
                   </m.div>
+                </AnimatePresence>
+              </div>
+
+              {/* Footer navigation */}
+              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-hairline bg-subtle/50 px-5 py-3.5">
+                {step === 1 ? (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="rounded-[4px] border border-hairline bg-surface-solid px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
+                  >
+                    Cancel
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handlePrevStep}
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface-solid px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>Back</span>
+                  </button>
                 )}
-              </AnimatePresence>
 
-              {/* Post / Edit Anonymously */}
-              <label className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-hairline bg-subtle px-3 py-2.5">
-                <span className="flex items-center gap-2 text-xs font-medium text-ink">
-                  <EyeOff className="h-3.5 w-3.5 text-ink-muted" />
-                  <span>
-                    {editingDeadline ? "Edit anonymously" : "Post anonymously"}
-                  </span>
-                </span>
-                <input
-                  type="checkbox"
-                  checked={isAnonymous}
-                  onChange={(e) => setIsAnonymous(e.target.checked)}
-                  className="h-4 w-4 rounded-[2px] border-hairline accent-[var(--cs2do-maroon)]"
-                />
-              </label>
-
-              {errorMsg && (
-                <div className="rounded-[4px] border border-accent-hairline bg-accent-tint px-3 py-2 text-xs font-medium text-accent">
-                  {errorMsg}
-                </div>
-              )}
-
-              <div className="flex items-center justify-end gap-2 border-t border-hairline pt-3">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="rounded-[4px] border border-hairline bg-surface-solid px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting || !currentUser}
-                  className="rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {submitting
-                    ? "Saving..."
-                    : editingDeadline
-                    ? "Save changes"
-                    : trusted
-                    ? "Publish deadline"
-                    : "Submit for approval"}
-                </button>
+                {step < 4 ? (
+                  <button
+                    type="button"
+                    onClick={handleNextStep}
+                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98]"
+                  >
+                    <span>Next</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={submitting || !currentUser}
+                    className="rounded-[4px] bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {submitting
+                      ? "Saving..."
+                      : editingDeadline
+                      ? "Save changes"
+                      : trusted
+                      ? "Publish deadline"
+                      : "Submit for approval"}
+                  </button>
+                )}
               </div>
             </form>
           </m.div>
