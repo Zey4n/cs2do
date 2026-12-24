@@ -15,6 +15,7 @@ import {
   LedgerSelect,
   type LedgerSelectOption,
 } from "@/components/LedgerSelect";
+import { TimePicker, type TimePreset } from "@/components/TimePicker";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import {
@@ -23,6 +24,12 @@ import {
   getManilaDateKey,
   isUserTrusted,
 } from "@/lib/filters";
+import {
+  addMinutesToTime24,
+  getDurationMinutes,
+  shiftManilaDateKey,
+  time24ToMinutes,
+} from "@/lib/time-utils";
 import type {
   Course,
   CreateDeadlineInput,
@@ -51,6 +58,28 @@ type ClassKind = "lec" | "lab";
 type WizardStep = 1 | 2 | 3 | 4;
 
 const STEP_ORDER: WizardStep[] = [1, 2, 3, 4];
+
+const DEADLINE_TIME_PRESETS: TimePreset[] = [
+  { value: "23:59", label: "11:59 PM" },
+  { value: "17:00", label: "5:00 PM" },
+  { value: "12:00", label: "12:00 PM" },
+  { value: "08:00", label: "8:00 AM" },
+];
+
+const EXAM_START_PRESETS: TimePreset[] = [
+  { value: "07:00", label: "7:00 AM" },
+  { value: "09:00", label: "9:00 AM" },
+  { value: "13:00", label: "1:00 PM" },
+  { value: "15:00", label: "3:00 PM" },
+  { value: "17:00", label: "5:00 PM" },
+];
+
+const EXAM_DURATION_PRESETS: Array<{ mins: number; label: string }> = [
+  { mins: 60, label: "1 hr" },
+  { mins: 90, label: "1.5 hrs" },
+  { mins: 120, label: "2 hrs" },
+  { mins: 180, label: "3 hrs" },
+];
 
 const STEP_META: Record<
   WizardStep,
@@ -232,6 +261,14 @@ export function AddDeadlineModal({
       setEndTime("19:00");
     } else if (nextCat === "task" && startTime === "17:00" && !editingDeadline) {
       setStartTime("23:59");
+    }
+  };
+
+  const handleStartTimeChange = (nextStart: string) => {
+    setStartTime(nextStart);
+    setErrorMsg(null);
+    if (isExam && time24ToMinutes(endTime) <= time24ToMinutes(nextStart)) {
+      setEndTime(addMinutesToTime24(nextStart, 120));
     }
   };
 
@@ -477,6 +514,9 @@ export function AddDeadlineModal({
   useBodyScrollLock(open);
 
   const meta = STEP_META[step];
+  const todayKey = getManilaDateKey(new Date());
+  const tomorrowKey = shiftManilaDateKey(todayKey, 1);
+  const examDurationMins = getDurationMinutes(startTime, endTime);
   const step3Subtitle = isCalendarEvent
     ? "Pick the date for this campus calendar entry (PHT)."
     : isExam
@@ -752,75 +792,112 @@ export function AddDeadlineModal({
                     )}
 
                     {step === 3 && (
-                      <div className="rounded-[4px] border border-hairline bg-subtle p-3.5">
-                        <div className="grid gap-3.5">
-                          <div>
+                      <div className="space-y-4 rounded-[4px] border border-hairline bg-subtle p-3.5">
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <label
                               htmlFor="deadline-date"
                               className="block text-xs font-medium text-ink-muted"
                             >
                               Date (PHT)
                             </label>
-                            <input
-                              id="deadline-date"
-                              type="date"
-                              value={startDate}
-                              onChange={(e) => {
-                                setStartDate(e.target.value);
-                                if (errorMsg) setErrorMsg(null);
-                              }}
-                              className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 font-mono-tabular text-sm text-ink focus:border-accent focus:outline-none"
-                            />
-                          </div>
-
-                          {!isCalendarEvent && (
-                            <div
-                              className={`grid gap-3.5 ${
-                                isExam ? "sm:grid-cols-2" : "grid-cols-1"
-                              }`}
-                            >
-                              <div>
-                                <label
-                                  htmlFor="deadline-start-time"
-                                  className="block text-xs font-medium text-ink-muted"
-                                >
-                                  {isExam ? "Start time" : "Time"}
-                                </label>
-                                <input
-                                  id="deadline-start-time"
-                                  type="time"
-                                  value={startTime}
-                                  onChange={(e) => {
-                                    setStartTime(e.target.value);
-                                    if (errorMsg) setErrorMsg(null);
-                                  }}
-                                  className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 font-mono-tabular text-sm text-ink focus:border-accent focus:outline-none"
-                                />
-                              </div>
-
-                              {isExam && (
-                                <div>
-                                  <label
-                                    htmlFor="deadline-end-time"
-                                    className="block text-xs font-medium text-ink-muted"
-                                  >
-                                    End time
-                                  </label>
-                                  <input
-                                    id="deadline-end-time"
-                                    type="time"
-                                    value={endTime}
-                                    onChange={(e) => {
-                                      setEndTime(e.target.value);
+                            <div className="flex items-center gap-1.5">
+                              {[
+                                { key: todayKey, label: "Today" },
+                                { key: tomorrowKey, label: "Tomorrow" },
+                              ].map((chip) => {
+                                const active = startDate === chip.key;
+                                return (
+                                  <button
+                                    key={chip.label}
+                                    type="button"
+                                    onClick={() => {
+                                      setStartDate(chip.key);
                                       if (errorMsg) setErrorMsg(null);
                                     }}
-                                    className="mt-1 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 font-mono-tabular text-sm text-ink focus:border-accent focus:outline-none"
-                                  />
-                                </div>
-                              )}
+                                    className={`rounded-full border px-2.5 py-0.5 font-mono-tabular text-[11px] font-medium transition-colors active:scale-[0.97] ${
+                                      active
+                                        ? "border-forest bg-forest text-on-forest"
+                                        : "border-hairline bg-surface-solid text-ink-muted hover:border-hairline-strong hover:bg-hover hover:text-ink"
+                                    }`}
+                                  >
+                                    {chip.label}
+                                  </button>
+                                );
+                              })}
                             </div>
-                          )}
+                          </div>
+                          <input
+                            id="deadline-date"
+                            type="date"
+                            value={startDate}
+                            onChange={(e) => {
+                              setStartDate(e.target.value);
+                              if (errorMsg) setErrorMsg(null);
+                            }}
+                            className="mt-1.5 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 font-mono-tabular text-sm text-ink focus:border-accent focus:outline-none"
+                          />
                         </div>
+
+                        {!isCalendarEvent && (
+                          <div className="space-y-4 border-t border-hairline pt-3.5">
+                            <TimePicker
+                              idPrefix="deadline-start-time"
+                              label={isExam ? "Start time" : "Due time"}
+                              value={startTime}
+                              onChange={handleStartTimeChange}
+                              presets={
+                                isExam
+                                  ? EXAM_START_PRESETS
+                                  : DEADLINE_TIME_PRESETS
+                              }
+                            />
+
+                            {isExam && (
+                              <div className="border-t border-hairline pt-3.5">
+                                <TimePicker
+                                  idPrefix="deadline-end-time"
+                                  label="End time"
+                                  value={endTime}
+                                  onChange={(nextEnd) => {
+                                    setEndTime(nextEnd);
+                                    if (errorMsg) setErrorMsg(null);
+                                  }}
+                                  headerRight={
+                                    <div className="flex flex-wrap items-center gap-1">
+                                      {EXAM_DURATION_PRESETS.map((preset) => {
+                                        const active =
+                                          examDurationMins === preset.mins;
+                                        return (
+                                          <button
+                                            key={preset.mins}
+                                            type="button"
+                                            onClick={() => {
+                                              setEndTime(
+                                                addMinutesToTime24(
+                                                  startTime,
+                                                  preset.mins
+                                                )
+                                              );
+                                              if (errorMsg) setErrorMsg(null);
+                                            }}
+                                            className={`rounded-full border px-2 py-0.5 font-mono-tabular text-[10.5px] font-medium transition-colors active:scale-[0.97] ${
+                                              active
+                                                ? "border-forest bg-forest text-on-forest"
+                                                : "border-hairline bg-surface-solid text-ink-muted hover:border-hairline-strong hover:bg-hover hover:text-ink"
+                                            }`}
+                                          >
+                                            {preset.label}
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  }
+                                />
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                     )}
 
