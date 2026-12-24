@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
-import { Check, ShieldCheck, UserCog, X } from "lucide-react";
+import { Check, LogOut, ShieldCheck, UserCog, X } from "lucide-react";
 import { CS2DOLogo } from "@/components/CS2DOLogo";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
@@ -31,6 +31,8 @@ interface LedgerSidebarProps {
   onSelectTheme?: (theme: ThemeId) => void;
   showModeration?: boolean;
   pendingCount?: number;
+  showSignOut?: boolean;
+  onSignOut?: () => void;
 }
 
 interface SidebarContentProps
@@ -58,6 +60,8 @@ function SidebarContent({
   onSelectTheme,
   showModeration = false,
   pendingCount = 0,
+  showSignOut = false,
+  onSignOut,
   onAfterSelect,
 }: SidebarContentProps) {
   const selectTrack = (tab: TrackTab) => {
@@ -275,7 +279,7 @@ function SidebarContent({
       </div>
 
       {/* Bottom Actions */}
-      {(canManageSubjects || showModeration) && (
+      {(canManageSubjects || showModeration || (showSignOut && onSignOut)) && (
         <div className="space-y-2.5 border-t border-hairline pt-4">
           {canManageSubjects && onSelectTheme && (
             <ThemeSwitcher
@@ -313,6 +317,20 @@ function SidebarContent({
                 </span>
               )}
             </Link>
+          )}
+
+          {showSignOut && onSignOut && (
+            <button
+              type="button"
+              onClick={() => {
+                onAfterSelect?.();
+                onSignOut();
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface px-3 py-2 text-[13px] font-medium text-ink-muted transition-colors hover:border-accent/40 hover:bg-accent-tint hover:text-accent active:scale-[0.98]"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Log out</span>
+            </button>
           )}
         </div>
       )}

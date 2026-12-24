@@ -798,7 +798,6 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
         onOpenCopyForGc={handleOpenCopyForGc}
         onOpenEditProfile={handleOpenEditProfile}
         onSignInGoogle={handleSignInGoogle}
-        onSignOut={handleSignOut}
         notificationSlot={
           <NotificationCenter
             items={notificationItems}
@@ -835,6 +834,8 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
           onSelectTheme={handleSelectTheme}
           showModeration={moderator}
           pendingCount={pendingCount}
+          showSignOut={initialSnapshot.mode === "supabase" && Boolean(currentUser)}
+          onSignOut={handleSignOut}
         />
 
         <main className="cs2do-page-canvas min-w-0 flex-1 lg:h-full lg:overflow-y-auto">
@@ -883,6 +884,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                     : "Edit Profile & Subjects"
                 }
                 onOpenManageSubjects={handleOpenEditProfile}
+                onOpenAddDeadline={handleOpenAddDeadline}
                 hasMySubjects={hasMySubjects}
                 trackTab={effectiveTrackTab}
                 onTrackTabChange={handleTrackTabChange}

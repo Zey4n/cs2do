@@ -5,7 +5,6 @@ import { CS2DOLogo } from "@/components/CS2DOLogo";
 import { LedgerSelect } from "@/components/LedgerSelect";
 import {
   LogIn,
-  LogOut,
   Megaphone,
   Menu,
   PanelLeftClose,
@@ -38,7 +37,6 @@ interface HeaderProps {
   onOpenCopyForGc: () => void;
   onOpenEditProfile?: () => void;
   onSignInGoogle?: () => void;
-  onSignOut?: () => void;
   notificationSlot?: React.ReactNode;
 }
 
@@ -55,7 +53,6 @@ export function Header({
   onOpenCopyForGc,
   onOpenEditProfile,
   onSignInGoogle,
-  onSignOut,
   notificationSlot,
 }: HeaderProps) {
   const trusted = isUserTrusted(currentUser);
@@ -111,7 +108,7 @@ export function Header({
         </div>
       )}
 
-      <div className="flex h-14 items-center justify-between gap-1.5 px-2.5 sm:gap-3 sm:px-6">
+      <div className="flex h-14 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
         {/* Left: Mobile Drawer Button + Desktop Sidebar Toggle + Logo */}
         <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
           <button
@@ -172,8 +169,8 @@ export function Header({
           </div>
         </div>
 
-        {/* Right: Copy for Announcement (mods/admins), Notifications, + Add deadline, User */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
+        {/* Right: Copy for Announcement (mods/admins), Notifications, + Add deadline (md+), User */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           {moderator && (
             <button
               type="button"
@@ -192,11 +189,10 @@ export function Header({
           <button
             type="button"
             onClick={onOpenAddDeadline}
-            className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-accent px-2.5 text-[12.5px] font-medium whitespace-nowrap text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98] sm:h-auto sm:px-3.5 sm:py-1.5 sm:text-[13px]"
+            className="hidden h-8 items-center gap-1.5 rounded-[4px] bg-accent px-2.5 text-[12.5px] font-medium whitespace-nowrap text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98] sm:h-auto sm:px-3.5 sm:py-1.5 sm:text-[13px] md:inline-flex"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span className="sm:hidden">Add</span>
-            <span className="hidden sm:inline">Add deadline</span>
+            <span>Add deadline</span>
           </button>
 
           <span
@@ -205,38 +201,24 @@ export function Header({
           />
 
           {currentUser ? (
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={onOpenEditProfile}
-                aria-label="Edit Profile & Subjects"
-                title={`Edit Profile & Subjects · ${currentUser.display_name} · ${
-                  trusted
-                    ? "Trusted contributor"
-                    : `${currentUser.prestige_score}/${PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige`
-                }`}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-hairline bg-rail p-0.5 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/40 hover:bg-surface active:scale-[0.98] sm:py-1 sm:pl-1 sm:pr-3"
-              >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent font-mono-tabular text-[11px] font-semibold text-on-accent">
-                  {initial}
-                </span>
-                <span className="hidden max-w-[180px] truncate sm:inline">
-                  {shortName}
-                </span>
-              </button>
-
-              {mode === "supabase" && onSignOut && (
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  title="Log out"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-2 text-[12px] font-medium whitespace-nowrap text-ink-muted transition-colors hover:border-accent/40 hover:bg-accent-tint hover:text-accent active:scale-[0.98] sm:h-auto sm:px-3 sm:py-1.5 sm:text-[13px]"
-                >
-                  <LogOut className="hidden h-3.5 w-3.5 sm:inline-block" />
-                  <span>Log out</span>
-                </button>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={onOpenEditProfile}
+              aria-label="Edit Profile & Subjects"
+              title={`Edit Profile & Subjects · ${currentUser.display_name} · ${
+                trusted
+                  ? "Trusted contributor"
+                  : `${currentUser.prestige_score}/${PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige`
+              }`}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-hairline bg-rail p-0.5 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/40 hover:bg-surface active:scale-[0.98] sm:py-1 sm:pl-1 sm:pr-3"
+            >
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent font-mono-tabular text-[11px] font-semibold text-on-accent">
+                {initial}
+              </span>
+              <span className="hidden max-w-[180px] truncate sm:inline">
+                {shortName}
+              </span>
+            </button>
           ) : (
             mode === "supabase" &&
             onSignInGoogle && (
