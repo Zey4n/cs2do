@@ -18,7 +18,7 @@ export function SiteFooter({
       className={`w-full pt-28 pb-12 sm:pt-36 sm:pb-14 ${className}`}
     >
       <div className={`mx-auto ${maxWidthClass} px-4 sm:px-8`}>
-        <div className="border-t border-hairline pt-10 text-center sm:pt-12">
+        <div className="pt-10 text-center sm:pt-12">
           <CS2DOIcon className="mx-auto h-14 w-14 sm:h-16 sm:w-16" />
           <p className="font-serif-display mt-3 text-[22px] font-bold tracking-[-0.02em] text-ink sm:text-[26px]">
             CS2DO
