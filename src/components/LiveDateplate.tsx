@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { MANILA_TZ } from "@/lib/filters";
 
 interface ManilaDateplateState {
-  dateLine: string;
-  timeLine: string;
+  monthDay: string;
+  weekday: string;
+  time: string;
 }
 
 const MANILA_MONTH_DAY_FMT = new Intl.DateTimeFormat("en-US", {
@@ -33,8 +34,9 @@ function getManilaClockState(now: Date): ManilaDateplateState {
   const timePart = MANILA_TIME_PART_FMT.format(now);
 
   return {
-    dateLine: `Today is ${weekday}, ${monthDay}`,
-    timeLine: `${timePart} PHT`,
+    monthDay,
+    weekday,
+    time: timePart,
   };
 }
 
@@ -88,38 +90,37 @@ export function LiveDateplate({
   return (
     <div
       aria-label="Current Philippine Standard Time"
-      className="cs2do-glass-subtle w-full rounded-[6px] border border-accent-hairline border-l-[3px] border-l-accent bg-[var(--cs2do-dateplate-bg)] px-4 py-3.5 sm:px-5 sm:py-4"
+      className="cs2do-glass-subtle w-full rounded-[6px] border border-accent-hairline bg-[var(--cs2do-dateplate-bg)] px-3 py-4 sm:px-6 sm:py-5"
     >
-      <div className="flex flex-col gap-1">
+      <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-2.5 text-center sm:gap-3">
         {trimmedName && (
-          <p className="text-[13px] font-medium leading-snug text-accent">
+          <p className="text-[13px] font-medium leading-snug tracking-[0.01em] text-accent sm:text-[14px]">
             Hello, {trimmedName}!
           </p>
         )}
-        <p
+        <div
           suppressHydrationWarning
-          className="font-serif-display text-[20px] font-semibold italic leading-snug tracking-[-0.015em] text-ink sm:text-[22px]"
+          className="grid w-full grid-cols-[1fr_auto_1fr] items-baseline gap-2 sm:gap-6"
         >
-          {state ? (
-            <>
-              <span>{state.dateLine}</span>
-              <span
-                className="mx-1.5 font-normal not-italic text-[var(--cs2do-maroon-muted)]"
-                aria-hidden="true"
-              >
-                —
-              </span>
-              <span className="whitespace-nowrap tabular-nums" suppressHydrationWarning>
-                it&rsquo;s{" "}
-                <span className="text-clock" suppressHydrationWarning>
-                  {state.timeLine}
-                </span>
-              </span>
-            </>
-          ) : (
-            "Today is …"
-          )}
-        </p>
+          <span
+            suppressHydrationWarning
+            className="font-serif-display justify-self-center whitespace-nowrap text-[15px] font-semibold tracking-[-0.01em] text-ink sm:text-[21px]"
+          >
+            {state ? state.monthDay : "—"}
+          </span>
+          <span
+            suppressHydrationWarning
+            className="font-serif-display justify-self-center whitespace-nowrap text-[15px] font-medium tracking-[-0.01em] text-ink sm:text-[21px]"
+          >
+            {state ? state.weekday : "—"}
+          </span>
+          <span
+            suppressHydrationWarning
+            className="font-serif-display justify-self-center whitespace-nowrap text-[15px] font-semibold tracking-[-0.01em] text-clock tabular-nums sm:text-[21px]"
+          >
+            {state ? state.time : "—"}
+          </span>
+        </div>
       </div>
     </div>
   );
