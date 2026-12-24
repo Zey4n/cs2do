@@ -478,23 +478,16 @@ export function ListView({
                 </span>
               </button>
             ) : (
-              <div className="flex items-center gap-3">
-                <div className="flex shrink-0 items-center gap-2">
-                  {group.bucket === "Today" && (
-                    <span
-                      aria-hidden="true"
-                      className="h-2 w-2 rounded-full bg-accent"
-                    />
-                  )}
-                  <h2 className="font-serif-display text-[20px] font-semibold tracking-tight text-ink">
-                    {group.bucket}
-                  </h2>
-                </div>
-                <div className="h-px flex-1 bg-hairline" aria-hidden="true" />
-                <span className="shrink-0 font-mono-tabular text-xs text-ink-muted">
-                  {group.items.length}{" "}
-                  {group.items.length === 1 ? "item" : "items"}
-                </span>
+              <div className="flex items-center gap-2">
+                {group.bucket === "Today" && (
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full bg-accent"
+                  />
+                )}
+                <h2 className="font-serif-display text-[20px] font-semibold tracking-tight text-ink">
+                  {group.bucket}
+                </h2>
               </div>
             )}
 
