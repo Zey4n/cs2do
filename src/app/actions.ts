@@ -684,3 +684,39 @@ export async function updateUserThemeAction(
   revalidatePath("/admin");
   return { ok: true };
 }
+
+export async function markNotificationsSeenAction(
+  seenAtIso?: string
+): Promise<ActionResult<{ notifications_seen_at: string }>> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase is not configured in Demo Mode." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: authData } = await supabase.auth.getUser();
+  if (!authData.user) {
+    return { ok: false, error: "Sign in required." };
+  }
+
+  const nowMs = Date.now();
+  let effectiveMs = nowMs;
+  if (seenAtIso) {
+    const parsedMs = Date.parse(seenAtIso);
+    if (Number.isFinite(parsedMs)) {
+      effectiveMs = Math.min(Math.max(parsedMs, nowMs), nowMs + 60_000);
+    }
+  }
+  const effectiveIso = new Date(effectiveMs).toISOString();
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ notifications_seen_at: effectiveIso })
+    .eq("id", authData.user.id);
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  revalidatePath("/");
+  return { ok: true, data: { notifications_seen_at: effectiveIso } };
+}

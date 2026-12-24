@@ -8,6 +8,7 @@ import { AlertTriangle, X } from "lucide-react";
 import {
   createDeadlineAction,
   deleteDeadlineAction,
+  markNotificationsSeenAction,
   saveOnboardingAction,
   toggleDeadlineCompletionAction,
   updateDeadlineAction,
@@ -18,6 +19,7 @@ import { Header } from "@/components/Header";
 import { LedgerSidebar } from "@/components/LedgerSidebar";
 import { ListView } from "@/components/ListView";
 import { LiveDateplate } from "@/components/LiveDateplate";
+import { NotificationCenter } from "@/components/NotificationCenter";
 import { SiteFooter } from "@/components/SiteFooter";
 
 const CalendarView = dynamic(
@@ -74,6 +76,7 @@ import {
   getActiveDemoUser,
   getDemoUserCourses,
   loadDemoState,
+  markDemoNotificationsSeen,
   projectPublicDeadlines,
   resetDemoState,
   saveDemoOnboarding,
@@ -89,6 +92,11 @@ import {
   groupDeadlinesByUrgency,
   isModerator,
 } from "@/lib/filters";
+import {
+  buildNotificationFeed,
+  countUnreadNotifications,
+  getNotificationScopeLabel,
+} from "@/lib/notifications";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type {
   CategoryFilter,
@@ -170,6 +178,12 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   );
   const [activeTheme, setActiveTheme] = useState<ThemeId>(() =>
     normalizeThemeId(initialSnapshot.currentUser?.theme)
+  );
+  const [notificationNow, setNotificationNow] = useState<Date>(() =>
+    initialNowIso ? new Date(initialNowIso) : new Date()
+  );
+  const [notificationsSeenAt, setNotificationsSeenAt] = useState<string | null>(
+    () => initialSnapshot.currentUser?.notifications_seen_at ?? null
   );
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -280,6 +294,81 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
       resetThemeToDefault();
     }
   }, [currentUser]);
+
+  useEffect(() => {
+    setNotificationNow(new Date());
+  }, []);
+
+  const currentUserId = currentUser?.id ?? null;
+  const currentUserSeenAt = currentUser?.notifications_seen_at ?? null;
+
+  useEffect(() => {
+    if (!currentUserId) {
+      setNotificationsSeenAt(null);
+      return;
+    }
+    setNotificationsSeenAt(currentUserSeenAt);
+  }, [currentUserId, currentUserSeenAt]);
+
+  const notificationItems = useMemo(
+    () =>
+      buildNotificationFeed({
+        deadlines: activeDeadlines,
+        courses: activeCourses,
+        currentUser,
+        userCourses: activeUserCourses,
+        now: notificationNow,
+      }),
+    [
+      activeDeadlines,
+      activeCourses,
+      currentUser,
+      activeUserCourses,
+      notificationNow,
+    ]
+  );
+
+  const unreadNotificationCount = useMemo(
+    () =>
+      countUnreadNotifications(
+        notificationItems,
+        notificationsSeenAt,
+        Boolean(currentUser)
+      ),
+    [notificationItems, notificationsSeenAt, currentUser]
+  );
+
+  const notificationScopeLabel = useMemo(
+    () => getNotificationScopeLabel(currentUser, activeUserCourses),
+    [currentUser, activeUserCourses]
+  );
+
+  const handleOpenNotifications = () => {
+    const now = new Date();
+    setNotificationNow(now);
+    if (!currentUser) return;
+
+    const latestMs = notificationItems[0]?.timestampMs ?? 0;
+    const shouldPersist =
+      unreadNotificationCount > 0 ||
+      (!notificationsSeenAt && notificationItems.length > 0);
+    if (!shouldPersist) return;
+
+    const prevSeenAt = notificationsSeenAt;
+    const nextSeenIso = new Date(Math.max(now.getTime(), latestMs)).toISOString();
+    setNotificationsSeenAt(nextSeenIso);
+
+    if (isDemo && demoState) {
+      setDemoState(markDemoNotificationsSeen(demoState, nextSeenIso));
+      return;
+    }
+
+    void markNotificationsSeenAction(nextSeenIso).then((res) => {
+      if (!res.ok) {
+        setNotificationsSeenAt(prevSeenAt);
+      }
+    });
+  };
 
   const hasMySubjects = Boolean(currentUser && activeUserCourses.length > 0);
   const enrolledCourseIds = useMemo(
@@ -527,6 +616,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     await supabase.auth.signOut({ scope: "local" });
     setActiveTheme(DEFAULT_THEME_ID);
     resetThemeToDefault();
+    setNotificationsSeenAt(null);
     setCompletedIds(new Set());
     setTrackTab("all");
     setSelectedCourseId("all");
@@ -703,6 +793,18 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
         onOpenEditProfile={handleOpenEditProfile}
         onSignInGoogle={handleSignInGoogle}
         onSignOut={handleSignOut}
+        notificationSlot={
+          <NotificationCenter
+            items={notificationItems}
+            unreadCount={unreadNotificationCount}
+            seenAtIso={notificationsSeenAt}
+            isLoggedIn={Boolean(currentUser)}
+            scopeLabel={notificationScopeLabel}
+            referenceNow={notificationNow}
+            onOpenPanel={handleOpenNotifications}
+            onSelectDeadline={setSelectedDeadline}
+          />
+        }
       />
 
       <div className="flex min-h-0 flex-1 lg:overflow-hidden">

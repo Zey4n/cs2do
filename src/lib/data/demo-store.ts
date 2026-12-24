@@ -677,6 +677,23 @@ export function updateDemoUserTheme(
   return nextState;
 }
 
+export function markDemoNotificationsSeen(
+  state: DemoState,
+  seenAtIso: string
+): DemoState {
+  const user = getActiveDemoUser(state);
+  if (!user) return state;
+
+  const nextState: DemoState = {
+    ...state,
+    profiles: state.profiles.map((p) =>
+      p.id === user.id ? { ...p, notifications_seen_at: seenAtIso } : p
+    ),
+  };
+  saveDemoState(nextState);
+  return nextState;
+}
+
 export function updateDemoUserRole(
   state: DemoState,
   profileId: string,

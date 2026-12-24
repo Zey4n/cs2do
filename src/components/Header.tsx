@@ -39,6 +39,7 @@ interface HeaderProps {
   onOpenEditProfile?: () => void;
   onSignInGoogle?: () => void;
   onSignOut?: () => void;
+  notificationSlot?: React.ReactNode;
 }
 
 export function Header({
@@ -55,6 +56,7 @@ export function Header({
   onOpenEditProfile,
   onSignInGoogle,
   onSignOut,
+  notificationSlot,
 }: HeaderProps) {
   const trusted = isUserTrusted(currentUser);
   const moderator = isModerator(currentUser);
@@ -109,7 +111,7 @@ export function Header({
         </div>
       )}
 
-      <div className="flex h-14 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
+      <div className="flex h-14 items-center justify-between gap-1.5 px-2.5 sm:gap-3 sm:px-6">
         {/* Left: Mobile Drawer Button + Desktop Sidebar Toggle + Logo */}
         <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
           <button
@@ -170,8 +172,8 @@ export function Header({
           </div>
         </div>
 
-        {/* Right: Copy for Announcement (mods/admins), + Add deadline, User */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+        {/* Right: Copy for Announcement (mods/admins), Notifications, + Add deadline, User */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
           {moderator && (
             <button
               type="button"
@@ -184,6 +186,8 @@ export function Header({
               <span className="hidden sm:inline">Copy for Announcement</span>
             </button>
           )}
+
+          {notificationSlot}
 
           <button
             type="button"

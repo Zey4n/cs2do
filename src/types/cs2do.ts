@@ -130,6 +130,7 @@ export interface UserProfile {
   prestige_score: number;
   manual_trusted: boolean;
   onboarding_semester_id: string | null;
+  notifications_seen_at?: string | null;
   created_at: string;
 }
 

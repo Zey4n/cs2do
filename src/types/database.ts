@@ -250,6 +250,7 @@ export type Database = {
           first_name: string | null;
           id: string;
           manual_trusted: boolean;
+          notifications_seen_at: string | null;
           onboarding_semester_id: string | null;
           prestige_score: number;
           role: Database["public"]["Enums"]["user_role"];
@@ -265,6 +266,7 @@ export type Database = {
           first_name?: string | null;
           id: string;
           manual_trusted?: boolean;
+          notifications_seen_at?: string | null;
           onboarding_semester_id?: string | null;
           prestige_score?: number;
           role?: Database["public"]["Enums"]["user_role"];
@@ -279,6 +281,7 @@ export type Database = {
           first_name?: string | null;
           id?: string;
           manual_trusted?: boolean;
+          notifications_seen_at?: string | null;
           onboarding_semester_id?: string | null;
           prestige_score?: number;
           role?: Database["public"]["Enums"]["user_role"];
