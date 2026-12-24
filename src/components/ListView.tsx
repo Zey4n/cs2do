@@ -360,7 +360,7 @@ export function ListView({
                 type="button"
                 aria-expanded={pastExpanded}
                 onClick={togglePastExpanded}
-                className="group/past flex w-full items-center gap-2.5 rounded-[4px] py-1 text-left transition-colors"
+                className="group/past flex w-full cursor-pointer items-center gap-2.5 rounded-[4px] py-1 text-left transition-colors"
               >
                 <m.span
                   animate={{ rotate: pastExpanded ? 90 : 0 }}
@@ -376,9 +376,6 @@ export function ListView({
                 <span className="shrink-0 font-mono-tabular text-xs text-ink-muted">
                   {group.items.length}{" "}
                   {group.items.length === 1 ? "item" : "items"}
-                </span>
-                <span className="shrink-0 rounded-[4px] border border-hairline bg-surface px-2 py-0.5 text-xs font-medium text-ink-muted transition-colors group-hover/past:border-hairline-strong group-hover/past:bg-hover group-hover/past:text-ink">
-                  {pastExpanded ? "Hide" : "Show"}
                 </span>
               </button>
             ) : (
