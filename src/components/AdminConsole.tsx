@@ -17,6 +17,7 @@ import {
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LedgerSelect } from "@/components/LedgerSelect";
 import { SiteFooter } from "@/components/SiteFooter";
+import { broadcastBoardChange } from "@/lib/supabase/realtime";
 import {
   deleteCourseAction,
   importAllowlistAction,
@@ -246,6 +247,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       showToast(
         decision === "approved" ? "Approved submission" : "Rejected submission"
       );
+      broadcastBoardChange();
       router.refresh();
     } else {
       showToast(res.error ?? "Review failed.");
@@ -289,6 +291,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       setCourseNickname("");
       setCourseTitle("");
       showToast("Course saved");
+      broadcastBoardChange();
       router.refresh();
     } else {
       showToast(res.error ?? "Save failed.");
@@ -304,6 +307,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     const res = await deleteCourseAction(id);
     if (res.ok) {
       showToast("Course removed");
+      broadcastBoardChange();
       router.refresh();
     } else {
       showToast(res.error ?? "Delete failed.");
@@ -363,6 +367,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       if (res.ok) {
         showToast("Loaded curriculum preset");
         setPendingPresetLoad(null);
+        broadcastBoardChange();
         router.refresh();
       } else {
         showToast(res.error ?? "Preset import failed.");

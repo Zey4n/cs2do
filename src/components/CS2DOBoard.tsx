@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
@@ -98,8 +98,10 @@ import {
   getNotificationScopeLabel,
 } from "@/lib/notifications";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { subscribeToBoardSync } from "@/lib/supabase/realtime";
 import type {
   CategoryFilter,
+  Course,
   CreateDeadlineInput,
   DataStoreSnapshot,
   PublicDeadline,
@@ -134,6 +136,15 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   const isDemo = initialSnapshot.mode === "demo";
 
   const [demoState, setDemoState] = useState<DemoState | null>(null);
+  const [liveCourses, setLiveCourses] = useState<Course[]>(
+    () => initialSnapshot.courses
+  );
+  const [liveDeadlines, setLiveDeadlines] = useState<PublicDeadline[]>(
+    () => initialSnapshot.publicDeadlines
+  );
+  const [livePendingCount, setLivePendingCount] = useState<number>(
+    () => initialSnapshot.pendingCount
+  );
   const [trackTab, setTrackTab] = useState<TrackTab>(() =>
     initialSnapshot.currentUser && initialSnapshot.userCourses.length > 0
       ? "my"
@@ -187,6 +198,10 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   );
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const syncSeqRef = useRef(0);
+  const lastSyncAtRef = useRef(0);
+  const broadcastChangeRef = useRef<(() => void) | null>(null);
+  const broadcastDebounceRef = useRef<number | null>(null);
   const [authBanner, setAuthBanner] = useState<string | null>(
     initialSnapshot.authError
       ? AUTH_ERROR_MESSAGES[initialSnapshot.authError] ??
@@ -195,12 +210,32 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   );
 
   useEffect(() => {
+    setLiveCourses(initialSnapshot.courses);
+  }, [initialSnapshot.courses]);
+
+  useEffect(() => {
+    setLiveDeadlines(initialSnapshot.publicDeadlines);
+  }, [initialSnapshot.publicDeadlines]);
+
+  useEffect(() => {
+    setLivePendingCount(initialSnapshot.pendingCount);
+  }, [initialSnapshot.pendingCount]);
+
+  useEffect(() => {
     if (!isDemo) return;
     const loaded = loadDemoState();
     setDemoState(loaded);
     const demoUser = getActiveDemoUser(loaded);
     const demoCourses = getDemoUserCourses(loaded, demoUser?.id);
     setTrackTab(demoUser && demoCourses.length > 0 ? "my" : "all");
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === "cs2do_demo_state_v1") {
+        setDemoState(loadDemoState());
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
   }, [isDemo]);
 
   useEffect(() => {
@@ -211,7 +246,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     };
   }, []);
 
-  const showToast = (msg: string) => {
+  const showToast = useCallback((msg: string) => {
     if (toastTimerRef.current !== null) {
       window.clearTimeout(toastTimerRef.current);
     }
@@ -220,19 +255,17 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
       toastTimerRef.current = null;
       setToastMsg(null);
     }, 3200);
-  };
+  }, []);
 
   const activeCourses = useMemo(
-    () => (isDemo && demoState ? demoState.courses : initialSnapshot.courses),
-    [isDemo, demoState, initialSnapshot.courses]
+    () => (isDemo && demoState ? demoState.courses : liveCourses),
+    [isDemo, demoState, liveCourses]
   );
 
   const activeDeadlines = useMemo(
     () =>
-      isDemo && demoState
-        ? projectPublicDeadlines(demoState)
-        : initialSnapshot.publicDeadlines,
-    [isDemo, demoState, initialSnapshot.publicDeadlines]
+      isDemo && demoState ? projectPublicDeadlines(demoState) : liveDeadlines,
+    [isDemo, demoState, liveDeadlines]
   );
 
   const currentUser = useMemo(
@@ -391,10 +424,119 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     () =>
       isDemo && demoState
         ? demoState.deadlines.filter((d) => d.status === "pending").length
-        : initialSnapshot.pendingCount,
-    [isDemo, demoState, initialSnapshot.pendingCount]
+        : livePendingCount,
+    [isDemo, demoState, livePendingCount]
   );
   const moderator = isModerator(currentUser);
+
+  const syncBoard = useCallback(
+    async ({
+      fresh = false,
+      force = false,
+    }: { fresh?: boolean; force?: boolean } = {}) => {
+      if (isDemo) return;
+      const nowMs = Date.now();
+      if (!force && !fresh && nowMs - lastSyncAtRef.current < 5000) {
+        return;
+      }
+
+      lastSyncAtRef.current = nowMs;
+      const seq = ++syncSeqRef.current;
+
+      const params = new URLSearchParams();
+      if (fresh) params.set("fresh", "1");
+      if (moderator) params.set("includePending", "1");
+      const query = params.toString();
+
+      try {
+        const res = await fetch(`/api/board${query ? `?${query}` : ""}`, {
+          cache: "no-store",
+        });
+        if (!res.ok || seq !== syncSeqRef.current) return;
+
+        const data = (await res.json()) as {
+          courses?: Course[];
+          publicDeadlines?: PublicDeadline[];
+          pendingCount?: number;
+        };
+        if (seq !== syncSeqRef.current) return;
+
+        if (Array.isArray(data.courses)) {
+          setLiveCourses(data.courses);
+        }
+        if (Array.isArray(data.publicDeadlines)) {
+          const nextDeadlines = data.publicDeadlines;
+          setLiveDeadlines(nextDeadlines);
+          setNotificationNow(new Date());
+          setSelectedDeadline((curr) => {
+            if (!curr) return curr;
+            const match = nextDeadlines.find((d) => d.id === curr.id);
+            if (!match) {
+              showToast("This deadline was removed");
+              return null;
+            }
+            return match;
+          });
+        }
+        if (typeof data.pendingCount === "number") {
+          setLivePendingCount(data.pendingCount);
+        }
+      } catch {
+        // Ignore transient network errors; next trigger/heartbeat will retry.
+      }
+    },
+    [isDemo, moderator, showToast]
+  );
+
+  useEffect(() => {
+    if (isDemo) return;
+
+    const subscription = subscribeToBoardSync(() => {
+      if (broadcastDebounceRef.current !== null) {
+        window.clearTimeout(broadcastDebounceRef.current);
+      }
+      broadcastDebounceRef.current = window.setTimeout(() => {
+        broadcastDebounceRef.current = null;
+        void syncBoard({ fresh: true, force: true });
+      }, 150);
+    });
+    broadcastChangeRef.current = subscription.broadcastChange;
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void syncBoard({ fresh: false });
+      }
+    };
+    const handleFocus = () => {
+      void syncBoard({ fresh: false });
+    };
+    const handleOnline = () => {
+      void syncBoard({ fresh: false, force: true });
+    };
+
+    const intervalId = window.setInterval(() => {
+      if (!document.hidden) {
+        void syncBoard({ fresh: false });
+      }
+    }, 30_000);
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("focus", handleFocus);
+    window.addEventListener("online", handleOnline);
+
+    return () => {
+      broadcastChangeRef.current = null;
+      if (broadcastDebounceRef.current !== null) {
+        window.clearTimeout(broadcastDebounceRef.current);
+        broadcastDebounceRef.current = null;
+      }
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("focus", handleFocus);
+      window.removeEventListener("online", handleOnline);
+      subscription.unsubscribe();
+    };
+  }, [isDemo, syncBoard]);
 
   useEffect(() => {
     if (selectedDeadline) setMountDetail(true);
@@ -661,6 +803,8 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
       const res = await updateDeadlineAction(editingId, input);
       if (res.ok) {
         showToast("Deadline updated");
+        broadcastChangeRef.current?.();
+        void syncBoard({ fresh: true, force: true });
         router.refresh();
       }
       return res;
@@ -673,6 +817,8 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
           ? "Deadline published to board"
           : "Submitted for Moderator approval"
       );
+      broadcastChangeRef.current?.();
+      void syncBoard({ fresh: true, force: true });
       router.refresh();
     }
     return { ok: res.ok, error: res.error, status: res.data?.status };
@@ -697,6 +843,8 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     if (res.ok) {
       setSelectedDeadline(null);
       showToast("Deadline removed");
+      broadcastChangeRef.current?.();
+      void syncBoard({ fresh: true, force: true });
       router.refresh();
     } else {
       showToast(res.error ?? "Cannot delete deadline.");

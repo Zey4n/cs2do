@@ -16,6 +16,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
+  // /api/board serves public board data and handles optional moderator auth itself
+  if (request.nextUrl.pathname === "/api/board") {
+    return NextResponse.next({ request });
+  }
+
   // Skip Supabase Auth round-trips on Next.js router prefetches
   if (
     request.headers.get("next-router-prefetch") === "1" ||

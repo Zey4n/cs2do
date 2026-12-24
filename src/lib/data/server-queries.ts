@@ -30,7 +30,7 @@ import type {
 
 const SUPABASE_AUTH_COOKIE_RE = /^sb-[^=]+-auth-token(?:\.\d+)?$/;
 
-function hasSupabaseAuthCookie(
+export function hasSupabaseAuthCookie(
   cookieStore: Awaited<ReturnType<typeof cookies>>
 ): boolean {
   return cookieStore
@@ -38,51 +38,66 @@ function hasSupabaseAuthCookie(
     .some((cookie) => SUPABASE_AUTH_COOKIE_RE.test(cookie.name));
 }
 
-const getCachedPublicBoardData = unstable_cache(
-  async (): Promise<{
-    semester: Semester;
-    courses: Course[];
-    publicDeadlines: PublicDeadline[];
-  }> => {
-    const supabase = createSupabasePublicClient();
+async function fetchPublicBoardDataDirect(): Promise<{
+  semester: Semester;
+  courses: Course[];
+  publicDeadlines: PublicDeadline[];
+}> {
+  const supabase = createSupabasePublicClient();
 
-    const { data: semesterData } = await supabase
-      .from("semesters")
+  const { data: semesterData } = await supabase
+    .from("semesters")
+    .select("*")
+    .eq("is_active", true)
+    .limit(1)
+    .maybeSingle();
+
+  const semester: Semester = (semesterData as Semester | null) ?? {
+    id: ACTIVE_SEMESTER_ID,
+    name: ACTIVE_SEMESTER_NAME,
+    is_active: true,
+    starts_at: "2027-01-18",
+    ends_at: "2027-05-15",
+  };
+
+  const [{ data: coursesData }, { data: deadlinesData }] = await Promise.all([
+    supabase
+      .from("courses")
       .select("*")
-      .eq("is_active", true)
-      .limit(1)
-      .maybeSingle();
+      .eq("semester_id", semester.id)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("public_deadlines")
+      .select("*")
+      .eq("semester_id", semester.id)
+      .order("start_at", { ascending: true, nullsFirst: false }),
+  ]);
 
-    const semester: Semester = (semesterData as Semester | null) ?? {
-      id: ACTIVE_SEMESTER_ID,
-      name: ACTIVE_SEMESTER_NAME,
-      is_active: true,
-      starts_at: "2027-01-18",
-      ends_at: "2027-05-15",
-    };
+  return {
+    semester,
+    courses: (coursesData as Course[] | null) ?? [],
+    publicDeadlines: (deadlinesData as PublicDeadline[] | null) ?? [],
+  };
+}
 
-    const [{ data: coursesData }, { data: deadlinesData }] = await Promise.all([
-      supabase
-        .from("courses")
-        .select("*")
-        .eq("semester_id", semester.id)
-        .order("sort_order", { ascending: true }),
-      supabase
-        .from("public_deadlines")
-        .select("*")
-        .eq("semester_id", semester.id)
-        .order("start_at", { ascending: true, nullsFirst: false }),
-    ]);
-
-    return {
-      semester,
-      courses: (coursesData as Course[] | null) ?? [],
-      publicDeadlines: (deadlinesData as PublicDeadline[] | null) ?? [],
-    };
-  },
+const getCachedPublicBoardData = unstable_cache(
+  fetchPublicBoardDataDirect,
   ["cs2do-public-board"],
   { revalidate: 60, tags: ["board-data"] }
 );
+
+export async function getPublicBoardData(options?: {
+  fresh?: boolean;
+}): Promise<{
+  semester: Semester;
+  courses: Course[];
+  publicDeadlines: PublicDeadline[];
+}> {
+  if (options?.fresh) {
+    return fetchPublicBoardDataDirect();
+  }
+  return getCachedPublicBoardData();
+}
 
 export async function getBoardSnapshot(
   authError?: string | null
