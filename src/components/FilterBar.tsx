@@ -218,7 +218,7 @@ export function FilterBar({
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span>Controls</span>
+            <span>Filters</span>
             {activeFilterCount > 0 && (
               <span className="rounded-full bg-accent px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-on-accent">
                 {activeFilterCount}
