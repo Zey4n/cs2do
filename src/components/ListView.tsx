@@ -172,7 +172,7 @@ export function ListView({
                 <span>Due (PHT)</span>
                 <span>Course</span>
                 <span>Requirement</span>
-                <span className="pr-7 text-right">Type</span>
+                <span aria-hidden="true" />
               </div>
             )}
 
@@ -187,6 +187,8 @@ export function ListView({
                     : COLOR_TOKEN_STYLES.slate;
                   const isCompleted = Boolean(completedIds?.has(item.id));
                   const isExam = item.category === "exam";
+                  const showCategoryBadge =
+                    item.category !== "task" && item.category !== "activity";
                   const cat = CATEGORY_BADGE[item.category];
                   const courseBadgeClass = isPast
                     ? "border-past-border bg-past-pill text-ink-muted"
@@ -269,19 +271,23 @@ export function ListView({
                               </span>
                             )}
                           </div>
-                          <div className="flex shrink-0 items-center gap-1.5">
-                            {isPast && isCompleted && (
-                              <span className="inline-flex items-center gap-0.5 rounded-[4px] border border-forest-hairline bg-forest-tint px-1.5 py-0.5 text-[10.5px] font-medium leading-tight text-forest whitespace-nowrap">
-                                <Check className="h-2.5 w-2.5" />
-                                <span>Done</span>
-                              </span>
-                            )}
-                            <span
-                              className={`inline-flex shrink-0 items-center rounded-[4px] px-2 py-0.5 text-[11px] font-medium leading-tight whitespace-nowrap ${badgeStyle}`}
-                            >
-                              {cat.label}
-                            </span>
-                          </div>
+                          {((isPast && isCompleted) || showCategoryBadge) && (
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              {isPast && isCompleted && (
+                                <span className="inline-flex items-center gap-0.5 rounded-[4px] border border-forest-hairline bg-forest-tint px-1.5 py-0.5 text-[10.5px] font-medium leading-tight text-forest whitespace-nowrap">
+                                  <Check className="h-2.5 w-2.5" />
+                                  <span>Done</span>
+                                </span>
+                              )}
+                              {showCategoryBadge && (
+                                <span
+                                  className={`inline-flex shrink-0 items-center rounded-[4px] px-2 py-0.5 text-[11px] font-medium leading-tight whitespace-nowrap ${badgeStyle}`}
+                                >
+                                  {cat.label}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </div>
 
                         <div className="flex min-w-0 items-center gap-2">
@@ -409,11 +415,13 @@ export function ListView({
                               <span>Done</span>
                             </span>
                           )}
-                          <span
-                            className={`inline-flex items-center rounded-[4px] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${badgeStyle}`}
-                          >
-                            {cat.label}
-                          </span>
+                          {showCategoryBadge && (
+                            <span
+                              className={`inline-flex items-center rounded-[4px] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${badgeStyle}`}
+                            >
+                              {cat.label}
+                            </span>
+                          )}
                           {isPast && isCompleted && onToggleComplete && (
                             <button
                               type="button"
