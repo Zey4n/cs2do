@@ -493,6 +493,31 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     window.location.assign("/auth/google");
   };
 
+  const handleOpenAddDeadline = () => {
+    if (!currentUser && !isDemo) {
+      handleSignInGoogle();
+      return;
+    }
+    setEditingDeadline(null);
+    setAddModalOpen(true);
+  };
+
+  const handleOpenEditProfile = () => {
+    if (!currentUser && !isDemo) {
+      handleSignInGoogle();
+      return;
+    }
+    setManualOnboardingOpen(true);
+  };
+
+  const handleOpenCopyForGc = () => {
+    if (!currentUser && !isDemo) {
+      handleSignInGoogle();
+      return;
+    }
+    setGcDrawerOpen(true);
+  };
+
   const handleSignOut = async () => {
     const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut({ scope: "local" });
@@ -659,12 +684,9 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
         onOpenMobileNav={() => setMobileNavOpen(true)}
         desktopSidebarOpen={desktopSidebarOpen}
         onToggleDesktopSidebar={() => setDesktopSidebarOpen((prev) => !prev)}
-        onOpenAddDeadline={() => {
-          setEditingDeadline(null);
-          setAddModalOpen(true);
-        }}
-        onOpenCopyForGc={() => setGcDrawerOpen(true)}
-        onOpenEditProfile={() => setManualOnboardingOpen(true)}
+        onOpenAddDeadline={handleOpenAddDeadline}
+        onOpenCopyForGc={handleOpenCopyForGc}
+        onOpenEditProfile={handleOpenEditProfile}
         onSignInGoogle={handleSignInGoogle}
         onSignOut={handleSignOut}
       />
@@ -686,7 +708,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
           includeHolidays={includeHolidays}
           onIncludeHolidaysChange={setIncludeHolidays}
           canManageSubjects={Boolean(currentUser)}
-          onOpenManageSubjects={() => setManualOnboardingOpen(true)}
+          onOpenManageSubjects={handleOpenEditProfile}
           activeTheme={activeTheme}
           onSelectTheme={handleSelectTheme}
           showModeration={moderator}
@@ -738,7 +760,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                     ? "Set up Profile & Subjects"
                     : "Edit Profile & Subjects"
                 }
-                onOpenManageSubjects={() => setManualOnboardingOpen(true)}
+                onOpenManageSubjects={handleOpenEditProfile}
                 hasMySubjects={hasMySubjects}
                 trackTab={effectiveTrackTab}
                 onTrackTabChange={handleTrackTabChange}
@@ -772,10 +794,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                       onPastExpandedChange={setPastExpanded}
                       onToggleComplete={handleToggleComplete}
                       onSelectDeadline={setSelectedDeadline}
-                      onOpenAddDeadline={() => {
-                        setEditingDeadline(null);
-                        setAddModalOpen(true);
-                      }}
+                      onOpenAddDeadline={handleOpenAddDeadline}
                     />
                   ) : (
                     <CalendarView

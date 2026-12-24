@@ -239,10 +239,11 @@ export function Header({
               <button
                 type="button"
                 onClick={onSignInGoogle}
-                className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-2.5 py-1.5 text-[13px] font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98] sm:px-3.5"
+                title="Log in"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-2.5 text-[12px] font-medium whitespace-nowrap text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98] sm:h-auto sm:px-3.5 sm:py-1.5 sm:text-[13px]"
               >
-                <LogIn className="h-3.5 w-3.5 text-accent" />
-                <span className="hidden sm:inline">Sign in</span>
+                <LogIn className="hidden h-3.5 w-3.5 text-accent sm:inline-block" />
+                <span>Log in</span>
               </button>
             )
           )}
