@@ -16,12 +16,12 @@ export function SiteFooter({
       className={`w-full pt-28 pb-12 sm:pt-36 sm:pb-14 ${className}`}
     >
       <div className={`mx-auto ${maxWidthClass} px-4 sm:px-8`}>
-        <div className="border-t border-hairline pt-9 text-center sm:pt-10">
-          <CS2DOIcon className="mx-auto h-9 w-9" />
-          <p className="font-serif-display mt-3 text-[16px] font-semibold tracking-tight text-ink">
+        <div className="border-t border-hairline pt-10 text-center sm:pt-12">
+          <CS2DOIcon className="mx-auto h-14 w-14 sm:h-16 sm:w-16" />
+          <p className="font-serif-display mt-3 text-[22px] font-bold tracking-[-0.02em] text-ink sm:text-[26px]">
             CS2DO
           </p>
-          <p className="mt-1 text-[12.5px] text-ink-muted">
+          <p className="mt-1.5 text-[13px] text-ink-muted">
             University of the Philippines Manila · BS Computer Science
           </p>
           <p className="mt-1 text-[11.5px] text-ink-muted/80">
@@ -29,7 +29,7 @@ export function SiteFooter({
           </p>
           <nav
             aria-label="Footer links"
-            className="mt-4 flex items-center justify-center gap-4 text-[12px] text-ink-muted"
+            className="mt-5 flex items-center justify-center gap-3.5 text-[12.5px] text-ink-muted"
           >
             <Link
               href="/about#about"
@@ -37,7 +37,7 @@ export function SiteFooter({
             >
               About
             </Link>
-            <span aria-hidden="true" className="text-hairline-strong">
+            <span aria-hidden="true" className="text-ink-muted/45">
               ·
             </span>
             <Link
@@ -46,7 +46,7 @@ export function SiteFooter({
             >
               Privacy
             </Link>
-            <span aria-hidden="true" className="text-hairline-strong">
+            <span aria-hidden="true" className="text-ink-muted/45">
               ·
             </span>
             <Link
