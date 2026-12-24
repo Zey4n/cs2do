@@ -238,13 +238,17 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   );
 
   const localCompletionKey = useMemo(() => {
-    if (isDemo) {
-      return `cs2do_completions_demo_${currentUser?.id ?? "guest"}`;
+    if (isDemo && currentUser) {
+      return `cs2do_completions_demo_${currentUser.id}`;
     }
-    return currentUser ? null : "cs2do_completions_guest";
+    return null;
   }, [isDemo, currentUser]);
 
   useEffect(() => {
+    if (!currentUser) {
+      setCompletedIds(new Set());
+      return;
+    }
     if (!localCompletionKey) {
       setCompletedIds(new Set(initialSnapshot.completedDeadlineIds ?? []));
       return;
@@ -264,7 +268,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
       // Ignore storage errors
     }
     setCompletedIds(new Set());
-  }, [localCompletionKey, initialSnapshot.completedDeadlineIds]);
+  }, [currentUser, localCompletionKey, initialSnapshot.completedDeadlineIds]);
 
   useEffect(() => {
     if (currentUser) {
@@ -523,6 +527,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     await supabase.auth.signOut({ scope: "local" });
     setActiveTheme(DEFAULT_THEME_ID);
     resetThemeToDefault();
+    setCompletedIds(new Set());
     setTrackTab("all");
     setSelectedCourseId("all");
     router.refresh();
@@ -603,6 +608,15 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   };
 
   const handleToggleComplete = async (deadline: PublicDeadline) => {
+    if (!currentUser) {
+      if (!isDemo) {
+        handleSignInGoogle();
+      } else {
+        showToast("Switch to a signed-in persona to mark tasks as done.");
+      }
+      return;
+    }
+
     const wasCompleted = completedIds.has(deadline.id);
     const nextCompleted = !wasCompleted;
 

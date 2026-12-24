@@ -317,7 +317,7 @@ export function DeadlineDetailSheet({
                     type="button"
                     onClick={() => {
                       onToggleComplete(deadline);
-                      if (!isCompleted) onClose();
+                      if (!isCompleted && currentUser) onClose();
                     }}
                     className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1.5 text-xs font-medium transition-colors active:scale-[0.98] ${
                       isCompleted
