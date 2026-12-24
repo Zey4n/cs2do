@@ -84,7 +84,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: themeBootstrapScript }}
         />
       </head>
-      <body className="cs2do-page-canvas min-h-[var(--cs2do-vh)] text-ink antialiased">
+      <body className="cs2do-page-canvas min-h-[var(--cs2do-svh)] text-ink antialiased">
         <MotionProvider>
           <CosmosBackdrop />
           <Suspense fallback={null}>

@@ -78,7 +78,7 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
   };
 
   return (
-    <div className="cs2do-page-canvas relative z-10 min-h-[var(--cs2do-vh)]">
+    <div className="cs2do-page-canvas relative z-10 min-h-[var(--cs2do-svh)]">
       <div className="cs2do-glass sticky top-0 z-30 border-b border-hairline bg-[var(--cs2do-header-bg)]">
         <div className="h-[3px] w-full bg-accent" aria-hidden="true" />
         <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
@@ -128,7 +128,7 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
         </div>
       </div>
 
-      <main className="mx-auto min-h-[calc(var(--cs2do-vh)-3.75rem)] max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto min-h-[calc(var(--cs2do-svh)-3.75rem)] max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
         <article className="cs2do-glass-subtle space-y-8 rounded-[6px] border border-hairline bg-surface p-6 sm:p-8">
           <header className="border-b border-hairline pb-4">
             <h1 className="font-serif-display text-2xl font-semibold text-ink">

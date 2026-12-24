@@ -8,7 +8,7 @@ export function CS2DOLoader() {
     <div
       role="status"
       aria-live="polite"
-      className="cs2do-page-canvas relative z-10 flex min-h-[var(--cs2do-vh)] flex-col items-center justify-center px-4"
+      className="cs2do-page-canvas relative z-10 flex min-h-[var(--cs2do-svh)] flex-col items-center justify-center px-4"
     >
       <div
         className="fixed inset-x-0 top-0 z-30 h-[3px] bg-accent"

@@ -778,7 +778,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     effectiveTrackTab !== defaultTrackTab;
 
   return (
-    <div className="cs2do-page-canvas relative z-10 flex min-h-[var(--cs2do-vh)] flex-col lg:h-[var(--cs2do-vh)] lg:overflow-hidden">
+    <div className="cs2do-page-canvas relative z-10 flex min-h-[var(--cs2do-svh)] flex-col lg:h-[var(--cs2do-vh)] lg:overflow-hidden">
       <Header
         mode={initialSnapshot.mode}
         currentUser={currentUser}
@@ -832,7 +832,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
         />
 
         <main className="cs2do-page-canvas min-w-0 flex-1 lg:h-full lg:overflow-y-auto">
-          <div className="mx-auto min-h-[calc(var(--cs2do-vh)-3.75rem)] max-w-5xl px-4 pt-5 pb-8 sm:px-8 sm:py-6">
+          <div className="mx-auto min-h-[calc(var(--cs2do-svh)-3.75rem)] max-w-5xl px-4 pt-5 pb-8 sm:px-8 sm:py-6">
             <div className="space-y-5">
               <AnimatePresence>
                 {authBanner && (

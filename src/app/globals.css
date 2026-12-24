@@ -229,6 +229,7 @@
 
   --cs2do-zoom: 1;
   --cs2do-vh: 100dvh;
+  --cs2do-svh: 100svh;
 }
 
 [data-theme="cosmos"] {
@@ -426,6 +427,7 @@
   :root {
     --cs2do-zoom: 1.15;
     --cs2do-vh: calc(100dvh / 1.15);
+    --cs2do-svh: calc(100svh / 1.15);
   }
 }
 
@@ -433,6 +435,7 @@
   :root {
     --cs2do-zoom: 1.33;
     --cs2do-vh: calc(100dvh / 1.33);
+    --cs2do-svh: calc(100svh / 1.33);
   }
 }
 

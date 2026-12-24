@@ -187,6 +187,7 @@ export function CosmosBackdrop() {
 
     let width = 1280;
     let height = 720;
+    let initialized = false;
     let stars: Star[] = [];
     const meteors: Meteor[] = [];
     let nextMeteorIn = 3.2;
@@ -200,6 +201,24 @@ export function CosmosBackdrop() {
       const isCompact = window.innerWidth < 768 || !finePointerQuery.matches;
       minFrameMs = isCompact ? 33 : 0;
 
+      const nextWidth = Math.max(
+        320,
+        container.clientWidth || Math.round(rect.width)
+      );
+      const nextHeight = Math.max(
+        320,
+        container.clientHeight || Math.round(rect.height)
+      );
+
+      if (
+        initialized &&
+        isCompact &&
+        nextWidth === width &&
+        Math.abs(nextHeight - height) < 240
+      ) {
+        return;
+      }
+
       const cssZoom =
         parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
       const dprCap = isCompact ? 1.5 : 2;
@@ -207,8 +226,9 @@ export function CosmosBackdrop() {
         Math.min(dprCap, window.devicePixelRatio || 1) *
         (Number.isFinite(cssZoom) && cssZoom > 0 ? cssZoom : 1);
 
-      width = Math.max(320, container.clientWidth || Math.round(rect.width));
-      height = Math.max(320, container.clientHeight || Math.round(rect.height));
+      width = nextWidth;
+      height = nextHeight;
+      initialized = true;
 
       canvas.width = Math.round(width * scaleFactor);
       canvas.height = Math.round(height * scaleFactor);
@@ -404,7 +424,7 @@ export function CosmosBackdrop() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className="pointer-events-none fixed top-0 left-0 z-0 h-[100lvh] w-full overflow-hidden"
       style={{
         background:
           "linear-gradient(155deg, #05040d 0%, #090717 48%, #050814 100%)",

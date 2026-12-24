@@ -470,7 +470,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   const authorized = isModerator(currentUser);
 
   return (
-    <div className="cs2do-page-canvas relative z-10 min-h-[var(--cs2do-vh)]">
+    <div className="cs2do-page-canvas relative z-10 min-h-[var(--cs2do-svh)]">
       <header className="cs2do-glass border-b border-hairline bg-[var(--cs2do-header-bg)]">
         <div className="h-[3px] w-full bg-accent" aria-hidden="true" />
         {isDemo && (
@@ -530,7 +530,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
         </div>
       </header>
 
-      <main className="mx-auto min-h-[calc(var(--cs2do-vh)-4rem)] max-w-5xl space-y-5 px-4 py-6 sm:px-6">
+      <main className="mx-auto min-h-[calc(var(--cs2do-svh)-4rem)] max-w-5xl space-y-5 px-4 py-6 sm:px-6">
         {!authorized ? (
           <div className="cs2do-glass-subtle rounded-[6px] border border-hairline bg-surface p-8 text-center">
             <ShieldCheck className="mx-auto h-8 w-8 text-accent" />
