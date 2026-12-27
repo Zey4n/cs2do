@@ -60,7 +60,7 @@ components:
 
 - **Mode:** `Operate` — immediate scanability, predictable controls, and tabular precision outrank ornament.
 - **Brand Mark:** Vector `{ ●—●—● } CS2DO` lockup (plump C-style curly braces, 3-node graph checkmark, soft-serif display lettering, and 3-pixel burst on `O`), colored dynamically via `--cs2do-logo-primary`, `--cs2do-logo-accent`, and `--cs2do-logo-ink`.
-- **Signature Move:** **Registrar Timetable Rail & Subject-Coded Rows** — aligned tabular `IBM Plex Mono` dates, course-identifying pastel row tints paired with crisp white code pills, `4px` left accent stripes (solid UP Maroon for Exams), `Today` / `Tomorrow` / `This Week` / `Next Week` / `Upcoming` / `Past` urgency groups, and a true italic `Source Serif 4` PHT Dateplate.
+- **Signature Move:** **Registrar Timetable Rail & Subject-Coded Rows** — aligned tabular `IBM Plex Mono` dates, course-identifying pastel row tints paired with colored monospace course codes separated by 1px vertical hairline dividers, `4px` left accent stripes (solid UP Maroon for Exams), `Today` / `Tomorrow` / `This Week` / `Next Week` / `Upcoming` / `Past` urgency groups, and a true italic `Source Serif 4` PHT Dateplate.
 
 ## Themes (`globals.css`)
 
@@ -74,7 +74,7 @@ CS2DO ships two first-class themes selectable in onboarding/profile setup (`src/
 | CSS Variable | Tailwind Token | Classic Value | Role |
 |---|---|---|---|
 | `--cs2do-canvas` | `bg-canvas` | `#F8F6F1` | Archival bone ground |
-| `--cs2do-surface` | `bg-surface` | `#FFFFFF` | Modals, inputs, weekday cards, course code pills |
+| `--cs2do-surface` | `bg-surface` | `#FFFFFF` | Modals, inputs, weekday cards |
 | `--cs2do-surface-subtle` | `bg-subtle` | `#FAF8F4` | Header bands, modal footers, agenda trays |
 | `--cs2do-rail` | `bg-rail` | `#EFECE4` | Warm limestone sidebar rail, demo strip, switch tracks |
 | `--cs2do-hover` | `bg-hover` | `#F3F0E8` | Interactive hover surface |

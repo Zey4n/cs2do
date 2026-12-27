@@ -437,11 +437,16 @@ export function CalendarView({
                   : selectedDayKey;
                 const isCompleted = Boolean(completedIds?.has(ev.id));
                 const isPastEvent = evEndKey < todayKey || isCompleted;
-                const courseBadgeClass = isPastEvent
-                  ? "border-past-border bg-past-pill text-ink-muted"
+                const courseCodeClass = isPastEvent
+                  ? "text-ink-muted"
                   : course
-                  ? token.pillOnTint
-                  : "border-forest-hairline bg-[var(--cs2do-upm-pill-bg)] text-forest";
+                  ? token.codeText
+                  : "text-forest";
+                const courseDividerClass = isPastEvent
+                  ? "bg-past-border"
+                  : course
+                  ? token.codeDivider
+                  : "bg-forest/35";
                 const leftAccent = isPastEvent
                   ? isExam
                     ? "border-l-[var(--cs2do-past-exam-border)]"
@@ -474,10 +479,14 @@ export function CalendarView({
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       <span
-                        className={`shrink-0 rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-semibold ${courseBadgeClass}`}
+                        className={`shrink-0 font-mono-tabular text-xs font-semibold leading-tight whitespace-nowrap sm:min-w-[8ch] ${courseCodeClass}`}
                       >
                         {course ? course.code : "UPM"}
                       </span>
+                      <span
+                        aria-hidden="true"
+                        className={`h-3.5 w-px shrink-0 ${courseDividerClass}`}
+                      />
                       <span
                         className={`truncate text-[13.5px] font-medium ${
                           isPastEvent
@@ -562,11 +571,16 @@ export function CalendarView({
                 : COLOR_TOKEN_STYLES.slate;
               const isExam = ev.category === "exam";
               const isCompleted = Boolean(completedIds?.has(ev.id));
-              const courseBadgeClass = isCompleted
-                ? "border-past-border bg-past-pill text-ink-muted"
+              const courseCodeClass = isCompleted
+                ? "text-ink-muted"
                 : course
-                ? token.pillOnTint
-                : "border-forest-hairline bg-[var(--cs2do-upm-pill-bg)] text-forest";
+                ? token.codeText
+                : "text-forest";
+              const courseDividerClass = isCompleted
+                ? "bg-past-border"
+                : course
+                ? token.codeDivider
+                : "bg-forest/35";
               const leftAccent = isCompleted
                 ? isExam
                   ? "border-l-[var(--cs2do-past-exam-border)]"
@@ -599,10 +613,14 @@ export function CalendarView({
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className={`inline-block shrink-0 rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-semibold ${courseBadgeClass}`}
+                      className={`shrink-0 font-mono-tabular text-xs font-semibold leading-tight whitespace-nowrap sm:min-w-[8ch] ${courseCodeClass}`}
                     >
                       {course ? course.code : "UPM"}
                     </span>
+                    <span
+                      aria-hidden="true"
+                      className={`h-3.5 w-px shrink-0 ${courseDividerClass}`}
+                    />
                     <span
                       className={`truncate text-[13.5px] font-medium ${
                         isCompleted

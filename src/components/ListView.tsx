@@ -179,11 +179,16 @@ export function ListView({
                   const showCategoryBadge =
                     item.category !== "task" && item.category !== "activity";
                   const cat = CATEGORY_BADGE[item.category];
-                  const courseBadgeClass = isPast
-                    ? "border-past-border bg-past-pill text-ink-muted"
+                  const courseCodeClass = isPast
+                    ? "text-ink-muted"
                     : course
-                    ? token.pillOnTint
-                    : "border-forest-hairline bg-[var(--cs2do-upm-pill-bg)] text-forest";
+                    ? token.codeText
+                    : "text-forest";
+                  const courseDividerClass = isPast
+                    ? "bg-past-border"
+                    : course
+                    ? token.codeDivider
+                    : "bg-forest/35";
                   const badgeStyle = isPast
                     ? isExam
                       ? "bg-[var(--cs2do-past-exam-badge-bg)] text-on-accent border border-[var(--cs2do-past-exam-badge-bg)]"
@@ -277,14 +282,18 @@ export function ListView({
                         )}
                       </div>
 
-                      {/* Line 2: Course Pill + Requirement + Countdown/Undo */}
+                      {/* Line 2: Course Code + Requirement + Countdown/Undo */}
                       <div className="flex min-w-0 items-center justify-between gap-2 md:gap-3">
                         <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-2.5">
                           <span
-                            className={`inline-flex shrink-0 items-center rounded-[4px] border px-1.5 py-0.5 font-mono-tabular text-[12px] font-semibold leading-tight whitespace-nowrap md:px-2.5 md:text-[13.5px] ${courseBadgeClass}`}
+                            className={`shrink-0 font-mono-tabular text-[12.5px] font-semibold leading-tight whitespace-nowrap md:min-w-[8ch] md:text-[13.5px] ${courseCodeClass}`}
                           >
                             {course ? course.code : "UPM"}
                           </span>
+                          <span
+                            aria-hidden="true"
+                            className={`h-3.5 w-px shrink-0 md:h-4 ${courseDividerClass}`}
+                          />
                           <span
                             className={`min-w-0 truncate text-[13.5px] font-medium transition-colors md:text-[14.5px] ${
                               isPast
