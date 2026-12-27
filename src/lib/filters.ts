@@ -534,7 +534,8 @@ export interface GroupedDeadlines {
 export function groupDeadlinesByUrgency(
   deadlines: PublicDeadline[],
   referenceDate: Date = new Date(),
-  completedIds?: ReadonlySet<string>
+  completedIds?: ReadonlySet<string>,
+  reopenedIds?: ReadonlySet<string>
 ): GroupedDeadlines[] {
   const refKey = getManilaDateKey(referenceDate);
   const refMidnight = new Date(`${refKey}T00:00:00+08:00`).getTime();
@@ -573,7 +574,7 @@ export function groupDeadlinesByUrgency(
     const startMs = new Date(`${startKey}T00:00:00+08:00`).getTime();
     const endMs = new Date(`${endKey}T00:00:00+08:00`).getTime();
 
-    if (endMs < refMidnight) {
+    if (endMs < refMidnight && !reopenedIds?.has(item.id)) {
       buckets.Past.push(item);
       continue;
     }
