@@ -68,6 +68,8 @@
   --cs2do-logo-primary: #7b1113;
   --cs2do-logo-accent: #0f5132;
   --cs2do-logo-ink: #171b1f;
+  --cs2do-logo-badge-bg: #f8f6f1;
+  --cs2do-logo-badge-border: rgba(0, 0, 0, 0.08);
   --cs2do-past-surface: #f5f3ee;
   --cs2do-past-surface-hover: #efece4;
   --cs2do-past-border: #d6d1c6;
@@ -263,6 +265,8 @@
   --cs2do-logo-primary: #df577b;
   --cs2do-logo-accent: #42bdb9;
   --cs2do-logo-ink: #f5f3fc;
+  --cs2do-logo-badge-bg: #121024;
+  --cs2do-logo-badge-border: rgba(224, 214, 255, 0.24);
   --cs2do-past-surface: rgba(18, 16, 34, 0.72);
   --cs2do-past-surface-hover: rgba(28, 25, 50, 0.84);
   --cs2do-past-border: rgba(184, 174, 220, 0.22);

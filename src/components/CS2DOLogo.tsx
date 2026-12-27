@@ -40,18 +40,21 @@ interface CS2DOLogoProps {
   size?: "xs" | "sm" | "md";
   variant?: "default" | "inverted";
   surfaceColor?: string;
+  className?: string;
 }
 
 export function CS2DOLogo({
   size = "md",
   variant = "default",
+  className,
 }: CS2DOLogoProps) {
   const logoClass =
-    size === "xs"
+    className ??
+    (size === "xs"
       ? "h-[21px] w-auto shrink-0"
       : size === "sm"
         ? "h-[26px] w-auto shrink-0"
-        : "h-[22px] w-auto shrink-0 sm:h-[31px]";
+        : "h-[22px] w-auto shrink-0 sm:h-[31px]");
 
   const primaryFill =
     variant === "inverted"

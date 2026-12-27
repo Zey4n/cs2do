@@ -154,9 +154,12 @@ export function Header({
                 window.location.assign("/");
               }
             }}
-            className="flex shrink-0 items-center focus:outline-none"
+            className="inline-flex h-8 shrink-0 items-center rounded-[6px] border border-[var(--cs2do-logo-badge-border)] bg-[var(--cs2do-logo-badge-bg)] px-2 shadow-xs transition-opacity hover:opacity-95 active:scale-[0.98] focus:outline-none sm:h-9 sm:px-2.5"
           >
-            <CS2DOLogo size="md" variant="inverted" />
+            <CS2DOLogo
+              size="sm"
+              className="h-[20px] w-auto shrink-0 sm:h-[25px]"
+            />
           </Link>
         </div>
 
