@@ -14,6 +14,7 @@ import {
   updateDeadlineAction,
   updateUserThemeAction,
 } from "@/app/actions";
+import { ConfettiBurst } from "@/components/ConfettiBurst";
 import { FilterBar } from "@/components/FilterBar";
 import { Header } from "@/components/Header";
 import { LedgerSidebar } from "@/components/LedgerSidebar";
@@ -185,6 +186,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   const [completedIds, setCompletedIds] = useState<Set<string>>(
     () => new Set(initialSnapshot.completedDeadlineIds ?? [])
   );
+  const [confettiTrigger, setConfettiTrigger] = useState(0);
   const [activeTheme, setActiveTheme] = useState<ThemeId>(() =>
     normalizeThemeId(initialSnapshot.currentUser?.theme)
   );
@@ -878,6 +880,10 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     else nextSet.delete(deadline.id);
     setCompletedIds(nextSet);
 
+    if (nextCompleted) {
+      setConfettiTrigger((n) => n + 1);
+    }
+
     showToast(
       nextCompleted
         ? "Marked as done — moved to Archive"
@@ -1224,6 +1230,8 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
           onCopiedToast={showToast}
         />
       )}
+
+      <ConfettiBurst trigger={confettiTrigger} />
 
       <AnimatePresence>
         {toastMsg && (
