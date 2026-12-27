@@ -26,6 +26,7 @@ interface ListViewProps {
   courses: Course[];
   activeTrackTab: TrackTab;
   completedIds?: ReadonlySet<string>;
+  reopenedIds?: ReadonlySet<string>;
   hasActiveFilters?: boolean;
   onResetFilters?: () => void;
   onToggleComplete?: (deadline: PublicDeadline) => void;
@@ -74,6 +75,7 @@ export function ListView({
   courses,
   activeTrackTab,
   completedIds,
+  reopenedIds,
   hasActiveFilters = false,
   onResetFilters,
   onToggleComplete,
@@ -134,8 +136,14 @@ export function ListView({
   );
 
   const grouped = useMemo(
-    () => groupDeadlinesByUrgency(deadlines, effectiveNow, completedIds),
-    [deadlines, effectiveNow, completedIds]
+    () =>
+      groupDeadlinesByUrgency(
+        deadlines,
+        effectiveNow,
+        completedIds,
+        reopenedIds
+      ),
+    [deadlines, effectiveNow, completedIds, reopenedIds]
   );
 
   if (grouped.length === 0) {

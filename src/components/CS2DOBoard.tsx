@@ -96,6 +96,7 @@ import {
   filterDeadlines,
   formatDeadlineDateSummary,
   getGreetingFirstName,
+  getManilaDateKey,
   groupDeadlinesByUrgency,
   isModerator,
 } from "@/lib/filters";
@@ -192,6 +193,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   const [completedIds, setCompletedIds] = useState<Set<string>>(
     () => new Set(initialSnapshot.completedDeadlineIds ?? [])
   );
+  const [reopenedIds, setReopenedIds] = useState<Set<string>>(() => new Set());
   const [confettiTrigger, setConfettiTrigger] = useState(0);
   const [listScale, setListScale] = useState<"sm" | "md" | "lg">("md");
   const [calendarScale, setCalendarScale] = useState<"sm" | "md" | "lg">("md");
@@ -872,6 +874,16 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     }
   };
 
+  const isPastDeadline = (deadline: PublicDeadline) => {
+    if (deadline.date_precision === "tba" || !deadline.start_at) return false;
+    const endKey = getManilaDateKey(deadline.end_at ?? deadline.start_at);
+    return endKey < getManilaDateKey(new Date());
+  };
+
+  const isDeadlineArchived = (deadline: PublicDeadline) =>
+    completedIds.has(deadline.id) ||
+    (isPastDeadline(deadline) && !reopenedIds.has(deadline.id));
+
   const handleToggleComplete = async (deadline: PublicDeadline) => {
     if (!currentUser) {
       if (!isDemo) {
@@ -883,11 +895,40 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     }
 
     const wasCompleted = completedIds.has(deadline.id);
+
+    // If an uncompleted past-due item is currently in Archive, "Mark as Undone"
+    // moves it back into the active list without marking it completed.
+    if (!wasCompleted && isPastDeadline(deadline) && !reopenedIds.has(deadline.id)) {
+      setReopenedIds((curr) => {
+        const next = new Set(curr);
+        next.add(deadline.id);
+        return next;
+      });
+      showToast("Moved back to active list");
+      return;
+    }
+
     const nextCompleted = !wasCompleted;
 
     const nextSet = new Set(completedIds);
-    if (nextCompleted) nextSet.add(deadline.id);
-    else nextSet.delete(deadline.id);
+    if (nextCompleted) {
+      nextSet.add(deadline.id);
+      setReopenedIds((curr) => {
+        if (!curr.has(deadline.id)) return curr;
+        const next = new Set(curr);
+        next.delete(deadline.id);
+        return next;
+      });
+    } else {
+      nextSet.delete(deadline.id);
+      if (isPastDeadline(deadline)) {
+        setReopenedIds((curr) => {
+          const next = new Set(curr);
+          next.add(deadline.id);
+          return next;
+        });
+      }
+    }
     setCompletedIds(nextSet);
 
     if (nextCompleted) {
@@ -1138,6 +1179,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                       courses={activeCourses}
                       activeTrackTab={effectiveTrackTab}
                       completedIds={completedIds}
+                      reopenedIds={reopenedIds}
                       hasActiveFilters={hasActiveFilters}
                       onResetFilters={() => {
                         setTrackTab(defaultTrackTab);
@@ -1252,6 +1294,9 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
           currentUser={currentUser}
           isCompleted={Boolean(
             selectedDeadline && completedIds.has(selectedDeadline.id)
+          )}
+          isArchived={Boolean(
+            selectedDeadline && isDeadlineArchived(selectedDeadline)
           )}
           onToggleComplete={handleToggleComplete}
           onClose={() => setSelectedDeadline(null)}

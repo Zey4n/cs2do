@@ -29,6 +29,7 @@ interface DeadlineDetailSheetProps {
   course: Course | null;
   currentUser: UserProfile | null;
   isCompleted?: boolean;
+  isArchived?: boolean;
   onToggleComplete?: (deadline: PublicDeadline) => void;
   onClose: () => void;
   onEdit?: (deadline: PublicDeadline) => void;
@@ -40,6 +41,7 @@ export function DeadlineDetailSheet({
   course,
   currentUser,
   isCompleted = false,
+  isArchived = false,
   onToggleComplete,
   onClose,
   onEdit,
@@ -316,19 +318,20 @@ export function DeadlineDetailSheet({
                   <button
                     type="button"
                     onClick={() => {
+                      const showUndone = isCompleted || isArchived;
                       onToggleComplete(deadline);
-                      if (!isCompleted && currentUser) onClose();
+                      if (!showUndone && currentUser) onClose();
                     }}
                     className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1.5 text-xs font-medium transition-colors active:scale-[0.98] ${
-                      isCompleted
+                      isCompleted || isArchived
                         ? "border-hairline bg-surface-solid text-ink hover:border-hairline-strong hover:bg-hover"
                         : "border-forest-hairline bg-forest-tint text-forest hover:bg-forest-tint/80"
                     }`}
                   >
-                    {isCompleted ? (
+                    {isCompleted || isArchived ? (
                       <>
                         <RotateCcw className="h-3.5 w-3.5" />
-                        <span>Mark as undone</span>
+                        <span>Mark as Undone</span>
                       </>
                     ) : (
                       <>
