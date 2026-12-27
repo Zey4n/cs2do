@@ -201,61 +201,65 @@ export function FilterBar({
 
   return (
     <section aria-label="Deadline toolbar" className="space-y-3">
-      {/* Mobile (< 768px): Compact 1-line bar + Unified expandable controls panel */}
+      {/* Mobile (< 768px): Compact 1-line bar + dedicated view-mode pane + expandable filters panel */}
       <div className="md:hidden">
-        <div
-          className={`flex justify-between gap-2 border-b border-hairline pb-3 ${
-            mastheadSubtitle ? "items-start" : "items-center"
-          }`}
-        >
-          <div className="min-w-0">
-            <h1 className="truncate font-serif-display text-[22px] font-semibold leading-tight tracking-tight text-ink">
-              {mastheadTitle}
-            </h1>
-            {mastheadSubtitle && (
-              <p className="mt-0.5 text-[12px] leading-snug text-ink-muted">
-                {mastheadSubtitle}
-              </p>
-            )}
-          </div>
+        <div className="space-y-3 border-b border-hairline pb-3">
+          <div
+            className={`flex justify-between gap-2 ${
+              mastheadSubtitle ? "items-start" : "items-center"
+            }`}
+          >
+            <div className="min-w-0">
+              <h1 className="truncate font-serif-display text-[22px] font-semibold leading-tight tracking-tight text-ink">
+                {mastheadTitle}
+              </h1>
+              {mastheadSubtitle && (
+                <p className="mt-0.5 text-[12px] leading-snug text-ink-muted">
+                  {mastheadSubtitle}
+                </p>
+              )}
+            </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            {onOpenAddDeadline && (
+            <div className="flex shrink-0 items-center gap-1.5">
+              {onOpenAddDeadline && (
+                <button
+                  type="button"
+                  onClick={onOpenAddDeadline}
+                  className="inline-flex h-[34px] shrink-0 items-center gap-1 rounded-[4px] bg-accent px-2.5 text-[12.5px] font-medium whitespace-nowrap text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add</span>
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={onOpenAddDeadline}
-                className="inline-flex h-[34px] shrink-0 items-center gap-1 rounded-[4px] bg-accent px-2.5 text-[12.5px] font-medium whitespace-nowrap text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98]"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Add</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              aria-expanded={mobileControlsOpen}
-              aria-controls="mobile-controls-panel"
-              onClick={() => setMobileControlsOpen((prev) => !prev)}
-              className={`inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[4px] border px-2.5 text-[12.5px] font-medium transition-colors active:scale-[0.98] ${
-                mobileControlsOpen || activeFilterCount > 0
-                  ? "border-accent/40 bg-accent-tint text-accent"
-                  : "border-hairline bg-surface text-ink hover:border-hairline-strong hover:bg-hover"
-              }`}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Filters</span>
-              {activeFilterCount > 0 && (
-                <span className="rounded-full bg-accent px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-on-accent">
-                  {activeFilterCount}
-                </span>
-              )}
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                  mobileControlsOpen ? "rotate-180" : ""
+                aria-expanded={mobileControlsOpen}
+                aria-controls="mobile-controls-panel"
+                onClick={() => setMobileControlsOpen((prev) => !prev)}
+                className={`inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[4px] border px-2.5 text-[12.5px] font-medium transition-colors active:scale-[0.98] ${
+                  mobileControlsOpen || activeFilterCount > 0
+                    ? "border-accent/40 bg-accent-tint text-accent"
+                    : "border-hairline bg-surface text-ink hover:border-hairline-strong hover:bg-hover"
                 }`}
-              />
-            </button>
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>Filters</span>
+                {activeFilterCount > 0 && (
+                  <span className="rounded-full bg-accent px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-on-accent">
+                    {activeFilterCount}
+                  </span>
+                )}
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    mobileControlsOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+            </div>
           </div>
+
+          {renderViewSwitch("mobile", true)}
         </div>
 
         <AnimatePresence initial={false}>
@@ -268,13 +272,9 @@ export function FilterBar({
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden"
             >
-              <div className="cs2do-glass-subtle mt-3 space-y-3 rounded-[6px] border border-hairline bg-surface p-3">
-                {renderViewSwitch("mobile", true)}
-
-                <div className="space-y-2.5 border-t border-hairline pt-3">
-                  {!isSubjectView && renderTrackChips()}
-                  {renderCategoryTabs("mobile")}
-                </div>
+              <div className="cs2do-glass-subtle mt-3 space-y-2.5 rounded-[6px] border border-hairline bg-surface p-3">
+                {!isSubjectView && renderTrackChips()}
+                {renderCategoryTabs("mobile")}
               </div>
             </m.div>
           )}

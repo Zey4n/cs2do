@@ -158,18 +158,6 @@ export function Header({
           >
             <CS2DOLogo size="md" />
           </Link>
-
-          <div className="flex min-w-0 items-center">
-            <span className="translate-y-[0.5px] truncate font-mono text-[10px] font-medium tracking-[-0.02em] text-ink-muted sm:translate-y-[1px] sm:text-[12px] sm:tracking-[-0.01em]">
-              <span
-                className="mr-1 font-semibold text-forest sm:mr-1.5"
-                aria-hidden="true"
-              >
-                {"//"}
-              </span>
-              UP Manila · BSCS
-            </span>
-          </div>
         </div>
 
         {/* Right: Copy for Announcement (mods/admins), Notifications, + Add deadline (md+), User */}
