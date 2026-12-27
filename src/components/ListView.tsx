@@ -397,41 +397,49 @@ export function ListView({
         );
 
         return (
-          <section key={group.bucket} className="space-y-2.5">
+          <section key={group.bucket} className="space-y-2">
             {isPast ? (
               <button
                 type="button"
                 aria-expanded={pastExpanded}
                 onClick={togglePastExpanded}
-                className="group/past flex w-full cursor-pointer items-center gap-2.5 rounded-[4px] py-1 text-left transition-colors"
+                className="group/past flex w-full cursor-pointer items-center gap-2 rounded-[4px] py-1 text-left transition-colors"
               >
                 <m.span
                   animate={{ rotate: pastExpanded ? 90 : 0 }}
                   transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                   className="inline-flex shrink-0 items-center justify-center text-ink-muted transition-colors group-hover/past:text-ink"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </m.span>
-                <h2 className="font-serif-display shrink-0 text-[20px] font-semibold tracking-tight text-ink-muted transition-colors group-hover/past:text-ink">
+                <h3 className="shrink-0 font-mono-tabular text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-muted transition-colors group-hover/past:text-ink">
                   Archive
-                </h2>
+                </h3>
                 <div className="h-px flex-1 bg-hairline" aria-hidden="true" />
-                <span className="shrink-0 font-mono-tabular text-xs text-ink-muted">
+                <span className="shrink-0 font-mono-tabular text-[11px] text-ink-muted">
                   {group.items.length}{" "}
                   {group.items.length === 1 ? "item" : "items"}
                 </span>
               </button>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 pt-0.5">
                 {group.bucket === "Today" && (
                   <span
                     aria-hidden="true"
-                    className="h-2 w-2 rounded-full bg-accent"
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
                   />
                 )}
-                <h2 className="font-serif-display text-[20px] font-semibold tracking-tight text-ink">
+                <h3
+                  className={`shrink-0 font-mono-tabular text-[11.5px] font-semibold uppercase tracking-[0.08em] ${
+                    group.bucket === "Today" ? "text-ink/80" : "text-ink-muted"
+                  }`}
+                >
                   {group.bucket}
-                </h2>
+                </h3>
+                <div
+                  className="h-px flex-1 bg-hairline/70"
+                  aria-hidden="true"
+                />
               </div>
             )}
 

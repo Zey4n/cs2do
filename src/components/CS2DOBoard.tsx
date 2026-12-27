@@ -303,6 +303,55 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     return null;
   }, [isDemo, currentUser]);
 
+  const localReopenedKey = useMemo(() => {
+    if (!currentUser) return null;
+    return isDemo
+      ? `cs2do_reopened_demo_${currentUser.id}`
+      : `cs2do_reopened_${currentUser.id}`;
+  }, [isDemo, currentUser]);
+
+  const updateReopenedIds = useCallback(
+    (updater: (prev: Set<string>) => Set<string>) => {
+      setReopenedIds((curr) => {
+        const next = updater(curr);
+        if (localReopenedKey) {
+          try {
+            window.localStorage.setItem(
+              localReopenedKey,
+              JSON.stringify(Array.from(next))
+            );
+          } catch {
+            // Ignore storage errors
+          }
+        }
+        return next;
+      });
+    },
+    [localReopenedKey]
+  );
+
+  useEffect(() => {
+    if (!localReopenedKey) {
+      setReopenedIds(new Set());
+      return;
+    }
+    try {
+      const raw = window.localStorage.getItem(localReopenedKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setReopenedIds(
+            new Set(parsed.filter((v): v is string => typeof v === "string"))
+          );
+          return;
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    setReopenedIds(new Set());
+  }, [localReopenedKey]);
+
   useEffect(() => {
     if (!currentUser) {
       setCompletedIds(new Set());
@@ -899,7 +948,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     // If an uncompleted past-due item is currently in Archive, "Mark as Undone"
     // moves it back into the active list without marking it completed.
     if (!wasCompleted && isPastDeadline(deadline) && !reopenedIds.has(deadline.id)) {
-      setReopenedIds((curr) => {
+      updateReopenedIds((curr) => {
         const next = new Set(curr);
         next.add(deadline.id);
         return next;
@@ -913,7 +962,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     const nextSet = new Set(completedIds);
     if (nextCompleted) {
       nextSet.add(deadline.id);
-      setReopenedIds((curr) => {
+      updateReopenedIds((curr) => {
         if (!curr.has(deadline.id)) return curr;
         const next = new Set(curr);
         next.delete(deadline.id);
@@ -922,7 +971,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     } else {
       nextSet.delete(deadline.id);
       if (isPastDeadline(deadline)) {
-        setReopenedIds((curr) => {
+        updateReopenedIds((curr) => {
           const next = new Set(curr);
           next.add(deadline.id);
           return next;
