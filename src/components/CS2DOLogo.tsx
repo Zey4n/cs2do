@@ -38,11 +38,13 @@ export function CS2DOIcon({
 
 interface CS2DOLogoProps {
   size?: "xs" | "sm" | "md";
+  variant?: "default" | "inverted";
   surfaceColor?: string;
 }
 
 export function CS2DOLogo({
   size = "md",
+  variant = "default",
 }: CS2DOLogoProps) {
   const logoClass =
     size === "xs"
@@ -50,6 +52,19 @@ export function CS2DOLogo({
       : size === "sm"
         ? "h-[26px] w-auto shrink-0"
         : "h-[22px] w-auto shrink-0 sm:h-[31px]";
+
+  const primaryFill =
+    variant === "inverted"
+      ? "#FDE8E8"
+      : "var(--cs2do-logo-primary, #7B1113)";
+  const accentFill =
+    variant === "inverted"
+      ? "#6EE7B7"
+      : "var(--cs2do-logo-accent, #0F5132)";
+  const inkFill =
+    variant === "inverted"
+      ? "#FFFFFF"
+      : "var(--cs2do-logo-ink, #171B1F)";
 
   return (
     <svg
@@ -61,34 +76,24 @@ export function CS2DOLogo({
       className={logoClass}
     >
       {CS2DO_LOCKUP_PATHS.braces.map((d, index) => (
-        <path
-          key={`brace-${index}`}
-          d={d}
-          fill="var(--cs2do-logo-primary, #7B1113)"
-        />
+        <path key={`brace-${index}`} d={d} fill={primaryFill} />
       ))}
-      <path
-        d={CS2DO_LOCKUP_PATHS.checkNodes}
-        fill="var(--cs2do-logo-accent, #0F5132)"
-      />
+      <path d={CS2DO_LOCKUP_PATHS.checkNodes} fill={accentFill} />
       {CS2DO_LOCKUP_PATHS.cs.map((d, index) => (
         <path
           key={`cs-${index}`}
           d={d}
-          fill="var(--cs2do-logo-ink, #171B1F)"
+          fill={inkFill}
           fillRule="evenodd"
           clipRule="evenodd"
         />
       ))}
-      <path
-        d={CS2DO_LOCKUP_PATHS.two}
-        fill="var(--cs2do-logo-primary, #7B1113)"
-      />
+      <path d={CS2DO_LOCKUP_PATHS.two} fill={primaryFill} />
       {CS2DO_LOCKUP_PATHS.doLetters.map((d, index) => (
         <path
           key={`do-${index}`}
           d={d}
-          fill="var(--cs2do-logo-ink, #171B1F)"
+          fill={inkFill}
           fillRule="evenodd"
           clipRule="evenodd"
         />
@@ -100,7 +105,7 @@ export function CS2DOLogo({
           y={pixel.y}
           width={pixel.width}
           height={pixel.height}
-          fill="var(--cs2do-logo-accent, #0F5132)"
+          fill={accentFill}
         />
       ))}
     </svg>

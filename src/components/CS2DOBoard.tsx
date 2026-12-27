@@ -4,7 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
-import { AlertTriangle, CalendarDays, ListTodo, X } from "lucide-react";
+import {
+  AlertTriangle,
+  CalendarDays,
+  ChevronDown,
+  ListTodo,
+  X,
+} from "lucide-react";
 import {
   createDeadlineAction,
   deleteDeadlineAction,
@@ -187,6 +193,10 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     () => new Set(initialSnapshot.completedDeadlineIds ?? [])
   );
   const [confettiTrigger, setConfettiTrigger] = useState(0);
+  const [listScale, setListScale] = useState<"sm" | "md" | "lg">("md");
+  const [calendarScale, setCalendarScale] = useState<"sm" | "md" | "lg">("md");
+  const [listOpen, setListOpen] = useState(true);
+  const [calendarOpen, setCalendarOpen] = useState(true);
   const [activeTheme, setActiveTheme] = useState<ThemeId>(() =>
     normalizeThemeId(initialSnapshot.currentUser?.theme)
   );
@@ -971,6 +981,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
             referenceNow={notificationNow}
             onOpenPanel={handleOpenNotifications}
             onSelectDeadline={setSelectedDeadline}
+            onColoredHeader
           />
         }
       />
@@ -1060,7 +1071,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                   aria-labelledby="todo-list-heading"
                   className="space-y-3"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <ListTodo className="h-4 w-4 text-accent" />
                       <h2
@@ -1069,30 +1080,78 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                       >
                         To Do List
                       </h2>
+                      <span className="font-mono-tabular text-xs text-ink-muted">
+                        ({visibleDeadlines.length})
+                      </span>
                     </div>
-                    <span className="font-mono-tabular text-xs text-ink-muted">
-                      {visibleDeadlines.length}{" "}
-                      {visibleDeadlines.length === 1 ? "item" : "items"}
-                    </span>
+
+                    <div className="flex items-center gap-1.5">
+                      <div
+                        role="group"
+                        aria-label="To Do List scale"
+                        className="inline-flex items-center rounded-[4px] border border-hairline bg-rail p-0.5 font-mono-tabular text-[11px] font-medium"
+                      >
+                        {(["sm", "md", "lg"] as const).map((sz) => (
+                          <button
+                            key={sz}
+                            type="button"
+                            onClick={() => setListScale(sz)}
+                            aria-pressed={listScale === sz}
+                            title={
+                              sz === "sm"
+                                ? "Compact list"
+                                : sz === "md"
+                                ? "Default list size"
+                                : "Expanded list"
+                            }
+                            className={`rounded-[2px] px-1.5 py-0.5 uppercase transition-colors ${
+                              listScale === sz
+                                ? "bg-surface text-ink shadow-2xs"
+                                : "text-ink-muted hover:text-ink"
+                            }`}
+                          >
+                            {sz === "sm" ? "S" : sz === "md" ? "M" : "L"}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setListOpen((prev) => !prev)}
+                        aria-expanded={listOpen}
+                        aria-label={
+                          listOpen ? "Collapse To Do List" : "Expand To Do List"
+                        }
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
+                      >
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                            listOpen ? "" : "-rotate-90"
+                          }`}
+                        />
+                      </button>
+                    </div>
                   </div>
 
-                  <ListView
-                    deadlines={visibleDeadlines}
-                    courses={activeCourses}
-                    activeTrackTab={effectiveTrackTab}
-                    completedIds={completedIds}
-                    hasActiveFilters={hasActiveFilters}
-                    onResetFilters={() => {
-                      setTrackTab(defaultTrackTab);
-                      setSelectedCourseId("all");
-                      setSelectedCategory("exams_deadlines");
-                    }}
-                    pastExpanded={pastExpanded}
-                    onPastExpandedChange={setPastExpanded}
-                    onToggleComplete={handleToggleComplete}
-                    onSelectDeadline={setSelectedDeadline}
-                    onOpenAddDeadline={handleOpenAddDeadline}
-                  />
+                  {listOpen && (
+                    <ListView
+                      deadlines={visibleDeadlines}
+                      courses={activeCourses}
+                      activeTrackTab={effectiveTrackTab}
+                      completedIds={completedIds}
+                      hasActiveFilters={hasActiveFilters}
+                      onResetFilters={() => {
+                        setTrackTab(defaultTrackTab);
+                        setSelectedCourseId("all");
+                        setSelectedCategory("exams_deadlines");
+                      }}
+                      pastExpanded={pastExpanded}
+                      onPastExpandedChange={setPastExpanded}
+                      onToggleComplete={handleToggleComplete}
+                      onSelectDeadline={setSelectedDeadline}
+                      onOpenAddDeadline={handleOpenAddDeadline}
+                      scale={listScale}
+                    />
+                  )}
                 </section>
 
                 <section
@@ -1108,25 +1167,76 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                       >
                         Calendar
                       </h2>
+                      <span className="hidden text-xs text-ink-muted sm:inline">
+                        · Tap for agenda, double-tap to pop up
+                      </span>
                     </div>
-                    <span className="text-xs text-ink-muted">
-                      Tap a day to zoom in on deadlines
-                    </span>
+
+                    <div className="flex items-center gap-1.5">
+                      <div
+                        role="group"
+                        aria-label="Calendar scale"
+                        className="inline-flex items-center rounded-[4px] border border-hairline bg-rail p-0.5 font-mono-tabular text-[11px] font-medium"
+                      >
+                        {(["sm", "md", "lg"] as const).map((sz) => (
+                          <button
+                            key={sz}
+                            type="button"
+                            onClick={() => setCalendarScale(sz)}
+                            aria-pressed={calendarScale === sz}
+                            title={
+                              sz === "sm"
+                                ? "Compact calendar"
+                                : sz === "md"
+                                ? "Default calendar size"
+                                : "Expanded calendar"
+                            }
+                            className={`rounded-[2px] px-1.5 py-0.5 uppercase transition-colors ${
+                              calendarScale === sz
+                                ? "bg-surface text-ink shadow-2xs"
+                                : "text-ink-muted hover:text-ink"
+                            }`}
+                          >
+                            {sz === "sm" ? "S" : sz === "md" ? "M" : "L"}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setCalendarOpen((prev) => !prev)}
+                        aria-expanded={calendarOpen}
+                        aria-label={
+                          calendarOpen
+                            ? "Collapse Calendar"
+                            : "Expand Calendar"
+                        }
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
+                      >
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                            calendarOpen ? "" : "-rotate-90"
+                          }`}
+                        />
+                      </button>
+                    </div>
                   </div>
 
-                  <CalendarView
-                    deadlines={visibleDeadlines}
-                    courses={activeCourses}
-                    completedIds={completedIds}
-                    semesterStartsAt={initialSnapshot.semester.starts_at}
-                    monthKey={calendarMonthKey}
-                    selectedDayKey={calendarSelectedDayKey}
-                    onMonthKeyChange={setCalendarMonthKey}
-                    onSelectedDayKeyChange={setCalendarSelectedDayKey}
-                    onToggleComplete={handleToggleComplete}
-                    onSelectDeadline={setSelectedDeadline}
-                    onOpenAddDeadline={handleOpenAddDeadline}
-                  />
+                  {calendarOpen && (
+                    <CalendarView
+                      deadlines={visibleDeadlines}
+                      courses={activeCourses}
+                      completedIds={completedIds}
+                      semesterStartsAt={initialSnapshot.semester.starts_at}
+                      monthKey={calendarMonthKey}
+                      selectedDayKey={calendarSelectedDayKey}
+                      onMonthKeyChange={setCalendarMonthKey}
+                      onSelectedDayKeyChange={setCalendarSelectedDayKey}
+                      onToggleComplete={handleToggleComplete}
+                      onSelectDeadline={setSelectedDeadline}
+                      onOpenAddDeadline={handleOpenAddDeadline}
+                      scale={calendarScale}
+                    />
+                  )}
                 </section>
               </div>
             </div>

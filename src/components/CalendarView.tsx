@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 import {
   CalendarDays,
@@ -33,6 +33,7 @@ interface CalendarViewProps {
   selectedDayKey?: string;
   onMonthKeyChange?: (monthKey: string) => void;
   onSelectedDayKeyChange?: (dayKey: string) => void;
+  scale?: "sm" | "md" | "lg";
 }
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -106,6 +107,7 @@ export function CalendarView({
   selectedDayKey: controlledSelectedDayKey,
   onMonthKeyChange,
   onSelectedDayKeyChange,
+  scale = "md",
 }: CalendarViewProps) {
   const todayKey = getManilaDateKey(new Date());
   const semStartKey = semesterStartsAt
@@ -118,6 +120,28 @@ export function CalendarView({
     initialMonthKey ? `${initialMonthKey}-01` : todayKey
   );
   const [dayZoomOpen, setDayZoomOpen] = useState(false);
+  const lastTapRef = useRef<{ dayKey: string; time: number } | null>(null);
+
+  const cellHeightClass =
+    scale === "sm"
+      ? "min-h-[54px] sm:min-h-[84px]"
+      : scale === "lg"
+      ? "min-h-[96px] sm:min-h-[164px]"
+      : "min-h-[72px] sm:min-h-[118px]";
+  const desktopMaxItems = scale === "sm" ? 2 : scale === "lg" ? 5 : 3;
+  const mobileMaxItems = scale === "sm" ? 1 : scale === "lg" ? 3 : 2;
+  const desktopPillTextClass =
+    scale === "sm"
+      ? "px-1 py-0.5 text-[10.5px]"
+      : scale === "lg"
+      ? "px-2 py-1 text-[12.5px]"
+      : "px-1.5 py-1 text-[11.5px]";
+  const mobileChipTextClass =
+    scale === "sm"
+      ? "text-[8.5px]"
+      : scale === "lg"
+      ? "text-[10.5px] py-[2px]"
+      : "text-[9.5px]";
 
   const monthKey = controlledMonthKey ?? localMonthKey;
   const selectedDayKey = controlledSelectedDayKey ?? localSelectedDayKey;
@@ -135,6 +159,21 @@ export function CalendarView({
   const handleOpenDayZoom = (dayKey: string) => {
     setSelectedDayKey(dayKey);
     setDayZoomOpen(true);
+  };
+
+  const handleDaySelectOrDoubleTap = (dayKey: string) => {
+    setSelectedDayKey(dayKey);
+    const now = Date.now();
+    if (
+      lastTapRef.current &&
+      lastTapRef.current.dayKey === dayKey &&
+      now - lastTapRef.current.time < 380
+    ) {
+      lastTapRef.current = null;
+      setDayZoomOpen(true);
+    } else {
+      lastTapRef.current = { dayKey, time: now };
+    }
   };
 
   const handleShiftZoomDay = (deltaDays: number) => {
@@ -287,7 +326,7 @@ export function CalendarView({
             {Array.from({ length: leadingBlanks }).map((_, idx) => (
               <div
                 key={`blank-${idx}`}
-                className="min-h-[72px] bg-subtle sm:min-h-[118px]"
+                className={`${cellHeightClass} bg-subtle`}
               />
             ))}
 
@@ -315,8 +354,9 @@ export function CalendarView({
               return (
                 <div
                   key={dayKey}
-                  onClick={() => handleOpenDayZoom(dayKey)}
-                  className={`min-h-[72px] cursor-pointer p-1 transition-colors sm:min-h-[118px] sm:p-2 ${cellSurfaceClass}`}
+                  onClick={() => handleDaySelectOrDoubleTap(dayKey)}
+                  onDoubleClick={() => handleOpenDayZoom(dayKey)}
+                  className={`${cellHeightClass} cursor-pointer p-1 transition-colors sm:p-2 ${cellSurfaceClass}`}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <div className="flex items-center gap-1.5">
@@ -324,9 +364,13 @@ export function CalendarView({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
+                          handleDaySelectOrDoubleTap(dayKey);
+                        }}
+                        onDoubleClick={(e) => {
+                          e.stopPropagation();
                           handleOpenDayZoom(dayKey);
                         }}
-                        aria-label={`Zoom into ${dayKey}`}
+                        aria-label={`Select ${dayKey} (double-tap to zoom in)`}
                         className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-mono-tabular text-xs font-semibold transition-colors ${
                           isToday
                             ? "bg-accent text-on-accent"
@@ -362,7 +406,7 @@ export function CalendarView({
 
                   {/* Desktop Activity Thumbnails */}
                   <div className="mt-1.5 hidden space-y-1 sm:block">
-                    {dayEvents.slice(0, 3).map((ev) => {
+                    {dayEvents.slice(0, desktopMaxItems).map((ev) => {
                       const course = ev.course_id
                         ? courseById.get(ev.course_id)
                         : null;
@@ -401,7 +445,7 @@ export function CalendarView({
                             e.stopPropagation();
                             onSelectDeadline(ev);
                           }}
-                          className={`block w-full truncate rounded-[4px] border border-l-[3px] px-1.5 py-1 text-left font-mono-tabular text-[11.5px] font-semibold leading-tight transition-opacity hover:opacity-90 ${pillClass}`}
+                          className={`block w-full truncate rounded-[4px] border border-l-[3px] text-left font-mono-tabular font-semibold leading-tight transition-opacity hover:opacity-90 ${desktopPillTextClass} ${pillClass}`}
                         >
                           {isCompleted ? "✓ " : ""}
                           {course ? `${course.code} · ` : "UPM · "}
@@ -409,9 +453,9 @@ export function CalendarView({
                         </button>
                       );
                     })}
-                    {dayEvents.length > 3 && (
+                    {dayEvents.length > desktopMaxItems && (
                       <span className="block px-1 font-mono-tabular text-[11px] font-semibold text-accent">
-                        +{dayEvents.length - 3} more
+                        +{dayEvents.length - desktopMaxItems} more
                       </span>
                     )}
                   </div>
@@ -419,7 +463,7 @@ export function CalendarView({
                   {/* Mobile High-Visibility Activity Thumbnails */}
                   {dayEvents.length > 0 && (
                     <div className="mt-1 space-y-0.5 sm:hidden">
-                      {dayEvents.slice(0, 2).map((ev) => {
+                      {dayEvents.slice(0, mobileMaxItems).map((ev) => {
                         const course = ev.course_id
                           ? courseById.get(ev.course_id)
                           : null;
@@ -450,15 +494,15 @@ export function CalendarView({
                         return (
                           <div
                             key={ev.id}
-                            className={`truncate rounded-[3px] border px-1 py-[1px] font-mono-tabular text-[9.5px] font-semibold leading-tight ${chipClass}`}
+                            className={`truncate rounded-[3px] border px-1 py-[1px] font-mono-tabular font-semibold leading-tight ${mobileChipTextClass} ${chipClass}`}
                           >
                             {course ? course.code : "UPM"}
                           </div>
                         );
                       })}
-                      {dayEvents.length > 2 && (
+                      {dayEvents.length > mobileMaxItems && (
                         <div className="px-0.5 font-mono-tabular text-[9px] font-semibold leading-none text-ink-muted">
-                          +{dayEvents.length - 2} more
+                          +{dayEvents.length - mobileMaxItems} more
                         </div>
                       )}
                     </div>

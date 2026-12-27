@@ -26,6 +26,7 @@ interface NotificationCenterProps {
   referenceNow: Date;
   onOpenPanel: () => void;
   onSelectDeadline: (deadline: PublicDeadline) => void;
+  onColoredHeader?: boolean;
 }
 
 interface PopoverCoords {
@@ -44,6 +45,7 @@ export function NotificationCenter({
   referenceNow,
   onOpenPanel,
   onSelectDeadline,
+  onColoredHeader = false,
 }: NotificationCenterProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -175,17 +177,25 @@ export function NotificationCenter({
         aria-expanded={open}
         aria-haspopup="dialog"
         title="Notifications"
-        className={`relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border text-ink-muted transition-colors active:scale-[0.96] ${
-          open
+        className={`relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border transition-colors active:scale-[0.96] ${
+          onColoredHeader
+            ? open
+              ? "border-white/40 bg-white/25 text-on-accent"
+              : "border-white/25 bg-white/10 text-on-accent hover:border-white/40 hover:bg-white/20"
+            : open
             ? "border-accent/40 bg-accent-tint text-accent"
-            : "border-hairline bg-surface hover:border-hairline-strong hover:bg-hover hover:text-ink"
+            : "border-hairline bg-surface text-ink-muted hover:border-hairline-strong hover:bg-hover hover:text-ink"
         }`}
       >
         <Bell className="h-4 w-4" />
         {isLoggedIn && unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 font-mono-tabular text-[10px] font-bold leading-none text-on-accent ring-2 ring-[var(--cs2do-header-bg)]"
+            className={`absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 font-mono-tabular text-[10px] font-bold leading-none ring-2 ${
+              onColoredHeader
+                ? "bg-white text-accent ring-accent"
+                : "bg-accent text-on-accent ring-[var(--cs2do-header-bg)]"
+            }`}
           >
             {badgeLabel}
           </span>

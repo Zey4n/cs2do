@@ -34,6 +34,7 @@ interface ListViewProps {
   referenceDate?: Date;
   pastExpanded?: boolean;
   onPastExpandedChange?: (expanded: boolean) => void;
+  scale?: "sm" | "md" | "lg";
 }
 
 const CATEGORY_BADGE: Record<DeadlineCategory, { label: string; style: string }> = {
@@ -81,7 +82,32 @@ export function ListView({
   referenceDate,
   pastExpanded: controlledPastExpanded,
   onPastExpandedChange,
+  scale = "md",
 }: ListViewProps) {
+  const rowPaddingClass =
+    scale === "sm"
+      ? "gap-1 px-3 py-1.5 md:gap-1 md:px-4 md:py-2"
+      : scale === "lg"
+      ? "gap-2 px-4 py-3.5 md:gap-2.5 md:px-6 md:py-4.5"
+      : "gap-1.5 px-3.5 py-2.5 md:gap-2 md:px-5 md:py-3.5";
+  const dateTextClass =
+    scale === "sm"
+      ? "text-[11.5px] md:text-[12px]"
+      : scale === "lg"
+      ? "text-[13.5px] md:text-[14.5px]"
+      : "text-[12.5px] md:text-[13.5px]";
+  const codeTextClass =
+    scale === "sm"
+      ? "text-[11.5px] md:text-[12.5px]"
+      : scale === "lg"
+      ? "text-[13.5px] md:text-[14.5px]"
+      : "text-[12.5px] md:text-[13.5px]";
+  const titleTextClass =
+    scale === "sm"
+      ? "text-[12.5px] md:text-[13px]"
+      : scale === "lg"
+      ? "text-[15px] md:text-[16px]"
+      : "text-[13.5px] md:text-[14.5px]";
   const [liveNow, setLiveNow] = useState<Date | undefined>(undefined);
   const [localPastExpanded, setLocalPastExpanded] = useState(false);
 
@@ -245,11 +271,11 @@ export function ListView({
                           onSelectDeadline(item);
                         }
                       }}
-                      className={`group flex cursor-pointer flex-col gap-1.5 px-3.5 py-2.5 transition-colors md:gap-2 md:px-5 md:py-3.5 ${rowSurfaceClass}`}
+                      className={`group flex cursor-pointer flex-col transition-colors ${rowPaddingClass} ${rowSurfaceClass}`}
                     >
                       {/* Line 1: Date · Time + Optional Badge */}
                       <div className="flex items-center justify-between gap-2 md:gap-4">
-                        <div className="flex min-w-0 items-baseline gap-1.5 truncate font-mono-tabular text-[12.5px] md:text-[13.5px]">
+                        <div className={`flex min-w-0 items-baseline gap-1.5 truncate font-mono-tabular ${dateTextClass}`}>
                           <span
                             className={`font-medium ${
                               isPast ? "text-ink-muted" : "text-ink"
@@ -286,7 +312,7 @@ export function ListView({
                       <div className="flex min-w-0 items-center justify-between gap-2 md:gap-3">
                         <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-2.5">
                           <span
-                            className={`shrink-0 font-mono-tabular text-[12.5px] font-semibold leading-tight whitespace-nowrap md:min-w-[8ch] md:text-[13.5px] ${courseCodeClass}`}
+                            className={`shrink-0 font-mono-tabular font-semibold leading-tight whitespace-nowrap md:min-w-[8ch] ${codeTextClass} ${courseCodeClass}`}
                           >
                             {course ? course.code : "UPM"}
                           </span>
@@ -295,7 +321,7 @@ export function ListView({
                             className={`h-3.5 w-px shrink-0 md:h-4 ${courseDividerClass}`}
                           />
                           <span
-                            className={`min-w-0 truncate text-[13.5px] font-medium transition-colors md:text-[14.5px] ${
+                            className={`min-w-0 truncate font-medium transition-colors ${titleTextClass} ${
                               isPast
                                 ? "text-ink-muted line-through decoration-hairline-strong"
                                 : "text-ink group-hover:text-accent"

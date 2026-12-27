@@ -61,9 +61,9 @@ export function Header({
   const initial = shortName ? shortName.charAt(0).toUpperCase() : "U";
 
   return (
-    <header className="cs2do-glass sticky top-0 z-30 shrink-0 border-b border-hairline bg-[var(--cs2do-header-bg)]">
-      {/* 3px UP Maroon bookmark accent bar */}
-      <div className="cs2do-top-ribbon h-[3px] w-full" aria-hidden="true" />
+    <header className="sticky top-0 z-30 shrink-0 border-b border-black/15 bg-accent text-on-accent shadow-xs">
+      {/* 3px UP Forest Green top accent bar */}
+      <div className="h-[3px] w-full bg-forest" aria-hidden="true" />
 
       {mode === "demo" && (
         <div className="border-b border-hairline bg-rail px-4 py-1.5 text-xs text-ink-muted sm:px-6">
@@ -115,7 +115,7 @@ export function Header({
             type="button"
             onClick={onOpenMobileNav}
             aria-label="Open track and subject filters"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.96] lg:hidden"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-white/25 bg-white/10 text-on-accent transition-colors hover:border-white/40 hover:bg-white/20 active:scale-[0.96] lg:hidden"
           >
             <Menu className="h-4 w-4" />
           </button>
@@ -129,7 +129,7 @@ export function Header({
                 desktopSidebarOpen ? "Collapse sidebar" : "Expand sidebar"
               }
               title={desktopSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-              className="hidden h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96] lg:inline-flex"
+              className="hidden h-8 w-8 items-center justify-center rounded-[4px] border border-white/25 bg-white/10 text-on-accent transition-colors hover:border-white/40 hover:bg-white/20 active:scale-[0.96] lg:inline-flex"
             >
               {desktopSidebarOpen ? (
                 <PanelLeftClose className="h-4 w-4" />
@@ -156,7 +156,7 @@ export function Header({
             }}
             className="flex shrink-0 items-center focus:outline-none"
           >
-            <CS2DOLogo size="md" />
+            <CS2DOLogo size="md" variant="inverted" />
           </Link>
         </div>
 
@@ -168,9 +168,9 @@ export function Header({
               onClick={onOpenCopyForGc}
               title="Copy for Announcement"
               aria-label="Copy for Announcement"
-              className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-surface text-[13px] font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98] sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5"
+              className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-[4px] border border-white/25 bg-white/10 text-[13px] font-medium text-on-accent transition-colors hover:border-white/40 hover:bg-white/20 active:scale-[0.98] sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5"
             >
-              <Megaphone className="h-3.5 w-3.5 text-ink-muted" />
+              <Megaphone className="h-3.5 w-3.5 text-white/85" />
               <span className="hidden sm:inline">Copy for Announcement</span>
             </button>
           )}
@@ -180,7 +180,7 @@ export function Header({
           <button
             type="button"
             onClick={onOpenAddDeadline}
-            className="hidden h-8 items-center gap-1.5 rounded-[4px] bg-accent px-2.5 text-[12.5px] font-medium whitespace-nowrap text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98] sm:h-auto sm:px-3.5 sm:py-1.5 sm:text-[13px] md:inline-flex"
+            className="hidden h-8 items-center gap-1.5 rounded-[4px] bg-white px-2.5 text-[12.5px] font-semibold whitespace-nowrap text-accent shadow-xs transition-colors hover:bg-white/90 active:scale-[0.98] sm:h-auto sm:px-3.5 sm:py-1.5 sm:text-[13px] md:inline-flex"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add deadline</span>
@@ -188,7 +188,7 @@ export function Header({
 
           <span
             aria-hidden="true"
-            className="hidden h-5 w-px bg-hairline sm:block"
+            className="hidden h-5 w-px bg-white/25 sm:block"
           />
 
           {currentUser ? (
@@ -201,9 +201,9 @@ export function Header({
                   ? "Trusted contributor"
                   : `${currentUser.prestige_score}/${PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige`
               }`}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-hairline bg-rail p-0.5 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/40 hover:bg-surface active:scale-[0.98] sm:py-1 sm:pl-1 sm:pr-3"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/15 p-0.5 text-[12.5px] font-medium text-on-accent transition-colors hover:border-white/45 hover:bg-white/25 active:scale-[0.98] sm:py-1 sm:pl-1 sm:pr-3"
             >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent font-mono-tabular text-[11px] font-semibold text-on-accent">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white font-mono-tabular text-[11px] font-bold text-accent">
                 {initial}
               </span>
               <span className="hidden max-w-[180px] truncate sm:inline">
@@ -217,7 +217,7 @@ export function Header({
                 type="button"
                 onClick={onSignInGoogle}
                 title="Log in"
-                className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-2.5 text-[12px] font-medium whitespace-nowrap text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98] sm:h-auto sm:px-3.5 sm:py-1.5 sm:text-[13px]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-white/30 bg-white px-2.5 text-[12px] font-semibold whitespace-nowrap text-accent transition-colors hover:bg-white/90 active:scale-[0.98] sm:h-auto sm:px-3.5 sm:py-1.5 sm:text-[13px]"
               >
                 <LogIn className="hidden h-3.5 w-3.5 text-accent sm:inline-block" />
                 <span>Log in</span>
