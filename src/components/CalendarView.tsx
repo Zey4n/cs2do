@@ -1,13 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
-import { Check, ChevronLeft, ChevronRight, Clock, RotateCcw } from "lucide-react";
+import {
+  CalendarDays,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Plus,
+  RotateCcw,
+  X,
+} from "lucide-react";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
   formatDeadlineDateSummary,
   getManilaDateKey,
 } from "@/lib/filters";
+import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import type { Course, PublicDeadline } from "@/types/cs2do";
 
 interface CalendarViewProps {
@@ -17,6 +27,7 @@ interface CalendarViewProps {
   semesterStartsAt?: string | null;
   onToggleComplete?: (deadline: PublicDeadline) => void;
   onSelectDeadline: (deadline: PublicDeadline) => void;
+  onOpenAddDeadline?: () => void;
   initialMonthKey?: string;
   monthKey?: string;
   selectedDayKey?: string;
@@ -36,6 +47,14 @@ const CALENDAR_AGENDA_HEADING_FMT = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
   month: "short",
   day: "numeric",
+  timeZone: "UTC",
+});
+
+const CALENDAR_ZOOM_HEADING_FMT = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  year: "numeric",
   timeZone: "UTC",
 });
 
@@ -61,6 +80,19 @@ function formatAgendaDateHeading(dayKey: string): string {
   return CALENDAR_AGENDA_HEADING_FMT.format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+function formatZoomDateHeading(dayKey: string): string {
+  const [y, m, d] = dayKey.split("-").map(Number);
+  if (!y || !m || !d) return dayKey;
+  return CALENDAR_ZOOM_HEADING_FMT.format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+function shiftDayKey(dayKey: string, deltaDays: number): string {
+  const [y, m, d] = dayKey.split("-").map(Number);
+  if (!y || !m || !d) return dayKey;
+  const next = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  return `${next.getUTCFullYear()}-${pad2(next.getUTCMonth() + 1)}-${pad2(next.getUTCDate())}`;
+}
+
 export function CalendarView({
   deadlines,
   courses,
@@ -68,6 +100,7 @@ export function CalendarView({
   semesterStartsAt,
   onToggleComplete,
   onSelectDeadline,
+  onOpenAddDeadline,
   initialMonthKey,
   monthKey: controlledMonthKey,
   selectedDayKey: controlledSelectedDayKey,
@@ -84,6 +117,7 @@ export function CalendarView({
   const [localSelectedDayKey, setLocalSelectedDayKey] = useState<string>(
     initialMonthKey ? `${initialMonthKey}-01` : todayKey
   );
+  const [dayZoomOpen, setDayZoomOpen] = useState(false);
 
   const monthKey = controlledMonthKey ?? localMonthKey;
   const selectedDayKey = controlledSelectedDayKey ?? localSelectedDayKey;
@@ -97,6 +131,31 @@ export function CalendarView({
     setLocalSelectedDayKey(nextDayKey);
     onSelectedDayKeyChange?.(nextDayKey);
   };
+
+  const handleOpenDayZoom = (dayKey: string) => {
+    setSelectedDayKey(dayKey);
+    setDayZoomOpen(true);
+  };
+
+  const handleShiftZoomDay = (deltaDays: number) => {
+    const nextDayKey = shiftDayKey(selectedDayKey, deltaDays);
+    setSelectedDayKey(nextDayKey);
+    const nextMonth = nextDayKey.slice(0, 7);
+    if (nextMonth !== monthKey) {
+      setMonthKey(nextMonth);
+    }
+  };
+
+  useEffect(() => {
+    if (!dayZoomOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDayZoomOpen(false);
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [dayZoomOpen]);
+
+  useBodyScrollLock(dayZoomOpen);
 
   const [year, monthOneBased] = monthKey.split("-").map(Number);
   const monthIndex = monthOneBased - 1;
@@ -228,7 +287,7 @@ export function CalendarView({
             {Array.from({ length: leadingBlanks }).map((_, idx) => (
               <div
                 key={`blank-${idx}`}
-                className="min-h-[58px] bg-subtle sm:min-h-[106px]"
+                className="min-h-[72px] bg-subtle sm:min-h-[118px]"
               />
             ))}
 
@@ -243,21 +302,21 @@ export function CalendarView({
 
               const cellSurfaceClass = isPastDay
                 ? isSelected
-                  ? "bg-rail ring-1 ring-inset ring-ink/20"
+                  ? "bg-rail ring-1 ring-inset ring-ink/25"
                   : "bg-subtle/75 hover:bg-hover"
                 : hasExam
                 ? isSelected
-                  ? "bg-[var(--cs2do-exam-cell-selected)] ring-1 ring-inset ring-accent/35"
+                  ? "bg-[var(--cs2do-exam-cell-selected)] ring-2 ring-inset ring-accent/45"
                   : "bg-[var(--cs2do-exam-cell)] hover:bg-[var(--cs2do-exam-cell-hover)]"
                 : isSelected
-                ? "bg-canvas ring-1 ring-inset ring-ink/20"
+                ? "bg-canvas ring-2 ring-inset ring-forest/40"
                 : "bg-surface hover:bg-hover";
 
               return (
                 <div
                   key={dayKey}
-                  onClick={() => setSelectedDayKey(dayKey)}
-                  className={`min-h-[58px] cursor-pointer p-1.5 transition-colors sm:min-h-[106px] sm:p-2 ${cellSurfaceClass}`}
+                  onClick={() => handleOpenDayZoom(dayKey)}
+                  className={`min-h-[72px] cursor-pointer p-1 transition-colors sm:min-h-[118px] sm:p-2 ${cellSurfaceClass}`}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <div className="flex items-center gap-1.5">
@@ -265,10 +324,10 @@ export function CalendarView({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelectedDayKey(dayKey);
+                          handleOpenDayZoom(dayKey);
                         }}
-                        aria-label={`Select ${dayKey}`}
-                        className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-mono-tabular text-xs font-medium transition-colors ${
+                        aria-label={`Zoom into ${dayKey}`}
+                        className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-mono-tabular text-xs font-semibold transition-colors ${
                           isToday
                             ? "bg-accent text-on-accent"
                             : isSelected
@@ -288,8 +347,12 @@ export function CalendarView({
                     </div>
                     {dayEvents.length > 0 && (
                       <span
-                        className={`font-mono-tabular text-[10px] font-semibold sm:hidden ${
-                          isPastDay ? "text-ink-muted" : "text-accent"
+                        className={`rounded-full px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold leading-none sm:hidden ${
+                          isPastDay
+                            ? "bg-past-pill text-ink-muted"
+                            : hasExam
+                            ? "bg-accent text-on-accent"
+                            : "bg-forest-tint text-forest"
                         }`}
                       >
                         {dayEvents.length}
@@ -297,7 +360,7 @@ export function CalendarView({
                     )}
                   </div>
 
-                  {/* Desktop Event Pills */}
+                  {/* Desktop Activity Thumbnails */}
                   <div className="mt-1.5 hidden space-y-1 sm:block">
                     {dayEvents.slice(0, 3).map((ev) => {
                       const course = ev.course_id
@@ -322,13 +385,13 @@ export function CalendarView({
 
                       const pillClass = isPastEvent
                         ? isExam
-                          ? "border-past-border bg-[var(--cs2do-past-badge-bg)] text-ink-muted line-through decoration-hairline-strong"
-                          : "border-past-border bg-past-pill text-ink-muted line-through decoration-hairline-strong"
+                          ? "border-past-border border-l-[var(--cs2do-past-exam-border)] bg-[var(--cs2do-past-badge-bg)] text-ink-muted line-through decoration-hairline-strong"
+                          : "border-past-border border-l-past-border bg-past-pill text-ink-muted line-through decoration-hairline-strong"
                         : isExam
-                        ? "border-accent bg-accent text-on-accent"
+                        ? "border-accent border-l-accent bg-accent text-on-accent shadow-xs"
                         : isUpmCalOrHoliday
-                        ? "border-forest-hairline bg-forest-tint text-forest"
-                        : token.badge;
+                        ? "border-forest-hairline border-l-forest bg-forest-tint text-forest"
+                        : `${token.badge} ${token.border}`;
 
                       return (
                         <button
@@ -338,7 +401,7 @@ export function CalendarView({
                             e.stopPropagation();
                             onSelectDeadline(ev);
                           }}
-                          className={`block w-full truncate rounded-[3px] border px-1.5 py-0.5 text-left font-mono-tabular text-[11px] font-medium transition-opacity hover:opacity-85 ${pillClass}`}
+                          className={`block w-full truncate rounded-[4px] border border-l-[3px] px-1.5 py-1 text-left font-mono-tabular text-[11.5px] font-semibold leading-tight transition-opacity hover:opacity-90 ${pillClass}`}
                         >
                           {isCompleted ? "✓ " : ""}
                           {course ? `${course.code} · ` : "UPM · "}
@@ -347,44 +410,57 @@ export function CalendarView({
                       );
                     })}
                     {dayEvents.length > 3 && (
-                      <span className="block px-1 font-mono-tabular text-[11px] font-medium text-ink-muted">
+                      <span className="block px-1 font-mono-tabular text-[11px] font-semibold text-accent">
                         +{dayEvents.length - 3} more
                       </span>
                     )}
                   </div>
 
-                  {/* Mobile Dots */}
+                  {/* Mobile High-Visibility Activity Thumbnails */}
                   {dayEvents.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap justify-center gap-1 sm:hidden">
-                      {dayEvents.slice(0, 4).map((ev) => {
+                    <div className="mt-1 space-y-0.5 sm:hidden">
+                      {dayEvents.slice(0, 2).map((ev) => {
                         const course = ev.course_id
                           ? courseById.get(ev.course_id)
                           : null;
                         const token = course
                           ? COLOR_TOKEN_STYLES[course.color_token]
                           : COLOR_TOKEN_STYLES.slate;
+                        const isExam = ev.category === "exam";
+                        const isUpmCalOrHoliday =
+                          ev.category === "academic" ||
+                          ev.category === "holiday" ||
+                          ev.category === "suspension";
                         const evEndKey = ev.end_at
                           ? getManilaDateKey(ev.end_at)
                           : ev.start_at
                           ? getManilaDateKey(ev.start_at)
                           : dayKey;
-                        const isPastEvent =
-                          evEndKey < todayKey || Boolean(completedIds?.has(ev.id));
-                        const dotClass = isPastEvent
-                          ? "bg-hairline-strong"
-                          : ev.category === "exam"
-                          ? "bg-accent"
-                          : ev.category === "academic" ||
-                            ev.category === "holiday"
-                          ? "bg-forest"
-                          : token.dot;
+                        const isCompleted = Boolean(completedIds?.has(ev.id));
+                        const isPastEvent = evEndKey < todayKey || isCompleted;
+
+                        const chipClass = isPastEvent
+                          ? "border-past-border bg-past-pill text-ink-muted line-through"
+                          : isExam
+                          ? "border-accent bg-accent text-on-accent"
+                          : isUpmCalOrHoliday
+                          ? "border-forest-hairline bg-forest-tint text-forest"
+                          : token.badge;
+
                         return (
-                          <span
+                          <div
                             key={ev.id}
-                            className={`h-1.5 w-1.5 rounded-full ${dotClass}`}
-                          />
+                            className={`truncate rounded-[3px] border px-1 py-[1px] font-mono-tabular text-[9.5px] font-semibold leading-tight ${chipClass}`}
+                          >
+                            {course ? course.code : "UPM"}
+                          </div>
                         );
                       })}
+                      {dayEvents.length > 2 && (
+                        <div className="px-0.5 font-mono-tabular text-[9px] font-semibold leading-none text-ink-muted">
+                          +{dayEvents.length - 2} more
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -678,6 +754,238 @@ export function CalendarView({
           </div>
         </div>
       )}
+      {/* Zoomed-In Day To-Do / Deadlines Modal */}
+      <AnimatePresence>
+        {dayZoomOpen && (
+          <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
+            <m.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              onClick={() => setDayZoomOpen(false)}
+              className="fixed inset-0 bg-[var(--cs2do-backdrop)]"
+              aria-hidden="true"
+            />
+            <m.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Deadlines for ${formatZoomDateHeading(selectedDayKey)}`}
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 440, damping: 34 }}
+              className="relative z-10 flex max-h-[82vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[12px] border border-hairline bg-surface shadow-xl sm:rounded-[8px]"
+            >
+              <div className="flex items-start justify-between gap-3 border-b border-hairline bg-rail px-4 py-3.5">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CalendarDays className="h-4 w-4 shrink-0 text-forest" />
+                    <h3 className="font-serif-display text-[18px] font-semibold leading-tight text-ink">
+                      {formatZoomDateHeading(selectedDayKey)}
+                    </h3>
+                    {selectedDayKey === todayKey ? (
+                      <span className="rounded-[3px] border border-accent-hairline bg-accent-tint px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-semibold leading-none text-accent">
+                        Today
+                      </span>
+                    ) : selectedDayKey < todayKey ? (
+                      <span className="rounded-[3px] border border-past-border bg-past-pill px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-medium leading-none text-ink-muted">
+                        Past
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-1 font-mono-tabular text-xs text-ink-muted">
+                    {selectedDayEvents.length}{" "}
+                    {selectedDayEvents.length === 1
+                      ? "deadline / activity"
+                      : "deadlines / activities"}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleShiftZoomDay(-1)}
+                    aria-label="Previous day"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleShiftZoomDay(1)}
+                    aria-label="Next day"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDayZoomOpen(false)}
+                    aria-label="Close day view"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4">
+                {selectedDayEvents.length === 0 ? (
+                  <div className="rounded-[6px] border border-dashed border-hairline bg-subtle px-4 py-8 text-center">
+                    <p className="text-sm font-medium text-ink">
+                      No deadlines on this date
+                    </p>
+                    <p className="mt-1 text-xs text-ink-muted">
+                      Use the arrows above to browse nearby days or add a new deadline.
+                    </p>
+                    {onOpenAddDeadline && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDayZoomOpen(false);
+                          onOpenAddDeadline();
+                        }}
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-[4px] bg-accent px-3 py-1.5 text-xs font-medium text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98]"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Add deadline</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {selectedDayEvents.map((ev) => {
+                      const course = ev.course_id
+                        ? courseById.get(ev.course_id)
+                        : null;
+                      const token = course
+                        ? COLOR_TOKEN_STYLES[course.color_token]
+                        : COLOR_TOKEN_STYLES.slate;
+                      const isExam = ev.category === "exam";
+                      const evEndKey = ev.end_at
+                        ? getManilaDateKey(ev.end_at)
+                        : ev.start_at
+                        ? getManilaDateKey(ev.start_at)
+                        : selectedDayKey;
+                      const isCompleted = Boolean(completedIds?.has(ev.id));
+                      const isPastEvent = evEndKey < todayKey || isCompleted;
+                      const leftAccent = isPastEvent
+                        ? isExam
+                          ? "border-l-[var(--cs2do-past-exam-border)]"
+                          : "border-l-past-border"
+                        : isExam
+                        ? "border-l-accent"
+                        : course
+                        ? token.border
+                        : "border-l-forest";
+                      const rowTint = isPastEvent
+                        ? isExam
+                          ? "bg-[var(--cs2do-past-exam-bg)] hover:bg-past-hover"
+                          : "bg-past hover:bg-past-hover"
+                        : course
+                        ? token.rowBg
+                        : "bg-[var(--cs2do-upm-row-bg)] hover:bg-[var(--cs2do-upm-row-hover)]";
+                      const courseCodeClass = isPastEvent
+                        ? "text-ink-muted"
+                        : course
+                        ? token.codeText
+                        : "text-forest";
+
+                      return (
+                        <div
+                          key={ev.id}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => {
+                            setDayZoomOpen(false);
+                            onSelectDeadline(ev);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setDayZoomOpen(false);
+                              onSelectDeadline(ev);
+                            }
+                          }}
+                          className={`flex cursor-pointer items-start gap-3 rounded-[6px] border border-hairline border-l-[4px] p-3 text-left transition-colors ${leftAccent} ${rowTint}`}
+                        >
+                          {onToggleComplete && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleComplete(ev);
+                              }}
+                              aria-label={
+                                isCompleted
+                                  ? `Mark ${ev.title} as undone`
+                                  : `Mark ${ev.title} as done`
+                              }
+                              className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border transition-colors ${
+                                isCompleted
+                                  ? "border-forest bg-forest text-on-forest"
+                                  : "border-hairline-strong bg-surface-solid text-transparent hover:border-forest"
+                              }`}
+                            >
+                              <Check className="h-3.5 w-3.5 stroke-[2.5]" />
+                            </button>
+                          )}
+
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span
+                                className={`font-mono-tabular text-xs font-semibold ${courseCodeClass}`}
+                              >
+                                {course ? course.code : "UPM Calendar"}
+                              </span>
+                              {ev.section_label && (
+                                <span className="font-mono-tabular text-[11px] text-ink-muted">
+                                  · {ev.section_label.toUpperCase()}
+                                </span>
+                              )}
+                              {isExam && (
+                                <span
+                                  className={`rounded-[3px] px-1.5 py-0.5 text-[10.5px] font-semibold ${
+                                    isPastEvent
+                                      ? "bg-[var(--cs2do-past-exam-badge-bg)] text-on-accent"
+                                      : "bg-accent text-on-accent"
+                                  }`}
+                                >
+                                  Exam
+                                </span>
+                              )}
+                              {isCompleted && (
+                                <span className="inline-flex items-center gap-0.5 rounded-[3px] border border-forest-hairline bg-forest-tint px-1.5 py-0.5 text-[10.5px] font-medium text-forest">
+                                  Done
+                                </span>
+                              )}
+                            </div>
+
+                            <p
+                              className={`text-[14px] font-medium leading-snug ${
+                                isPastEvent
+                                  ? "text-ink-muted line-through decoration-hairline-strong"
+                                  : "text-ink"
+                              }`}
+                            >
+                              {ev.title}
+                            </p>
+
+                            <p className="font-mono-tabular text-xs text-ink-muted">
+                              {formatDeadlineDateSummary(ev)}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </m.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

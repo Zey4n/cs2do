@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, CalendarDays, ListTodo, X } from "lucide-react";
 import {
   createDeadlineAction,
   deleteDeadlineAction,
@@ -108,7 +108,6 @@ import type {
   SaveOnboardingInput,
   ThemeId,
   TrackTab,
-  ViewMode,
 } from "@/types/cs2do";
 
 interface CS2DOBoardProps {
@@ -155,7 +154,6 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     useState<CategoryFilter>("exams_deadlines");
   const [includeUpmCalendar, setIncludeUpmCalendar] = useState(false);
   const [includeHolidays, setIncludeHolidays] = useState(false);
-  const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [pastExpanded, setPastExpanded] = useState(false);
   const [calendarMonthKey, setCalendarMonthKey] = useState<string | undefined>(
     undefined
@@ -1049,52 +1047,82 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                 onTrackTabChange={handleTrackTabChange}
                 selectedCategory={selectedCategory}
                 onCategoryChange={setSelectedCategory}
-                viewMode={viewMode}
-                onViewModeChange={setViewMode}
               />
 
-              <AnimatePresence mode="wait" initial={false}>
-                <m.div
-                  key={viewMode}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              <div className="space-y-8">
+                <section
+                  aria-labelledby="todo-list-heading"
+                  className="space-y-3"
                 >
-                  {viewMode === "list" ? (
-                    <ListView
-                      deadlines={visibleDeadlines}
-                      courses={activeCourses}
-                      activeTrackTab={effectiveTrackTab}
-                      completedIds={completedIds}
-                      hasActiveFilters={hasActiveFilters}
-                      onResetFilters={() => {
-                        setTrackTab(defaultTrackTab);
-                        setSelectedCourseId("all");
-                        setSelectedCategory("exams_deadlines");
-                      }}
-                      pastExpanded={pastExpanded}
-                      onPastExpandedChange={setPastExpanded}
-                      onToggleComplete={handleToggleComplete}
-                      onSelectDeadline={setSelectedDeadline}
-                      onOpenAddDeadline={handleOpenAddDeadline}
-                    />
-                  ) : (
-                    <CalendarView
-                      deadlines={visibleDeadlines}
-                      courses={activeCourses}
-                      completedIds={completedIds}
-                      semesterStartsAt={initialSnapshot.semester.starts_at}
-                      monthKey={calendarMonthKey}
-                      selectedDayKey={calendarSelectedDayKey}
-                      onMonthKeyChange={setCalendarMonthKey}
-                      onSelectedDayKeyChange={setCalendarSelectedDayKey}
-                      onToggleComplete={handleToggleComplete}
-                      onSelectDeadline={setSelectedDeadline}
-                    />
-                  )}
-                </m.div>
-              </AnimatePresence>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ListTodo className="h-4 w-4 text-accent" />
+                      <h2
+                        id="todo-list-heading"
+                        className="font-serif-display text-[19px] font-semibold tracking-tight text-ink sm:text-[21px]"
+                      >
+                        To Do List
+                      </h2>
+                    </div>
+                    <span className="font-mono-tabular text-xs text-ink-muted">
+                      {visibleDeadlines.length}{" "}
+                      {visibleDeadlines.length === 1 ? "item" : "items"}
+                    </span>
+                  </div>
+
+                  <ListView
+                    deadlines={visibleDeadlines}
+                    courses={activeCourses}
+                    activeTrackTab={effectiveTrackTab}
+                    completedIds={completedIds}
+                    hasActiveFilters={hasActiveFilters}
+                    onResetFilters={() => {
+                      setTrackTab(defaultTrackTab);
+                      setSelectedCourseId("all");
+                      setSelectedCategory("exams_deadlines");
+                    }}
+                    pastExpanded={pastExpanded}
+                    onPastExpandedChange={setPastExpanded}
+                    onToggleComplete={handleToggleComplete}
+                    onSelectDeadline={setSelectedDeadline}
+                    onOpenAddDeadline={handleOpenAddDeadline}
+                  />
+                </section>
+
+                <section
+                  aria-labelledby="calendar-heading"
+                  className="space-y-3 border-t border-hairline pt-6"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <CalendarDays className="h-4 w-4 text-forest" />
+                      <h2
+                        id="calendar-heading"
+                        className="font-serif-display text-[19px] font-semibold tracking-tight text-ink sm:text-[21px]"
+                      >
+                        Calendar
+                      </h2>
+                    </div>
+                    <span className="text-xs text-ink-muted">
+                      Tap a day to zoom in on deadlines
+                    </span>
+                  </div>
+
+                  <CalendarView
+                    deadlines={visibleDeadlines}
+                    courses={activeCourses}
+                    completedIds={completedIds}
+                    semesterStartsAt={initialSnapshot.semester.starts_at}
+                    monthKey={calendarMonthKey}
+                    selectedDayKey={calendarSelectedDayKey}
+                    onMonthKeyChange={setCalendarMonthKey}
+                    onSelectedDayKeyChange={setCalendarSelectedDayKey}
+                    onToggleComplete={handleToggleComplete}
+                    onSelectDeadline={setSelectedDeadline}
+                    onOpenAddDeadline={handleOpenAddDeadline}
+                  />
+                </section>
+              </div>
             </div>
           </div>
           <SiteFooter />

@@ -3,14 +3,12 @@
 import { useState } from "react";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import {
-  CalendarDays,
   ChevronDown,
-  List,
   Plus,
   SlidersHorizontal,
   UserCog,
 } from "lucide-react";
-import type { CategoryFilter, TrackTab, ViewMode } from "@/types/cs2do";
+import type { CategoryFilter, TrackTab } from "@/types/cs2do";
 
 interface FilterBarProps {
   mastheadTitle: string;
@@ -26,8 +24,6 @@ interface FilterBarProps {
   onTrackTabChange: (tab: TrackTab) => void;
   selectedCategory: CategoryFilter;
   onCategoryChange: (cat: CategoryFilter) => void;
-  viewMode: ViewMode;
-  onViewModeChange: (mode: ViewMode) => void;
 }
 
 const CATEGORIES: Array<{ id: CategoryFilter; label: string }> = [
@@ -50,8 +46,6 @@ export function FilterBar({
   onTrackTabChange,
   selectedCategory,
   onCategoryChange,
-  viewMode,
-  onViewModeChange,
 }: FilterBarProps) {
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
 
@@ -135,131 +129,63 @@ export function FilterBar({
     </LayoutGroup>
   );
 
-  const renderViewSwitch = (idPrefix: string, fullWidth = false) => (
-    <LayoutGroup id={`${idPrefix}-view-switch`}>
-      <div
-        role="tablist"
-        aria-label="View mode"
-        className={`cs2do-glass-subtle items-center rounded-[4px] border border-hairline bg-rail p-0.5 ${
-          fullWidth ? "grid w-full grid-cols-2" : "inline-flex"
-        }`}
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={viewMode === "list"}
-          onClick={() => onViewModeChange("list")}
-          className={`relative inline-flex items-center justify-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
-            viewMode === "list"
-              ? "text-ink"
-              : "text-ink-muted hover:text-ink"
-          }`}
-        >
-          {viewMode === "list" && (
-            <m.span
-              layoutId={`${idPrefix}-view-mode-pill`}
-              className="pointer-events-none absolute inset-0 rounded-[2px] border border-hairline bg-surface"
-              transition={{ type: "spring", stiffness: 480, damping: 38 }}
-            />
-          )}
-          <List
-            className={`relative z-10 h-3.5 w-3.5 ${
-              viewMode === "list" ? "text-forest" : ""
-            }`}
-          />
-          <span className="relative z-10">List View</span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={viewMode === "calendar"}
-          onClick={() => onViewModeChange("calendar")}
-          className={`relative inline-flex items-center justify-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
-            viewMode === "calendar"
-              ? "text-ink"
-              : "text-ink-muted hover:text-ink"
-          }`}
-        >
-          {viewMode === "calendar" && (
-            <m.span
-              layoutId={`${idPrefix}-view-mode-pill`}
-              className="pointer-events-none absolute inset-0 rounded-[2px] border border-hairline bg-surface"
-              transition={{ type: "spring", stiffness: 480, damping: 38 }}
-            />
-          )}
-          <CalendarDays
-            className={`relative z-10 h-3.5 w-3.5 ${
-              viewMode === "calendar" ? "text-forest" : ""
-            }`}
-          />
-          <span className="relative z-10">Calendar View</span>
-        </button>
-      </div>
-    </LayoutGroup>
-  );
-
   return (
     <section aria-label="Deadline toolbar" className="space-y-3">
-      {/* Mobile (< 768px): Compact 1-line bar + dedicated view-mode pane + expandable filters panel */}
+      {/* Mobile (< 768px): Compact 1-line bar + expandable filters panel */}
       <div className="md:hidden">
-        <div className="space-y-3 border-b border-hairline pb-3">
-          <div
-            className={`flex justify-between gap-2 ${
-              mastheadSubtitle ? "items-start" : "items-center"
-            }`}
-          >
-            <div className="min-w-0">
-              <h1 className="truncate font-serif-display text-[22px] font-semibold leading-tight tracking-tight text-ink">
-                {mastheadTitle}
-              </h1>
-              {mastheadSubtitle && (
-                <p className="mt-0.5 text-[12px] leading-snug text-ink-muted">
-                  {mastheadSubtitle}
-                </p>
-              )}
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1.5">
-              {onOpenAddDeadline && (
-                <button
-                  type="button"
-                  onClick={onOpenAddDeadline}
-                  className="inline-flex h-[34px] shrink-0 items-center gap-1 rounded-[4px] bg-accent px-2.5 text-[12.5px] font-medium whitespace-nowrap text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98]"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Add</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                aria-expanded={mobileControlsOpen}
-                aria-controls="mobile-controls-panel"
-                onClick={() => setMobileControlsOpen((prev) => !prev)}
-                className={`inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[4px] border px-2.5 text-[12.5px] font-medium transition-colors active:scale-[0.98] ${
-                  mobileControlsOpen || activeFilterCount > 0
-                    ? "border-accent/40 bg-accent-tint text-accent"
-                    : "border-hairline bg-surface text-ink hover:border-hairline-strong hover:bg-hover"
-                }`}
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <span>Filters</span>
-                {activeFilterCount > 0 && (
-                  <span className="rounded-full bg-accent px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-on-accent">
-                    {activeFilterCount}
-                  </span>
-                )}
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                    mobileControlsOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-            </div>
+        <div
+          className={`flex justify-between gap-2 border-b border-hairline pb-3 ${
+            mastheadSubtitle ? "items-start" : "items-center"
+          }`}
+        >
+          <div className="min-w-0">
+            <h1 className="truncate font-serif-display text-[22px] font-semibold leading-tight tracking-tight text-ink">
+              {mastheadTitle}
+            </h1>
+            {mastheadSubtitle && (
+              <p className="mt-0.5 text-[12px] leading-snug text-ink-muted">
+                {mastheadSubtitle}
+              </p>
+            )}
           </div>
 
-          {renderViewSwitch("mobile", true)}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {onOpenAddDeadline && (
+              <button
+                type="button"
+                onClick={onOpenAddDeadline}
+                className="inline-flex h-[34px] shrink-0 items-center gap-1 rounded-[4px] bg-accent px-2.5 text-[12.5px] font-medium whitespace-nowrap text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.98]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              aria-expanded={mobileControlsOpen}
+              aria-controls="mobile-controls-panel"
+              onClick={() => setMobileControlsOpen((prev) => !prev)}
+              className={`inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[4px] border px-2.5 text-[12.5px] font-medium transition-colors active:scale-[0.98] ${
+                mobileControlsOpen || activeFilterCount > 0
+                  ? "border-accent/40 bg-accent-tint text-accent"
+                  : "border-hairline bg-surface text-ink hover:border-hairline-strong hover:bg-hover"
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="rounded-full bg-accent px-1.5 py-0.2 font-mono-tabular text-[11px] font-semibold text-on-accent">
+                  {activeFilterCount}
+                </span>
+              )}
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                  mobileControlsOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+          </div>
         </div>
 
         <AnimatePresence initial={false}>
@@ -281,7 +207,7 @@ export function FilterBar({
         </AnimatePresence>
       </div>
 
-      {/* Tablet & Desktop (>= 768px): Unchanged full Masthead + Toolbar */}
+      {/* Tablet & Desktop (>= 768px): Masthead + Category Toolbar */}
       <div className="hidden space-y-5 md:block">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start sm:gap-2.5">
@@ -313,7 +239,6 @@ export function FilterBar({
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
             {renderCategoryTabs("desktop")}
-            {renderViewSwitch("desktop")}
           </div>
         </div>
       </div>
