@@ -59,37 +59,25 @@ export function ConfettiBurst({ trigger }: ConfettiBurstProps) {
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Spawn 2 festive bursts from bottom-left and bottom-right/center
-    const origins = [
-      { x: width * 0.25, y: height * 0.72, angleMin: -1.35, angleMax: -0.45 },
-      { x: width * 0.75, y: height * 0.72, angleMin: -2.65, angleMax: -1.75 },
-      { x: width * 0.5, y: height * 0.65, angleMin: -2.2, angleMax: -0.95 },
-    ];
-
-    const perOrigin = width < 640 ? 22 : 30;
-    for (const origin of origins) {
-      for (let i = 0; i < perOrigin; i++) {
-        const angle =
-          origin.angleMin +
-          Math.random() * (origin.angleMax - origin.angleMin);
-        const speed = 2.4 + Math.random() * 2.6;
-        particlesRef.current.push({
-          x: origin.x + (Math.random() - 0.5) * 40,
-          y: origin.y + (Math.random() - 0.5) * 24,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.6,
-          size: 5 + Math.random() * 5,
-          color:
-            CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
-          rotation: Math.random() * Math.PI * 2,
-          rotationSpeed: (Math.random() - 0.5) * 0.045,
-          wobble: Math.random() * Math.PI * 2,
-          wobbleSpeed: 0.02 + Math.random() * 0.025,
-          shape: Math.random() > 0.25 ? "rect" : "circle",
-          alpha: 1,
-          decay: 0.0022 + Math.random() * 0.0018,
-        });
-      }
+    // Spawn a relaxed confetti shower cascading from above the top of the screen
+    const count = width < 640 ? 55 : 85;
+    for (let i = 0; i < count; i++) {
+      particlesRef.current.push({
+        x: Math.random() * width,
+        y: -12 - Math.random() * 110,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: 0.9 + Math.random() * 1.6,
+        size: 5 + Math.random() * 5,
+        color:
+          CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+        rotation: Math.random() * Math.PI * 2,
+        rotationSpeed: (Math.random() - 0.5) * 0.045,
+        wobble: Math.random() * Math.PI * 2,
+        wobbleSpeed: 0.02 + Math.random() * 0.025,
+        shape: Math.random() > 0.25 ? "rect" : "circle",
+        alpha: 1,
+        decay: 0.002 + Math.random() * 0.0015,
+      });
     }
 
     const step = () => {
@@ -99,10 +87,10 @@ export function ConfettiBurst({ trigger }: ConfettiBurstProps) {
 
       const next: Particle[] = [];
       for (const p of particlesRef.current) {
-        p.vx *= 0.968;
-        p.vy = p.vy * 0.965 + 0.055; // very soft float + slow drift
+        p.vx *= 0.99;
+        p.vy = Math.min(p.vy + 0.028, 2.35); // gentle downward float with capped terminal speed
         p.wobble += p.wobbleSpeed;
-        p.x += p.vx + Math.sin(p.wobble) * 0.65;
+        p.x += p.vx + Math.sin(p.wobble) * 0.75;
         p.y += p.vy;
         p.rotation += p.rotationSpeed;
         p.alpha -= p.decay;
