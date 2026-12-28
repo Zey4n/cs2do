@@ -15,18 +15,18 @@ colors:
   accent-hairline: "#E8CDCC"
 typography:
   display:
-    fontFamily: "Source Serif 4, Georgia, serif"
+    fontFamily: "Besley, Georgia, serif"
     fontSize: "1.75rem"
     fontWeight: "600"
     lineHeight: "1.18"
     letterSpacing: "-0.02em"
   body:
-    fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Asap, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: "400"
     lineHeight: "1.5"
-  mono:
-    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
+  tabular:
+    fontFamily: "Asap, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: "500"
     lineHeight: "1.35"
@@ -60,7 +60,7 @@ components:
 
 - **Mode:** `Operate` — immediate scanability, predictable controls, and tabular precision outrank ornament.
 - **Brand Mark:** Vector `{ ●—●—● } CS2DO` lockup (plump C-style curly braces, 3-node graph checkmark, soft-serif display lettering, and 3-pixel burst on `O`), colored dynamically via `--cs2do-logo-primary`, `--cs2do-logo-accent`, and `--cs2do-logo-ink`.
-- **Signature Move:** **Registrar Timetable Rail & Subject-Coded Rows** — aligned tabular `IBM Plex Mono` dates, course-identifying pastel row tints paired with course-colored monospace code pills (`CourseCodePill`, a deeper opaque mix of the same course hue; neutral once past or done), `4px` left accent stripes (solid UP Maroon for Exams), `Today` / `Tomorrow` / `This Week` / `Next Week` / `Upcoming` / `Past` urgency groups, and a true italic `Source Serif 4` PHT Dateplate.
+- **Signature Move:** **Registrar Timetable Rail & Subject-Coded Rows** — aligned tabular `Asap` dates, course-identifying pastel row tints paired with course-colored code pills (`CourseCodePill`, a deeper opaque mix of the same course hue; neutral once past or done), `4px` left accent stripes (solid UP Maroon for Exams), `Today` / `Tomorrow` / `This Week` / `Next Week` / `Upcoming` / `Past` urgency groups, and a `Besley` PHT Dateplate.
 
 ## Themes (`globals.css`)
 
@@ -94,13 +94,13 @@ CS2DO ships two first-class themes selectable in onboarding/profile setup (`src/
 
 ## Typography
 
-- **Display & Section Headers (`Source Serif 4`, normal 400–700 + italic 400–700):** Used for section headings (`Today`, `Tomorrow`, `This Week`, `Next Week`, `Upcoming`, `Past`), view mastheads, calendar month title, modal/drawer titles, and the true italic PHT Dateplate. Tracking `-0.02em`.
-- **UI & Requirement Titles (`IBM Plex Sans` 400–700):** Clean, compact `13px–14.5px` body, button, and requirement titles.
-- **Dates, Course Codes & Header Comment (`IBM Plex Mono` 400/500/600):** Strictly paired with `font-variant-numeric: tabular-nums` (`font-mono-tabular`) for aligned columns, countdowns, and `// UP Manila · BSCS` header stamp.
+- **Display & Section Headers (`Besley` 400–900):** A Clarendon whose ball terminals echo the logo lettering. Used for section headings (`Today`, `Tomorrow`, `This Week`, `Next Week`, `Upcoming`, `Past`), view mastheads, calendar month title, modal/drawer titles, and the PHT Dateplate. Tracking `-0.02em`.
+- **UI & Requirement Titles (`Asap` 400–800):** Clean, compact `13px–14.5px` body, button, and requirement titles.
+- **Dates, Course Codes & Header Comment (`Asap` 400–600, not monospace):** Strictly paired with `font-variant-numeric: tabular-nums` (`font-mono-tabular`) for aligned columns, countdowns, and `// UP Manila · BSCS` header stamp.
 
 ## Layout & Interaction
 
-- **Top Bookmark Bar & Sticky Header (`56px`):** `3px` UP Maroon bar above `{ ●—●—● } CS2DO`, `// UP Manila · BSCS` mono comment on desktop (`lg+`), moderator `Copy for Announcement` megaphone button, `+ Add deadline`, user profile trigger (opening Onboarding/Theme setup), and `Log out`.
+- **Top Bookmark Bar & Sticky Header (`56px`):** `3px` UP Maroon bar above `{ ●—●—● } CS2DO`, `// UP Manila · BSCS` comment on desktop (`lg+`), moderator `Copy for Announcement` megaphone button, `+ Add deadline`, user profile trigger (opening Onboarding/Theme setup), and `Log out`.
 - **Two-Column Desktop Workspace (`lg+`):** Collapsible `264px` `#EFECE4` limestone rail (`My Subjects`, `All Tracks`, `Statistical Computing`, `Health Informatics`, colored `Subjects` filter, `Show` checkboxes, `Edit Profile & Subjects`, `Moderation`, and unified `/about` handbook links) + scrollable main ledger workspace.
 - **Mobile (`< 1024px`):** Reference-counted body scroll-locked drawers/modals (`useBodyScrollLock`), collapsed 1-line toolbar with unified expandable **Controls** panel, compact 2-line ledger rows with full `Month Day, Weekday` dates, and stacked subject subtitles.
 - **Elevation, Controls & Motion:** Zero drop shadows (`shadow-none`). Custom `LedgerSelect` dropdowns (never native `<select>`). Driven by `motion/react` (`LazyMotion features={domMax}`) with `<MotionConfig reducedMotion="never">` so springs (`layoutId` pills, `popLayout` list reflow, drawer/modal springs, view crossfades) remain crisp regardless of OS animation preferences.
