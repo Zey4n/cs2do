@@ -513,6 +513,40 @@ export function formatRequirementTitle(
   return `${prefix} - ${cleanTitle}`;
 }
 
+/**
+ * Whether a deadline is over and belongs in the Archive.
+ * - A row that shows a time is over once that minute ends (exams use end_at),
+ *   so 11:59 PM work stays up until midnight.
+ * - A row that only shows a date (all-day, approximate, multi-day, or custom
+ *   text) is over when its last day ends in PHT.
+ * - Date TBA is never over.
+ */
+export function hasDeadlinePassed(
+  deadline: Pick<
+    PublicDeadline,
+    "date_precision" | "start_at" | "end_at" | "is_all_day" | "custom_date_text"
+  >,
+  now: Date
+): boolean {
+  if (deadline.date_precision === "tba" || !deadline.start_at) return false;
+
+  const lastAt = deadline.end_at ?? deadline.start_at;
+  const lastDayKey = getManilaDateKey(lastAt);
+  const showsDateOnly =
+    deadline.is_all_day ||
+    deadline.date_precision === "approximate" ||
+    Boolean(deadline.custom_date_text?.trim()) ||
+    getManilaDateKey(deadline.start_at) !== lastDayKey;
+
+  if (showsDateOnly) return lastDayKey < getManilaDateKey(now);
+
+  const minuteMs = 60_000;
+  return (
+    Math.floor(now.getTime() / minuteMs) >
+    Math.floor(new Date(lastAt).getTime() / minuteMs)
+  );
+}
+
 export type UrgencyBucket =
   | "Today"
   | "Tomorrow"
@@ -570,11 +604,12 @@ export function groupDeadlinesByUrgency(
     }
 
     const startKey = getManilaDateKey(item.start_at);
-    const endKey = item.end_at ? getManilaDateKey(item.end_at) : startKey;
     const startMs = new Date(`${startKey}T00:00:00+08:00`).getTime();
-    const endMs = new Date(`${endKey}T00:00:00+08:00`).getTime();
 
-    if (endMs < refMidnight && !reopenedIds?.has(item.id)) {
+    if (
+      hasDeadlinePassed(item, referenceDate) &&
+      !reopenedIds?.has(item.id)
+    ) {
       buckets.Past.push(item);
       continue;
     }

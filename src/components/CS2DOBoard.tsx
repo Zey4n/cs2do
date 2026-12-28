@@ -96,10 +96,11 @@ import {
   filterDeadlines,
   formatDeadlineDateSummary,
   getGreetingFirstName,
-  getManilaDateKey,
   groupDeadlinesByUrgency,
+  hasDeadlinePassed,
   isModerator,
 } from "@/lib/filters";
+import { useMinuteClock } from "@/lib/hooks/useMinuteClock";
 import {
   buildNotificationFeed,
   countUnreadNotifications,
@@ -202,6 +203,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   const [activeTheme, setActiveTheme] = useState<ThemeId>(() =>
     normalizeThemeId(initialSnapshot.currentUser?.theme)
   );
+  const now = useMinuteClock(initialNowIso);
   const [notificationNow, setNotificationNow] = useState<Date>(() =>
     initialNowIso ? new Date(initialNowIso) : new Date()
   );
@@ -684,8 +686,9 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     );
     const grouped = groupDeadlinesByUrgency(
       taskDeadlines,
-      new Date(),
-      completedIds
+      now,
+      completedIds,
+      reopenedIds
     );
     const dueThisWeek = grouped
       .filter(
@@ -707,7 +710,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     } · ${activeItems.length} total ${
       activeItems.length === 1 ? "task" : "tasks"
     } left`;
-  }, [visibleDeadlines, completedIds]);
+  }, [visibleDeadlines, now, completedIds, reopenedIds]);
 
   const selectedCourseObj = useMemo(
     () =>
@@ -923,11 +926,8 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     }
   };
 
-  const isPastDeadline = (deadline: PublicDeadline) => {
-    if (deadline.date_precision === "tba" || !deadline.start_at) return false;
-    const endKey = getManilaDateKey(deadline.end_at ?? deadline.start_at);
-    return endKey < getManilaDateKey(new Date());
-  };
+  const isPastDeadline = (deadline: PublicDeadline) =>
+    hasDeadlinePassed(deadline, now);
 
   const isDeadlineArchived = (deadline: PublicDeadline) =>
     completedIds.has(deadline.id) ||
@@ -1240,6 +1240,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                       onToggleComplete={handleToggleComplete}
                       onSelectDeadline={setSelectedDeadline}
                       onOpenAddDeadline={handleOpenAddDeadline}
+                      now={now}
                       scale={listScale}
                     />
                   )}
@@ -1317,6 +1318,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                       deadlines={visibleDeadlines}
                       courses={activeCourses}
                       completedIds={completedIds}
+                      isArchived={isDeadlineArchived}
                       semesterStartsAt={initialSnapshot.semester.starts_at}
                       monthKey={calendarMonthKey}
                       selectedDayKey={calendarSelectedDayKey}

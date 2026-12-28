@@ -4,6 +4,7 @@ import {
   formatManilaDate,
   formatManilaTime,
   getManilaDateKey,
+  hasDeadlinePassed,
   matchesTrackTab,
 } from "@/lib/filters";
 import type { Course, GcFormatOptions, GcTimeframe, PublicDeadline } from "@/types/cs2do";
@@ -67,11 +68,9 @@ export function filterDeadlinesByTimeframe(
       return timeframe === "all_upcoming";
     }
     const startKey = getManilaDateKey(d.start_at);
-    const endKey = d.end_at ? getManilaDateKey(d.end_at) : startKey;
     const startMs = new Date(`${startKey}T00:00:00+08:00`).getTime();
-    const endMs = new Date(`${endKey}T00:00:00+08:00`).getTime();
 
-    if (endMs < refStart) return false;
+    if (hasDeadlinePassed(d, referenceDate)) return false;
 
     if (timeframe === "all_upcoming") return true;
     if (timeframe === "next_7_days") return startMs <= refStart + 7 * dayMs;

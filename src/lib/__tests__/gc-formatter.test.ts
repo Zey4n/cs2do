@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { formatForGc, toSquaredUnicode } from "@/lib/gc-formatter";
+import {
+  filterDeadlinesByTimeframe,
+  formatForGc,
+  toSquaredUnicode,
+} from "@/lib/gc-formatter";
 import type { Course, PublicDeadline } from "@/types/cs2do";
 
 const SAMPLE_COURSES: Course[] = [
@@ -254,5 +258,29 @@ describe("formatForGc", () => {
     expect(defaultOut).not.toContain("Start of Classes");
     expect(defaultOut).not.toContain("EDSA Anniversary");
     expect(defaultOut).not.toContain("Typhoon Suspension");
+  });
+});
+
+describe("filterDeadlinesByTimeframe", () => {
+  it("leaves out deadlines whose time already passed today", () => {
+    const deadlines = [
+      makeDeadline({
+        id: "due-5pm",
+        start_at: "2027-02-08T17:00:00+08:00",
+        is_all_day: false,
+      }),
+      makeDeadline({
+        id: "due-1159",
+        start_at: "2027-02-08T23:59:00+08:00",
+        is_all_day: false,
+      }),
+    ];
+    const ids = (now: string) =>
+      filterDeadlinesByTimeframe(deadlines, "next_7_days", new Date(now)).map(
+        (d) => d.id
+      );
+
+    expect(ids("2027-02-08T15:00:00+08:00")).toEqual(["due-5pm", "due-1159"]);
+    expect(ids("2027-02-08T20:00:00+08:00")).toEqual(["due-1159"]);
   });
 });

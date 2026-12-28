@@ -25,6 +25,7 @@ interface CalendarViewProps {
   deadlines: PublicDeadline[];
   courses: Course[];
   completedIds?: ReadonlySet<string>;
+  isArchived: (deadline: PublicDeadline) => boolean;
   semesterStartsAt?: string | null;
   onToggleComplete?: (deadline: PublicDeadline) => void;
   onSelectDeadline: (deadline: PublicDeadline) => void;
@@ -99,6 +100,7 @@ export function CalendarView({
   deadlines,
   courses,
   completedIds,
+  isArchived,
   semesterStartsAt,
   onToggleComplete,
   onSelectDeadline,
@@ -420,13 +422,8 @@ export function CalendarView({
                         ev.category === "holiday" ||
                         ev.category === "suspension";
 
-                      const evEndKey = ev.end_at
-                        ? getManilaDateKey(ev.end_at)
-                        : ev.start_at
-                        ? getManilaDateKey(ev.start_at)
-                        : dayKey;
                       const isCompleted = Boolean(completedIds?.has(ev.id));
-                      const isPastEvent = evEndKey < todayKey || isCompleted;
+                      const isPastEvent = isArchived(ev);
 
                       const pillClass = isPastEvent
                         ? isExam
@@ -476,13 +473,7 @@ export function CalendarView({
                           ev.category === "academic" ||
                           ev.category === "holiday" ||
                           ev.category === "suspension";
-                        const evEndKey = ev.end_at
-                          ? getManilaDateKey(ev.end_at)
-                          : ev.start_at
-                          ? getManilaDateKey(ev.start_at)
-                          : dayKey;
-                        const isCompleted = Boolean(completedIds?.has(ev.id));
-                        const isPastEvent = evEndKey < todayKey || isCompleted;
+                        const isPastEvent = isArchived(ev);
 
                         const chipClass = isPastEvent
                           ? "border-past-border bg-past-pill text-ink-muted line-through"
@@ -551,13 +542,8 @@ export function CalendarView({
                   ? COLOR_TOKEN_STYLES[course.color_token]
                   : COLOR_TOKEN_STYLES.slate;
                 const isExam = ev.category === "exam";
-                const evEndKey = ev.end_at
-                  ? getManilaDateKey(ev.end_at)
-                  : ev.start_at
-                  ? getManilaDateKey(ev.start_at)
-                  : selectedDayKey;
                 const isCompleted = Boolean(completedIds?.has(ev.id));
-                const isPastEvent = evEndKey < todayKey || isCompleted;
+                const isPastEvent = isArchived(ev);
                 const leftAccent = isPastEvent
                   ? isExam
                     ? "border-l-[var(--cs2do-past-exam-border)]"
@@ -880,13 +866,8 @@ export function CalendarView({
                         ? COLOR_TOKEN_STYLES[course.color_token]
                         : COLOR_TOKEN_STYLES.slate;
                       const isExam = ev.category === "exam";
-                      const evEndKey = ev.end_at
-                        ? getManilaDateKey(ev.end_at)
-                        : ev.start_at
-                        ? getManilaDateKey(ev.start_at)
-                        : selectedDayKey;
                       const isCompleted = Boolean(completedIds?.has(ev.id));
-                      const isPastEvent = evEndKey < todayKey || isCompleted;
+                      const isPastEvent = isArchived(ev);
                       const leftAccent = isPastEvent
                         ? isExam
                           ? "border-l-[var(--cs2do-past-exam-border)]"

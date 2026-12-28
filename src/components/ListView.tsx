@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 import {
   CalendarClock,
@@ -34,7 +34,7 @@ interface ListViewProps {
   onToggleComplete?: (deadline: PublicDeadline) => void;
   onSelectDeadline: (deadline: PublicDeadline) => void;
   onOpenAddDeadline: () => void;
-  referenceDate?: Date;
+  now: Date;
   pastExpanded?: boolean;
   onPastExpandedChange?: (expanded: boolean) => void;
   scale?: "sm" | "md" | "lg";
@@ -83,7 +83,7 @@ export function ListView({
   onToggleComplete,
   onSelectDeadline,
   onOpenAddDeadline,
-  referenceDate,
+  now,
   pastExpanded: controlledPastExpanded,
   onPastExpandedChange,
   scale = "md",
@@ -112,7 +112,6 @@ export function ListView({
       : scale === "lg"
       ? "text-[15px] md:text-[16px]"
       : "text-[13.5px] md:text-[14.5px]";
-  const [liveNow, setLiveNow] = useState<Date | undefined>(undefined);
   const [localPastExpanded, setLocalPastExpanded] = useState(false);
 
   const pastExpanded = controlledPastExpanded ?? localPastExpanded;
@@ -122,30 +121,14 @@ export function ListView({
     onPastExpandedChange?.(next);
   };
 
-  useEffect(() => {
-    if (referenceDate) return;
-    const intervalId = window.setInterval(() => {
-      setLiveNow(new Date());
-    }, 30_000);
-    return () => window.clearInterval(intervalId);
-  }, [referenceDate]);
-
-  const effectiveNow = referenceDate ?? liveNow;
-
   const courseById = useMemo(
     () => new Map(courses.map((c) => [c.id, c])),
     [courses]
   );
 
   const grouped = useMemo(
-    () =>
-      groupDeadlinesByUrgency(
-        deadlines,
-        effectiveNow,
-        completedIds,
-        reopenedIds
-      ),
-    [deadlines, effectiveNow, completedIds, reopenedIds]
+    () => groupDeadlinesByUrgency(deadlines, now, completedIds, reopenedIds),
+    [deadlines, now, completedIds, reopenedIds]
   );
 
   if (grouped.length === 0) {
@@ -229,7 +212,7 @@ export function ListView({
                   const isToday = group.bucket === "Today";
                   const countdown =
                     !isPast && (isToday || isExam)
-                      ? formatRelativeCountdown(item, effectiveNow)
+                      ? formatRelativeCountdown(item, now)
                       : null;
 
                   const metaTokens: string[] = [];

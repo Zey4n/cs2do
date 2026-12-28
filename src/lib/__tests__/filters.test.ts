@@ -12,6 +12,7 @@ import {
   getRoleLabel,
   getSafeExternalUrl,
   groupDeadlinesByUrgency,
+  hasDeadlinePassed,
   isAdmin,
   isUserTrusted,
   matchesTrackTab,
@@ -271,6 +272,78 @@ describe("filterDeadlines & groupDeadlinesByUrgency", () => {
       ["Tomorrow", ["exam-tmrw"]],
       ["Upcoming", ["dl-future"]],
       ["Date TBA", ["dl-tba"]],
+    ]);
+  });
+});
+
+describe("hasDeadlinePassed", () => {
+  const at = (iso: string) => new Date(iso);
+
+  it("archives a timed deadline once its minute is over", () => {
+    const fivePm = makeItem({ start_at: "2027-02-08T17:00:00+08:00" });
+    expect(hasDeadlinePassed(fivePm, at("2027-02-08T16:59:59+08:00"))).toBe(false);
+    expect(hasDeadlinePassed(fivePm, at("2027-02-08T17:00:59+08:00"))).toBe(false);
+    expect(hasDeadlinePassed(fivePm, at("2027-02-08T17:01:00+08:00"))).toBe(true);
+  });
+
+  it("keeps an 11:59 PM deadline up until midnight", () => {
+    const lateNight = makeItem({ start_at: "2027-02-08T23:59:00+08:00" });
+    expect(hasDeadlinePassed(lateNight, at("2027-02-08T23:59:59+08:00"))).toBe(false);
+    expect(hasDeadlinePassed(lateNight, at("2027-02-09T00:00:00+08:00"))).toBe(true);
+  });
+
+  it("keeps an exam up while it is ongoing and archives it after end_at", () => {
+    const exam = makeItem({
+      category: "exam",
+      start_at: "2027-02-08T17:00:00+08:00",
+      end_at: "2027-02-08T19:00:00+08:00",
+    });
+    expect(hasDeadlinePassed(exam, at("2027-02-08T18:30:00+08:00"))).toBe(false);
+    expect(hasDeadlinePassed(exam, at("2027-02-08T19:01:00+08:00"))).toBe(true);
+  });
+
+  it("keeps date-only items up until their last day ends", () => {
+    const midnight = "2027-02-08T00:00:00+08:00";
+    const dateOnly = [
+      makeItem({ is_all_day: true, start_at: midnight }),
+      makeItem({ date_precision: "approximate", start_at: midnight }),
+      makeItem({ custom_date_text: "Feb 8, after class", start_at: midnight }),
+      makeItem({
+        date_precision: "range",
+        start_at: "2027-02-05T00:00:00+08:00",
+        end_at: midnight,
+      }),
+    ];
+    for (const item of dateOnly) {
+      expect(hasDeadlinePassed(item, at("2027-02-08T23:59:59+08:00"))).toBe(false);
+      expect(hasDeadlinePassed(item, at("2027-02-09T00:00:00+08:00"))).toBe(true);
+    }
+  });
+
+  it("never archives Date TBA", () => {
+    const tba = makeItem({ date_precision: "tba", start_at: null });
+    expect(hasDeadlinePassed(tba, at("2030-01-01T00:00:00+08:00"))).toBe(false);
+  });
+
+  it("moves passed items from Today to Past unless the user reopened them", () => {
+    const items = [
+      makeItem({ id: "due-5pm", start_at: "2027-02-08T17:00:00+08:00" }),
+      makeItem({ id: "due-1159", start_at: "2027-02-08T23:59:00+08:00" }),
+    ];
+    const buckets = (reopened?: Set<string>) =>
+      groupDeadlinesByUrgency(
+        items,
+        at("2027-02-08T20:00:00+08:00"),
+        undefined,
+        reopened
+      ).map((g) => [g.bucket, g.items.map((i) => i.id)]);
+
+    expect(buckets()).toEqual([
+      ["Today", ["due-1159"]],
+      ["Past", ["due-5pm"]],
+    ]);
+    expect(buckets(new Set(["due-5pm"]))).toEqual([
+      ["Today", ["due-5pm", "due-1159"]],
     ]);
   });
 });
