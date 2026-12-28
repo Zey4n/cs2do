@@ -8,6 +8,10 @@ import type { Course } from "@/types/cs2do";
  *
  * Every drawing shares a 420x84 canvas, is weighted to the right (row text sits
  * on the left), and uses `currentColor` so it follows the course color and theme.
+ *
+ * Render it inside a row's date line. On phones it is a flex item that shrinks to
+ * the space left beside the date, so it never covers text. From `md` up it fills
+ * the right side of the nearest positioned ancestor, behind the row.
  */
 
 const solid = { fill: "currentColor", stroke: "none" } as const;
@@ -226,10 +230,9 @@ const architecture = (
       fontSize="14"
       fontWeight="700"
     >
-      {/* Phones keep only the line that falls between the date and the title. */}
-      <text x="122" y="24" className="max-sm:hidden">lw  t0, 0(a1)</text>
+      <text x="122" y="24">lw  t0, 0(a1)</text>
       <text x="122" y="46">add t0, t0, t1</text>
-      <text x="122" y="68" className="max-sm:hidden">sw  t0, 4(a1)</text>
+      <text x="122" y="68">sw  t0, 4(a1)</text>
     </g>
   </>
 );
@@ -273,7 +276,7 @@ export function CourseBanner({ course, muted = false }: CourseBannerProps) {
       aria-hidden="true"
       data-muted={muted || undefined}
       style={{ color }}
-      className="cs2do-course-banner pointer-events-none absolute inset-y-0 right-0 -z-10 aspect-[5/1] h-full max-w-full md:aspect-auto md:w-full md:max-w-[440px]"
+      className="cs2do-course-banner pointer-events-none -my-2 ml-auto aspect-[5/1] h-auto min-w-0 max-w-40 flex-1 md:absolute md:inset-y-0 md:right-0 md:-z-10 md:my-0 md:aspect-auto md:h-full md:w-full md:max-w-[440px]"
     >
       {art}
     </svg>
