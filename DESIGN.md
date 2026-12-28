@@ -60,7 +60,7 @@ components:
 
 - **Mode:** `Operate` — immediate scanability, predictable controls, and tabular precision outrank ornament.
 - **Brand Mark:** Vector `{ ●—●—● } CS2DO` lockup (plump C-style curly braces, 3-node graph checkmark, soft-serif display lettering, and 3-pixel burst on `O`), colored dynamically via `--cs2do-logo-primary`, `--cs2do-logo-accent`, and `--cs2do-logo-ink`.
-- **Signature Move:** **Registrar Timetable Rail & Subject-Coded Rows** — aligned tabular `IBM Plex Mono` dates, course-identifying pastel row tints paired with colored monospace course codes separated by 1px vertical hairline dividers, `4px` left accent stripes (solid UP Maroon for Exams), `Today` / `Tomorrow` / `This Week` / `Next Week` / `Upcoming` / `Past` urgency groups, and a true italic `Source Serif 4` PHT Dateplate.
+- **Signature Move:** **Registrar Timetable Rail & Subject-Coded Rows** — aligned tabular `IBM Plex Mono` dates, course-identifying pastel row tints paired with course-colored monospace code pills (`CourseCodePill`, a deeper opaque mix of the same course hue; neutral once past or done), `4px` left accent stripes (solid UP Maroon for Exams), `Today` / `Tomorrow` / `This Week` / `Next Week` / `Upcoming` / `Past` urgency groups, and a true italic `Source Serif 4` PHT Dateplate.
 
 ## Themes (`globals.css`)
 

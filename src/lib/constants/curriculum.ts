@@ -331,8 +331,7 @@ export const COLOR_TOKEN_STYLES: Record<
     border: string;
     softBg: string;
     rowBg: string;
-    codeText: string;
-    codeDivider: string;
+    pill: string;
   }
 > = {
   maroon: {
@@ -343,8 +342,8 @@ export const COLOR_TOKEN_STYLES: Record<
     softBg: "bg-[var(--cs2do-c-maroon-soft)]",
     rowBg:
       "bg-[var(--cs2do-c-maroon-row)] hover:bg-[var(--cs2do-c-maroon-row-hover)]",
-    codeText: "text-[var(--cs2do-c-maroon-pill-text)]",
-    codeDivider: "bg-[var(--cs2do-c-maroon-pill-border)]",
+    pill:
+      "bg-[var(--cs2do-c-maroon-pill-bg)] text-[var(--cs2do-c-maroon-pill-text)] border-[var(--cs2do-c-maroon-pill-border)]",
   },
   slate: {
     badge:
@@ -354,8 +353,8 @@ export const COLOR_TOKEN_STYLES: Record<
     softBg: "bg-[var(--cs2do-c-slate-soft)]",
     rowBg:
       "bg-[var(--cs2do-c-slate-row)] hover:bg-[var(--cs2do-c-slate-row-hover)]",
-    codeText: "text-[var(--cs2do-c-slate-pill-text)]",
-    codeDivider: "bg-[var(--cs2do-c-slate-pill-border)]",
+    pill:
+      "bg-[var(--cs2do-c-slate-pill-bg)] text-[var(--cs2do-c-slate-pill-text)] border-[var(--cs2do-c-slate-pill-border)]",
   },
   amber: {
     badge:
@@ -365,8 +364,8 @@ export const COLOR_TOKEN_STYLES: Record<
     softBg: "bg-[var(--cs2do-c-amber-soft)]",
     rowBg:
       "bg-[var(--cs2do-c-amber-row)] hover:bg-[var(--cs2do-c-amber-row-hover)]",
-    codeText: "text-[var(--cs2do-c-amber-pill-text)]",
-    codeDivider: "bg-[var(--cs2do-c-amber-pill-border)]",
+    pill:
+      "bg-[var(--cs2do-c-amber-pill-bg)] text-[var(--cs2do-c-amber-pill-text)] border-[var(--cs2do-c-amber-pill-border)]",
   },
   indigo: {
     badge:
@@ -376,8 +375,8 @@ export const COLOR_TOKEN_STYLES: Record<
     softBg: "bg-[var(--cs2do-c-indigo-soft)]",
     rowBg:
       "bg-[var(--cs2do-c-indigo-row)] hover:bg-[var(--cs2do-c-indigo-row-hover)]",
-    codeText: "text-[var(--cs2do-c-indigo-pill-text)]",
-    codeDivider: "bg-[var(--cs2do-c-indigo-pill-border)]",
+    pill:
+      "bg-[var(--cs2do-c-indigo-pill-bg)] text-[var(--cs2do-c-indigo-pill-text)] border-[var(--cs2do-c-indigo-pill-border)]",
   },
   teal: {
     badge:
@@ -387,8 +386,8 @@ export const COLOR_TOKEN_STYLES: Record<
     softBg: "bg-[var(--cs2do-c-teal-soft)]",
     rowBg:
       "bg-[var(--cs2do-c-teal-row)] hover:bg-[var(--cs2do-c-teal-row-hover)]",
-    codeText: "text-[var(--cs2do-c-teal-pill-text)]",
-    codeDivider: "bg-[var(--cs2do-c-teal-pill-border)]",
+    pill:
+      "bg-[var(--cs2do-c-teal-pill-bg)] text-[var(--cs2do-c-teal-pill-text)] border-[var(--cs2do-c-teal-pill-border)]",
   },
   emerald: {
     badge:
@@ -398,8 +397,8 @@ export const COLOR_TOKEN_STYLES: Record<
     softBg: "bg-[var(--cs2do-c-emerald-soft)]",
     rowBg:
       "bg-[var(--cs2do-c-emerald-row)] hover:bg-[var(--cs2do-c-emerald-row-hover)]",
-    codeText: "text-[var(--cs2do-c-emerald-pill-text)]",
-    codeDivider: "bg-[var(--cs2do-c-emerald-pill-border)]",
+    pill:
+      "bg-[var(--cs2do-c-emerald-pill-bg)] text-[var(--cs2do-c-emerald-pill-text)] border-[var(--cs2do-c-emerald-pill-border)]",
   },
   cyan: {
     badge:
@@ -409,8 +408,8 @@ export const COLOR_TOKEN_STYLES: Record<
     softBg: "bg-[var(--cs2do-c-cyan-soft)]",
     rowBg:
       "bg-[var(--cs2do-c-cyan-row)] hover:bg-[var(--cs2do-c-cyan-row-hover)]",
-    codeText: "text-[var(--cs2do-c-cyan-pill-text)]",
-    codeDivider: "bg-[var(--cs2do-c-cyan-pill-border)]",
+    pill:
+      "bg-[var(--cs2do-c-cyan-pill-bg)] text-[var(--cs2do-c-cyan-pill-text)] border-[var(--cs2do-c-cyan-pill-border)]",
   },
   violet: {
     badge:
@@ -420,8 +419,8 @@ export const COLOR_TOKEN_STYLES: Record<
     softBg: "bg-[var(--cs2do-c-violet-soft)]",
     rowBg:
       "bg-[var(--cs2do-c-violet-row)] hover:bg-[var(--cs2do-c-violet-row-hover)]",
-    codeText: "text-[var(--cs2do-c-violet-pill-text)]",
-    codeDivider: "bg-[var(--cs2do-c-violet-pill-border)]",
+    pill:
+      "bg-[var(--cs2do-c-violet-pill-bg)] text-[var(--cs2do-c-violet-pill-text)] border-[var(--cs2do-c-violet-pill-border)]",
   },
   blue: {
     badge:
@@ -431,8 +430,8 @@ export const COLOR_TOKEN_STYLES: Record<
     softBg: "bg-[var(--cs2do-c-blue-soft)]",
     rowBg:
       "bg-[var(--cs2do-c-blue-row)] hover:bg-[var(--cs2do-c-blue-row-hover)]",
-    codeText: "text-[var(--cs2do-c-blue-pill-text)]",
-    codeDivider: "bg-[var(--cs2do-c-blue-pill-border)]",
+    pill:
+      "bg-[var(--cs2do-c-blue-pill-bg)] text-[var(--cs2do-c-blue-pill-text)] border-[var(--cs2do-c-blue-pill-border)]",
   },
   orange: {
     badge:
@@ -442,8 +441,8 @@ export const COLOR_TOKEN_STYLES: Record<
     softBg: "bg-[var(--cs2do-c-orange-soft)]",
     rowBg:
       "bg-[var(--cs2do-c-orange-row)] hover:bg-[var(--cs2do-c-orange-row-hover)]",
-    codeText: "text-[var(--cs2do-c-orange-pill-text)]",
-    codeDivider: "bg-[var(--cs2do-c-orange-pill-border)]",
+    pill:
+      "bg-[var(--cs2do-c-orange-pill-bg)] text-[var(--cs2do-c-orange-pill-text)] border-[var(--cs2do-c-orange-pill-border)]",
   },
   rose: {
     badge:
@@ -453,7 +452,11 @@ export const COLOR_TOKEN_STYLES: Record<
     softBg: "bg-[var(--cs2do-c-rose-soft)]",
     rowBg:
       "bg-[var(--cs2do-c-rose-row)] hover:bg-[var(--cs2do-c-rose-row-hover)]",
-    codeText: "text-[var(--cs2do-c-rose-pill-text)]",
-    codeDivider: "bg-[var(--cs2do-c-rose-pill-border)]",
+    pill:
+      "bg-[var(--cs2do-c-rose-pill-bg)] text-[var(--cs2do-c-rose-pill-text)] border-[var(--cs2do-c-rose-pill-border)]",
   },
 };
+
+/** Pill colors for UPM calendar items, which have no course. */
+export const UPM_PILL_STYLE =
+  "bg-[var(--cs2do-upm-pill-bg)] text-[var(--cs2do-upm-pill-text)] border-[var(--cs2do-upm-pill-border)]";
