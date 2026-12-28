@@ -226,9 +226,10 @@ const architecture = (
       fontSize="14"
       fontWeight="700"
     >
-      <text x="122" y="24">lw  t0, 0(a1)</text>
+      {/* Phones keep only the line that falls between the date and the title. */}
+      <text x="122" y="24" className="max-sm:hidden">lw  t0, 0(a1)</text>
       <text x="122" y="46">add t0, t0, t1</text>
-      <text x="122" y="68">sw  t0, 4(a1)</text>
+      <text x="122" y="68" className="max-sm:hidden">sw  t0, 4(a1)</text>
     </g>
   </>
 );
@@ -270,8 +271,9 @@ export function CourseBanner({ course, muted = false }: CourseBannerProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      data-muted={muted || undefined}
       style={{ color }}
-      className="cs2do-course-banner pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-full max-w-[440px]"
+      className="cs2do-course-banner pointer-events-none absolute inset-y-0 right-0 -z-10 aspect-[5/1] h-full max-w-full md:aspect-auto md:w-full md:max-w-[440px]"
     >
       {art}
     </svg>
