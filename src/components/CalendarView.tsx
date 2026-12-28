@@ -12,7 +12,8 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
+import { CourseCodePill } from "@/components/CourseCodePill";
+import { COLOR_TOKEN_STYLES, UPM_PILL_STYLE } from "@/lib/constants/curriculum";
 import {
   formatDeadlineDateSummary,
   getManilaDateKey,
@@ -434,8 +435,8 @@ export function CalendarView({
                         : isExam
                         ? "border-accent border-l-accent bg-accent text-on-accent shadow-xs"
                         : isUpmCalOrHoliday
-                        ? "border-forest-hairline border-l-forest bg-forest-tint text-forest"
-                        : `${token.badge} ${token.border}`;
+                        ? `${UPM_PILL_STYLE} border-l-forest`
+                        : `${token.pill} ${token.border}`;
 
                       return (
                         <button
@@ -488,8 +489,8 @@ export function CalendarView({
                           : isExam
                           ? "border-accent bg-accent text-on-accent"
                           : isUpmCalOrHoliday
-                          ? "border-forest-hairline bg-forest-tint text-forest"
-                          : token.badge;
+                          ? UPM_PILL_STYLE
+                          : token.pill;
 
                         return (
                           <div
@@ -557,16 +558,6 @@ export function CalendarView({
                   : selectedDayKey;
                 const isCompleted = Boolean(completedIds?.has(ev.id));
                 const isPastEvent = evEndKey < todayKey || isCompleted;
-                const courseCodeClass = isPastEvent
-                  ? "text-ink-muted"
-                  : course
-                  ? token.codeText
-                  : "text-forest";
-                const courseDividerClass = isPastEvent
-                  ? "bg-past-border"
-                  : course
-                  ? token.codeDivider
-                  : "bg-forest/35";
                 const leftAccent = isPastEvent
                   ? isExam
                     ? "border-l-[var(--cs2do-past-exam-border)]"
@@ -598,14 +589,10 @@ export function CalendarView({
                     className={`flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-[4px] border border-hairline border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
                   >
                     <span className="flex min-w-0 items-center gap-2">
-                      <span
-                        className={`shrink-0 font-mono-tabular text-xs font-semibold leading-tight whitespace-nowrap sm:min-w-[8ch] ${courseCodeClass}`}
-                      >
-                        {course ? course.code : "UPM"}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className={`h-3.5 w-px shrink-0 ${courseDividerClass}`}
+                      <CourseCodePill
+                        course={course}
+                        muted={isPastEvent}
+                        className="text-xs sm:min-w-[calc(8ch+1rem)]"
                       />
                       <span
                         className={`truncate text-[13.5px] font-medium ${
@@ -691,16 +678,6 @@ export function CalendarView({
                 : COLOR_TOKEN_STYLES.slate;
               const isExam = ev.category === "exam";
               const isCompleted = Boolean(completedIds?.has(ev.id));
-              const courseCodeClass = isCompleted
-                ? "text-ink-muted"
-                : course
-                ? token.codeText
-                : "text-forest";
-              const courseDividerClass = isCompleted
-                ? "bg-past-border"
-                : course
-                ? token.codeDivider
-                : "bg-forest/35";
               const leftAccent = isCompleted
                 ? isExam
                   ? "border-l-[var(--cs2do-past-exam-border)]"
@@ -732,14 +709,10 @@ export function CalendarView({
                   className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-hairline border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span
-                      className={`shrink-0 font-mono-tabular text-xs font-semibold leading-tight whitespace-nowrap sm:min-w-[8ch] ${courseCodeClass}`}
-                    >
-                      {course ? course.code : "UPM"}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className={`h-3.5 w-px shrink-0 ${courseDividerClass}`}
+                    <CourseCodePill
+                      course={course}
+                      muted={isCompleted}
+                      className="text-xs sm:min-w-[calc(8ch+1rem)]"
                     />
                     <span
                       className={`truncate text-[13.5px] font-medium ${
@@ -930,11 +903,6 @@ export function CalendarView({
                         : course
                         ? token.rowBg
                         : "bg-[var(--cs2do-upm-row-bg)] hover:bg-[var(--cs2do-upm-row-hover)]";
-                      const courseCodeClass = isPastEvent
-                        ? "text-ink-muted"
-                        : course
-                        ? token.codeText
-                        : "text-forest";
 
                       return (
                         <div
@@ -978,11 +946,11 @@ export function CalendarView({
 
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span
-                                className={`font-mono-tabular text-xs font-semibold ${courseCodeClass}`}
-                              >
-                                {course ? course.code : "UPM Calendar"}
-                              </span>
+                              <CourseCodePill
+                                course={course}
+                                muted={isPastEvent}
+                                fallbackLabel="UPM Calendar"
+                              />
                               {ev.section_label && (
                                 <span className="font-mono-tabular text-[11px] text-ink-muted">
                                   · {ev.section_label.toUpperCase()}

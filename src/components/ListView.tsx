@@ -10,6 +10,7 @@ import {
   Plus,
   RotateCcw,
 } from "lucide-react";
+import { CourseCodePill } from "@/components/CourseCodePill";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
   formatListRowDate,
@@ -213,16 +214,6 @@ export function ListView({
                   const showCategoryBadge =
                     item.category !== "task" && item.category !== "activity";
                   const cat = CATEGORY_BADGE[item.category];
-                  const courseCodeClass = isPast
-                    ? "text-ink-muted"
-                    : course
-                    ? token.codeText
-                    : "text-forest";
-                  const courseDividerClass = isPast
-                    ? "bg-past-border"
-                    : course
-                    ? token.codeDivider
-                    : "bg-forest/35";
                   const badgeStyle = isPast
                     ? isExam
                       ? "bg-[var(--cs2do-past-exam-badge-bg)] text-on-accent border border-[var(--cs2do-past-exam-badge-bg)]"
@@ -316,17 +307,13 @@ export function ListView({
                         )}
                       </div>
 
-                      {/* Line 2: Course Code + Requirement + Countdown/Undo */}
+                      {/* Line 2: Course Pill + Requirement + Countdown/Undo */}
                       <div className="flex min-w-0 items-center justify-between gap-2 md:gap-3">
                         <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-2.5">
-                          <span
-                            className={`shrink-0 font-mono-tabular font-semibold leading-tight whitespace-nowrap md:min-w-[8ch] ${codeTextClass} ${courseCodeClass}`}
-                          >
-                            {course ? course.code : "UPM"}
-                          </span>
-                          <span
-                            aria-hidden="true"
-                            className={`h-3.5 w-px shrink-0 md:h-4 ${courseDividerClass}`}
+                          <CourseCodePill
+                            course={course}
+                            muted={isPast}
+                            className={`md:min-w-[calc(8ch+1rem)] md:px-2 ${codeTextClass}`}
                           />
                           <span
                             className={`min-w-0 truncate font-medium transition-colors ${titleTextClass} ${

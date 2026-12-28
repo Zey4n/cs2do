@@ -94,7 +94,9 @@
   --cs2do-deadline-badge-bg: rgba(255, 255, 255, 0.85);
   --cs2do-deadline-badge-border: #d6d1c6;
   --cs2do-upm-badge-bg: rgba(255, 255, 255, 0.9);
-  --cs2do-upm-pill-bg: #ffffff;
+  --cs2do-upm-pill-bg: #aec9bb;
+  --cs2do-upm-pill-text: #0f5132;
+  --cs2do-upm-pill-border: #87ac9a;
 
   /* 11 Classic course tokens */
   --cs2do-c-maroon-badge-bg: #fbeceb;
@@ -105,9 +107,9 @@
   --cs2do-c-maroon-soft: #fdf1f1;
   --cs2do-c-maroon-row: #fce8e8;
   --cs2do-c-maroon-row-hover: #f9dada;
-  --cs2do-c-maroon-pill-bg: #ffffff;
+  --cs2do-c-maroon-pill-bg: #e0b0b1;
   --cs2do-c-maroon-pill-text: #7b1113;
-  --cs2do-c-maroon-pill-border: #e0b7b8;
+  --cs2do-c-maroon-pill-border: #d19192;
 
   --cs2do-c-slate-badge-bg: #eceff3;
   --cs2do-c-slate-badge-text: #283442;
@@ -117,9 +119,9 @@
   --cs2do-c-slate-soft: #f4f6f9;
   --cs2do-c-slate-row: #eaeff4;
   --cs2do-c-slate-row-hover: #dfe6ee;
-  --cs2do-c-slate-pill-bg: #ffffff;
+  --cs2do-c-slate-pill-bg: #bcc3cc;
   --cs2do-c-slate-pill-text: #283442;
-  --cs2do-c-slate-pill-border: #c2ccd8;
+  --cs2do-c-slate-pill-border: #a2abb6;
 
   --cs2do-c-amber-badge-bg: #f7efe0;
   --cs2do-c-amber-badge-text: #5c3d0e;
@@ -129,9 +131,9 @@
   --cs2do-c-amber-soft: #faf4e8;
   --cs2do-c-amber-row: #fbf0da;
   --cs2do-c-amber-row-hover: #f6e4c2;
-  --cs2do-c-amber-pill-bg: #ffffff;
+  --cs2do-c-amber-pill-bg: #ddc6a0;
   --cs2do-c-amber-pill-text: #6b470c;
-  --cs2do-c-amber-pill-border: #dfc79a;
+  --cs2do-c-amber-pill-border: #ccaf7f;
 
   --cs2do-c-indigo-badge-bg: #eaf0f6;
   --cs2do-c-indigo-badge-text: #1d3b58;
@@ -141,9 +143,9 @@
   --cs2do-c-indigo-soft: #f2f6fa;
   --cs2do-c-indigo-row: #e6eff8;
   --cs2do-c-indigo-row-hover: #d8e6f4;
-  --cs2do-c-indigo-pill-bg: #ffffff;
+  --cs2do-c-indigo-pill-bg: #b0c4d7;
   --cs2do-c-indigo-pill-text: #1d3b58;
-  --cs2do-c-indigo-pill-border: #b8cbe0;
+  --cs2do-c-indigo-pill-border: #92acc5;
 
   --cs2do-c-teal-badge-bg: #e6f2f2;
   --cs2do-c-teal-badge-text: #16484a;
@@ -153,9 +155,9 @@
   --cs2do-c-teal-soft: #eff7f7;
   --cs2do-c-teal-row: #e1f3f2;
   --cs2do-c-teal-row-hover: #d2eae8;
-  --cs2do-c-teal-pill-bg: #ffffff;
+  --cs2do-c-teal-pill-bg: #a8cacb;
   --cs2do-c-teal-pill-text: #144b4d;
-  --cs2do-c-teal-pill-border: #aed4d3;
+  --cs2do-c-teal-pill-border: #88b4b5;
 
   --cs2do-c-emerald-badge-bg: #e8f2ec;
   --cs2do-c-emerald-badge-text: #174a31;
@@ -165,9 +167,9 @@
   --cs2do-c-emerald-soft: #f0f7f3;
   --cs2do-c-emerald-row: #e4f4ea;
   --cs2do-c-emerald-row-hover: #d5ecdf;
-  --cs2do-c-emerald-pill-bg: #ffffff;
+  --cs2do-c-emerald-pill-bg: #a9cbb9;
   --cs2do-c-emerald-pill-text: #154d31;
-  --cs2do-c-emerald-pill-border: #b2d6c0;
+  --cs2do-c-emerald-pill-border: #89b49d;
 
   --cs2do-c-cyan-badge-bg: #eff2e4;
   --cs2do-c-cyan-badge-text: #3b4a18;
@@ -177,9 +179,9 @@
   --cs2do-c-cyan-soft: #f5f8ee;
   --cs2do-c-cyan-row: #eef4df;
   --cs2do-c-cyan-row-hover: #e4ecce;
-  --cs2do-c-cyan-pill-bg: #ffffff;
+  --cs2do-c-cyan-pill-bg: #c2cda8;
   --cs2do-c-cyan-pill-text: #3b4a18;
-  --cs2do-c-cyan-pill-border: #c7d3a9;
+  --cs2do-c-cyan-pill-border: #aab789;
 
   --cs2do-c-violet-badge-bg: #f2ecf6;
   --cs2do-c-violet-badge-text: #472b5e;
@@ -189,9 +191,9 @@
   --cs2do-c-violet-soft: #f7f3fa;
   --cs2do-c-violet-row: #f2e9f9;
   --cs2do-c-violet-row-hover: #e7d9f4;
-  --cs2do-c-violet-pill-bg: #ffffff;
+  --cs2do-c-violet-pill-bg: #cab8d9;
   --cs2do-c-violet-pill-text: #4c2a6a;
-  --cs2do-c-violet-pill-border: #d0bbe2;
+  --cs2do-c-violet-pill-border: #b49dc7;
 
   --cs2do-c-blue-badge-bg: #eceef8;
   --cs2do-c-blue-badge-text: #28326b;
@@ -201,9 +203,9 @@
   --cs2do-c-blue-soft: #f3f4fb;
   --cs2do-c-blue-row: #e8ecfa;
   --cs2do-c-blue-row-hover: #dae0f6;
-  --cs2do-c-blue-pill-bg: #ffffff;
+  --cs2do-c-blue-pill-bg: #b6bddd;
   --cs2do-c-blue-pill-text: #28326b;
-  --cs2do-c-blue-pill-border: #bdc4e6;
+  --cs2do-c-blue-pill-border: #9aa2cc;
 
   --cs2do-c-orange-badge-bg: #f5ece6;
   --cs2do-c-orange-badge-text: #5e2e18;
@@ -213,9 +215,9 @@
   --cs2do-c-orange-soft: #faf4f0;
   --cs2do-c-orange-row: #f9eae1;
   --cs2do-c-orange-row-hover: #f3dcd0;
-  --cs2do-c-orange-pill-bg: #ffffff;
+  --cs2do-c-orange-pill-bg: #d9baaa;
   --cs2do-c-orange-pill-text: #662f16;
-  --cs2do-c-orange-pill-border: #dfbfa9;
+  --cs2do-c-orange-pill-border: #c89f8c;
 
   --cs2do-c-rose-badge-bg: #f9ebf0;
   --cs2do-c-rose-badge-text: #6b1f3a;
@@ -225,9 +227,9 @@
   --cs2do-c-rose-soft: #fcf3f6;
   --cs2do-c-rose-row: #fbe8f0;
   --cs2do-c-rose-row-hover: #f6d8e5;
-  --cs2do-c-rose-pill-bg: #ffffff;
+  --cs2do-c-rose-pill-bg: #ddb1c2;
   --cs2do-c-rose-pill-text: #6e1f3d;
-  --cs2do-c-rose-pill-border: #e0b9c8;
+  --cs2do-c-rose-pill-border: #cd93a8;
 
   --cs2do-zoom: 1;
   --cs2do-vh: 100dvh;
@@ -291,7 +293,9 @@
   --cs2do-deadline-badge-bg: rgba(12, 10, 24, 0.62);
   --cs2do-deadline-badge-border: rgba(220, 210, 255, 0.26);
   --cs2do-upm-badge-bg: rgba(10, 32, 34, 0.78);
-  --cs2do-upm-pill-bg: rgba(10, 34, 34, 0.88);
+  --cs2do-upm-pill-bg: #1f5f65;
+  --cs2do-upm-pill-text: #cef7f2;
+  --cs2do-upm-pill-border: #287679;
 
   /* 11 Cosmos dark jewel course tokens */
   --cs2do-c-maroon-badge-bg: rgba(186, 44, 82, 0.34);
@@ -302,9 +306,9 @@
   --cs2do-c-maroon-soft: rgba(186, 44, 82, 0.22);
   --cs2do-c-maroon-row: rgba(186, 44, 82, 0.42);
   --cs2do-c-maroon-row-hover: rgba(206, 56, 96, 0.52);
-  --cs2do-c-maroon-pill-bg: rgba(42, 12, 22, 0.88);
+  --cs2do-c-maroon-pill-bg: #832f4a;
   --cs2do-c-maroon-pill-text: #ffd6df;
-  --cs2do-c-maroon-pill-border: rgba(238, 133, 155, 0.55);
+  --cs2do-c-maroon-pill-border: #9c3a56;
 
   --cs2do-c-slate-badge-bg: rgba(100, 116, 148, 0.32);
   --cs2do-c-slate-badge-text: #e2e9f5;
@@ -314,9 +318,9 @@
   --cs2do-c-slate-soft: rgba(100, 116, 148, 0.20);
   --cs2do-c-slate-row: rgba(100, 116, 148, 0.38);
   --cs2do-c-slate-row-hover: rgba(116, 134, 168, 0.48);
-  --cs2do-c-slate-pill-bg: rgba(20, 26, 40, 0.88);
+  --cs2do-c-slate-pill-bg: #505a74;
   --cs2do-c-slate-pill-text: #e2e9f5;
-  --cs2do-c-slate-pill-border: rgba(162, 180, 208, 0.50);
+  --cs2do-c-slate-pill-border: #626e8b;
 
   --cs2do-c-amber-badge-bg: rgba(194, 146, 30, 0.34);
   --cs2do-c-amber-badge-text: #fff0c4;
@@ -326,9 +330,9 @@
   --cs2do-c-amber-soft: rgba(194, 146, 30, 0.22);
   --cs2do-c-amber-row: rgba(194, 146, 30, 0.40);
   --cs2do-c-amber-row-hover: rgba(214, 162, 38, 0.50);
-  --cs2do-c-amber-pill-bg: rgba(44, 32, 8, 0.88);
+  --cs2do-c-amber-pill-bg: #86682d;
   --cs2do-c-amber-pill-text: #fff0c4;
-  --cs2do-c-amber-pill-border: rgba(242, 204, 108, 0.55);
+  --cs2do-c-amber-pill-border: #a17d35;
 
   --cs2do-c-indigo-badge-bg: rgba(74, 88, 214, 0.34);
   --cs2do-c-indigo-badge-text: #dde2ff;
@@ -338,9 +342,9 @@
   --cs2do-c-indigo-soft: rgba(74, 88, 214, 0.22);
   --cs2do-c-indigo-row: rgba(74, 88, 214, 0.44);
   --cs2do-c-indigo-row-hover: rgba(88, 104, 232, 0.54);
-  --cs2do-c-indigo-pill-bg: rgba(18, 22, 58, 0.88);
+  --cs2do-c-indigo-pill-bg: #464e9e;
   --cs2do-c-indigo-pill-text: #dde2ff;
-  --cs2do-c-indigo-pill-border: rgba(148, 162, 255, 0.55);
+  --cs2do-c-indigo-pill-border: #5560b8;
 
   --cs2do-c-teal-badge-bg: rgba(20, 142, 164, 0.34);
   --cs2do-c-teal-badge-text: #d2f4fa;
@@ -350,9 +354,9 @@
   --cs2do-c-teal-soft: rgba(20, 142, 164, 0.22);
   --cs2do-c-teal-row: rgba(20, 142, 164, 0.42);
   --cs2do-c-teal-row-hover: rgba(28, 160, 184, 0.52);
-  --cs2do-c-teal-pill-bg: rgba(10, 34, 42, 0.88);
+  --cs2do-c-teal-pill-bg: #226d81;
   --cs2do-c-teal-pill-text: #d2f4fa;
-  --cs2do-c-teal-pill-border: rgba(106, 214, 232, 0.55);
+  --cs2do-c-teal-pill-border: #2c8498;
 
   --cs2do-c-emerald-badge-bg: rgba(28, 152, 92, 0.34);
   --cs2do-c-emerald-badge-text: #d4fae6;
@@ -362,9 +366,9 @@
   --cs2do-c-emerald-soft: rgba(28, 152, 92, 0.22);
   --cs2do-c-emerald-row: rgba(28, 152, 92, 0.42);
   --cs2do-c-emerald-row-hover: rgba(36, 170, 106, 0.52);
-  --cs2do-c-emerald-pill-bg: rgba(10, 38, 24, 0.88);
+  --cs2do-c-emerald-pill-bg: #277555;
   --cs2do-c-emerald-pill-text: #d4fae6;
-  --cs2do-c-emerald-pill-border: rgba(106, 226, 166, 0.55);
+  --cs2do-c-emerald-pill-border: #318e65;
 
   --cs2do-c-cyan-badge-bg: rgba(26, 168, 158, 0.34);
   --cs2do-c-cyan-badge-text: #cef7f2;
@@ -374,9 +378,9 @@
   --cs2do-c-cyan-soft: rgba(26, 168, 158, 0.22);
   --cs2do-c-cyan-row: rgba(26, 168, 158, 0.42);
   --cs2do-c-cyan-row-hover: rgba(34, 186, 176, 0.52);
-  --cs2do-c-cyan-pill-bg: rgba(10, 38, 38, 0.88);
+  --cs2do-c-cyan-pill-bg: #207573;
   --cs2do-c-cyan-pill-text: #cef7f2;
-  --cs2do-c-cyan-pill-border: rgba(102, 220, 206, 0.55);
+  --cs2do-c-cyan-pill-border: #268a84;
 
   --cs2do-c-violet-badge-bg: rgba(128, 70, 224, 0.34);
   --cs2do-c-violet-badge-text: #e7daff;
@@ -386,9 +390,9 @@
   --cs2do-c-violet-soft: rgba(128, 70, 224, 0.22);
   --cs2do-c-violet-row: rgba(128, 70, 224, 0.44);
   --cs2do-c-violet-row-hover: rgba(144, 84, 240, 0.54);
-  --cs2do-c-violet-pill-bg: rgba(30, 16, 56, 0.88);
+  --cs2do-c-violet-pill-bg: #62429e;
   --cs2do-c-violet-pill-text: #e7daff;
-  --cs2do-c-violet-pill-border: rgba(194, 162, 250, 0.55);
+  --cs2do-c-violet-pill-border: #7551b5;
 
   --cs2do-c-blue-badge-bg: rgba(34, 96, 218, 0.34);
   --cs2do-c-blue-badge-text: #d8e8ff;
@@ -398,9 +402,9 @@
   --cs2do-c-blue-soft: rgba(34, 96, 218, 0.22);
   --cs2do-c-blue-row: rgba(34, 96, 218, 0.44);
   --cs2do-c-blue-row-hover: rgba(46, 112, 236, 0.54);
-  --cs2do-c-blue-pill-bg: rgba(12, 28, 62, 0.88);
+  --cs2do-c-blue-pill-bg: #2d549f;
   --cs2do-c-blue-pill-text: #d8e8ff;
-  --cs2do-c-blue-pill-border: rgba(125, 178, 255, 0.55);
+  --cs2do-c-blue-pill-border: #3967b8;
 
   --cs2do-c-orange-badge-bg: rgba(208, 102, 34, 0.34);
   --cs2do-c-orange-badge-text: #ffe0c4;
@@ -410,9 +414,9 @@
   --cs2do-c-orange-soft: rgba(208, 102, 34, 0.22);
   --cs2do-c-orange-row: rgba(208, 102, 34, 0.42);
   --cs2do-c-orange-row-hover: rgba(226, 116, 44, 0.52);
-  --cs2do-c-orange-pill-bg: rgba(46, 22, 10, 0.88);
+  --cs2do-c-orange-pill-bg: #8f522f;
   --cs2do-c-orange-pill-text: #ffe0c4;
-  --cs2do-c-orange-pill-border: rgba(243, 174, 115, 0.55);
+  --cs2do-c-orange-pill-border: #a86337;
 
   --cs2do-c-rose-badge-bg: rgba(198, 56, 128, 0.34);
   --cs2do-c-rose-badge-text: #ffd8ec;
@@ -422,9 +426,9 @@
   --cs2do-c-rose-soft: rgba(198, 56, 128, 0.22);
   --cs2do-c-rose-row: rgba(198, 56, 128, 0.42);
   --cs2do-c-rose-row-hover: rgba(216, 68, 142, 0.52);
-  --cs2do-c-rose-pill-bg: rgba(46, 14, 32, 0.88);
+  --cs2do-c-rose-pill-bg: #8b3a6a;
   --cs2do-c-rose-pill-text: #ffd8ec;
-  --cs2do-c-rose-pill-border: rgba(245, 142, 196, 0.55);
+  --cs2do-c-rose-pill-border: #a5497d;
 }
 
 @media (min-width: 768px) {
