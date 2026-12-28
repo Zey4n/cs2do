@@ -10,6 +10,7 @@ import {
   Plus,
   RotateCcw,
 } from "lucide-react";
+import { CourseBanner } from "@/components/CourseBanner";
 import { CourseCodePill } from "@/components/CourseCodePill";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
@@ -270,8 +271,9 @@ export function ListView({
                           onSelectDeadline(item);
                         }
                       }}
-                      className={`group flex cursor-pointer flex-col transition-colors ${rowPaddingClass} ${rowSurfaceClass}`}
+                      className={`group relative isolate flex cursor-pointer flex-col overflow-hidden transition-colors ${rowPaddingClass} ${rowSurfaceClass}`}
                     >
+                      <CourseBanner course={course} muted={isPast} />
                       {/* Line 1: Date · Time + Optional Badge */}
                       <div className="flex items-center justify-between gap-2 md:gap-4">
                         <div className={`flex min-w-0 items-baseline gap-1.5 truncate font-mono-tabular ${dateTextClass}`}>
