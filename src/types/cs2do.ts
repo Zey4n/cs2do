@@ -111,6 +111,13 @@ export interface PublicDeadline {
   author_avatar_url: string | null;
 }
 
+/** One of the signed-in student's own posts that is not on the board. */
+export interface MySubmission extends PublicDeadline {
+  status: Exclude<SubmissionStatus, "approved">;
+  rejection_reason: string | null;
+  reviewed_at: string | null;
+}
+
 export interface ModerationDeadline extends Deadline {
   author_display_name: string;
   author_email: string;
@@ -152,6 +159,14 @@ export interface AllowlistEntry {
   default_track: Track;
   default_role: UserRole;
   created_at: string;
+}
+
+/** A recently removed member who can still be added back with their data. */
+export interface RemovedMember {
+  email: string;
+  display_name: string | null;
+  role: UserRole;
+  removed_at: string;
 }
 
 export interface CreateDeadlineInput {
@@ -196,6 +211,7 @@ export interface DataStoreSnapshot {
   currentUser: UserProfile | null;
   userCourses: UserCourseEnrollment[];
   completedDeadlineIds?: string[];
+  mySubmissions?: MySubmission[];
   pendingCount: number;
   authError?: string | null;
 }

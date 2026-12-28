@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "motion/react";
 import { Bell, CalendarClock, CalendarPlus } from "lucide-react";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
+import { useDialog } from "@/lib/hooks/useDialog";
 import {
   formatNotificationRelativeTime,
   type NotificationItem,
@@ -48,9 +49,11 @@ export function NotificationCenter({
   onColoredHeader = false,
 }: NotificationCenterProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
 
   const [open, setOpen] = useState(false);
+  const popoverRef = useDialog<HTMLDivElement>(open, () => setOpen(false), {
+    pageCanScroll: true,
+  });
   const [mounted, setMounted] = useState(false);
   const [openedSeenCutoffMs, setOpenedSeenCutoffMs] = useState<number>(0);
   const [coords, setCoords] = useState<PopoverCoords>({
@@ -115,12 +118,6 @@ export function NotificationCenter({
       }
       updatePosition();
     };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
     const handleOutside = (event: MouseEvent | TouchEvent) => {
       const target = event.target;
       if (!(target instanceof Node)) return;
@@ -131,18 +128,16 @@ export function NotificationCenter({
 
     window.addEventListener("resize", handleResize);
     window.addEventListener("scroll", handleScroll, true);
-    document.addEventListener("keydown", handleKeyDown);
     document.addEventListener("mousedown", handleOutside);
     document.addEventListener("touchstart", handleOutside);
 
     return () => {
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll, true);
-      document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("mousedown", handleOutside);
       document.removeEventListener("touchstart", handleOutside);
     };
-  }, [open, updatePosition]);
+  }, [open, popoverRef, updatePosition]);
 
   const handleToggle = () => {
     if (open) {
@@ -209,6 +204,7 @@ export function NotificationCenter({
               <m.div
                 ref={popoverRef}
                 role="dialog"
+                tabIndex={-1}
                 aria-label="Notifications"
                 initial={{ opacity: 0, y: -6, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}

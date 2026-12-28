@@ -8,6 +8,7 @@ import type {
   AllowlistEntry,
   Course,
   Deadline,
+  RemovedMember,
   Semester,
   UserCourseEnrollment,
   UserProfile,
@@ -60,7 +61,14 @@ export interface DemoState {
   allowlist: AllowlistEntry[];
   deadlines: Deadline[];
   userCoursesByUserId: Record<string, UserCourseEnrollment[]>;
+  removedMembers?: RemovedDemoMember[];
   activePersona: DemoPersonaId;
+}
+
+export interface RemovedDemoMember extends RemovedMember {
+  allowlistEntry: AllowlistEntry;
+  profile: UserProfile | null;
+  userCourses: UserCourseEnrollment[];
 }
 
 export function createInitialDemoState(): DemoState {

@@ -491,6 +491,20 @@ export function formatListRowTime(
   return formatCompactTime(deadline.start_at);
 }
 
+/**
+ * Course label for narrow calendar cells. CMSC courses use just the number;
+ * other departments keep their first letter because numbers repeat
+ * (CMSC 121 -> "121", Stat 121 -> "S121").
+ */
+export function formatShortCourseCode(code: string): string {
+  const match = code.trim().match(/^([A-Za-z]+)\s*(\d.*)$/);
+  if (!match) return code.trim();
+  const [, department, number] = match;
+  return department.toUpperCase() === "CMSC"
+    ? number
+    : `${department[0].toUpperCase()}${number}`;
+}
+
 export function formatRequirementTitle(
   title: string,
   sectionLabel: string | null | undefined

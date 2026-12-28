@@ -26,6 +26,7 @@ import { Header } from "@/components/Header";
 import { LedgerSidebar } from "@/components/LedgerSidebar";
 import { ListView } from "@/components/ListView";
 import { LiveDateplate } from "@/components/LiveDateplate";
+import { MySubmissions } from "@/components/MySubmissions";
 import { NotificationCenter } from "@/components/NotificationCenter";
 import { SiteFooter } from "@/components/SiteFooter";
 
@@ -106,6 +107,7 @@ import {
   countUnreadNotifications,
   getNotificationScopeLabel,
 } from "@/lib/notifications";
+import { buildMySubmissions } from "@/lib/submissions";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { subscribeToBoardSync } from "@/lib/supabase/realtime";
 import type {
@@ -113,6 +115,7 @@ import type {
   Course,
   CreateDeadlineInput,
   DataStoreSnapshot,
+  MySubmission,
   PublicDeadline,
   SaveOnboardingInput,
   ThemeId,
@@ -153,6 +156,12 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   const [livePendingCount, setLivePendingCount] = useState<number>(
     () => initialSnapshot.pendingCount
   );
+  const [liveSubmissions, setLiveSubmissions] = useState<MySubmission[]>(
+    () => initialSnapshot.mySubmissions ?? []
+  );
+  const [dismissedPostIds, setDismissedPostIds] = useState<Set<string>>(
+    () => new Set()
+  );
   const [trackTab, setTrackTab] = useState<TrackTab>(() =>
     initialSnapshot.currentUser && initialSnapshot.userCourses.length > 0
       ? "my"
@@ -182,6 +191,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   const [editingDeadline, setEditingDeadline] = useState<PublicDeadline | null>(
     null
   );
+  const [repostSource, setRepostSource] = useState<MySubmission | null>(null);
   const [gcDrawerOpen, setGcDrawerOpen] = useState(false);
   const [manualOnboardingOpen, setManualOnboardingOpen] = useState(false);
   const [dismissedOnboardingForUserId, setDismissedOnboardingForUserId] =
@@ -234,6 +244,10 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   useEffect(() => {
     setLivePendingCount(initialSnapshot.pendingCount);
   }, [initialSnapshot.pendingCount]);
+
+  useEffect(() => {
+    setLiveSubmissions(initialSnapshot.mySubmissions ?? []);
+  }, [initialSnapshot.mySubmissions]);
 
   useEffect(() => {
     if (!isDemo) return;
@@ -297,6 +311,60 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
         : initialSnapshot.userCourses,
     [isDemo, demoState, currentUser?.id, initialSnapshot.userCourses]
   );
+
+  const mySubmissions = useMemo(() => {
+    if (!currentUser) return [];
+    const posts =
+      isDemo && demoState
+        ? buildMySubmissions(
+            demoState.deadlines.filter((d) => d.created_by === currentUser.id)
+          )
+        : liveSubmissions;
+    return posts.filter(
+      (post) => post.status === "pending" || !dismissedPostIds.has(post.id)
+    );
+  }, [currentUser, isDemo, demoState, liveSubmissions, dismissedPostIds]);
+
+  const hasPendingPostRef = useRef(false);
+  useEffect(() => {
+    hasPendingPostRef.current = mySubmissions.some(
+      (post) => post.status === "pending"
+    );
+  }, [mySubmissions]);
+
+  const dismissedPostsKey = currentUser
+    ? `cs2do_dismissed_posts_${currentUser.id}`
+    : null;
+
+  useEffect(() => {
+    let saved: string[] = [];
+    try {
+      const raw = dismissedPostsKey
+        ? window.localStorage.getItem(dismissedPostsKey)
+        : null;
+      const parsed: unknown = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(parsed)) {
+        saved = parsed.filter((v): v is string => typeof v === "string");
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    setDismissedPostIds(new Set(saved));
+  }, [dismissedPostsKey]);
+
+  const dismissPost = (postId: string) => {
+    const next = new Set(dismissedPostIds).add(postId);
+    setDismissedPostIds(next);
+    if (!dismissedPostsKey) return;
+    try {
+      window.localStorage.setItem(
+        dismissedPostsKey,
+        JSON.stringify(Array.from(next))
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const localCompletionKey = useMemo(() => {
     if (isDemo && currentUser) {
@@ -509,6 +577,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
       const params = new URLSearchParams();
       if (fresh) params.set("fresh", "1");
       if (moderator) params.set("includePending", "1");
+      if (hasPendingPostRef.current) params.set("includeMine", "1");
       const query = params.toString();
 
       try {
@@ -521,6 +590,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
           courses?: Course[];
           publicDeadlines?: PublicDeadline[];
           pendingCount?: number;
+          mySubmissions?: MySubmission[];
         };
         if (seq !== syncSeqRef.current) return;
 
@@ -554,6 +624,14 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
         }
         if (typeof data.pendingCount === "number") {
           setLivePendingCount(data.pendingCount);
+        }
+        if (Array.isArray(data.mySubmissions)) {
+          const nextSubmissions = data.mySubmissions;
+          setLiveSubmissions((prev) =>
+            JSON.stringify(prev) === JSON.stringify(nextSubmissions)
+              ? prev
+              : nextSubmissions
+          );
         }
       } catch {
         // Ignore transient network errors; next trigger/heartbeat will retry.
@@ -815,6 +893,20 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
       return;
     }
     setEditingDeadline(null);
+    setRepostSource(null);
+    setAddModalOpen(true);
+  };
+
+  const handleEditDeadline = (deadline: PublicDeadline) => {
+    setSelectedDeadline(null);
+    setRepostSource(null);
+    setEditingDeadline(deadline);
+    setAddModalOpen(true);
+  };
+
+  const handleRepost = (post: MySubmission) => {
+    setEditingDeadline(null);
+    setRepostSource(post);
     setAddModalOpen(true);
   };
 
@@ -860,6 +952,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
         }
         const { nextState, created } = createDemoDeadline(demoState, input);
         setDemoState(nextState);
+        if (repostSource) dismissPost(repostSource.id);
         showToast(
           created.status === "approved"
             ? "Deadline published to board"
@@ -887,6 +980,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
 
     const res = await createDeadlineAction(input);
     if (res.ok) {
+      if (repostSource) dismissPost(repostSource.id);
       showToast(
         res.data?.status === "approved"
           ? "Deadline published to board"
@@ -932,6 +1026,10 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   const isDeadlineArchived = (deadline: PublicDeadline) =>
     completedIds.has(deadline.id) ||
     (isPastDeadline(deadline) && !reopenedIds.has(deadline.id));
+
+  const activeCount = visibleDeadlines.filter(
+    (d) => !isDeadlineArchived(d)
+  ).length;
 
   const handleToggleComplete = async (deadline: PublicDeadline) => {
     if (!currentUser) {
@@ -1035,6 +1133,13 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     ? activeCourses.find((c) => c.id === pendingDeleteDeadline.course_id) ??
       null
     : null;
+
+  const isDeletingOwnPost = mySubmissions.some(
+    (post) => post.id === pendingDeleteDeadline?.id
+  );
+  const editingOwnPost = mySubmissions.find(
+    (post) => post.id === editingDeadline?.id
+  );
 
   const mastheadTitle = selectedCourseObj
     ? selectedCourseObj.code
@@ -1157,6 +1262,15 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
               />
 
               <div className="space-y-8">
+                <MySubmissions
+                  submissions={mySubmissions}
+                  courses={activeCourses}
+                  onEdit={handleEditDeadline}
+                  onDelete={setPendingDeleteDeadline}
+                  onRepost={handleRepost}
+                  onDismiss={(post) => dismissPost(post.id)}
+                />
+
                 <section
                   aria-labelledby="todo-list-heading"
                   className="space-y-3"
@@ -1171,7 +1285,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                         To Do List
                       </h2>
                       <span className="font-mono-tabular text-xs text-ink-muted">
-                        ({visibleDeadlines.length})
+                        ({activeCount})
                       </span>
                     </div>
 
@@ -1179,7 +1293,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                       <div
                         role="group"
                         aria-label="To Do List scale"
-                        className="inline-flex items-center rounded-[4px] border border-hairline bg-rail p-0.5 font-mono-tabular text-[11px] font-medium"
+                        className="inline-flex items-center rounded-[4px] border border-hairline bg-rail p-0.5 font-mono-tabular text-[13px] font-medium sm:text-[11px]"
                       >
                         {(["sm", "md", "lg"] as const).map((sz) => (
                           <button
@@ -1194,7 +1308,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                                 ? "Default list size"
                                 : "Expanded list"
                             }
-                            className={`rounded-[2px] px-1.5 py-0.5 uppercase transition-colors ${
+                            className={`h-9 w-9 rounded-[2px] uppercase transition-colors sm:h-auto sm:w-auto sm:px-1.5 sm:py-0.5 ${
                               listScale === sz
                                 ? "bg-surface text-ink shadow-2xs"
                                 : "text-ink-muted hover:text-ink"
@@ -1211,7 +1325,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                         aria-label={
                           listOpen ? "Collapse To Do List" : "Expand To Do List"
                         }
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted sm:h-7 sm:w-7 transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
                       >
                         <ChevronDown
                           className={`h-3.5 w-3.5 transition-transform duration-200 ${
@@ -1268,7 +1382,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                       <div
                         role="group"
                         aria-label="Calendar scale"
-                        className="inline-flex items-center rounded-[4px] border border-hairline bg-rail p-0.5 font-mono-tabular text-[11px] font-medium"
+                        className="inline-flex items-center rounded-[4px] border border-hairline bg-rail p-0.5 font-mono-tabular text-[13px] font-medium sm:text-[11px]"
                       >
                         {(["sm", "md", "lg"] as const).map((sz) => (
                           <button
@@ -1283,7 +1397,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                                 ? "Default calendar size"
                                 : "Expanded calendar"
                             }
-                            className={`rounded-[2px] px-1.5 py-0.5 uppercase transition-colors ${
+                            className={`h-9 w-9 rounded-[2px] uppercase transition-colors sm:h-auto sm:w-auto sm:px-1.5 sm:py-0.5 ${
                               calendarScale === sz
                                 ? "bg-surface text-ink shadow-2xs"
                                 : "text-ink-muted hover:text-ink"
@@ -1302,7 +1416,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                             ? "Collapse Calendar"
                             : "Expand Calendar"
                         }
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted sm:h-7 sm:w-7 transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
                       >
                         <ChevronDown
                           className={`h-3.5 w-3.5 transition-transform duration-200 ${
@@ -1351,11 +1465,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
           )}
           onToggleComplete={handleToggleComplete}
           onClose={() => setSelectedDeadline(null)}
-          onEdit={(d) => {
-            setSelectedDeadline(null);
-            setEditingDeadline(d);
-            setAddModalOpen(true);
-          }}
+          onEdit={handleEditDeadline}
           onDelete={(d) => setPendingDeleteDeadline(d)}
         />
       )}
@@ -1363,7 +1473,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
       {mountConfirm && (
         <ConfirmDialog
           open={Boolean(pendingDeleteDeadline)}
-          title="Delete deadline?"
+          title={isDeletingOwnPost ? "Delete your post?" : "Delete deadline?"}
           details={
             pendingDeleteDeadline ? (
               <div className="space-y-0.5">
@@ -1379,8 +1489,12 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
               </div>
             ) : null
           }
-          description="This permanently deletes the deadline from the shared board for all students. This action cannot be undone."
-          confirmLabel="Delete deadline"
+          description={
+            isDeletingOwnPost
+              ? "This permanently deletes your post before a Moderator reviews it. This action cannot be undone."
+              : "This permanently deletes the deadline from the shared board for all students. This action cannot be undone."
+          }
+          confirmLabel={isDeletingOwnPost ? "Delete post" : "Delete deadline"}
           loadingLabel="Deleting..."
           busy={isDeletingDeadline}
           onCancel={() => {
@@ -1399,9 +1513,12 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
           existingDeadlines={activeDeadlines}
           currentUser={currentUser}
           editingDeadline={editingDeadline}
+          draftFrom={repostSource}
+          keepEditAnonymous={Boolean(editingOwnPost?.is_anonymous)}
           onClose={() => {
             setAddModalOpen(false);
             setEditingDeadline(null);
+            setRepostSource(null);
           }}
           onSubmit={handleSaveDeadline}
         />

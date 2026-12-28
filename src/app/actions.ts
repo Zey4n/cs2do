@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { UPM_CURRICULUM_PRESETS } from "@/lib/constants/curriculum";
 import { CS2DO_THEME_IDS, DEFAULT_THEME_ID } from "@/lib/constants/themes";
+import { MAX_REJECTION_REASON_LENGTH } from "@/lib/submissions";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { CreateDeadlineInput, SaveOnboardingInput, ThemeId } from "@/types/cs2do";
@@ -76,6 +77,11 @@ const courseSchema = z.object({
     "rose",
   ]),
 });
+
+// Row-level security skips rows the user may no longer change without raising
+// an error, so an empty result means nothing was saved.
+const NOT_CHANGED_ERROR =
+  "This post was already reviewed or removed, so it can't be changed. Refresh to see the latest.";
 
 export interface ActionResult<T = undefined> {
   ok: boolean;
@@ -151,16 +157,32 @@ export async function updateDeadlineAction(
   void _ignoredAnonymous;
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase
+  const { data: authData } = await supabase.auth.getUser();
+  if (!authData.user) {
+    return { ok: false, error: "Sign in required." };
+  }
+
+  // Editing your own anonymous post must not reveal your name in its history.
+  const { data: target } = await supabase
+    .from("deadlines")
+    .select("created_by, is_anonymous")
+    .eq("id", deadlineId)
+    .maybeSingle();
+  const isHiddenAuthor =
+    target?.is_anonymous === true && target.created_by === authData.user.id;
+
+  const { data: updated, error } = await supabase
     .from("deadlines")
     .update({
       ...editableFields,
       reference_url: editableFields.reference_url || null,
-      last_edit_anonymous: Boolean(edit_anonymously),
+      last_edit_anonymous: isHiddenAuthor || Boolean(edit_anonymously),
     })
-    .eq("id", deadlineId);
+    .eq("id", deadlineId)
+    .select("id");
 
   if (error) return { ok: false, error: error.message };
+  if (updated.length === 0) return { ok: false, error: NOT_CHANGED_ERROR };
 
   revalidateTag("board-data");
   revalidatePath("/");
@@ -176,12 +198,14 @@ export async function deleteDeadlineAction(
   }
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase
+  const { data: deleted, error } = await supabase
     .from("deadlines")
     .delete()
-    .eq("id", deadlineId);
+    .eq("id", deadlineId)
+    .select("id");
 
   if (error) return { ok: false, error: error.message };
+  if (deleted.length === 0) return { ok: false, error: NOT_CHANGED_ERROR };
 
   revalidateTag("board-data");
   revalidatePath("/");
@@ -198,11 +222,22 @@ export async function reviewDeadlineAction(
     return { ok: false, error: "Supabase is not configured in Demo Mode." };
   }
 
+  const cleanedReason = reason?.trim() ?? "";
+  if (decision === "rejected" && !cleanedReason) {
+    return { ok: false, error: "Add a short reason for the student." };
+  }
+  if (cleanedReason.length > MAX_REJECTION_REASON_LENGTH) {
+    return {
+      ok: false,
+      error: `Keep the reason under ${MAX_REJECTION_REASON_LENGTH} characters.`,
+    };
+  }
+
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("review_deadline", {
     p_deadline_id: deadlineId,
     p_decision: decision,
-    p_reason: reason ?? undefined,
+    p_reason: cleanedReason || undefined,
   });
 
   if (error) return { ok: false, error: error.message };
@@ -459,6 +494,40 @@ export async function removeAllowlistAction(
   revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true };
+}
+
+async function changeRemovedMember(
+  rpcName: "restore_removed_member" | "forget_removed_member",
+  email: string
+): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase is not configured in Demo Mode." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc(rpcName, {
+    p_email: email.trim().toLowerCase(),
+  });
+  if (error) return { ok: false, error: error.message };
+
+  revalidateTag("board-data");
+  revalidatePath("/");
+  revalidatePath("/admin");
+  return { ok: true };
+}
+
+/** Adds a removed member back together with everything they had. */
+export async function restoreRemovedMemberAction(
+  email: string
+): Promise<ActionResult> {
+  return changeRemovedMember("restore_removed_member", email);
+}
+
+/** Permanently deletes the saved copy of a removed member. */
+export async function forgetRemovedMemberAction(
+  email: string
+): Promise<ActionResult> {
+  return changeRemovedMember("forget_removed_member", email);
 }
 
 export async function toggleManualTrustAction(

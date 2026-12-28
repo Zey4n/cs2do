@@ -8,6 +8,7 @@ import {
   formatMobileRowDate,
   formatRelativeCountdown,
   formatRequirementTitle,
+  formatShortCourseCode,
   getGreetingFirstName,
   getRoleLabel,
   getSafeExternalUrl,
@@ -660,6 +661,14 @@ describe("list row date, time, and requirement formatting", () => {
         custom_date_text: null,
       })
     ).toBeNull();
+  });
+
+  it("shortens course codes without mixing up departments that share a number", () => {
+    expect(formatShortCourseCode("CMSC 121")).toBe("121");
+    expect(formatShortCourseCode("Stat 121")).toBe("S121");
+    expect(formatShortCourseCode("Math 120")).toBe("M120");
+    expect(formatShortCourseCode("CMSC 128.1")).toBe("128.1");
+    expect(formatShortCourseCode("Thesis")).toBe("Thesis");
   });
 
   it("formats requirement titles with section prefix without duplicating", () => {

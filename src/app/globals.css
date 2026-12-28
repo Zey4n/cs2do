@@ -472,6 +472,11 @@ body {
   outline-offset: 2px;
 }
 
+/* Pop-ups take focus as a whole when they open; only their controls need a ring. */
+[role="dialog"]:focus-visible {
+  outline: none;
+}
+
 /* Archival & cosmic scrollbars */
 * {
   scrollbar-width: thin;

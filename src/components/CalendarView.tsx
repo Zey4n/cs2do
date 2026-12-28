@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 import {
   CalendarDays,
@@ -16,9 +16,11 @@ import { CourseCodePill } from "@/components/CourseCodePill";
 import { COLOR_TOKEN_STYLES, UPM_PILL_STYLE } from "@/lib/constants/curriculum";
 import {
   formatDeadlineDateSummary,
+  formatShortCourseCode,
   getManilaDateKey,
 } from "@/lib/filters";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
+import { useDialog } from "@/lib/hooks/useDialog";
 import type { Course, PublicDeadline } from "@/types/cs2do";
 
 interface CalendarViewProps {
@@ -141,10 +143,10 @@ export function CalendarView({
       : "px-1.5 py-1 text-[11.5px]";
   const mobileChipTextClass =
     scale === "sm"
-      ? "text-[8.5px]"
+      ? "text-[10px]"
       : scale === "lg"
-      ? "text-[10.5px] py-[2px]"
-      : "text-[9.5px]";
+      ? "text-[12px] py-[2px]"
+      : "text-[11px]";
 
   const monthKey = controlledMonthKey ?? localMonthKey;
   const selectedDayKey = controlledSelectedDayKey ?? localSelectedDayKey;
@@ -188,15 +190,9 @@ export function CalendarView({
     }
   };
 
-  useEffect(() => {
-    if (!dayZoomOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDayZoomOpen(false);
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [dayZoomOpen]);
-
+  const dayZoomRef = useDialog<HTMLDivElement>(dayZoomOpen, () =>
+    setDayZoomOpen(false)
+  );
   useBodyScrollLock(dayZoomOpen);
 
   const [year, monthOneBased] = monthKey.split("-").map(Number);
@@ -486,9 +482,18 @@ export function CalendarView({
                         return (
                           <div
                             key={ev.id}
-                            className={`truncate rounded-[3px] border px-1 py-[1px] font-mono-tabular font-semibold leading-tight ${mobileChipTextClass} ${chipClass}`}
+                            className={`truncate rounded-[3px] border px-0.5 py-[1px] text-center font-mono-tabular font-semibold leading-tight ${mobileChipTextClass} ${chipClass}`}
                           >
-                            {course ? course.code : "UPM"}
+                            {course ? (
+                              <>
+                                <span aria-hidden="true">
+                                  {formatShortCourseCode(course.code)}
+                                </span>
+                                <span className="sr-only">{course.code}</span>
+                              </>
+                            ) : (
+                              "UPM"
+                            )}
                           </div>
                         );
                       })}
@@ -574,14 +579,14 @@ export function CalendarView({
                     }}
                     className={`flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-[4px] border border-hairline border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
                   >
-                    <span className="flex min-w-0 items-center gap-2">
+                    <span className="flex min-w-0 items-start gap-2 sm:items-center">
                       <CourseCodePill
                         course={course}
                         muted={isPastEvent}
                         className="text-xs sm:min-w-[calc(8ch+1rem)]"
                       />
                       <span
-                        className={`truncate text-[13.5px] font-medium ${
+                        className={`line-clamp-2 text-balance break-words text-[13.5px] font-medium sm:block sm:truncate ${
                           isPastEvent
                             ? "text-ink-muted line-through decoration-hairline-strong"
                             : "text-ink"
@@ -590,7 +595,7 @@ export function CalendarView({
                         {ev.title}
                       </span>
                       {ev.section_label && (
-                        <span className="font-mono-tabular text-xs text-ink-muted">
+                        <span className="shrink-0 whitespace-nowrap pt-0.5 font-mono-tabular text-xs text-ink-muted sm:pt-0">
                           · {ev.section_label.toUpperCase()}
                         </span>
                       )}
@@ -694,14 +699,14 @@ export function CalendarView({
                   }}
                   className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-hairline border-l-[4px] px-3 py-2 text-left transition-colors ${leftAccent} ${rowTint}`}
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex min-w-0 items-start gap-2.5 sm:items-center">
                     <CourseCodePill
                       course={course}
                       muted={isCompleted}
                       className="text-xs sm:min-w-[calc(8ch+1rem)]"
                     />
                     <span
-                      className={`truncate text-[13.5px] font-medium ${
+                      className={`line-clamp-2 text-balance break-words text-[13.5px] font-medium sm:block sm:truncate ${
                         isCompleted
                           ? "text-ink-muted line-through decoration-hairline-strong"
                           : "text-ink"
@@ -733,7 +738,7 @@ export function CalendarView({
                         Exam
                       </span>
                     )}
-                    <span className="font-mono-tabular text-xs text-ink-muted">
+                    <span className="hidden font-mono-tabular text-xs text-ink-muted sm:inline">
                       Unscheduled
                     </span>
                     {isCompleted && onToggleComplete && (
@@ -771,8 +776,10 @@ export function CalendarView({
               aria-hidden="true"
             />
             <m.div
+              ref={dayZoomRef}
               role="dialog"
               aria-modal="true"
+              tabIndex={-1}
               aria-label={`Deadlines for ${formatZoomDateHeading(selectedDayKey)}`}
               initial={{ opacity: 0, y: 24, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}

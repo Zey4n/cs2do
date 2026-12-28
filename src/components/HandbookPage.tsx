@@ -210,14 +210,45 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
               </h2>
               <p className="text-ink-muted">
                 Browsing requires no login. When an allowlisted member signs in
-                with Google, CS2DO stores only your Google OAuth basic profile:
-                email address, display name, and avatar URL.
+                with Google, CS2DO stores your email address, display name, and
+                profile photo link. It also stores:
+              </p>
+              <ul className="list-disc space-y-1 pl-5 text-ink-muted">
+                <li>
+                  your greeting name, track, theme, enrolled subjects, and lab
+                  sections;
+                </li>
+                <li>
+                  the deadlines you submit or edit, your Prestige, and your
+                  role;
+                </li>
+                <li>
+                  the items you mark as done, and when you last opened
+                  notifications.
+                </li>
+              </ul>
+              <p className="text-ink-muted">
+                CS2DO also keeps the list of allowed UP Mail addresses and a log
+                of moderation actions. Your browser keeps your sign-in cookie,
+                your theme, any past items you move back to your list, and any
+                rejected posts you dismiss.
+              </p>
+            </div>
+
+            <div className="space-y-1.5 text-sm leading-relaxed">
+              <h2 className="font-semibold text-ink">2. Who Can See It</h2>
+              <p className="text-ink-muted">
+                Your name and profile photo are public on deadlines you add, and
+                your name is public on edits you make, unless you choose to do
+                it anonymously. Moderators and Admins can see your profile,
+                subjects, and submissions. The items you mark as done are not
+                shown to other users, Moderators, or Admins in the app.
               </p>
             </div>
 
             <div className="space-y-1.5 text-sm leading-relaxed">
               <h2 className="font-semibold text-ink">
-                2. Anonymous Submissions
+                3. Anonymous Submissions
               </h2>
               <p className="text-ink-muted">
                 Toggling &ldquo;Post anonymously&rdquo; masks your name and
@@ -229,7 +260,7 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
 
             <div className="space-y-1.5 text-sm leading-relaxed">
               <h2 className="font-semibold text-ink">
-                3. Storage &amp; Sharing
+                4. Storage &amp; Sharing
               </h2>
               <p className="text-ink-muted">
                 CS2DO does not sell, rent, or share user data with advertisers or
@@ -240,7 +271,7 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
 
             <div className="space-y-1.5 text-sm leading-relaxed">
               <h2 className="font-semibold text-ink">
-                4. Account Removal &amp; Contact
+                5. Account Removal &amp; Contact
               </h2>
               <p className="text-ink-muted">
                 To request allowlist removal or profile deletion, email{" "}
@@ -250,7 +281,11 @@ export function HandbookPage({ initialSection = "about" }: HandbookPageProps) {
                 >
                   irabagonzeyan@gmail.com
                 </a>
-                .
+                . Your data may be kept for up to 30 days so an accidental
+                removal can be undone, and you can ask for it to be deleted
+                sooner. Deadlines you posted may stay on the board without your
+                name as the author, but your name can remain in an
+                entry&rsquo;s edit history.
               </p>
             </div>
           </section>

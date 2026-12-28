@@ -13,6 +13,7 @@ import {
   DEMO_PERSONAS,
   type DemoPersonaId,
   type DemoState,
+  type RemovedDemoMember,
   createInitialDemoState,
 } from "@/lib/data/demo-seed";
 import type {
@@ -130,7 +131,7 @@ export function projectModerationDeadlines(state: DemoState): ModerationDeadline
         ...d,
         author_display_name:
           author?.display_name ??
-          (d.created_by ? "Unknown" : "UPM Academic Calendar"),
+          (d.created_by ? "Removed member" : "UPM Academic Calendar"),
         author_email: author?.email ?? "",
         author_prestige: author?.prestige_score ?? 0,
         author_is_trusted: isUserTrusted(author),
@@ -236,6 +237,8 @@ export function updateDemoDeadline(
   const nextRefUrl = input.reference_url?.trim() || null;
 
   const courseCodeById = new Map(state.courses.map((c) => [c.id, c.code]));
+  const isHiddenAuthor =
+    target.is_anonymous && target.created_by === user.id;
   const summary = buildDeadlineUpdateSummary(
     target,
     {
@@ -259,9 +262,10 @@ export function updateDemoDeadline(
     ? [
         {
           updated_at: now,
-          updated_by_name: input.edit_anonymously
-            ? "Anonymous"
-            : user.display_name,
+          updated_by_name:
+            isHiddenAuthor || input.edit_anonymously
+              ? "Anonymous"
+              : user.display_name,
           summary,
         },
         ...(target.update_history ?? []),
@@ -494,6 +498,32 @@ export function loadCurriculumPresetIntoDemo(
   return nextState;
 }
 
+/** Adds an entry, bringing back the member's data if they were removed. */
+function addDemoAllowlistEntry(
+  state: DemoState,
+  entry: AllowlistEntry
+): DemoState {
+  const removedMembers = state.removedMembers ?? [];
+  const removed = removedMembers.find((m) => m.email === entry.email);
+  const nextState: DemoState = {
+    ...state,
+    allowlist: [entry, ...state.allowlist],
+    removedMembers: removedMembers.filter((m) => m !== removed),
+  };
+  if (!removed?.profile) return nextState;
+  return {
+    ...nextState,
+    profiles: [
+      ...state.profiles,
+      { ...removed.profile, role: entry.default_role },
+    ],
+    userCoursesByUserId: {
+      ...state.userCoursesByUserId,
+      [removed.profile.id]: removed.userCourses,
+    },
+  };
+}
+
 export function importDemoAllowlist(
   state: DemoState,
   rawEmails: string,
@@ -537,10 +567,7 @@ export function importDemoAllowlist(
     });
   }
 
-  const nextState: DemoState = {
-    ...state,
-    allowlist: [...newEntries, ...state.allowlist],
-  };
+  const nextState = newEntries.reduce(addDemoAllowlistEntry, state);
   saveDemoState(nextState);
   return { nextState, addedCount: newEntries.length, skipped };
 }
@@ -574,6 +601,20 @@ export function removeDemoAllowlistEntry(
     throw new Error("Moderators can only remove User-level allowlist entries.");
   }
 
+  if (!target) return state;
+
+  const removed: RemovedDemoMember = {
+    email: normalized,
+    display_name: matchedProfile?.display_name ?? null,
+    role: effectiveRole ?? "student",
+    removed_at: new Date().toISOString(),
+    allowlistEntry: target,
+    profile: matchedProfile ?? null,
+    userCourses: matchedProfile
+      ? state.userCoursesByUserId?.[matchedProfile.id] ?? []
+      : [],
+  };
+
   const nextUserCourses = matchedProfile
     ? Object.fromEntries(
         Object.entries(state.userCoursesByUserId ?? {}).filter(
@@ -590,10 +631,56 @@ export function removeDemoAllowlistEntry(
     profiles: state.profiles.filter(
       (p) => p.email.toLowerCase() !== normalized
     ),
-    deadlines: matchedProfile
-      ? state.deadlines.filter((d) => d.created_by !== matchedProfile.id)
-      : state.deadlines,
     userCoursesByUserId: nextUserCourses,
+    removedMembers: [
+      removed,
+      ...(state.removedMembers ?? []).filter((m) => m.email !== normalized),
+    ],
+  };
+  saveDemoState(nextState);
+  return nextState;
+}
+
+function findRemovedDemoMember(
+  state: DemoState,
+  email: string
+): RemovedDemoMember {
+  const reviewer = getActiveDemoUser(state);
+  const member = state.removedMembers?.find(
+    (m) => m.email === email.trim().toLowerCase()
+  );
+  if (
+    !member ||
+    !isModerator(reviewer) ||
+    (member.role !== "student" && !isAdmin(reviewer))
+  ) {
+    throw new Error("This member can no longer be restored.");
+  }
+  return member;
+}
+
+export function restoreRemovedDemoMember(
+  state: DemoState,
+  email: string
+): DemoState {
+  const member = findRemovedDemoMember(state, email);
+  const nextState = addDemoAllowlistEntry(state, {
+    ...member.allowlistEntry,
+    email: member.email,
+    default_role: member.role,
+  });
+  saveDemoState(nextState);
+  return nextState;
+}
+
+export function forgetRemovedDemoMember(
+  state: DemoState,
+  email: string
+): DemoState {
+  const member = findRemovedDemoMember(state, email);
+  const nextState: DemoState = {
+    ...state,
+    removedMembers: state.removedMembers?.filter((m) => m !== member),
   };
   saveDemoState(nextState);
   return nextState;

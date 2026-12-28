@@ -219,20 +219,6 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "deadlines_created_by_fkey";
-            columns: ["created_by"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "deadlines_reviewed_by_fkey";
-            columns: ["reviewed_by"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-          {
             foreignKeyName: "deadlines_semester_id_fkey";
             columns: ["semester_id"];
             isOneToOne: false;
@@ -453,6 +439,23 @@ export type Database = {
       };
     };
     Functions: {
+      forget_removed_member: {
+        Args: { p_email: string };
+        Returns: undefined;
+      };
+      list_removed_members: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          email: string;
+          display_name: string | null;
+          role: Database["public"]["Enums"]["user_role"];
+          removed_at: string;
+        }[];
+      };
+      restore_removed_member: {
+        Args: { p_email: string };
+        Returns: undefined;
+      };
       review_deadline: {
         Args: {
           p_deadline_id: string;

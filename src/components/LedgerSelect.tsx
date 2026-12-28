@@ -11,6 +11,7 @@ import {
 import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
+import { useBackToClose } from "@/lib/hooks/useBackToClose";
 
 export interface LedgerSelectOption {
   value: string;
@@ -72,6 +73,8 @@ export function LedgerSelect({
     maxHeight: 288,
     openUpward: false,
   });
+
+  useBackToClose(open, () => setOpen(false), { pageCanScroll: true });
 
   useEffect(() => {
     setMounted(true);
@@ -177,6 +180,8 @@ export function LedgerSelect({
         e.stopPropagation();
         setOpen(false);
         triggerRef.current?.focus();
+      } else if (e.key === "Tab") {
+        setOpen(false);
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
         e.stopPropagation();

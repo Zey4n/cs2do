@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { AnimatePresence, m } from "motion/react";
 import {
   CheckCircle2,
@@ -14,6 +13,7 @@ import {
   COLOR_TOKEN_STYLES,
 } from "@/lib/constants/curriculum";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
+import { useDialog } from "@/lib/hooks/useDialog";
 import {
   formatDeadlineDateSummary,
   formatEntryTimestamp,
@@ -47,16 +47,8 @@ export function DeadlineDetailSheet({
   onEdit,
   onDelete,
 }: DeadlineDetailSheetProps) {
+  const dialogRef = useDialog<HTMLElement>(Boolean(deadline), onClose);
   useBodyScrollLock(Boolean(deadline));
-
-  useEffect(() => {
-    if (!deadline) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [deadline, onClose]);
 
   const token = course
     ? COLOR_TOKEN_STYLES[course.color_token]
@@ -89,8 +81,10 @@ export function DeadlineDetailSheet({
           />
 
           <m.aside
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
+            tabIndex={-1}
             aria-label={deadline.title}
             initial={{ x: "100%" }}
             animate={{ x: 0 }}

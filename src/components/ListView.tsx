@@ -293,15 +293,15 @@ export function ListView({
                       </div>
 
                       {/* Line 2: Course Pill + Requirement + Countdown/Undo */}
-                      <div className="flex min-w-0 items-center justify-between gap-2 md:gap-3">
-                        <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-2.5">
+                      <div className="flex min-w-0 items-end justify-between gap-2 md:items-center md:gap-3">
+                        <div className="flex min-w-0 flex-1 items-start gap-2 md:items-center md:gap-2.5">
                           <CourseCodePill
                             course={course}
                             muted={isPast}
                             className={`md:min-w-[calc(8ch+1rem)] md:px-2 ${codeTextClass}`}
                           />
                           <span
-                            className={`min-w-0 truncate font-medium transition-colors ${titleTextClass} ${
+                            className={`line-clamp-2 min-w-0 text-balance break-words font-medium transition-colors md:block md:truncate ${titleTextClass} ${
                               isPast
                                 ? "text-ink-muted line-through decoration-hairline-strong"
                                 : "text-ink group-hover:text-accent"
@@ -324,7 +324,7 @@ export function ListView({
                           ))}
                           {item.reference_url && (
                             <ExternalLink
-                              className="h-3 w-3 shrink-0 text-ink-muted"
+                              className="mt-1 h-3 w-3 shrink-0 text-ink-muted md:mt-0"
                               aria-label="Has reference link"
                             />
                           )}

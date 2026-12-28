@@ -5,12 +5,16 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "motion/react";
 import { AlertTriangle, Clock } from "lucide-react";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
+import { useDialog } from "@/lib/hooks/useDialog";
 
 interface ConfirmDialogProps {
   open: boolean;
   title: string;
   description: ReactNode;
   details?: ReactNode;
+  /** Extra fields shown under the description. */
+  children?: ReactNode;
+  confirmDisabled?: boolean;
   confirmLabel?: string;
   loadingLabel?: string;
   cancelLabel?: string;
@@ -25,6 +29,8 @@ export function ConfirmDialog({
   title,
   description,
   details,
+  children,
+  confirmDisabled = false,
   confirmLabel = "Delete",
   loadingLabel = "Deleting...",
   cancelLabel = "Cancel",
@@ -37,6 +43,9 @@ export function ConfirmDialog({
   const [mounted, setMounted] = useState(false);
   const [remaining, setRemaining] = useState(countdownSeconds);
 
+  const dialogRef = useDialog<HTMLDivElement>(open && mounted, onCancel, {
+    isBusy: busy,
+  });
   useBodyScrollLock(open);
 
   useEffect(() => {
@@ -65,32 +74,21 @@ export function ConfirmDialog({
     return () => window.clearInterval(intervalId);
   }, [open, countdownSeconds]);
 
-  useEffect(() => {
-    if (!open) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        if (!busy) onCancel();
-      }
-    };
-    window.addEventListener("keydown", handleKey, true);
-    return () => window.removeEventListener("keydown", handleKey, true);
-  }, [open, busy, onCancel]);
-
   if (!mounted) return null;
 
   const isLocked = countdownSeconds > 0 && remaining > 0;
-  const disabled = busy || isLocked;
+  const disabled = busy || isLocked || confirmDisabled;
 
   return createPortal(
     <AnimatePresence>
       {open && (
         <div
+          ref={dialogRef}
           className="fixed inset-0 z-[70] flex items-center justify-center overscroll-none p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
+          tabIndex={-1}
         >
           <m.div
             initial={{ opacity: 0 }}
@@ -139,6 +137,8 @@ export function ConfirmDialog({
               {description}
             </p>
 
+            {children && <div className="mt-3">{children}</div>}
+
             {countdownSeconds > 0 && isLocked && (
               <div className="mt-3 space-y-1.5 rounded-[4px] border border-accent-hairline bg-accent-tint px-3 py-2">
                 <div className="flex items-center justify-between gap-2 text-[11.5px] font-medium text-accent">
@@ -167,6 +167,7 @@ export function ConfirmDialog({
             <div className="mt-4 flex items-center justify-end gap-2">
               <button
                 type="button"
+                data-autofocus
                 disabled={busy}
                 onClick={onCancel}
                 className="rounded-[4px] border border-hairline bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"

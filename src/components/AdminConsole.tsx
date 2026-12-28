@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   EyeOff,
   Plus,
+  RotateCcw,
   ShieldCheck,
   Trash2,
   UserCheck,
@@ -20,9 +21,11 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { broadcastBoardChange } from "@/lib/supabase/realtime";
 import {
   deleteCourseAction,
+  forgetRemovedMemberAction,
   importAllowlistAction,
   loadCurriculumPresetAction,
   removeAllowlistAction,
+  restoreRemovedMemberAction,
   reviewDeadlineAction,
   toggleManualTrustAction,
   updateUserRoleAction,
@@ -40,6 +43,7 @@ import {
 import { DEMO_PERSONAS, type DemoPersonaId, type DemoState } from "@/lib/data/demo-seed";
 import {
   deleteDemoCourse,
+  forgetRemovedDemoMember,
   getActiveDemoUser,
   importDemoAllowlist,
   loadCurriculumPresetIntoDemo,
@@ -47,6 +51,7 @@ import {
   projectModerationDeadlines,
   removeDemoAllowlistEntry,
   resetDemoState,
+  restoreRemovedDemoMember,
   reviewDemoDeadline,
   switchDemoPersona,
   toggleDemoManualTrust,
@@ -59,15 +64,21 @@ import {
   PRESTIGE_AUTO_APPROVE_THRESHOLD,
   PRESTIGE_REJECT_DELTA,
   formatDeadlineDateSummary,
+  formatEntryTimestamp,
   getRoleLabel,
   getTrackLabel,
   isAdmin,
   isModerator,
 } from "@/lib/filters";
+import {
+  MAX_REJECTION_REASON_LENGTH,
+  REJECTION_REASON_PRESETS,
+} from "@/lib/submissions";
 import type {
   ColorToken,
   Course,
   ModerationDeadline,
+  RemovedMember,
   Track,
   UserRole,
 } from "@/types/cs2do";
@@ -77,6 +88,8 @@ interface AdminConsoleProps {
 }
 
 type AdminTab = "queue" | "courses" | "allowlist";
+
+const NO_REMOVED_MEMBERS: RemovedMember[] = [];
 
 export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   const router = useRouter();
@@ -99,6 +112,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   const [pendingRejectItem, setPendingRejectItem] =
     useState<ModerationDeadline | null>(null);
   const [isRejectingItem, setIsRejectingItem] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState("");
   const [pendingPresetLoad, setPendingPresetLoad] = useState<{
     id: string;
     label: string;
@@ -115,6 +129,10 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     isRegistered: boolean;
   } | null>(null);
   const [isRemovingAllowlist, setIsRemovingAllowlist] = useState(false);
+  const [pendingForget, setPendingForget] = useState<RemovedMember | null>(
+    null
+  );
+  const [busyRemovedEmail, setBusyRemovedEmail] = useState<string | null>(null);
 
   const toastTimerRef = useRef<number | null>(null);
 
@@ -190,6 +208,19 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
   const canManageAdminSettings = isAdmin(currentUser);
 
+  const canUndoRemoval = isDemo || initialSnapshot.removedMembers !== null;
+  const removedMembers = useMemo(() => {
+    if (!isDemo) return initialSnapshot.removedMembers ?? NO_REMOVED_MEMBERS;
+    return (demoState?.removedMembers ?? NO_REMOVED_MEMBERS).filter(
+      (m) => canManageAdminSettings || m.role === "student"
+    );
+  }, [
+    isDemo,
+    demoState,
+    initialSnapshot.removedMembers,
+    canManageAdminSettings,
+  ]);
+
   const pendingItems = useMemo(
     () => moderationDeadlines.filter((d) => d.status === "pending"),
     [moderationDeadlines]
@@ -225,24 +256,31 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
   const handleReview = async (
     deadlineId: string,
-    decision: "approved" | "rejected"
-  ) => {
+    decision: "approved" | "rejected",
+    reason?: string
+  ): Promise<boolean> => {
     if (isDemo && demoState) {
       try {
-        const next = reviewDemoDeadline(demoState, deadlineId, decision);
+        const next = reviewDemoDeadline(
+          demoState,
+          deadlineId,
+          decision,
+          reason
+        );
         setDemoState(next);
         showToast(
           decision === "approved"
             ? `Approved (+${PRESTIGE_APPROVE_DELTA} Prestige to author)`
             : `Rejected (${PRESTIGE_REJECT_DELTA} Prestige)`
         );
+        return true;
       } catch (err) {
         showToast(err instanceof Error ? err.message : "Action failed.");
+        return false;
       }
-      return;
     }
 
-    const res = await reviewDeadlineAction(deadlineId, decision);
+    const res = await reviewDeadlineAction(deadlineId, decision, reason);
     if (res.ok) {
       showToast(
         decision === "approved" ? "Approved submission" : "Rejected submission"
@@ -252,6 +290,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     } else {
       showToast(res.error ?? "Review failed.");
     }
+    return res.ok;
   };
 
   const handleAddCourse = async (e: React.FormEvent) => {
@@ -329,8 +368,12 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     if (!pendingRejectItem || isRejectingItem) return;
     setIsRejectingItem(true);
     try {
-      await handleReview(pendingRejectItem.id, "rejected");
-      setPendingRejectItem(null);
+      const saved = await handleReview(
+        pendingRejectItem.id,
+        "rejected",
+        rejectionReason.trim()
+      );
+      if (saved) setPendingRejectItem(null);
     } finally {
       setIsRejectingItem(false);
     }
@@ -435,6 +478,59 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       setPendingAllowlistRemoval(null);
     } finally {
       setIsRemovingAllowlist(false);
+    }
+  };
+
+  const handleRestoreMember = async (member: RemovedMember) => {
+    if (busyRemovedEmail) return;
+    const name = member.display_name ?? member.email;
+    if (isDemo && demoState) {
+      try {
+        setDemoState(restoreRemovedDemoMember(demoState, member.email));
+        showToast(`${name} is back on the allowlist`);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "Undo failed.");
+      }
+      return;
+    }
+
+    setBusyRemovedEmail(member.email);
+    try {
+      const res = await restoreRemovedMemberAction(member.email);
+      if (res.ok) {
+        showToast(`${name} is back on the allowlist`);
+        broadcastBoardChange();
+        router.refresh();
+      } else {
+        showToast(res.error ?? "Undo failed.");
+      }
+    } finally {
+      setBusyRemovedEmail(null);
+    }
+  };
+
+  const confirmForgetMember = async () => {
+    if (!pendingForget || busyRemovedEmail) return;
+    const { email } = pendingForget;
+    if (isDemo && demoState) {
+      setDemoState(forgetRemovedDemoMember(demoState, email));
+      setPendingForget(null);
+      showToast("Saved data deleted");
+      return;
+    }
+
+    setBusyRemovedEmail(email);
+    try {
+      const res = await forgetRemovedMemberAction(email);
+      if (res.ok) {
+        setPendingForget(null);
+        showToast("Saved data deleted");
+        router.refresh();
+      } else {
+        showToast(res.error ?? "Delete failed.");
+      }
+    } finally {
+      setBusyRemovedEmail(null);
     }
   };
 
@@ -678,7 +774,10 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                   <span className="font-semibold text-ink">
                                     {item.author_display_name}
                                   </span>{" "}
-                                  ({item.author_email}) ·{" "}
+                                  {item.author_email
+                                    ? `(${item.author_email}) `
+                                    : ""}
+                                  ·{" "}
                                   <span className="font-mono-tabular font-medium text-accent">
                                     {item.author_prestige}/
                                     {PRESTIGE_AUTO_APPROVE_THRESHOLD} Prestige
@@ -701,7 +800,10 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => setPendingRejectItem(item)}
+                                  onClick={() => {
+                                    setRejectionReason("");
+                                    setPendingRejectItem(item);
+                                  }}
                                   className="inline-flex items-center gap-1.5 rounded-[4px] border border-accent-hairline bg-accent-tint px-3 py-2 text-xs font-medium text-accent transition-colors hover:bg-accent-tint/80"
                                 >
                                   <XCircle className="h-3.5 w-3.5" />
@@ -877,7 +979,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                   </div>
                 )}
                 <div className="grid gap-5 lg:grid-cols-5">
-                  <div className="space-y-4 lg:col-span-3">
+                  <div className="min-w-0 space-y-4 lg:col-span-3">
                     <div className="cs2do-glass-subtle overflow-hidden rounded-[6px] border border-hairline bg-surface">
                       <div className="border-b border-hairline bg-subtle px-4 py-3">
                         <h2 className="font-serif-display text-base font-semibold text-ink">
@@ -1072,6 +1174,68 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                         );
                       })()}
                     </div>
+
+                    {removedMembers.length > 0 && (
+                      <div className="cs2do-glass-subtle overflow-hidden rounded-[6px] border border-hairline bg-surface">
+                        <div className="border-b border-hairline bg-subtle px-4 py-3">
+                          <h3 className="font-serif-display text-base font-semibold text-ink">
+                            Recently removed ({removedMembers.length})
+                          </h3>
+                          <p className="mt-0.5 text-xs text-ink-muted">
+                            Undo brings back their profile, subjects, done
+                            items, and Prestige. Available for 30 days.
+                          </p>
+                        </div>
+                        <ul className="divide-y divide-hairline text-xs">
+                          {removedMembers.map((member) => {
+                            const name = member.display_name ?? member.email;
+                            return (
+                              <li
+                                key={member.email}
+                                className="flex items-center justify-between gap-2 px-4 py-2.5"
+                              >
+                                <div className="min-w-0">
+                                  <div className="truncate font-medium text-ink">
+                                    {name}
+                                  </div>
+                                  {member.display_name && (
+                                    <div className="truncate font-mono-tabular text-[11px] text-ink-muted">
+                                      {member.email}
+                                    </div>
+                                  )}
+                                  <div className="text-[11px] text-ink-muted">
+                                    Removed{" "}
+                                    {formatEntryTimestamp(member.removed_at)}
+                                  </div>
+                                </div>
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    disabled={busyRemovedEmail !== null}
+                                    onClick={() => handleRestoreMember(member)}
+                                    aria-label={`Undo removing ${name}`}
+                                    className="inline-flex min-h-8 items-center gap-1.5 rounded-[4px] border border-forest-hairline bg-forest-tint px-2.5 font-medium text-forest transition-colors hover:bg-forest-tint/80 disabled:cursor-not-allowed disabled:opacity-50"
+                                  >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                    <span>Undo</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={busyRemovedEmail !== null}
+                                    onClick={() => setPendingForget(member)}
+                                    title="Delete saved data now"
+                                    aria-label={`Delete saved data for ${name}`}
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-ink-muted hover:bg-accent-tint hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
                   </div>
 
                   <form
@@ -1175,15 +1339,49 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
             </div>
           ) : null
         }
-        description={`Rejecting this submission removes it from the approval queue and applies ${PRESTIGE_REJECT_DELTA} Prestige to the submitter.`}
+        description={`The student will see your reason and can fix and repost it. This also applies ${PRESTIGE_REJECT_DELTA} Prestige.`}
         confirmLabel="Reject submission"
         loadingLabel="Rejecting..."
         busy={isRejectingItem}
+        confirmDisabled={!rejectionReason.trim()}
         onCancel={() => {
           if (!isRejectingItem) setPendingRejectItem(null);
         }}
         onConfirm={confirmRejectItem}
-      />
+      >
+        <label
+          htmlFor="rejection-reason"
+          className="block text-xs font-medium text-ink"
+        >
+          Reason
+        </label>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {REJECTION_REASON_PRESETS.map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              aria-pressed={rejectionReason === preset}
+              onClick={() => setRejectionReason(preset)}
+              className={`min-h-8 rounded-[4px] border px-2.5 text-xs font-medium transition-colors ${
+                rejectionReason === preset
+                  ? "border-accent bg-accent-tint text-accent"
+                  : "border-hairline bg-surface text-ink hover:border-hairline-strong hover:bg-hover"
+              }`}
+            >
+              {preset}
+            </button>
+          ))}
+        </div>
+        <textarea
+          id="rejection-reason"
+          rows={2}
+          maxLength={MAX_REJECTION_REASON_LENGTH}
+          value={rejectionReason}
+          onChange={(e) => setRejectionReason(e.target.value)}
+          placeholder="Pick one above or write your own"
+          className="mt-2 w-full rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+        />
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={Boolean(pendingPresetLoad)}
@@ -1222,11 +1420,13 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
             </div>
           ) : null
         }
-        description={`Removing this email will revoke sign-in access${
-          pendingAllowlistRemoval?.isRegistered
-            ? " and permanently remove this member from Registered block members & Prestige."
-            : "."
-        }`}
+        description={
+          !pendingAllowlistRemoval?.isRegistered
+            ? "They will no longer be able to sign in."
+            : canUndoRemoval
+            ? "They will no longer be able to sign in. Deadlines they posted stay on the board. You can undo this for 30 days under Recently removed."
+            : "They will no longer be able to sign in. This also permanently deletes their profile, subjects, done items, and Prestige, and can delete the deadlines they posted. It can't be undone yet."
+        }
         confirmLabel="Remove"
         loadingLabel="Removing..."
         busy={isRemovingAllowlist}
@@ -1234,6 +1434,32 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
           if (!isRemovingAllowlist) setPendingAllowlistRemoval(null);
         }}
         onConfirm={confirmRemoveAllowlist}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingForget)}
+        title="Delete saved data now?"
+        details={
+          pendingForget ? (
+            <div>
+              {pendingForget.display_name && (
+                <div className="font-semibold text-ink">
+                  {pendingForget.display_name}
+                </div>
+              )}
+              <div className="font-mono-tabular text-ink-muted">
+                {pendingForget.email}
+              </div>
+            </div>
+          ) : null
+        }
+        description="This permanently deletes their saved profile, subjects, done items, and Prestige, so the removal can no longer be undone. Deadlines they posted stay on the board."
+        confirmLabel="Delete saved data"
+        busy={busyRemovedEmail !== null}
+        onCancel={() => {
+          if (!busyRemovedEmail) setPendingForget(null);
+        }}
+        onConfirm={confirmForgetMember}
       />
 
       <AnimatePresence>

@@ -12,6 +12,7 @@ import {
   projectPublicDeadlines,
 } from "@/lib/data/demo-store";
 import { isModerator, isUserTrusted } from "@/lib/filters";
+import { buildMySubmissions, type MySubmissionRow } from "@/lib/submissions";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
   createSupabasePublicClient,
@@ -22,7 +23,9 @@ import type {
   Course,
   DataStoreSnapshot,
   ModerationDeadline,
+  MySubmission,
   PublicDeadline,
+  RemovedMember,
   Semester,
   UserCourseEnrollment,
   UserProfile,
@@ -99,6 +102,26 @@ export async function getPublicBoardData(options?: {
   return getCachedPublicBoardData();
 }
 
+/** The student's own pending and recently rejected posts. */
+export async function fetchMySubmissions(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  userId: string,
+  semesterId: string
+): Promise<MySubmission[]> {
+  const { data } = await supabase
+    .from("deadlines")
+    .select(
+      "id, semester_id, course_id, title, group_label, section_label, description, category, track, date_precision, start_at, end_at, is_all_day, custom_date_text, reference_url, is_anonymous, status, rejection_reason, reviewed_at, created_at, updated_at"
+    )
+    .eq("created_by", userId)
+    .eq("semester_id", semesterId)
+    .in("status", ["pending", "rejected"])
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  return buildMySubmissions((data as MySubmissionRow[] | null) ?? []);
+}
+
 export async function getBoardSnapshot(
   authError?: string | null
 ): Promise<DataStoreSnapshot> {
@@ -113,6 +136,7 @@ export async function getBoardSnapshot(
       currentUser: user,
       userCourses: getDemoUserCourses(demo, user?.id),
       completedDeadlineIds: [],
+      mySubmissions: [],
       pendingCount: demo.deadlines.filter((d) => d.status === "pending").length,
       authError: authError ?? null,
     };
@@ -126,6 +150,7 @@ export async function getBoardSnapshot(
   let currentUser: UserProfile | null = null;
   let userCourses: UserCourseEnrollment[] = [];
   let completedDeadlineIds: string[] = [];
+  let mySubmissions: MySubmission[] = [];
   let pendingCount = 0;
 
   if (hasAuthCookie) {
@@ -137,6 +162,7 @@ export async function getBoardSnapshot(
         { data: profileData },
         { data: enrollmentData },
         { data: completionData },
+        submissions,
         pendingRes,
       ] = await Promise.all([
         supabase
@@ -153,6 +179,7 @@ export async function getBoardSnapshot(
           .from("user_deadline_completions")
           .select("deadline_id")
           .eq("user_id", authData.user.id),
+        fetchMySubmissions(supabase, authData.user.id, semester.id),
         supabase
           .from("deadlines")
           .select("id", { count: "exact", head: true })
@@ -164,6 +191,7 @@ export async function getBoardSnapshot(
       completedDeadlineIds = (
         (completionData as Array<{ deadline_id: string }> | null) ?? []
       ).map((r) => r.deadline_id);
+      mySubmissions = submissions;
       pendingCount = isModerator(currentUser) ? pendingRes.count ?? 0 : 0;
     }
   }
@@ -176,6 +204,7 @@ export async function getBoardSnapshot(
     currentUser,
     userCourses,
     completedDeadlineIds,
+    mySubmissions,
     pendingCount,
     authError: authError ?? null,
   };
@@ -189,6 +218,8 @@ export interface AdminSnapshot {
   moderationDeadlines: ModerationDeadline[];
   profiles: UserProfile[];
   allowlist: AllowlistEntry[];
+  /** Null until the database supports undoing a removal (migration 019). */
+  removedMembers: RemovedMember[] | null;
 }
 
 export async function getAdminSnapshot(): Promise<AdminSnapshot> {
@@ -202,6 +233,7 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
       moderationDeadlines: projectModerationDeadlines(demo),
       profiles: demo.profiles,
       allowlist: demo.allowlist,
+      removedMembers: [],
     };
   }
 
@@ -219,6 +251,7 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
       moderationDeadlines: [],
       profiles: [],
       allowlist: [],
+      removedMembers: null,
     };
   }
 
@@ -234,6 +267,7 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
       moderationDeadlines: [],
       profiles: [],
       allowlist: [],
+      removedMembers: null,
     };
   }
 
@@ -253,25 +287,31 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
       moderationDeadlines: [],
       profiles: [],
       allowlist: [],
+      removedMembers: null,
     };
   }
 
-  const [{ data: deadlinesData }, { data: profilesData }, { data: allowlistData }] =
-    await Promise.all([
-      supabase
-        .from("deadlines")
-        .select("*")
-        .eq("semester_id", semester.id)
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("profiles")
-        .select("*")
-        .order("prestige_score", { ascending: false }),
-      supabase
-        .from("block_allowlist")
-        .select("*")
-        .order("created_at", { ascending: false }),
-    ]);
+  const [
+    { data: deadlinesData },
+    { data: profilesData },
+    { data: allowlistData },
+    { data: removedData },
+  ] = await Promise.all([
+    supabase
+      .from("deadlines")
+      .select("*")
+      .eq("semester_id", semester.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("profiles")
+      .select("*")
+      .order("prestige_score", { ascending: false }),
+    supabase
+      .from("block_allowlist")
+      .select("*")
+      .order("created_at", { ascending: false }),
+    supabase.rpc("list_removed_members"),
+  ]);
 
   const profiles = (profilesData as UserProfile[] | null) ?? [];
   const profileMap = new Map(profiles.map((p) => [p.id, p]));
@@ -285,7 +325,7 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
       ...d,
       author_display_name:
         author?.display_name ??
-        (d.created_by ? "Unknown" : "UPM Academic Calendar"),
+        (d.created_by ? "Removed member" : "UPM Academic Calendar"),
       author_email: author?.email ?? "",
       author_prestige: author?.prestige_score ?? 0,
       author_is_trusted: isUserTrusted(author),
@@ -300,5 +340,6 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
     moderationDeadlines,
     profiles,
     allowlist: (allowlistData as AllowlistEntry[] | null) ?? [],
+    removedMembers: (removedData as RemovedMember[] | null) ?? null,
   };
 }

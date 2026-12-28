@@ -5,6 +5,7 @@ import { AnimatePresence, m } from "motion/react";
 import { Check, ClipboardCopy, X } from "lucide-react";
 import { LedgerSelect } from "@/components/LedgerSelect";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
+import { useDialog } from "@/lib/hooks/useDialog";
 import {
   filterDeadlinesByTimeframe,
   formatForGc,
@@ -44,6 +45,7 @@ export function CopyForGcDrawer({
   const [generatedAt, setGeneratedAt] = useState<Date>(() => new Date());
   const [justCopied, setJustCopied] = useState(false);
 
+  const dialogRef = useDialog<HTMLElement>(open, onClose);
   useBodyScrollLock(open);
 
   useEffect(() => {
@@ -54,15 +56,6 @@ export function CopyForGcDrawer({
       setJustCopied(false);
     }
   }, [open, initialTrackTab]);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [open, onClose]);
 
   const candidateItems = useMemo(() => {
     const byTime = filterDeadlinesByTimeframe(deadlines, timeframe);
@@ -154,8 +147,10 @@ export function CopyForGcDrawer({
           />
 
           <m.aside
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
+            tabIndex={-1}
             aria-label="Copy for Announcement"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}

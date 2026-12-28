@@ -16,7 +16,9 @@ import {
 } from "@/components/LedgerSelect";
 import { TimePicker, type TimePreset } from "@/components/TimePicker";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
+import { useBackToClose } from "@/lib/hooks/useBackToClose";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
+import { useDialog } from "@/lib/hooks/useDialog";
 import {
   PRESTIGE_AUTO_APPROVE_THRESHOLD,
   formatDeadlineDateSummary,
@@ -46,6 +48,10 @@ interface AddDeadlineModalProps {
   existingDeadlines: PublicDeadline[];
   currentUser: UserProfile | null;
   editingDeadline?: PublicDeadline | null;
+  /** Fills a new deadline from an earlier post, e.g. to fix a rejected one. */
+  draftFrom?: PublicDeadline | null;
+  /** The editor is the hidden author, so their name must not be recorded. */
+  keepEditAnonymous?: boolean;
   onClose: () => void;
   onSubmit: (
     input: CreateDeadlineInput,
@@ -156,9 +162,12 @@ export function AddDeadlineModal({
   existingDeadlines,
   currentUser,
   editingDeadline,
+  draftFrom,
+  keepEditAnonymous = false,
   onClose,
   onSubmit,
 }: AddDeadlineModalProps) {
+  const source = editingDeadline ?? draftFrom ?? null;
   const selectableCourses = useMemo(
     () =>
       courses.filter(
@@ -184,43 +193,57 @@ export function AddDeadlineModal({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const initializedSessionRef = useRef<string | null>(null);
+  const [formReady, setFormReady] = useState(false);
 
   useEffect(() => {
     if (!open) {
       initializedSessionRef.current = null;
+      setFormReady(false);
       return;
     }
-    const sessionKey = editingDeadline?.id ?? "__new__";
+    const sessionKey = editingDeadline
+      ? editingDeadline.id
+      : `new:${draftFrom?.id ?? ""}`;
     if (initializedSessionRef.current === sessionKey) return;
     initializedSessionRef.current = sessionKey;
 
+    setFormReady(true);
     setStep(1);
     setDirection(1);
     setErrorMsg(null);
-    if (editingDeadline) {
+    if (source) {
       const nextCat =
-        editingDeadline.category === "activity"
+        source.category === "activity"
           ? "task"
-          : editingDeadline.category === "suspension"
+          : source.category === "suspension"
           ? "academic"
-          : editingDeadline.category;
-      const parsedSection = parseSectionLabel(editingDeadline.section_label);
+          : source.category;
+      const parsedSection = parseSectionLabel(source.section_label);
+      const courseIsSelectable =
+        source.course_id === null ||
+        selectableCourses.some((c) => c.id === source.course_id);
 
-      setCourseId(editingDeadline.course_id ?? "campus");
-      setTitle(editingDeadline.title);
+      setCourseId(
+        courseIsSelectable
+          ? source.course_id ?? "campus"
+          : selectableCourses[0]?.id ?? ""
+      );
+      setTitle(source.title);
       setCategory(nextCat);
       setClassKind(parsedSection.kind);
       setSectionText(parsedSection.section);
-      setStartDate(isoToLocalDateInput(editingDeadline.start_at));
+      setStartDate(isoToLocalDateInput(source.start_at));
       setStartTime(
         isoToLocalTimeInput(
-          editingDeadline.start_at,
+          source.start_at,
           nextCat === "exam" ? "17:00" : "23:59"
         )
       );
-      setEndTime(isoToLocalTimeInput(editingDeadline.end_at, "19:00"));
-      setDescription(editingDeadline.description ?? "");
-      setIsAnonymous(false);
+      setEndTime(isoToLocalTimeInput(source.end_at, "19:00"));
+      setDescription(source.description ?? "");
+      setIsAnonymous(
+        editingDeadline ? keepEditAnonymous : source.is_anonymous
+      );
     } else {
       const first = selectableCourses[0];
       setCourseId(first?.id ?? "");
@@ -234,16 +257,14 @@ export function AddDeadlineModal({
       setDescription("");
       setIsAnonymous(false);
     }
-  }, [open, editingDeadline, selectableCourses]);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [open, onClose]);
+  }, [
+    open,
+    editingDeadline,
+    draftFrom,
+    source,
+    keepEditAnonymous,
+    selectableCourses,
+  ]);
 
   const handleCourseChange = (nextId: string) => {
     setCourseId(nextId);
@@ -292,7 +313,7 @@ export function AddDeadlineModal({
   const isCampus = courseId === "campus";
   const isExam = category === "exam";
   const isCalendarEvent = category === "academic" || category === "holiday";
-  const showNotes = isExam || Boolean(editingDeadline && description.trim());
+  const showNotes = isExam || Boolean(source && description.trim());
 
   const selectedCourse = useMemo(
     () => (isCampus ? null : courses.find((c) => c.id === courseId) ?? null),
@@ -480,7 +501,7 @@ export function AddDeadlineModal({
       semester_id: semesterId,
       course_id: isCampus ? null : courseId,
       title: title.trim(),
-      group_label: editingDeadline?.group_label ?? null,
+      group_label: source?.group_label ?? null,
       section_label: isCampus
         ? null
         : composeSectionLabel(classKind, sectionText),
@@ -492,7 +513,7 @@ export function AddDeadlineModal({
       end_at: endAtIso,
       is_all_day: isCalendarEvent,
       custom_date_text: null,
-      reference_url: editingDeadline?.reference_url ?? null,
+      reference_url: source?.reference_url ?? null,
       is_anonymous: editingDeadline ? editingDeadline.is_anonymous : isAnonymous,
       edit_anonymously: editingDeadline ? isAnonymous : false,
     };
@@ -518,6 +539,12 @@ export function AddDeadlineModal({
     void submitDeadline();
   };
 
+  const dialogRef = useDialog<HTMLDivElement>(open, onClose);
+  // Back steps through the form first, so it never discards what was typed.
+  const stepsBack = open && formReady ? step - 1 : 0;
+  useBackToClose(stepsBack >= 1, handlePrevStep);
+  useBackToClose(stepsBack >= 2, handlePrevStep);
+  useBackToClose(stepsBack >= 3, handlePrevStep);
   useBodyScrollLock(open);
 
   const meta = STEP_META[step];
@@ -552,8 +579,10 @@ export function AddDeadlineModal({
           />
 
           <m.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
+            tabIndex={-1}
             aria-label={editingDeadline ? "Edit deadline" : "Add deadline"}
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -979,11 +1008,19 @@ export function AddDeadlineModal({
                           </div>
                         )}
 
-                        <label className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-hairline bg-subtle px-3 py-2.5 transition-colors hover:border-hairline-strong">
+                        <label
+                          className={`flex w-full items-center justify-between gap-3 rounded-[4px] border border-hairline bg-subtle px-3 py-2.5 transition-colors ${
+                            keepEditAnonymous
+                              ? ""
+                              : "cursor-pointer hover:border-hairline-strong"
+                          }`}
+                        >
                           <span className="flex items-center gap-2 text-xs font-medium text-ink">
                             <EyeOff className="h-3.5 w-3.5 text-ink-muted" />
                             <span>
-                              {editingDeadline
+                              {keepEditAnonymous
+                                ? "Your name stays hidden on this post"
+                                : editingDeadline
                                 ? "Edit anonymously"
                                 : "Post anonymously"}
                             </span>
@@ -991,6 +1028,7 @@ export function AddDeadlineModal({
                           <input
                             type="checkbox"
                             checked={isAnonymous}
+                            disabled={keepEditAnonymous}
                             onChange={(e) => setIsAnonymous(e.target.checked)}
                             className="h-4 w-4 rounded-[2px] border-hairline accent-[var(--cs2do-maroon)]"
                           />

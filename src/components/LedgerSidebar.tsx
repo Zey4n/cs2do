@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import { Check, LogOut, ShieldCheck, UserCog, X } from "lucide-react";
@@ -8,6 +7,7 @@ import { CS2DOLogo } from "@/components/CS2DOLogo";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
+import { useDialog } from "@/lib/hooks/useDialog";
 import type { Course, ThemeId, TrackTab } from "@/types/cs2do";
 
 interface LedgerSidebarProps {
@@ -305,6 +305,7 @@ function SidebarContent({
           {showModeration && (
             <Link
               href="/admin"
+              replace={idPrefix === "mobile"}
               title="Moderation Console"
               onClick={() => onAfterSelect?.()}
               className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-hairline bg-surface px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
@@ -341,15 +342,7 @@ function SidebarContent({
 export function LedgerSidebar(props: LedgerSidebarProps) {
   const { mobileOpen, onCloseMobile, desktopOpen, ...rest } = props;
 
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCloseMobile();
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [mobileOpen, onCloseMobile]);
-
+  const mobileMenuRef = useDialog<HTMLElement>(mobileOpen, onCloseMobile);
   useBodyScrollLock(mobileOpen);
 
   return (
@@ -363,6 +356,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
         }}
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
         aria-hidden={!desktopOpen}
+        inert={!desktopOpen}
         className={`cs2do-glass hidden shrink-0 overflow-hidden bg-rail lg:block lg:h-full ${
           desktopOpen
             ? "border-r border-hairline"
@@ -388,8 +382,10 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
               aria-hidden="true"
             />
             <m.aside
+              ref={mobileMenuRef}
               role="dialog"
               aria-modal="true"
+              tabIndex={-1}
               aria-label="Track and subject filters"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}

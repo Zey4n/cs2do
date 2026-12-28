@@ -1,11 +1,13 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  fetchMySubmissions,
   getPublicBoardData,
   hasSupabaseAuthCookie,
 } from "@/lib/data/server-queries";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { MySubmission } from "@/types/cs2do";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +22,7 @@ export async function GET(request: NextRequest) {
   const fresh = request.nextUrl.searchParams.get("fresh") === "1";
   const includePending =
     request.nextUrl.searchParams.get("includePending") === "1";
+  const includeMine = request.nextUrl.searchParams.get("includeMine") === "1";
 
   try {
     const { semester, courses, publicDeadlines } = await getPublicBoardData({
@@ -27,12 +30,20 @@ export async function GET(request: NextRequest) {
     });
 
     let pendingCount: number | undefined;
-    if (includePending) {
+    let mySubmissions: MySubmission[] | undefined;
+    if (includePending || includeMine) {
       const cookieStore = await cookies();
       if (hasSupabaseAuthCookie(cookieStore)) {
         const supabase = await createSupabaseServerClient();
         const { data: authData } = await supabase.auth.getUser();
-        if (authData.user) {
+        if (authData.user && includeMine) {
+          mySubmissions = await fetchMySubmissions(
+            supabase,
+            authData.user.id,
+            semester.id
+          );
+        }
+        if (authData.user && includePending) {
           const { data: profileData } = await supabase
             .from("profiles")
             .select("role")
@@ -59,6 +70,7 @@ export async function GET(request: NextRequest) {
         courses,
         publicDeadlines,
         ...(pendingCount !== undefined ? { pendingCount } : {}),
+        ...(mySubmissions !== undefined ? { mySubmissions } : {}),
         syncedAt: new Date().toISOString(),
       },
       { status: 200, headers: { "Cache-Control": "no-store" } }

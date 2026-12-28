@@ -19,7 +19,9 @@ import {
   applyThemeToDocument,
   normalizeThemeId,
 } from "@/lib/constants/themes";
+import { useBackToClose } from "@/lib/hooks/useBackToClose";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
+import { useDialog } from "@/lib/hooks/useDialog";
 import { getGreetingFirstName } from "@/lib/filters";
 import type {
   Course,
@@ -72,7 +74,15 @@ export function OnboardingModal({
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  useBodyScrollLock(Boolean(open && currentUser));
+  const handleCancel = () => {
+    applyThemeToDocument(initialTheme, false);
+    onClose();
+  };
+
+  const visible = Boolean(open && currentUser);
+  const dialogRef = useDialog<HTMLDivElement>(visible, handleCancel);
+  useBackToClose(visible && step === 2, () => setStep(1));
+  useBodyScrollLock(visible);
 
   const activeCourses = useMemo(
     () =>
@@ -155,18 +165,6 @@ export function OnboardingModal({
     }
   }, [open, currentUser, currentTheme, initialEnrollments, activeCourses]);
 
-  useEffect(() => {
-    if (!open) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        applyThemeToDocument(initialTheme, false);
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [open, initialTheme, onClose]);
-
   const statcompDefaults = activeCourses.filter(
     (c) => c.track === "statcomp" || c.track === "both"
   );
@@ -210,11 +208,6 @@ export function OnboardingModal({
       next.set(courseId, value);
       return next;
     });
-  };
-
-  const handleCancel = () => {
-    applyThemeToDocument(initialTheme, false);
-    onClose();
   };
 
   const handleSave = async () => {
@@ -364,8 +357,10 @@ export function OnboardingModal({
           />
 
           <m.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
+            tabIndex={-1}
             aria-label="Personalize your CS2DO board"
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
