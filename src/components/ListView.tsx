@@ -254,6 +254,11 @@ export function ListView({
                       : "border-l-[4px] border-l-past-border bg-past hover:bg-past-hover"
                     : `border-l-[4px] ${leftAccent} ${rowTint}`;
 
+                  // On phones this text sits on the course drawing, so it needs more contrast.
+                  const metaTextClass = isPast
+                    ? "text-ink-muted"
+                    : "text-ink/85 md:text-ink-muted";
+
                   return (
                     <m.li
                       layout="position"
@@ -285,7 +290,7 @@ export function ListView({
                             {dateLabel}
                           </span>
                           {timeLabel && (
-                            <span className="text-ink-muted">
+                            <span className={metaTextClass}>
                               · {timeLabel}
                             </span>
                           )}
@@ -341,7 +346,7 @@ export function ListView({
                           ))}
                           {item.reference_url && (
                             <ExternalLink
-                              className="h-3 w-3 shrink-0 text-ink-muted"
+                              className={`h-3 w-3 shrink-0 ${metaTextClass}`}
                               aria-label="Has reference link"
                             />
                           )}
@@ -368,7 +373,7 @@ export function ListView({
                                 className={`shrink-0 whitespace-nowrap font-mono-tabular text-[11px] md:text-xs ${
                                   countdown.isImminent
                                     ? "font-semibold text-clock"
-                                    : "font-medium text-ink-muted"
+                                    : `font-medium ${metaTextClass}`
                                 }`}
                               >
                                 {countdown.label}
