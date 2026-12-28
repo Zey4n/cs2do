@@ -94,6 +94,7 @@
   --cs2do-deadline-badge-bg: rgba(255, 255, 255, 0.85);
   --cs2do-deadline-badge-border: #d6d1c6;
   --cs2do-upm-badge-bg: rgba(255, 255, 255, 0.9);
+  --cs2do-banner-opacity: 0.22;
   --cs2do-upm-pill-bg: #aec9bb;
   --cs2do-upm-pill-text: #0f5132;
   --cs2do-upm-pill-border: #87ac9a;
@@ -293,6 +294,7 @@
   --cs2do-deadline-badge-bg: rgba(12, 10, 24, 0.62);
   --cs2do-deadline-badge-border: rgba(220, 210, 255, 0.26);
   --cs2do-upm-badge-bg: rgba(10, 32, 34, 0.78);
+  --cs2do-banner-opacity: 0.3;
   --cs2do-upm-pill-bg: #1f5f65;
   --cs2do-upm-pill-text: #cef7f2;
   --cs2do-upm-pill-border: #287679;
@@ -498,6 +500,20 @@ body {
 
 .font-serif-display {
   font-family: var(--font-serif), Georgia, serif;
+}
+
+/* Course drawings behind list rows: faint, and faded out toward the text. */
+.cs2do-course-banner {
+  opacity: var(--cs2do-banner-opacity);
+  -webkit-mask-image: linear-gradient(to left, #000 28%, transparent 44%);
+  mask-image: linear-gradient(to left, #000 28%, transparent 44%);
+}
+
+@media (min-width: 768px) {
+  .cs2do-course-banner {
+    -webkit-mask-image: linear-gradient(to left, #000 45%, transparent);
+    mask-image: linear-gradient(to left, #000 45%, transparent);
+  }
 }
 
 /* Only used for email domains inside sentences, so match the text around it. */
