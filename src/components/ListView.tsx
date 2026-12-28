@@ -273,6 +273,7 @@ export function ListView({
                       }}
                       className={`group relative isolate flex cursor-pointer flex-col overflow-hidden transition-colors ${rowPaddingClass} ${rowSurfaceClass}`}
                     >
+                      <CourseBanner course={course} muted={isPast} />
                       {/* Line 1: Date · Time + Optional Badge */}
                       <div className="flex items-center justify-between gap-2 md:gap-4">
                         <div className={`flex min-w-0 items-baseline gap-1.5 truncate font-mono-tabular ${dateTextClass}`}>
@@ -289,7 +290,6 @@ export function ListView({
                             </span>
                           )}
                         </div>
-                        <CourseBanner course={course} muted={isPast} />
                         {((isPast && isCompleted) || showCategoryBadge) && (
                           <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
                             {isPast && isCompleted && (
