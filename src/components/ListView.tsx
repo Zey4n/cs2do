@@ -254,11 +254,6 @@ export function ListView({
                       : "border-l-[4px] border-l-past-border bg-past hover:bg-past-hover"
                     : `border-l-[4px] ${leftAccent} ${rowTint}`;
 
-                  // On phones this text sits on the course drawing, so it needs more contrast.
-                  const metaTextClass = isPast
-                    ? "text-ink-muted"
-                    : "text-ink/85 md:text-ink-muted";
-
                   return (
                     <m.li
                       layout="position"
@@ -278,7 +273,6 @@ export function ListView({
                       }}
                       className={`group relative isolate flex cursor-pointer flex-col overflow-hidden transition-colors ${rowPaddingClass} ${rowSurfaceClass}`}
                     >
-                      <CourseBanner course={course} muted={isPast} />
                       {/* Line 1: Date · Time + Optional Badge */}
                       <div className="flex items-center justify-between gap-2 md:gap-4">
                         <div className={`flex min-w-0 items-baseline gap-1.5 truncate font-mono-tabular ${dateTextClass}`}>
@@ -290,11 +284,12 @@ export function ListView({
                             {dateLabel}
                           </span>
                           {timeLabel && (
-                            <span className={metaTextClass}>
+                            <span className="text-ink-muted">
                               · {timeLabel}
                             </span>
                           )}
                         </div>
+                        <CourseBanner course={course} muted={isPast} />
                         {((isPast && isCompleted) || showCategoryBadge) && (
                           <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
                             {isPast && isCompleted && (
@@ -346,7 +341,7 @@ export function ListView({
                           ))}
                           {item.reference_url && (
                             <ExternalLink
-                              className={`h-3 w-3 shrink-0 ${metaTextClass}`}
+                              className="h-3 w-3 shrink-0 text-ink-muted"
                               aria-label="Has reference link"
                             />
                           )}
@@ -373,7 +368,7 @@ export function ListView({
                                 className={`shrink-0 whitespace-nowrap font-mono-tabular text-[11px] md:text-xs ${
                                   countdown.isImminent
                                     ? "font-semibold text-clock"
-                                    : `font-medium ${metaTextClass}`
+                                    : "font-medium text-ink-muted"
                                 }`}
                               >
                                 {countdown.label}
