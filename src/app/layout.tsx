@@ -11,30 +11,20 @@ import {
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import "./globals.css";
 
-const sourceSerif = localFont({
-  src: [
-    { path: "./fonts/source-serif-4-latin.woff2", weight: "400 700", style: "normal" },
-    { path: "./fonts/source-serif-4-italic-latin.woff2", weight: "400 700", style: "italic" },
-  ],
+const besley = localFont({
+  src: "./fonts/besley-latin.woff2",
   variable: "--font-serif",
-  display: "swap",
-});
-
-const ibmPlexSans = localFont({
-  src: "./fonts/ibm-plex-sans-latin.woff2",
-  variable: "--font-sans-ui",
-  weight: "400 700",
+  weight: "400 900",
   style: "normal",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const plexMono = localFont({
-  src: [
-    { path: "./fonts/ibm-plex-mono-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/ibm-plex-mono-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/ibm-plex-mono-600.woff2", weight: "600", style: "normal" },
-  ],
-  variable: "--font-plex-mono",
+const asap = localFont({
+  src: "./fonts/asap-latin.woff2",
+  variable: "--font-sans-ui",
+  weight: "400 800",
+  style: "normal",
   display: "swap",
 });
 
@@ -77,7 +67,7 @@ export default function RootLayout({
       lang="en"
       data-theme={DEFAULT_THEME_ID}
       suppressHydrationWarning
-      className={`${sourceSerif.variable} ${ibmPlexSans.variable} ${plexMono.variable}`}
+      className={`${besley.variable} ${asap.variable}`}
     >
       <head>
         <script

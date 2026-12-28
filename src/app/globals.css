@@ -3,7 +3,7 @@
 @theme inline {
   --font-serif: var(--font-serif), Georgia, serif;
   --font-sans: var(--font-sans-ui), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --color-canvas: var(--cs2do-canvas);
   --color-surface: var(--cs2do-surface);
   --color-surface-solid: var(--cs2do-surface-solid);
@@ -500,9 +500,17 @@ body {
   font-family: var(--font-serif), Georgia, serif;
 }
 
+/* Only used for email domains inside sentences, so match the text around it. */
+code {
+  font-family: inherit;
+}
+
+/* Dates, times, counts and course codes. Set in the UI font with equal-width
+   digits so columns line up; the class name predates the move off monospace. */
 .font-mono-tabular {
-  font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-sans-ui), ui-sans-serif, system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+  word-spacing: 0.08em;
 }
 
 .cs2do-page-canvas {

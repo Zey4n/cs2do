@@ -40,6 +40,29 @@ function getManilaClockState(now: Date): ManilaDateplateState {
   };
 }
 
+/**
+ * Besley's tabular 0 and 6 are narrower than its other digits, so each digit
+ * gets a fixed-width slot. Otherwise the clock shifts as the seconds change.
+ */
+function ClockDigits({ time }: { time: string }) {
+  return (
+    <>
+      <span className="sr-only">{time}</span>
+      <span aria-hidden="true">
+        {Array.from(time, (char, index) =>
+          /\d/.test(char) ? (
+            <span key={index} className="inline-block w-[0.68em] text-center">
+              {char}
+            </span>
+          ) : (
+            char
+          )
+        )}
+      </span>
+    </>
+  );
+}
+
 export function LiveDateplate({
   greetingName,
   initialNowIso,
@@ -126,7 +149,7 @@ export function LiveDateplate({
             suppressHydrationWarning
             className="font-serif-display justify-self-start whitespace-nowrap text-[15px] font-semibold tracking-[-0.01em] text-clock tabular-nums sm:text-[22px]"
           >
-            {state ? state.time : "—"}
+            {state ? <ClockDigits time={state.time} /> : "—"}
           </span>
         </div>
       </div>
