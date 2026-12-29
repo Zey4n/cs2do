@@ -101,7 +101,6 @@ import {
   getNotificationScopeLabel,
 } from "@/lib/notifications";
 import { buildMySubmissions } from "@/lib/submissions";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { subscribeToBoardSync } from "@/lib/supabase/realtime";
 import type {
   CategoryFilter,
@@ -948,6 +947,9 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   };
 
   const handleSignOut = async () => {
+    const { createSupabaseBrowserClient } = await import(
+      "@/lib/supabase/client"
+    );
     const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut({ scope: "local" });
     setActiveTheme(DEFAULT_THEME_ID);
