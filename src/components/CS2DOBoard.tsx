@@ -30,6 +30,20 @@ import { MySubmissions } from "@/components/MySubmissions";
 import { NotificationCenter } from "@/components/NotificationCenter";
 import { SiteFooter } from "@/components/SiteFooter";
 
+// Shared with the idle preload below, so the first tap doesn't wait for a download.
+const loadConfirmDialog = () =>
+  import("@/components/ConfirmDialog").then((mod) => mod.ConfirmDialog);
+const loadAddDeadlineModal = () =>
+  import("@/components/AddDeadlineModal").then((mod) => mod.AddDeadlineModal);
+const loadOnboardingModal = () =>
+  import("@/components/OnboardingModal").then((mod) => mod.OnboardingModal);
+const loadDeadlineDetailSheet = () =>
+  import("@/components/DeadlineDetailSheet").then(
+    (mod) => mod.DeadlineDetailSheet
+  );
+const loadCopyForGcDrawer = () =>
+  import("@/components/CopyForGcDrawer").then((mod) => mod.CopyForGcDrawer);
+
 const CalendarView = dynamic(
   () => import("@/components/CalendarView").then((mod) => mod.CalendarView),
   {
@@ -40,36 +54,15 @@ const CalendarView = dynamic(
   }
 );
 
-const ConfirmDialog = dynamic(
-  () => import("@/components/ConfirmDialog").then((mod) => mod.ConfirmDialog),
-  { ssr: false }
-);
+const ConfirmDialog = dynamic(loadConfirmDialog, { ssr: false });
 
-const AddDeadlineModal = dynamic(
-  () =>
-    import("@/components/AddDeadlineModal").then((mod) => mod.AddDeadlineModal),
-  { ssr: false }
-);
+const AddDeadlineModal = dynamic(loadAddDeadlineModal, { ssr: false });
 
-const OnboardingModal = dynamic(
-  () =>
-    import("@/components/OnboardingModal").then((mod) => mod.OnboardingModal),
-  { ssr: false }
-);
+const OnboardingModal = dynamic(loadOnboardingModal, { ssr: false });
 
-const DeadlineDetailSheet = dynamic(
-  () =>
-    import("@/components/DeadlineDetailSheet").then(
-      (mod) => mod.DeadlineDetailSheet
-    ),
-  { ssr: false }
-);
+const DeadlineDetailSheet = dynamic(loadDeadlineDetailSheet, { ssr: false });
 
-const CopyForGcDrawer = dynamic(
-  () =>
-    import("@/components/CopyForGcDrawer").then((mod) => mod.CopyForGcDrawer),
-  { ssr: false }
-);
+const CopyForGcDrawer = dynamic(loadCopyForGcDrawer, { ssr: false });
 import {
   CS2DO_THEMES,
   DEFAULT_THEME_ID,
@@ -690,6 +683,34 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     };
   }, [isDemo, syncBoard]);
 
+  // Download the pop-ups this person can open once the browser is free.
+  const signedIn = Boolean(currentUser);
+  useEffect(() => {
+    const preload = () => {
+      const loaders: Array<() => Promise<unknown>> = [loadDeadlineDetailSheet];
+      if (signedIn) {
+        loaders.push(
+          loadAddDeadlineModal,
+          loadConfirmDialog,
+          loadOnboardingModal
+        );
+      }
+      if (moderator) loaders.push(loadCopyForGcDrawer);
+      for (const load of loaders) {
+        // A failed preload is harmless: opening the pop-up tries again.
+        load().catch(() => {});
+      }
+    };
+
+    // Safari has no requestIdleCallback.
+    if (typeof window.requestIdleCallback !== "function") {
+      const timeoutId = window.setTimeout(preload, 1000);
+      return () => window.clearTimeout(timeoutId);
+    }
+    const idleId = window.requestIdleCallback(preload, { timeout: 3000 });
+    return () => window.cancelIdleCallback(idleId);
+  }, [signedIn, moderator]);
+
   useEffect(() => {
     if (selectedDeadline) setMountDetail(true);
   }, [selectedDeadline]);
@@ -938,6 +959,16 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     router.refresh();
   };
 
+  /**
+   * Saving already returns the updated board, so this only tells other open
+   * boards, and drops any older sync still on its way.
+   */
+  const announceSavedChange = () => {
+    syncSeqRef.current += 1;
+    lastSyncAtRef.current = Date.now();
+    broadcastChangeRef.current?.();
+  };
+
   const handleSaveDeadline = async (
     input: CreateDeadlineInput,
     editingId?: string
@@ -971,9 +1002,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
       const res = await updateDeadlineAction(editingId, input);
       if (res.ok) {
         showToast("Deadline updated");
-        broadcastChangeRef.current?.();
-        void syncBoard({ fresh: true, force: true });
-        router.refresh();
+        announceSavedChange();
       }
       return res;
     }
@@ -986,9 +1015,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
           ? "Deadline published to board"
           : "Submitted for Moderator approval"
       );
-      broadcastChangeRef.current?.();
-      void syncBoard({ fresh: true, force: true });
-      router.refresh();
+      announceSavedChange();
     }
     return { ok: res.ok, error: res.error, status: res.data?.status };
   };
@@ -1012,9 +1039,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     if (res.ok) {
       setSelectedDeadline(null);
       showToast("Deadline removed");
-      broadcastChangeRef.current?.();
-      void syncBoard({ fresh: true, force: true });
-      router.refresh();
+      announceSavedChange();
     } else {
       showToast(res.error ?? "Cannot delete deadline.");
     }
