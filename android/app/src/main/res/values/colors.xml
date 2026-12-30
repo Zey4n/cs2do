@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="classic_canvas">#F8F6F1</color>
+    <color name="classic_maroon">#7B1113</color>
+    <color name="classic_forest">#0F5132</color>
+    <color name="classic_ink">#171B1F</color>
+    <color name="classic_muted">#5A626A</color>
+    <color name="cosmos_bg">#060510</color>
+    <color name="white">#FFFFFF</color>
+</resources>

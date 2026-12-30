@@ -16,6 +16,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const safeNext = sanitizeNextPath(searchParams.get("next"));
+  const platform =
+    searchParams.get("platform") === "android" ? "android" : "web";
 
   if (!isSupabaseConfigured()) {
     return NextResponse.redirect(`${origin}/`);
@@ -38,7 +40,7 @@ export async function GET(request: Request) {
     const cookieStore = await cookies();
     cookieStore.set(
       GOOGLE_OAUTH_COOKIE_NAME,
-      JSON.stringify({ state, nonce: rawNonce, next: safeNext }),
+      JSON.stringify({ state, nonce: rawNonce, next: safeNext, platform }),
       {
         httpOnly: true,
         sameSite: "lax",
