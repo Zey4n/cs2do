@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Theme.CS2DO.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/classic_canvas</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/classic_canvas</item>
+        <item name="postSplashScreenTheme">@style/Theme.CS2DO</item>
+    </style>
+
+    <style name="Theme.CS2DO" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/classic_canvas</item>
+        <item name="android:statusBarColor">@color/classic_maroon</item>
+        <item name="android:navigationBarColor">@color/classic_canvas</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+
+</resources>

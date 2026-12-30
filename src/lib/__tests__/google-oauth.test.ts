@@ -1,11 +1,15 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
+  MOBILE_SESSION_TOKEN_TTL_MS,
+  buildAndroidAuthHandoffHtml,
   buildGoogleAuthorizeUrl,
   extractGoogleGivenName,
   hashOidcNonce,
+  openMobileSessionToken,
   parseGoogleOAuthCookie,
   sanitizeNextPath,
+  sealMobileSessionToken,
   verifyOAuthState,
 } from "@/lib/auth/google-oauth";
 
@@ -94,6 +98,23 @@ describe("parseGoogleOAuthCookie", () => {
       state: "0123456789abcdef",
       nonce: "fedcba9876543210",
       next: "/admin",
+      platform: "web",
+    });
+
+    expect(
+      parseGoogleOAuthCookie(
+        JSON.stringify({
+          state: "0123456789abcdef",
+          nonce: "fedcba9876543210",
+          next: "/",
+          platform: "android",
+        })
+      )
+    ).toEqual({
+      state: "0123456789abcdef",
+      nonce: "fedcba9876543210",
+      next: "/",
+      platform: "android",
     });
 
     expect(
@@ -102,12 +123,14 @@ describe("parseGoogleOAuthCookie", () => {
           state: "0123456789abcdef",
           nonce: "fedcba9876543210",
           next: "//evil.example",
+          platform: "ios",
         })
       )
     ).toEqual({
       state: "0123456789abcdef",
       nonce: "fedcba9876543210",
       next: "/",
+      platform: "web",
     });
 
     expect(parseGoogleOAuthCookie(undefined)).toBeNull();
@@ -153,5 +176,86 @@ describe("extractGoogleGivenName", () => {
     ).toBeNull();
     expect(extractGoogleGivenName("not-a-jwt")).toBeNull();
     expect(extractGoogleGivenName("a.!!!.c")).toBeNull();
+  });
+});
+
+describe("mobile session handoff token", () => {
+  const secret = "test-google-client-secret-for-cs2do";
+  const baseNow = 1_700_000_000_000;
+
+  it("seals and opens valid tokens and sanitizes next paths", () => {
+    const token = sealMobileSessionToken(
+      {
+        accessToken: "access-token-abc",
+        refreshToken: "refresh-token-xyz",
+        next: "//evil.example/steal",
+      },
+      secret,
+      baseNow
+    );
+
+    expect(openMobileSessionToken(token, secret, baseNow + 1_000)).toEqual({
+      accessToken: "access-token-abc",
+      refreshToken: "refresh-token-xyz",
+      next: "/",
+    });
+
+    const adminToken = sealMobileSessionToken(
+      {
+        accessToken: "access-token-abc",
+        refreshToken: "refresh-token-xyz",
+        next: "/admin",
+      },
+      secret,
+      baseNow
+    );
+    expect(openMobileSessionToken(adminToken, secret, baseNow)).toEqual({
+      accessToken: "access-token-abc",
+      refreshToken: "refresh-token-xyz",
+      next: "/admin",
+    });
+  });
+
+  it("rejects tampered, wrong-secret, malformed, and expired tokens", () => {
+    const token = sealMobileSessionToken(
+      {
+        accessToken: "access-token-abc",
+        refreshToken: "refresh-token-xyz",
+        next: "/",
+      },
+      secret,
+      baseNow
+    );
+
+    const [iv, tag, ct] = token.split(".");
+    const tampered = `${iv}.${tag}.${ct?.slice(0, -1)}${ct?.endsWith("A") ? "B" : "A"}`;
+
+    expect(openMobileSessionToken(tampered, secret, baseNow)).toBeNull();
+    expect(openMobileSessionToken(token, "wrong-secret", baseNow)).toBeNull();
+    expect(openMobileSessionToken("bad-token", secret, baseNow)).toBeNull();
+    expect(
+      openMobileSessionToken(
+        token,
+        secret,
+        baseNow + MOBILE_SESSION_TOKEN_TTL_MS + 1
+      )
+    ).toBeNull();
+  });
+});
+
+describe("buildAndroidAuthHandoffHtml", () => {
+  it("renders a cs2do:// redirect page with fallback button and rejects other schemes", () => {
+    const html = buildAndroidAuthHandoffHtml(
+      "cs2do://auth/callback?t=abc123",
+      "Signed in — returning to CS2DO…"
+    );
+    expect(html).toContain('href="cs2do://auth/callback?t=abc123"');
+    expect(html).toContain("window.location.replace(\"cs2do://auth/callback?t=abc123\")");
+    expect(html).toContain("Open CS2DO");
+    expect(html).toContain("Signed in — returning to CS2DO…");
+
+    expect(() =>
+      buildAndroidAuthHandoffHtml("https://evil.example/callback")
+    ).toThrow("Invalid Android handoff deep link scheme.");
   });
 });
