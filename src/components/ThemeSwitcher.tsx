@@ -103,7 +103,7 @@ export function ThemeSwitcher({
             }}
             className="overflow-hidden"
           >
-            <div className="space-y-1 rounded-[4px] border border-hairline bg-popover p-1.5">
+            <div className="space-y-0.5 rounded-[4px] border border-hairline bg-popover p-1">
               {CS2DO_THEMES.map((theme) => {
                 const active = theme.id === activeTheme;
                 return (
@@ -114,7 +114,7 @@ export function ThemeSwitcher({
                       onSelectTheme(theme.id);
                       setOpen(false);
                     }}
-                    className={`flex w-full items-start justify-between gap-2.5 rounded-[4px] border px-2.5 py-2 text-left transition-colors ${
+                    className={`flex w-full items-start justify-between gap-2 rounded-[4px] border px-2 py-1.5 text-left transition-colors ${
                       active
                         ? "border-accent-hairline bg-accent-tint"
                         : "border-transparent hover:bg-hover"
@@ -123,7 +123,7 @@ export function ThemeSwitcher({
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
                         <span
-                          className="flex shrink-0 items-center gap-1"
+                          className="flex shrink-0 items-center gap-0.5"
                           aria-hidden="true"
                         >
                           <span
@@ -139,11 +139,11 @@ export function ThemeSwitcher({
                             style={{ backgroundColor: theme.swatches.accent }}
                           />
                         </span>
-                        <span className="text-[12.5px] font-semibold text-ink">
+                        <span className="text-[12px] font-semibold text-ink">
                           {theme.name}
                         </span>
                       </span>
-                      <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">
+                      <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-muted">
                         {theme.description}
                       </span>
                     </span>

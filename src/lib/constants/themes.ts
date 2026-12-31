@@ -1,6 +1,13 @@
 import type { ThemeId } from "@/types/cs2do";
 
-export const CS2DO_THEME_IDS = ["classic", "cosmos"] as const satisfies readonly ThemeId[];
+export const CS2DO_THEME_IDS = [
+  "classic",
+  "midnight",
+  "cosmos",
+  "harbor",
+  "sakura",
+  "matcha",
+] as const satisfies readonly ThemeId[];
 export const DEFAULT_THEME_ID: ThemeId = "classic";
 export const THEME_STORAGE_KEY = "cs2do.theme.v1";
 
@@ -27,6 +34,16 @@ export const CS2DO_THEMES: readonly ThemeDefinition[] = [
     },
   },
   {
+    id: "midnight",
+    name: "Midnight",
+    description: "Dark Classic — warm obsidian, UP Maroon & sage",
+    swatches: {
+      canvas: "#121010",
+      primary: "#B83236",
+      accent: "#4AB882",
+    },
+  },
+  {
     id: "cosmos",
     name: "Cosmos",
     description: "Interstellar nebula, cosmic glass & living starfield",
@@ -34,6 +51,36 @@ export const CS2DO_THEMES: readonly ThemeDefinition[] = [
       canvas: "#080614",
       primary: "#DF577B",
       accent: "#42BDB9",
+    },
+  },
+  {
+    id: "harbor",
+    name: "Harbor",
+    description: "Porcelain mist, deep harbor navy & coastal teal",
+    swatches: {
+      canvas: "#F3F7FB",
+      primary: "#1A4B8C",
+      accent: "#0D7490",
+    },
+  },
+  {
+    id: "sakura",
+    name: "Sakura",
+    description: "Blush silk paper, berry rose & botanical sage",
+    swatches: {
+      canvas: "#FDF6F8",
+      primary: "#B82E65",
+      accent: "#2F6F55",
+    },
+  },
+  {
+    id: "matcha",
+    name: "Matcha",
+    description: "Warm oat paper, ceremonial green & toasted amber",
+    swatches: {
+      canvas: "#F4F7F2",
+      primary: "#1F6B45",
+      accent: "#8F5A1B",
     },
   },
 ] as const;

@@ -1,6 +1,8 @@
 import vm from "node:vm";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  CS2DO_THEMES,
+  CS2DO_THEME_IDS,
   DEFAULT_THEME_ID,
   THEME_STORAGE_KEY,
   buildThemeBootstrapScript,
@@ -8,6 +10,15 @@ import {
   normalizeThemeId,
   resetThemeToDefault,
 } from "@/lib/constants/themes";
+
+const ALL_THEMES = [
+  "classic",
+  "midnight",
+  "cosmos",
+  "harbor",
+  "sakura",
+  "matcha",
+] as const;
 
 function createMockStorage(initial: Record<string, string> = {}) {
   const store = new Map<string, string>(Object.entries(initial));
@@ -64,11 +75,20 @@ afterEach(() => {
   }
 });
 
+describe("CS2DO_THEME_IDS & CS2DO_THEMES", () => {
+  it("lists all 6 themes in the canonical order", () => {
+    expect(CS2DO_THEME_IDS).toEqual(ALL_THEMES);
+    expect(CS2DO_THEMES.map((t) => t.id)).toEqual(ALL_THEMES);
+  });
+});
+
 describe("normalizeThemeId", () => {
-  it("keeps valid theme IDs and falls back to classic for invalid/nullish values", () => {
-    expect(normalizeThemeId("classic")).toBe("classic");
-    expect(normalizeThemeId("cosmos")).toBe("cosmos");
+  it("keeps all valid theme IDs and falls back to classic for invalid/nullish values", () => {
+    for (const theme of ALL_THEMES) {
+      expect(normalizeThemeId(theme)).toBe(theme);
+    }
     expect(normalizeThemeId("unknown")).toBe("classic");
+    expect(normalizeThemeId("")).toBe("classic");
     expect(normalizeThemeId(null)).toBe("classic");
     expect(normalizeThemeId(undefined)).toBe("classic");
   });
@@ -116,73 +136,105 @@ describe("clearStoredTheme & resetThemeToDefault", () => {
 });
 
 describe("buildThemeBootstrapScript (Supabase mode)", () => {
-  it("forces classic and clears stored cosmos when logged out", () => {
-    const res = runBootstrapScript(true, {
-      cookie: "",
-      initialStorage: { [THEME_STORAGE_KEY]: "cosmos" },
-    });
-    expect(res.theme).toBe("classic");
-    expect(res.storedTheme).toBeNull();
+  it("forces classic and clears stored non-default themes when logged out", () => {
+    for (const theme of ALL_THEMES) {
+      const res = runBootstrapScript(true, {
+        cookie: "",
+        initialStorage: { [THEME_STORAGE_KEY]: theme },
+      });
+      expect(res.theme).toBe("classic");
+      expect(res.storedTheme).toBeNull();
+    }
   });
 
   it("ignores non-session PKCE code verifier cookies and stays classic", () => {
+    for (const theme of ["midnight", "cosmos", "harbor", "sakura", "matcha"] as const) {
+      const res = runBootstrapScript(true, {
+        cookie: "sb-ppfwwtokgayuotgnosdf-auth-token-code-verifier=abc123",
+        initialStorage: { [THEME_STORAGE_KEY]: theme },
+      });
+      expect(res.theme).toBe("classic");
+      expect(res.storedTheme).toBeNull();
+    }
+  });
+
+  it("restores every valid stored theme when standard Supabase auth-token cookie exists", () => {
+    for (const theme of ALL_THEMES) {
+      const res = runBootstrapScript(true, {
+        cookie: "foo=bar; sb-ppfwwtokgayuotgnosdf-auth-token=base64-jwt",
+        initialStorage: { [THEME_STORAGE_KEY]: theme },
+      });
+      expect(res.theme).toBe(theme);
+      expect(res.storedTheme).toBe(theme);
+    }
+  });
+
+  it("restores every valid stored theme when chunked Supabase auth-token.0 cookie exists", () => {
+    for (const theme of ALL_THEMES) {
+      const res = runBootstrapScript(true, {
+        cookie: "sb-ppfwwtokgayuotgnosdf-auth-token.0=chunk0; sb-ppfwwtokgayuotgnosdf-auth-token.1=chunk1",
+        initialStorage: { [THEME_STORAGE_KEY]: theme },
+      });
+      expect(res.theme).toBe(theme);
+      expect(res.storedTheme).toBe(theme);
+    }
+  });
+
+  it("falls back to classic for invalid stored theme values when signed in", () => {
     const res = runBootstrapScript(true, {
-      cookie: "sb-ppfwwtokgayuotgnosdf-auth-token-code-verifier=abc123",
-      initialStorage: { [THEME_STORAGE_KEY]: "cosmos" },
+      cookie: "sb-ppfwwtokgayuotgnosdf-auth-token=base64-jwt",
+      initialStorage: { [THEME_STORAGE_KEY]: "invalid-theme" },
     });
     expect(res.theme).toBe("classic");
-    expect(res.storedTheme).toBeNull();
-  });
-
-  it("restores stored cosmos when standard Supabase auth-token cookie exists", () => {
-    const res = runBootstrapScript(true, {
-      cookie: "foo=bar; sb-ppfwwtokgayuotgnosdf-auth-token=base64-jwt",
-      initialStorage: { [THEME_STORAGE_KEY]: "cosmos" },
-    });
-    expect(res.theme).toBe("cosmos");
-    expect(res.storedTheme).toBe("cosmos");
-  });
-
-  it("restores stored cosmos when chunked Supabase auth-token.0 cookie exists", () => {
-    const res = runBootstrapScript(true, {
-      cookie: "sb-ppfwwtokgayuotgnosdf-auth-token.0=chunk0; sb-ppfwwtokgayuotgnosdf-auth-token.1=chunk1",
-      initialStorage: { [THEME_STORAGE_KEY]: "cosmos" },
-    });
-    expect(res.theme).toBe("cosmos");
-    expect(res.storedTheme).toBe("cosmos");
   });
 });
 
 describe("buildThemeBootstrapScript (Demo mode)", () => {
-  it("forces classic and clears stored cosmos when demo persona is guest", () => {
-    const res = runBootstrapScript(false, {
-      initialStorage: {
-        [THEME_STORAGE_KEY]: "cosmos",
-        cs2do_demo_state_v1: JSON.stringify({ activePersona: "guest" }),
-      },
-    });
-    expect(res.theme).toBe("classic");
-    expect(res.storedTheme).toBeNull();
+  it("forces classic and clears stored theme when demo persona is guest", () => {
+    for (const theme of ALL_THEMES) {
+      const res = runBootstrapScript(false, {
+        initialStorage: {
+          [THEME_STORAGE_KEY]: theme,
+          cs2do_demo_state_v1: JSON.stringify({ activePersona: "guest" }),
+        },
+      });
+      expect(res.theme).toBe("classic");
+      expect(res.storedTheme).toBeNull();
+    }
   });
 
   it("forces classic when demo state does not exist yet", () => {
-    const res = runBootstrapScript(false, {
-      initialStorage: {
-        [THEME_STORAGE_KEY]: "cosmos",
-      },
-    });
-    expect(res.theme).toBe("classic");
-    expect(res.storedTheme).toBeNull();
+    for (const theme of ["midnight", "cosmos", "harbor", "sakura", "matcha"] as const) {
+      const res = runBootstrapScript(false, {
+        initialStorage: {
+          [THEME_STORAGE_KEY]: theme,
+        },
+      });
+      expect(res.theme).toBe("classic");
+      expect(res.storedTheme).toBeNull();
+    }
   });
 
-  it("restores stored cosmos when demo persona is signed in", () => {
+  it("restores every valid stored theme when demo persona is signed in", () => {
+    for (const theme of ALL_THEMES) {
+      const res = runBootstrapScript(false, {
+        initialStorage: {
+          [THEME_STORAGE_KEY]: theme,
+          cs2do_demo_state_v1: JSON.stringify({ activePersona: "block_rep" }),
+        },
+      });
+      expect(res.theme).toBe(theme);
+      expect(res.storedTheme).toBe(theme);
+    }
+  });
+
+  it("falls back to classic for invalid stored theme values when demo persona is signed in", () => {
     const res = runBootstrapScript(false, {
       initialStorage: {
-        [THEME_STORAGE_KEY]: "cosmos",
+        [THEME_STORAGE_KEY]: "invalid-theme",
         cs2do_demo_state_v1: JSON.stringify({ activePersona: "block_rep" }),
       },
     });
-    expect(res.theme).toBe("cosmos");
-    expect(res.storedTheme).toBe("cosmos");
+    expect(res.theme).toBe("classic");
   });
 });

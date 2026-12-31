@@ -1,0 +1,219 @@
+/* Midnight — warm archival dark-mode counterpart of Classic */
+html[data-theme="midnight"] {
+  color-scheme: dark;
+  --cs2do-canvas: #121010;
+  --cs2do-surface: #1b1817;
+  --cs2do-surface-solid: #1b1817;
+  --cs2do-popover: #221e1d;
+  --cs2do-surface-subtle: #181514;
+  --cs2do-rail: #161313;
+  --cs2do-rail-solid: #161313;
+  --cs2do-header-bg: rgba(24, 21, 20, 0.95);
+  --cs2do-hover: #262220;
+  --cs2do-border: #2e2927;
+  --cs2do-border-strong: #423b38;
+  --cs2do-ink: #f2ede6;
+  --cs2do-ink-secondary: #aba299;
+  --cs2do-maroon: #b83236;
+  --cs2do-maroon-hover: #9e282c;
+  --cs2do-maroon-tint: rgba(184, 50, 54, 0.16);
+  --cs2do-maroon-border: rgba(214, 92, 96, 0.38);
+  --cs2do-maroon-muted: #b57778;
+  --cs2do-dateplate-bg: #1f1717;
+  --cs2do-clock: #ef8a8d;
+  --cs2do-forest: #4ab882;
+  --cs2do-forest-tint: rgba(74, 184, 130, 0.16);
+  --cs2do-forest-border: rgba(88, 188, 138, 0.38);
+  --cs2do-on-accent: #ffffff;
+  --cs2do-on-forest: #081c12;
+  --cs2do-on-ink: #121010;
+  --cs2do-logo-primary: #d94a4e;
+  --cs2do-logo-accent: #4cc48a;
+  --cs2do-logo-ink: #f2ede6;
+  --cs2do-logo-badge-bg: #1b1817;
+  --cs2do-logo-badge-border: rgba(242, 237, 230, 0.16);
+  --cs2do-past-surface: #161413;
+  --cs2do-past-surface-hover: #1e1b19;
+  --cs2do-past-border: #332e2b;
+  --cs2do-past-pill-bg: #231f1d;
+  --cs2do-past-exam-bg: rgba(34, 24, 24, 0.85);
+  --cs2do-past-exam-border: #6e5858;
+  --cs2do-past-badge-bg: #221e1c;
+  --cs2do-past-exam-badge-bg: #5e5753;
+  --cs2do-exam-cell: rgba(184, 50, 54, 0.16);
+  --cs2do-exam-cell-hover: rgba(184, 50, 54, 0.24);
+  --cs2do-exam-cell-selected: rgba(184, 50, 54, 0.30);
+  --cs2do-warning-bg: #251d12;
+  --cs2do-warning-border: #5c4623;
+  --cs2do-warning-ink: #f0ca86;
+  --cs2do-backdrop: rgba(8, 7, 7, 0.72);
+  --cs2do-scrollbar-thumb: #3c3633;
+  --cs2do-scrollbar-thumb-hover: #574f4b;
+  --cs2do-skeleton-base: #1b1817;
+  --cs2do-skeleton-shine: #272321;
+  --cs2do-upm-row-bg: #172b22;
+  --cs2do-upm-row-hover: #1e382c;
+  --cs2do-deadline-badge-bg: rgba(24, 21, 20, 0.88);
+  --cs2do-deadline-badge-border: #3d3633;
+  --cs2do-upm-badge-bg: rgba(19, 34, 27, 0.92);
+  --cs2do-banner-opacity: 0.28;
+  --cs2do-upm-pill-bg: #1f4f38;
+  --cs2do-upm-pill-text: #c7f0da;
+  --cs2do-upm-pill-border: #2f6e50;
+
+  /* 11 Midnight warm archival dark course tokens */
+  --cs2do-c-maroon-badge-bg: #331719;
+  --cs2do-c-maroon-badge-text: #f8ccd0;
+  --cs2do-c-maroon-badge-border: #692c31;
+  --cs2do-c-maroon-dot: #e05259;
+  --cs2do-c-maroon-border: #cf4249;
+  --cs2do-c-maroon-soft: #251415;
+  --cs2do-c-maroon-row: #2f1618;
+  --cs2do-c-maroon-row-hover: #3c1c1e;
+  --cs2do-c-maroon-pill-bg: #6e2428;
+  --cs2do-c-maroon-pill-text: #fde2e4;
+  --cs2do-c-maroon-pill-border: #913338;
+
+  --cs2do-c-slate-badge-bg: #262422;
+  --cs2do-c-slate-badge-text: #e6e2dc;
+  --cs2do-c-slate-badge-border: #4d4944;
+  --cs2do-c-slate-dot: #a8a29a;
+  --cs2do-c-slate-border: #969088;
+  --cs2do-c-slate-soft: #1f1d1c;
+  --cs2do-c-slate-row: #252321;
+  --cs2do-c-slate-row-hover: #302d2a;
+  --cs2do-c-slate-pill-bg: #4a4642;
+  --cs2do-c-slate-pill-text: #f0ece6;
+  --cs2do-c-slate-pill-border: #635e59;
+
+  --cs2do-c-amber-badge-bg: #302612;
+  --cs2do-c-amber-badge-text: #f9e39e;
+  --cs2do-c-amber-badge-border: #695322;
+  --cs2do-c-amber-dot: #e0b034;
+  --cs2do-c-amber-border: #cc9f26;
+  --cs2do-c-amber-soft: #231d12;
+  --cs2do-c-amber-row: #2c2313;
+  --cs2do-c-amber-row-hover: #392d17;
+  --cs2do-c-amber-pill-bg: #6b5318;
+  --cs2do-c-amber-pill-text: #fcf0c2;
+  --cs2do-c-amber-pill-border: #8c6d22;
+
+  --cs2do-c-indigo-badge-bg: #1e1f3d;
+  --cs2do-c-indigo-badge-text: #d6d8ff;
+  --cs2do-c-indigo-badge-border: #414482;
+  --cs2do-c-indigo-dot: #7c81f0;
+  --cs2do-c-indigo-border: #6d72e0;
+  --cs2do-c-indigo-soft: #18182e;
+  --cs2do-c-indigo-row: #1d1e38;
+  --cs2do-c-indigo-row-hover: #252647;
+  --cs2do-c-indigo-pill-bg: #3b3e80;
+  --cs2do-c-indigo-pill-text: #e6e7ff;
+  --cs2do-c-indigo-pill-border: #5155a6;
+
+  --cs2do-c-teal-badge-bg: #132b30;
+  --cs2do-c-teal-badge-text: #bcecf2;
+  --cs2do-c-teal-badge-border: #265c66;
+  --cs2do-c-teal-dot: #36b5c7;
+  --cs2do-c-teal-border: #2ca3b5;
+  --cs2do-c-teal-soft: #122124;
+  --cs2do-c-teal-row: #14282c;
+  --cs2do-c-teal-row-hover: #1a3439;
+  --cs2do-c-teal-pill-bg: #1c5b66;
+  --cs2do-c-teal-pill-text: #d6f5f9;
+  --cs2do-c-teal-pill-border: #287885;
+
+  --cs2do-c-emerald-badge-bg: #142b1f;
+  --cs2do-c-emerald-badge-text: #c1f0d6;
+  --cs2do-c-emerald-badge-border: #285c42;
+  --cs2do-c-emerald-dot: #3dbd7e;
+  --cs2do-c-emerald-border: #32a86e;
+  --cs2do-c-emerald-soft: #13211a;
+  --cs2do-c-emerald-row: #15291e;
+  --cs2do-c-emerald-row-hover: #1c3628;
+  --cs2do-c-emerald-pill-bg: #1f5e3f;
+  --cs2do-c-emerald-pill-text: #d8f7e6;
+  --cs2do-c-emerald-pill-border: #2c7d55;
+
+  --cs2do-c-cyan-badge-bg: #242b14;
+  --cs2do-c-cyan-badge-text: #e0f0b4;
+  --cs2do-c-cyan-badge-border: #4f5e27;
+  --cs2do-c-cyan-dot: #9bc240;
+  --cs2do-c-cyan-border: #89ad34;
+  --cs2do-c-cyan-soft: #1c2112;
+  --cs2do-c-cyan-row: #222914;
+  --cs2do-c-cyan-row-hover: #2d361a;
+  --cs2do-c-cyan-pill-bg: #4b5e1d;
+  --cs2do-c-cyan-pill-text: #ecf7cc;
+  --cs2do-c-cyan-pill-border: #647d28;
+
+  --cs2do-c-violet-badge-bg: #291c38;
+  --cs2do-c-violet-badge-text: #e7d1fa;
+  --cs2do-c-violet-badge-border: #5b3a80;
+  --cs2do-c-violet-dot: #b073eb;
+  --cs2do-c-violet-border: #9f60db;
+  --cs2do-c-violet-soft: #20172b;
+  --cs2do-c-violet-row: #261a33;
+  --cs2do-c-violet-row-hover: #322242;
+  --cs2do-c-violet-pill-bg: #55327a;
+  --cs2do-c-violet-pill-text: #f0e2fc;
+  --cs2do-c-violet-pill-border: #71449e;
+
+  --cs2do-c-blue-badge-bg: #162438;
+  --cs2do-c-blue-badge-text: #c9e2ff;
+  --cs2do-c-blue-badge-border: #2c4e7a;
+  --cs2do-c-blue-dot: #4c9af2;
+  --cs2do-c-blue-border: #3d8ae0;
+  --cs2do-c-blue-soft: #141c2b;
+  --cs2do-c-blue-row: #162336;
+  --cs2do-c-blue-row-hover: #1d2e47;
+  --cs2do-c-blue-pill-bg: #214a7d;
+  --cs2do-c-blue-pill-text: #dcecff;
+  --cs2do-c-blue-pill-border: #2f63a3;
+
+  --cs2do-c-orange-badge-bg: #331e12;
+  --cs2do-c-orange-badge-text: #ffd8b5;
+  --cs2do-c-orange-badge-border: #6e3f21;
+  --cs2do-c-orange-dot: #e88438;
+  --cs2do-c-orange-border: #d67329;
+  --cs2do-c-orange-soft: #261812;
+  --cs2do-c-orange-row: #2f1d13;
+  --cs2do-c-orange-row-hover: #3d2619;
+  --cs2do-c-orange-pill-bg: #733a16;
+  --cs2do-c-orange-pill-text: #ffe6cf;
+  --cs2do-c-orange-pill-border: #994f20;
+
+  --cs2do-c-rose-badge-bg: #331828;
+  --cs2do-c-rose-badge-text: #fccae7;
+  --cs2do-c-rose-badge-border: #6e3054;
+  --cs2do-c-rose-dot: #e35ca8;
+  --cs2do-c-rose-border: #d14996;
+  --cs2do-c-rose-soft: #26141f;
+  --cs2do-c-rose-row: #2e1724;
+  --cs2do-c-rose-row-hover: #3b1e2e;
+  --cs2do-c-rose-pill-bg: #732853;
+  --cs2do-c-rose-pill-text: #feddf0;
+  --cs2do-c-rose-pill-border: #99366f;
+}
+
+/* Narrowly scoped readable rose accent on dark Midnight surfaces.
+   Keeps --cs2do-maroon (#b83236) intact for filled bg-accent buttons
+   and Header/NotificationCenter bg-white text-accent controls. */
+html[data-theme="midnight"] .bg-accent-tint.text-accent,
+html[data-theme="midnight"] .bg-accent-tint .text-accent,
+html[data-theme="midnight"] .bg-surface .text-accent:not(.bg-white),
+html[data-theme="midnight"] .bg-surface.text-accent,
+html[data-theme="midnight"] .bg-surface-solid .text-accent:not(.bg-white),
+html[data-theme="midnight"] .bg-surface-solid.text-accent,
+html[data-theme="midnight"] .bg-popover .text-accent:not(.bg-white),
+html[data-theme="midnight"] .bg-popover.text-accent,
+html[data-theme="midnight"] .bg-rail .text-accent:not(.bg-white),
+html[data-theme="midnight"] .bg-rail.text-accent,
+html[data-theme="midnight"] .bg-subtle .text-accent:not(.bg-white),
+html[data-theme="midnight"] .bg-subtle.text-accent,
+html[data-theme="midnight"] .bg-hover .text-accent:not(.bg-white),
+html[data-theme="midnight"] .bg-hover.text-accent,
+html[data-theme="midnight"] .bg-\[var\(--cs2do-upm-badge-bg\)\].text-accent,
+html[data-theme="midnight"] .hover\:text-accent:hover:not(.bg-white),
+html[data-theme="midnight"] .group:hover .group-hover\:text-accent:not(.bg-white) {
+  color: var(--cs2do-clock);
+}

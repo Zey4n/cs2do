@@ -488,7 +488,7 @@ export function OnboardingModal({
                       <div className="text-xs font-medium text-ink">
                         Choose your theme
                       </div>
-                      <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                         {CS2DO_THEMES.map((theme) => {
                           const active = selectedTheme === theme.id;
                           return (
@@ -499,24 +499,24 @@ export function OnboardingModal({
                                 setSelectedTheme(theme.id);
                                 applyThemeToDocument(theme.id, false);
                               }}
-                              className={`rounded-[4px] border p-3.5 text-left transition-colors active:scale-[0.99] ${
+                              className={`flex flex-col rounded-[4px] border p-3 text-left transition-colors active:scale-[0.99] ${
                                 active
                                   ? "border-accent bg-accent-tint"
                                   : "border-hairline bg-subtle hover:bg-hover"
                               }`}
                             >
-                              <div className="flex items-center justify-between">
-                                <span className="text-sm font-semibold text-ink">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className="truncate text-[13px] font-semibold text-ink">
                                   {theme.name}
                                 </span>
                                 <span
-                                  className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
                                     active
                                       ? "border-accent bg-accent text-on-accent"
                                       : "border-hairline-strong bg-surface-solid"
                                   }`}
                                 >
-                                  {active && <Check className="h-3 w-3" />}
+                                  {active && <Check className="h-2.5 w-2.5" />}
                                 </span>
                               </div>
                               <div className="mt-2 flex items-center gap-1.5">
@@ -536,7 +536,7 @@ export function OnboardingModal({
                                   aria-hidden="true"
                                 />
                               </div>
-                              <p className="mt-1.5 text-[11px] leading-relaxed text-ink-muted">
+                              <p className="mt-1.5 text-[10.5px] leading-snug text-ink-muted">
                                 {theme.description}
                               </p>
                             </button>

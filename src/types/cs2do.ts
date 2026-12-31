@@ -3,7 +3,13 @@ export type GcTrackScope = "all" | "statcomp" | "hi";
 export type TrackTab = "my" | GcTrackScope;
 export type ViewMode = "list" | "calendar";
 export type BoardScale = "sm" | "md" | "lg";
-export type ThemeId = "classic" | "cosmos";
+export type ThemeId =
+  | "classic"
+  | "midnight"
+  | "cosmos"
+  | "harbor"
+  | "sakura"
+  | "matcha";
 
 export type UserRole = "student" | "block_rep" | "admin";
 

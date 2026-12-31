@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "./themes/midnight.css";
+@import "./themes/harbor.css";
+@import "./themes/sakura.css";
+@import "./themes/matcha.css";
 
 @theme inline {
   --font-serif: var(--font-serif), Georgia, serif;

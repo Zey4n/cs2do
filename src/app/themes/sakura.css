@@ -1,0 +1,214 @@
+/* Sakura — warm blush silk paper & rich berry rose editorial theme.
+ * Scoped with html[data-theme="sakura"] (specificity 0,1,1) so it cleanly
+ * overrides :root even though this stylesheet is imported at the top of globals.css.
+ */
+html[data-theme="sakura"] {
+  color-scheme: light;
+  --cs2do-canvas: #fdf6f8;
+  --cs2do-surface: #ffffff;
+  --cs2do-surface-solid: #ffffff;
+  --cs2do-popover: #ffffff;
+  --cs2do-surface-subtle: #fef9fb;
+  --cs2do-rail: #f6e9ee;
+  --cs2do-rail-solid: #f6e9ee;
+  --cs2do-header-bg: rgba(253, 246, 248, 0.95);
+  --cs2do-hover: #f8eff2;
+  --cs2do-border: #ecd8df;
+  --cs2do-border-strong: #dbc0ca;
+  --cs2do-ink: #271721;
+  --cs2do-ink-secondary: #6d5664;
+  --cs2do-maroon: #b82e65;
+  --cs2do-maroon-hover: #982352;
+  --cs2do-maroon-tint: #fcebf2;
+  --cs2do-maroon-border: #efc6d8;
+  --cs2do-maroon-muted: #a86480;
+  --cs2do-dateplate-bg: #fcebf2;
+  --cs2do-clock: #b82e65;
+  --cs2do-forest: #2f6f55;
+  --cs2do-forest-tint: #ecf6f1;
+  --cs2do-forest-border: #c0e0d1;
+  --cs2do-on-accent: #ffffff;
+  --cs2do-on-forest: #ffffff;
+  --cs2do-on-ink: #ffffff;
+  --cs2do-logo-primary: #b82e65;
+  --cs2do-logo-accent: #2f6f55;
+  --cs2do-logo-ink: #271721;
+  --cs2do-logo-badge-bg: #fdf6f8;
+  --cs2do-logo-badge-border: rgba(39, 23, 33, 0.09);
+  --cs2do-past-surface: #f8eff2;
+  --cs2do-past-surface-hover: #f2e4ea;
+  --cs2do-past-border: #dec8d1;
+  --cs2do-past-pill-bg: #eedee5;
+  --cs2do-past-exam-bg: rgba(242, 228, 234, 0.82);
+  --cs2do-past-exam-border: #b898a6;
+  --cs2do-past-badge-bg: #f0e1e7;
+  --cs2do-past-exam-badge-bg: #7a616e;
+  --cs2do-exam-cell: #fae6ee;
+  --cs2do-exam-cell-hover: #f6d5e2;
+  --cs2do-exam-cell-selected: #f3cddb;
+  --cs2do-warning-bg: #fcf3e3;
+  --cs2do-warning-border: #e8cfa4;
+  --cs2do-warning-ink: #5e3b09;
+  --cs2do-backdrop: rgba(39, 23, 33, 0.3);
+  --cs2do-scrollbar-thumb: #dbc0ca;
+  --cs2do-scrollbar-thumb-hover: #b897a4;
+  --cs2do-skeleton-base: #f2e4ea;
+  --cs2do-skeleton-shine: #fdf6f8;
+  --cs2do-upm-row-bg: #e8f5ee;
+  --cs2do-upm-row-hover: #d8eee2;
+  --cs2do-deadline-badge-bg: rgba(255, 255, 255, 0.86);
+  --cs2do-deadline-badge-border: #dec8d1;
+  --cs2do-upm-badge-bg: rgba(255, 255, 255, 0.92);
+  --cs2do-banner-opacity: 0.22;
+  --cs2do-upm-pill-bg: #b4d4c3;
+  --cs2do-upm-pill-text: #1c4c38;
+  --cs2do-upm-pill-border: #87b89e;
+
+  /* 11 Sakura light course tokens — spaced cleanly around the hue wheel.
+   * Maroon (brick crimson ~2 deg), Orange (tangerine ~29 deg), and Rose
+   * (cool fuchsia-magenta ~319 deg) are pushed well apart on blush paper.
+   */
+
+  /* Maroon — true brick crimson */
+  --cs2do-c-maroon-badge-bg: #fce6e4;
+  --cs2do-c-maroon-badge-text: #7a1410;
+  --cs2do-c-maroon-badge-border: #eabcb7;
+  --cs2do-c-maroon-dot: #b3261e;
+  --cs2do-c-maroon-border: #961e18;
+  --cs2do-c-maroon-soft: #fef0ee;
+  --cs2do-c-maroon-row: #fbe1de;
+  --cs2do-c-maroon-row-hover: #f6cdca;
+  --cs2do-c-maroon-pill-bg: #eba59e;
+  --cs2do-c-maroon-pill-text: #590d0a;
+  --cs2do-c-maroon-pill-border: #d98279;
+
+  /* Slate — cool neutral stone-graphite */
+  --cs2do-c-slate-badge-bg: #eeeff1;
+  --cs2do-c-slate-badge-text: #2a2f35;
+  --cs2do-c-slate-badge-border: #d2d6dc;
+  --cs2do-c-slate-dot: #5d6670;
+  --cs2do-c-slate-border: #4d555e;
+  --cs2do-c-slate-soft: #f5f6f8;
+  --cs2do-c-slate-row: #e9ecf0;
+  --cs2do-c-slate-row-hover: #dce0e6;
+  --cs2do-c-slate-pill-bg: #c2c8d1;
+  --cs2do-c-slate-pill-text: #1f242a;
+  --cs2do-c-slate-pill-border: #a3abb6;
+
+  /* Amber — warm honey marigold */
+  --cs2do-c-amber-badge-bg: #fef6d4;
+  --cs2do-c-amber-badge-text: #5d4000;
+  --cs2do-c-amber-badge-border: #e9d484;
+  --cs2do-c-amber-dot: #c18d06;
+  --cs2do-c-amber-border: #ad7d00;
+  --cs2do-c-amber-soft: #fffae5;
+  --cs2do-c-amber-row: #fdf2c2;
+  --cs2do-c-amber-row-hover: #fae8a2;
+  --cs2do-c-amber-pill-bg: #f0d366;
+  --cs2do-c-amber-pill-text: #4c3300;
+  --cs2do-c-amber-pill-border: #dab63a;
+
+  /* Indigo — deep royal cobalt-indigo */
+  --cs2do-c-indigo-badge-bg: #eceffe;
+  --cs2do-c-indigo-badge-text: #252b80;
+  --cs2do-c-indigo-badge-border: #c9cef5;
+  --cs2do-c-indigo-dot: #4b52d1;
+  --cs2do-c-indigo-border: #3d44bf;
+  --cs2do-c-indigo-soft: #f3f5ff;
+  --cs2do-c-indigo-row: #e6e9fc;
+  --cs2do-c-indigo-row-hover: #d7dcf9;
+  --cs2do-c-indigo-pill-bg: #b2b8f2;
+  --cs2do-c-indigo-pill-text: #1d2266;
+  --cs2do-c-indigo-pill-border: #8d95e6;
+
+  /* Teal — crisp seafoam aqua */
+  --cs2do-c-teal-badge-bg: #e2f5f8;
+  --cs2do-c-teal-badge-text: #0b4a59;
+  --cs2do-c-teal-badge-border: #b6dfe8;
+  --cs2do-c-teal-dot: #17869c;
+  --cs2do-c-teal-border: #12758a;
+  --cs2do-c-teal-soft: #eef9fb;
+  --cs2do-c-teal-row: #d9f1f5;
+  --cs2do-c-teal-row-hover: #c5e8ef;
+  --cs2do-c-teal-pill-bg: #8fd0dc;
+  --cs2do-c-teal-pill-text: #083b47;
+  --cs2do-c-teal-pill-border: #64b6c6;
+
+  /* Emerald — fresh botanical jade */
+  --cs2do-c-emerald-badge-bg: #e4f6ec;
+  --cs2do-c-emerald-badge-text: #104e32;
+  --cs2do-c-emerald-badge-border: #b8dfc9;
+  --cs2do-c-emerald-dot: #238356;
+  --cs2do-c-emerald-border: #1c734b;
+  --cs2do-c-emerald-soft: #effaf4;
+  --cs2do-c-emerald-row: #dbf2e5;
+  --cs2do-c-emerald-row-hover: #c8e9d6;
+  --cs2do-c-emerald-pill-bg: #98cfb1;
+  --cs2do-c-emerald-pill-text: #0c3d26;
+  --cs2do-c-emerald-pill-border: #71b792;
+
+  /* Cyan — olive-lime chartreuse (distinct from aqua teal) */
+  --cs2do-c-cyan-badge-bg: #eef7dc;
+  --cs2do-c-cyan-badge-text: #354a0a;
+  --cs2do-c-cyan-badge-border: #ccdea5;
+  --cs2do-c-cyan-dot: #6c8a22;
+  --cs2do-c-cyan-border: #5f7a1c;
+  --cs2do-c-cyan-soft: #f5faea;
+  --cs2do-c-cyan-row: #e9f3d2;
+  --cs2do-c-cyan-row-hover: #dceab9;
+  --cs2do-c-cyan-pill-bg: #bfd28d;
+  --cs2do-c-cyan-pill-text: #2a3b07;
+  --cs2do-c-cyan-pill-border: #a1b963;
+
+  /* Violet — cool amethyst-iris (separated from fuchsia rose) */
+  --cs2do-c-violet-badge-bg: #f1ebfe;
+  --cs2do-c-violet-badge-text: #461e80;
+  --cs2do-c-violet-badge-border: #d5c4f6;
+  --cs2do-c-violet-dot: #7c40cc;
+  --cs2do-c-violet-border: #6c32bc;
+  --cs2do-c-violet-soft: #f8f4ff;
+  --cs2do-c-violet-row: #ece4fc;
+  --cs2do-c-violet-row-hover: #dfd2fa;
+  --cs2do-c-violet-pill-bg: #c6aaf2;
+  --cs2do-c-violet-pill-text: #381668;
+  --cs2do-c-violet-pill-border: #ab84e8;
+
+  /* Blue — clear cerulean sky */
+  --cs2do-c-blue-badge-bg: #e7f2fe;
+  --cs2do-c-blue-badge-text: #103e78;
+  --cs2do-c-blue-badge-border: #bdd9f8;
+  --cs2do-c-blue-dot: #2074d6;
+  --cs2do-c-blue-border: #1965c2;
+  --cs2do-c-blue-soft: #f1f7ff;
+  --cs2do-c-blue-row: #dfedfe;
+  --cs2do-c-blue-row-hover: #cbe2fc;
+  --cs2do-c-blue-pill-bg: #9ac4f4;
+  --cs2do-c-blue-pill-text: #0c315e;
+  --cs2do-c-blue-pill-border: #6fa8eb;
+
+  /* Orange — vivid tangerine apricot (distinct from brick maroon & gold amber) */
+  --cs2do-c-orange-badge-bg: #ffeed9;
+  --cs2do-c-orange-badge-text: #733000;
+  --cs2do-c-orange-badge-border: #f5c998;
+  --cs2do-c-orange-dot: #d9690e;
+  --cs2do-c-orange-border: #c75c06;
+  --cs2do-c-orange-soft: #fff6ea;
+  --cs2do-c-orange-row: #ffe6c8;
+  --cs2do-c-orange-row-hover: #fcd7ac;
+  --cs2do-c-orange-pill-bg: #f7be7c;
+  --cs2do-c-orange-pill-text: #5a2400;
+  --cs2do-c-orange-pill-border: #e69d4c;
+
+  /* Rose — cool berry fuchsia-magenta (distinct from brick maroon & violet) */
+  --cs2do-c-rose-badge-bg: #fae6f6;
+  --cs2do-c-rose-badge-text: #77145c;
+  --cs2do-c-rose-badge-border: #edbde2;
+  --cs2do-c-rose-dot: #bd2896;
+  --cs2do-c-rose-border: #a81f84;
+  --cs2do-c-rose-soft: #fdf0fa;
+  --cs2do-c-rose-row: #f8e0f3;
+  --cs2do-c-rose-row-hover: #f3ceeb;
+  --cs2do-c-rose-pill-bg: #e59fd3;
+  --cs2do-c-rose-pill-text: #5d0e48;
+  --cs2do-c-rose-pill-border: #d174b9;
+}

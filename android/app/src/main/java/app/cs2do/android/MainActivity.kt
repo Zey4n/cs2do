@@ -143,36 +143,51 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private data class ThemeBarColors(
+        val statusBarColorRes: Int,
+        val navBarColorRes: Int,
+        val isDarkNav: Boolean
+    )
+
+    private fun normalizeTheme(theme: String?): String = when (theme) {
+        "classic", "midnight", "cosmos", "harbor", "sakura", "matcha" -> theme
+        else -> "classic"
+    }
+
+    private fun themeBarColors(theme: String): ThemeBarColors = when (normalizeTheme(theme)) {
+        "midnight" -> ThemeBarColors(R.color.midnight_bg, R.color.midnight_bg, isDarkNav = true)
+        "cosmos" -> ThemeBarColors(R.color.cosmos_bg, R.color.cosmos_bg, isDarkNav = true)
+        "harbor" -> ThemeBarColors(R.color.harbor_primary, R.color.harbor_canvas, isDarkNav = false)
+        "sakura" -> ThemeBarColors(R.color.sakura_primary, R.color.sakura_canvas, isDarkNav = false)
+        "matcha" -> ThemeBarColors(R.color.matcha_primary, R.color.matcha_canvas, isDarkNav = false)
+        else -> ThemeBarColors(R.color.classic_maroon, R.color.classic_canvas, isDarkNav = false)
+    }
+
     private fun applyThemeBars(theme: String) {
-        val normalized = if (theme == "cosmos") "cosmos" else "classic"
+        val normalized = normalizeTheme(theme)
         currentTheme = normalized
 
-        if (normalized == "cosmos") {
-            val cosmosBg = ContextCompat.getColor(this, R.color.cosmos_bg)
-            statusBarScrim.setBackgroundColor(cosmosBg)
-            rootContainer.setBackgroundColor(cosmosBg)
-            webView.setBackgroundColor(cosmosBg)
-            enableEdgeToEdge(
-                statusBarStyle = SystemBarStyle.dark(cosmosBg),
-                navigationBarStyle = SystemBarStyle.dark(cosmosBg)
-            )
-        } else {
-            val maroon = ContextCompat.getColor(this, R.color.classic_maroon)
-            val canvas = ContextCompat.getColor(this, R.color.classic_canvas)
-            statusBarScrim.setBackgroundColor(maroon)
-            rootContainer.setBackgroundColor(canvas)
-            webView.setBackgroundColor(canvas)
-            enableEdgeToEdge(
-                statusBarStyle = SystemBarStyle.dark(maroon),
-                navigationBarStyle = SystemBarStyle.light(canvas, canvas)
-            )
-        }
+        val colors = themeBarColors(normalized)
+        val statusBarColor = ContextCompat.getColor(this, colors.statusBarColorRes)
+        val navBarColor = ContextCompat.getColor(this, colors.navBarColorRes)
+
+        statusBarScrim.setBackgroundColor(statusBarColor)
+        rootContainer.setBackgroundColor(navBarColor)
+        webView.setBackgroundColor(navBarColor)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(statusBarColor),
+            navigationBarStyle = if (colors.isDarkNav) {
+                SystemBarStyle.dark(navBarColor)
+            } else {
+                SystemBarStyle.light(navBarColor, navBarColor)
+            }
+        )
     }
 
     private inner class ThemeBridge {
         @JavascriptInterface
         fun onThemeChanged(theme: String) {
-            val normalized = if (theme == "cosmos") "cosmos" else "classic"
+            val normalized = normalizeTheme(theme)
             runOnUiThread {
                 if (!isFinishing && !isDestroyed && normalized != currentTheme) {
                     applyThemeBars(normalized)
@@ -294,11 +309,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openInCustomTab(uri: Uri) {
-        val toolbarColor = if (currentTheme == "cosmos") {
-            ContextCompat.getColor(this, R.color.cosmos_bg)
-        } else {
-            ContextCompat.getColor(this, R.color.classic_maroon)
-        }
+        val toolbarColor = ContextCompat.getColor(this, themeBarColors(currentTheme).statusBarColorRes)
 
         val launched = runCatching {
             val colorParams = CustomTabColorSchemeParams.Builder()

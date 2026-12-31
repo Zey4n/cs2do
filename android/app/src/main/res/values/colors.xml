@@ -5,6 +5,13 @@
     <color name="classic_forest">#0F5132</color>
     <color name="classic_ink">#171B1F</color>
     <color name="classic_muted">#5A626A</color>
+    <color name="midnight_bg">#121010</color>
     <color name="cosmos_bg">#060510</color>
+    <color name="harbor_canvas">#F3F7FB</color>
+    <color name="harbor_primary">#1A4B8C</color>
+    <color name="sakura_canvas">#FDF6F8</color>
+    <color name="sakura_primary">#B82E65</color>
+    <color name="matcha_canvas">#F4F7F2</color>
+    <color name="matcha_primary">#1F6B45</color>
     <color name="white">#FFFFFF</color>
 </resources>
