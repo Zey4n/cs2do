@@ -351,7 +351,6 @@ export function OnboardingModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            onClick={handleCancel}
             className="fixed inset-0 touch-none bg-[var(--cs2do-backdrop)]"
             aria-hidden="true"
           />
@@ -408,7 +407,7 @@ export function OnboardingModal({
                       </h2>
                       <p className="mt-1 text-sm text-ink-muted">
                         {isFirstTime
-                          ? "Personalize your block ledger so you only see deadlines for your enrolled subjects."
+                          ? "Personalize your board so you only see deadlines for your enrolled subjects."
                           : "Update your display name, BSCS track, theme, or enrolled subjects anytime."}
                       </p>
                     </div>
