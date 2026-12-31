@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   forgetRemovedDemoMember,
+  getActiveDemoUser,
   importDemoAllowlist,
   loadDemoState,
   projectPublicDeadlines,
   removeDemoAllowlistEntry,
   restoreRemovedDemoMember,
   updateDemoDeadline,
+  updateDemoUserBoardScale,
 } from "@/lib/data/demo-store";
 import type { CreateDeadlineInput, Deadline } from "@/types/cs2do";
 
@@ -124,5 +126,25 @@ describe("updateDemoDeadline", () => {
 
     expect(updated?.title).toBe("Fixed title");
     expect(updated?.update_history?.at(-1)?.updated_by_name).toBe("Anonymous");
+  });
+});
+
+describe("updateDemoUserBoardScale", () => {
+  it("saves list_scale and calendar_scale independently on the active demo user", () => {
+    const state = loadDemoState();
+    const active = getActiveDemoUser(state);
+    if (!active) throw new Error("Demo data needs an active user.");
+
+    const withList = updateDemoUserBoardScale(state, { list_scale: "sm" });
+    const afterList = getActiveDemoUser(withList);
+    expect(afterList?.list_scale).toBe("sm");
+    expect(afterList?.calendar_scale).toBeUndefined();
+
+    const withCalendar = updateDemoUserBoardScale(withList, {
+      calendar_scale: "lg",
+    });
+    const afterCalendar = getActiveDemoUser(withCalendar);
+    expect(afterCalendar?.list_scale).toBe("sm");
+    expect(afterCalendar?.calendar_scale).toBe("lg");
   });
 });

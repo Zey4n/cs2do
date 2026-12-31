@@ -2,6 +2,7 @@ export type Track = "statcomp" | "hi" | "both";
 export type GcTrackScope = "all" | "statcomp" | "hi";
 export type TrackTab = "my" | GcTrackScope;
 export type ViewMode = "list" | "calendar";
+export type BoardScale = "sm" | "md" | "lg";
 export type ThemeId = "classic" | "cosmos";
 
 export type UserRole = "student" | "block_rep" | "admin";
@@ -133,6 +134,8 @@ export interface UserProfile {
   avatar_url: string | null;
   track: Track;
   theme?: ThemeId;
+  list_scale?: BoardScale;
+  calendar_scale?: BoardScale;
   role: UserRole;
   prestige_score: number;
   manual_trusted: boolean;

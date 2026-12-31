@@ -230,11 +230,13 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null;
+          calendar_scale: string;
           created_at: string;
           display_name: string;
           email: string;
           first_name: string | null;
           id: string;
+          list_scale: string;
           manual_trusted: boolean;
           notifications_seen_at: string | null;
           onboarding_semester_id: string | null;
@@ -246,11 +248,13 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           avatar_url?: string | null;
+          calendar_scale?: string;
           created_at?: string;
           display_name: string;
           email: string;
           first_name?: string | null;
           id: string;
+          list_scale?: string;
           manual_trusted?: boolean;
           notifications_seen_at?: string | null;
           onboarding_semester_id?: string | null;
@@ -261,11 +265,13 @@ export type Database = {
         };
         Update: {
           avatar_url?: string | null;
+          calendar_scale?: string;
           created_at?: string;
           display_name?: string;
           email?: string;
           first_name?: string | null;
           id?: string;
+          list_scale?: string;
           manual_trusted?: boolean;
           notifications_seen_at?: string | null;
           onboarding_semester_id?: string | null;

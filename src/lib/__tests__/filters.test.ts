@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_BOARD_SCALE,
   buildDeadlineUpdateSummary,
   filterCoursesForTab,
   filterDeadlines,
@@ -18,6 +19,7 @@ import {
   isUserTrusted,
   matchesTrackTab,
   matchesUserSection,
+  normalizeBoardScale,
   parseUpdateHistoryLine,
 } from "@/lib/filters";
 import type {
@@ -925,5 +927,17 @@ describe("parseUpdateHistoryLine", () => {
     expect(parseUpdateHistoryLine("Added reference link")).toEqual([
       { text: "Added reference link" },
     ]);
+  });
+});
+
+describe("normalizeBoardScale", () => {
+  it("returns valid scale values and falls back to default", () => {
+    expect(normalizeBoardScale("sm")).toBe("sm");
+    expect(normalizeBoardScale("md")).toBe("md");
+    expect(normalizeBoardScale("lg")).toBe("lg");
+    expect(normalizeBoardScale(null)).toBe(DEFAULT_BOARD_SCALE);
+    expect(normalizeBoardScale(undefined)).toBe(DEFAULT_BOARD_SCALE);
+    expect(normalizeBoardScale("xl")).toBe(DEFAULT_BOARD_SCALE);
+    expect(DEFAULT_BOARD_SCALE).toBe("md");
   });
 });

@@ -1,4 +1,5 @@
 import type {
+  BoardScale,
   CategoryFilter,
   Course,
   DeadlineCategory,
@@ -10,6 +11,17 @@ import type {
   UserProfile,
   UserRole,
 } from "@/types/cs2do";
+
+export const DEFAULT_BOARD_SCALE: BoardScale = "md";
+
+export function normalizeBoardScale(
+  value: string | null | undefined
+): BoardScale {
+  if (value === "sm" || value === "md" || value === "lg") {
+    return value;
+  }
+  return DEFAULT_BOARD_SCALE;
+}
 
 export const PRESTIGE_AUTO_APPROVE_THRESHOLD = 30;
 export const PRESTIGE_APPROVE_DELTA = 10;

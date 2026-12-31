@@ -18,6 +18,7 @@ import {
 } from "@/lib/data/demo-seed";
 import type {
   AllowlistEntry,
+  BoardScale,
   ColorToken,
   Course,
   CreateDeadlineInput,
@@ -758,6 +759,29 @@ export function updateDemoUserTheme(
     ...state,
     profiles: state.profiles.map((p) =>
       p.id === user.id ? { ...p, theme } : p
+    ),
+  };
+  saveDemoState(nextState);
+  return nextState;
+}
+
+export function updateDemoUserBoardScale(
+  state: DemoState,
+  input: { list_scale?: BoardScale; calendar_scale?: BoardScale }
+): DemoState {
+  const user = getActiveDemoUser(state);
+  if (!user) return state;
+
+  const nextState: DemoState = {
+    ...state,
+    profiles: state.profiles.map((p) =>
+      p.id === user.id
+        ? {
+            ...p,
+            list_scale: input.list_scale ?? p.list_scale,
+            calendar_scale: input.calendar_scale ?? p.calendar_scale,
+          }
+        : p
     ),
   };
   saveDemoState(nextState);

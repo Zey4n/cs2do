@@ -7,7 +7,12 @@ import { CS2DO_THEME_IDS, DEFAULT_THEME_ID } from "@/lib/constants/themes";
 import { MAX_REJECTION_REASON_LENGTH } from "@/lib/submissions";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { CreateDeadlineInput, SaveOnboardingInput, ThemeId } from "@/types/cs2do";
+import type {
+  BoardScale,
+  CreateDeadlineInput,
+  SaveOnboardingInput,
+  ThemeId,
+} from "@/types/cs2do";
 
 const deadlineSchema = z
   .object({
@@ -751,6 +756,57 @@ export async function updateUserThemeAction(
 
   revalidatePath("/");
   revalidatePath("/admin");
+  return { ok: true };
+}
+
+const boardScaleEnum = z.enum(["sm", "md", "lg"]);
+const boardScalePreferenceSchema = z
+  .object({
+    list_scale: boardScaleEnum.optional(),
+    calendar_scale: boardScaleEnum.optional(),
+  })
+  .refine(
+    (v) => v.list_scale !== undefined || v.calendar_scale !== undefined,
+    { message: "At least one scale preference is required." }
+  );
+
+export async function updateUserBoardScaleAction(input: {
+  list_scale?: BoardScale;
+  calendar_scale?: BoardScale;
+}): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase is not configured in Demo Mode." };
+  }
+
+  const parsed = boardScalePreferenceSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid scale selection." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: authData } = await supabase.auth.getUser();
+  if (!authData.user) {
+    return { ok: false, error: "Sign in required." };
+  }
+
+  const patch: { list_scale?: BoardScale; calendar_scale?: BoardScale } = {};
+  if (parsed.data.list_scale !== undefined) {
+    patch.list_scale = parsed.data.list_scale;
+  }
+  if (parsed.data.calendar_scale !== undefined) {
+    patch.calendar_scale = parsed.data.calendar_scale;
+  }
+
+  const { error } = await supabase
+    .from("profiles")
+    .update(patch)
+    .eq("id", authData.user.id);
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  revalidatePath("/");
   return { ok: true };
 }
 

@@ -18,6 +18,7 @@ import {
   saveOnboardingAction,
   toggleDeadlineCompletionAction,
   updateDeadlineAction,
+  updateUserBoardScaleAction,
   updateUserThemeAction,
 } from "@/app/actions";
 import { ConfettiBurst } from "@/components/ConfettiBurst";
@@ -83,9 +84,11 @@ import {
   saveDemoOnboarding,
   switchDemoPersona,
   updateDemoDeadline,
+  updateDemoUserBoardScale,
   updateDemoUserTheme,
 } from "@/lib/data/demo-store";
 import {
+  DEFAULT_BOARD_SCALE,
   filterCoursesForTab,
   filterDeadlines,
   formatDeadlineDateSummary,
@@ -93,6 +96,7 @@ import {
   groupDeadlinesByUrgency,
   hasDeadlinePassed,
   isModerator,
+  normalizeBoardScale,
 } from "@/lib/filters";
 import { useMinuteClock } from "@/lib/hooks/useMinuteClock";
 import {
@@ -103,6 +107,7 @@ import {
 import { buildMySubmissions } from "@/lib/submissions";
 import { subscribeToBoardSync } from "@/lib/supabase/realtime";
 import type {
+  BoardScale,
   CategoryFilter,
   Course,
   CreateDeadlineInput,
@@ -198,8 +203,13 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   );
   const [reopenedIds, setReopenedIds] = useState<Set<string>>(() => new Set());
   const [confettiTrigger, setConfettiTrigger] = useState(0);
-  const [listScale, setListScale] = useState<"sm" | "md" | "lg">("md");
-  const [calendarScale, setCalendarScale] = useState<"sm" | "md" | "lg">("md");
+  const [listScale, setListScale] = useState<BoardScale>(() =>
+    normalizeBoardScale(initialSnapshot.currentUser?.list_scale)
+  );
+  const [calendarScale, setCalendarScale] = useState<BoardScale>(() =>
+    normalizeBoardScale(initialSnapshot.currentUser?.calendar_scale)
+  );
+  const scaleSaveSeqRef = useRef({ list: 0, calendar: 0 });
   const [listOpen, setListOpen] = useState(true);
   const [calendarOpen, setCalendarOpen] = useState(true);
   const [activeTheme, setActiveTheme] = useState<ThemeId>(() =>
@@ -457,6 +467,18 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
 
   const currentUserId = currentUser?.id ?? null;
   const currentUserSeenAt = currentUser?.notifications_seen_at ?? null;
+  const currentUserListScale = currentUser?.list_scale;
+  const currentUserCalendarScale = currentUser?.calendar_scale;
+
+  useEffect(() => {
+    if (!currentUserId) {
+      setListScale(DEFAULT_BOARD_SCALE);
+      setCalendarScale(DEFAULT_BOARD_SCALE);
+      return;
+    }
+    setListScale(normalizeBoardScale(currentUserListScale));
+    setCalendarScale(normalizeBoardScale(currentUserCalendarScale));
+  }, [currentUserId, currentUserListScale, currentUserCalendarScale]);
 
   useEffect(() => {
     if (!currentUserId) {
@@ -897,6 +919,43 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     showToast(`Switched to ${themeLabel} theme`);
   };
 
+  const handleSelectBoardScale = async (
+    target: "list" | "calendar",
+    nextScale: BoardScale
+  ) => {
+    const prevScale = target === "list" ? listScale : calendarScale;
+    if (nextScale === prevScale) return;
+
+    if (target === "list") {
+      setListScale(nextScale);
+    } else {
+      setCalendarScale(nextScale);
+    }
+
+    if (!currentUser) return;
+
+    const payload =
+      target === "list"
+        ? { list_scale: nextScale }
+        : { calendar_scale: nextScale };
+
+    if (isDemo && demoState) {
+      setDemoState(updateDemoUserBoardScale(demoState, payload));
+      return;
+    }
+
+    const seq = ++scaleSaveSeqRef.current[target];
+    const res = await updateUserBoardScaleAction(payload);
+    if (!res.ok && scaleSaveSeqRef.current[target] === seq) {
+      if (target === "list") {
+        setListScale(prevScale);
+      } else {
+        setCalendarScale(prevScale);
+      }
+      showToast(res.error ?? "Unable to save display size.");
+    }
+  };
+
   const handleResetDemo = () => {
     const next = resetDemoState();
     setDemoState(next);
@@ -1326,7 +1385,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                           <button
                             key={sz}
                             type="button"
-                            onClick={() => setListScale(sz)}
+                            onClick={() => void handleSelectBoardScale("list", sz)}
                             aria-pressed={listScale === sz}
                             title={
                               sz === "sm"
@@ -1415,7 +1474,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                           <button
                             key={sz}
                             type="button"
-                            onClick={() => setCalendarScale(sz)}
+                            onClick={() => void handleSelectBoardScale("calendar", sz)}
                             aria-pressed={calendarScale === sz}
                             title={
                               sz === "sm"
