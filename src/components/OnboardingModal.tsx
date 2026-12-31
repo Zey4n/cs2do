@@ -80,7 +80,9 @@ export function OnboardingModal({
   };
 
   const visible = Boolean(open && currentUser);
-  const dialogRef = useDialog<HTMLDivElement>(visible, handleCancel);
+  const dialogRef = useDialog<HTMLDivElement>(visible, handleCancel, {
+    isBusy: isFirstTime || saving,
+  });
   useBackToClose(visible && step === 2, () => setStep(1));
   useBodyScrollLock(visible);
 
@@ -380,14 +382,16 @@ export function OnboardingModal({
                     : `Edit Profile & Subjects · Step ${step} of 2`}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={handleCancel}
-                aria-label="Close setup"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              {!isFirstTime && (
+                <button
+                  type="button"
+                  onClick={handleCancel}
+                  aria-label="Close setup"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-hairline bg-surface text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink active:scale-[0.96]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </div>
 
             <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5">
@@ -612,13 +616,17 @@ export function OnboardingModal({
             <div className="flex items-center justify-between border-t border-hairline bg-subtle px-6 py-4">
               {step === 1 ? (
                 <>
-                  <button
-                    type="button"
-                    onClick={handleCancel}
-                    className="text-xs font-medium text-ink-muted transition-colors hover:text-ink"
-                  >
-                    {isFirstTime ? "Skip for now" : "Cancel"}
-                  </button>
+                  {isFirstTime ? (
+                    <span />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleCancel}
+                      className="text-xs font-medium text-ink-muted transition-colors hover:text-ink"
+                    >
+                      Cancel
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
