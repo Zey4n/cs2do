@@ -134,12 +134,12 @@ export function FilterBar({
       {/* Mobile (< 768px): Compact 1-line bar + expandable filters panel */}
       <div className="md:hidden">
         <div
-          className={`flex justify-between gap-2 border-b border-hairline pb-3 ${
+          className={`flex justify-between gap-2.5 border-b border-hairline pb-3 ${
             mastheadSubtitle ? "items-start" : "items-center"
           }`}
         >
-          <div className="min-w-0">
-            <h1 className="truncate font-serif-display text-[22px] font-semibold leading-tight tracking-tight text-ink">
+          <div className="min-w-0 flex-1">
+            <h1 className="font-serif-display text-[20px] font-semibold leading-[1.18] tracking-tight text-ink [text-wrap:balance] sm:text-[22px]">
               {mastheadTitle}
             </h1>
             {mastheadSubtitle && (
