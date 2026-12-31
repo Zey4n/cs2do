@@ -223,9 +223,7 @@ export function ListView({
                     metaTokens.push("Tentative");
                   }
 
-                  const leftAccent = isExam
-                    ? "border-l-accent"
-                    : course
+                  const leftAccent = course
                     ? token.border
                     : "border-l-forest";
                   const rowTint = course

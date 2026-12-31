@@ -553,8 +553,6 @@ export function CalendarView({
                   ? isExam
                     ? "border-l-[var(--cs2do-past-exam-border)]"
                     : "border-l-past-border"
-                  : isExam
-                  ? "border-l-accent"
                   : course
                   ? token.border
                   : "border-l-forest";
@@ -673,8 +671,6 @@ export function CalendarView({
                 ? isExam
                   ? "border-l-[var(--cs2do-past-exam-border)]"
                   : "border-l-past-border"
-                : isExam
-                ? "border-l-accent"
                 : course
                 ? token.border
                 : "border-l-forest";
@@ -879,8 +875,6 @@ export function CalendarView({
                         ? isExam
                           ? "border-l-[var(--cs2do-past-exam-border)]"
                           : "border-l-past-border"
-                        : isExam
-                        ? "border-l-accent"
                         : course
                         ? token.border
                         : "border-l-forest";
