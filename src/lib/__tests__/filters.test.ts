@@ -18,6 +18,7 @@ import {
   isUserTrusted,
   matchesTrackTab,
   matchesUserSection,
+  parseUpdateHistoryLine,
 } from "@/lib/filters";
 import type {
   Course,
@@ -836,5 +837,93 @@ describe("buildDeadlineUpdateSummary", () => {
 
   it("returns null when no tracked fields changed", () => {
     expect(buildDeadlineUpdateSummary(base, { ...base }, courseMap)).toBeNull();
+  });
+});
+
+describe("parseUpdateHistoryLine", () => {
+  it("emphasizes old and new schedule values", () => {
+    expect(
+      parseUpdateHistoryLine(
+        "Updated schedule from 6:00 AM–9:00 AM to 10:00 AM–1:00 PM"
+      )
+    ).toEqual([
+      { text: "Updated schedule from " },
+      { text: "6:00 AM–9:00 AM", emphasize: true },
+      { text: " to " },
+      { text: "10:00 AM–1:00 PM", emphasize: true },
+    ]);
+  });
+
+  it("emphasizes quoted title values", () => {
+    expect(
+      parseUpdateHistoryLine(
+        'Updated title from "Activity #1" to "Lab Exercise #1"'
+      )
+    ).toEqual([
+      { text: "Updated title from " },
+      { text: '"Activity #1"', emphasize: true },
+      { text: " to " },
+      { text: '"Lab Exercise #1"', emphasize: true },
+    ]);
+  });
+
+  it("emphasizes subject, category, track, and section from/to values", () => {
+    expect(
+      parseUpdateHistoryLine("Updated subject from CMSC 121 to CMSC 135")
+    ).toEqual([
+      { text: "Updated subject from " },
+      { text: "CMSC 121", emphasize: true },
+      { text: " to " },
+      { text: "CMSC 135", emphasize: true },
+    ]);
+    expect(
+      parseUpdateHistoryLine("Updated category from Deadline to Exam")
+    ).toEqual([
+      { text: "Updated category from " },
+      { text: "Deadline", emphasize: true },
+      { text: " to " },
+      { text: "Exam", emphasize: true },
+    ]);
+    expect(
+      parseUpdateHistoryLine(
+        "Updated track from Health Informatics to Both Tracks"
+      )
+    ).toEqual([
+      { text: "Updated track from " },
+      { text: "Health Informatics", emphasize: true },
+      { text: " to " },
+      { text: "Both Tracks", emphasize: true },
+    ]);
+    expect(parseUpdateHistoryLine("Updated section from 1A to 1B")).toEqual([
+      { text: "Updated section from " },
+      { text: "1A", emphasize: true },
+      { text: " to " },
+      { text: "1B", emphasize: true },
+    ]);
+  });
+
+  it("emphasizes single-value section and note updates", () => {
+    expect(parseUpdateHistoryLine("Set section to 1A")).toEqual([
+      { text: "Set section to " },
+      { text: "1A", emphasize: true },
+    ]);
+    expect(parseUpdateHistoryLine("Cleared section (was 1A)")).toEqual([
+      { text: "Cleared section (was " },
+      { text: "1A", emphasize: true },
+      { text: ")" },
+    ]);
+    expect(parseUpdateHistoryLine('Added note: "Bring bluebook"')).toEqual([
+      { text: "Added note: " },
+      { text: '"Bring bluebook"', emphasize: true },
+    ]);
+  });
+
+  it("leaves plain summary lines unemphasized", () => {
+    expect(parseUpdateHistoryLine("Updated notes")).toEqual([
+      { text: "Updated notes" },
+    ]);
+    expect(parseUpdateHistoryLine("Added reference link")).toEqual([
+      { text: "Added reference link" },
+    ]);
   });
 });

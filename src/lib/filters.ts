@@ -935,3 +935,68 @@ export function buildDeadlineUpdateSummary(
 
   return changes.length > 0 ? changes.join("\n") : null;
 }
+
+export interface UpdateHistorySegment {
+  text: string;
+  emphasize?: boolean;
+}
+
+const TITLE_UPDATE_LINE_RE = /^(Updated title from )"(.*)"( to )"(.*)"$/;
+const FROM_TO_UPDATE_LINE_RE =
+  /^(Updated (?:subject|section|category|track|schedule) from )(.+?)( to )(.+)$/;
+const SET_SECTION_LINE_RE = /^(Set section to )(.+)$/;
+const CLEARED_SECTION_LINE_RE = /^(Cleared section \(was )(.+)(\))$/;
+const ADDED_NOTE_LINE_RE = /^(Added note: )"(.*)"$/;
+
+/**
+ * Splits an update_history summary line into plain boilerplate and emphasized
+ * changed values so the UI can bold old/new values without altering stored text.
+ */
+export function parseUpdateHistoryLine(line: string): UpdateHistorySegment[] {
+  const titleMatch = line.match(TITLE_UPDATE_LINE_RE);
+  if (titleMatch) {
+    return [
+      { text: titleMatch[1] },
+      { text: `"${titleMatch[2]}"`, emphasize: true },
+      { text: titleMatch[3] },
+      { text: `"${titleMatch[4]}"`, emphasize: true },
+    ];
+  }
+
+  const fromToMatch = line.match(FROM_TO_UPDATE_LINE_RE);
+  if (fromToMatch) {
+    return [
+      { text: fromToMatch[1] },
+      { text: fromToMatch[2], emphasize: true },
+      { text: fromToMatch[3] },
+      { text: fromToMatch[4], emphasize: true },
+    ];
+  }
+
+  const setSectionMatch = line.match(SET_SECTION_LINE_RE);
+  if (setSectionMatch) {
+    return [
+      { text: setSectionMatch[1] },
+      { text: setSectionMatch[2], emphasize: true },
+    ];
+  }
+
+  const clearedSectionMatch = line.match(CLEARED_SECTION_LINE_RE);
+  if (clearedSectionMatch) {
+    return [
+      { text: clearedSectionMatch[1] },
+      { text: clearedSectionMatch[2], emphasize: true },
+      { text: clearedSectionMatch[3] },
+    ];
+  }
+
+  const addedNoteMatch = line.match(ADDED_NOTE_LINE_RE);
+  if (addedNoteMatch) {
+    return [
+      { text: addedNoteMatch[1] },
+      { text: `"${addedNoteMatch[2]}"`, emphasize: true },
+    ];
+  }
+
+  return [{ text: line }];
+}

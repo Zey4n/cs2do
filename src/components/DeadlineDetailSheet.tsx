@@ -21,6 +21,7 @@ import {
   getSafeExternalUrl,
   getTrackLabel,
   isModerator,
+  parseUpdateHistoryLine,
 } from "@/lib/filters";
 import type { Course, PublicDeadline, UserProfile } from "@/types/cs2do";
 
@@ -267,7 +268,21 @@ export function DeadlineDetailSheet({
                                 <div className="mt-1 space-y-0.5 text-[11.5px] leading-relaxed text-ink-muted">
                                   {summaryLines.map((line, lineIdx) => (
                                     <p key={lineIdx} className="break-words">
-                                      {line}
+                                      {parseUpdateHistoryLine(line).map(
+                                        (segment, segIdx) =>
+                                          segment.emphasize ? (
+                                            <strong
+                                              key={segIdx}
+                                              className="font-semibold text-ink"
+                                            >
+                                              {segment.text}
+                                            </strong>
+                                          ) : (
+                                            <span key={segIdx}>
+                                              {segment.text}
+                                            </span>
+                                          )
+                                      )}
                                     </p>
                                   ))}
                                 </div>
