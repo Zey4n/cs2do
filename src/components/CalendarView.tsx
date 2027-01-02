@@ -418,7 +418,11 @@ export function CalendarView({
                     {isPastDay && (
                       <CS2DOCheck
                         label="Passed"
-                        className="h-2 w-auto shrink-0 text-forest min-[360px]:h-2.5 sm:h-3.5"
+                        className={`h-2 w-auto shrink-0 min-[360px]:h-2.5 sm:h-3.5 ${
+                          dayEvents.length > 0
+                            ? "text-forest"
+                            : "text-hairline-strong"
+                        }`}
                       />
                     )}
                     {dayEvents.length > 0 && !isPastDay && (
