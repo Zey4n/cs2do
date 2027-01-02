@@ -327,17 +327,20 @@ function SidebarContent({
           )}
 
           {showSignOut && onSignOut && (
-            <button
-              type="button"
-              onClick={() => {
-                onAfterSelect?.();
-                onSignOut();
-              }}
-              className={`${ACTION_ROW_CLASS} text-ink-muted hover:text-accent`}
-            >
-              <LogOut className="h-4 w-4" />
-              <span>Log out</span>
-            </button>
+            // Set apart on phones, where it is easy to tap by accident.
+            <div className="max-lg:mt-3 max-lg:border-t max-lg:border-hairline max-lg:pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  onAfterSelect?.();
+                  onSignOut();
+                }}
+                className={`${ACTION_ROW_CLASS} text-ink-muted hover:text-accent`}
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Log out</span>
+              </button>
+            </div>
           )}
         </div>
       )}
