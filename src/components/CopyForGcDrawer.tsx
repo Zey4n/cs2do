@@ -11,6 +11,7 @@ import {
   formatForGc,
   getManilaGreeting,
 } from "@/lib/gc-formatter";
+import { getLinkForLook, pickRandomLook } from "@/lib/link-looks";
 import { POPUP_EXIT } from "@/lib/motion";
 import type {
   Course,
@@ -45,6 +46,8 @@ export function CopyForGcDrawer({
   const [customDraft, setCustomDraft] = useState<string | null>(null);
   const [generatedAt, setGeneratedAt] = useState<Date>(() => new Date());
   const [justCopied, setJustCopied] = useState(false);
+  // Each announcement links to a random look, so the chat preview varies.
+  const [siteUrl, setSiteUrl] = useState(() => getLinkForLook("classic"));
 
   const dialogRef = useDialog<HTMLElement>(open, onClose);
   useBodyScrollLock(open);
@@ -54,6 +57,7 @@ export function CopyForGcDrawer({
       setTrackScope(initialTrackTab);
       setCustomDraft(null);
       setGeneratedAt(new Date());
+      setSiteUrl(getLinkForLook(pickRandomLook()));
       setJustCopied(false);
     }
   }, [open, initialTrackTab]);
@@ -89,7 +93,7 @@ export function CopyForGcDrawer({
         greeting: getManilaGreeting(generatedAt),
         signOff: "Thank you!",
         annotateTracksInCombined: annotateTracks,
-        siteUrl: "https://cs2do.vercel.app",
+        siteUrl,
         generatedAt,
       }),
     [
@@ -101,6 +105,7 @@ export function CopyForGcDrawer({
       includeUpmCalendar,
       annotateTracks,
       generatedAt,
+      siteUrl,
     ]
   );
 
@@ -120,7 +125,7 @@ export function CopyForGcDrawer({
           greeting: getManilaGreeting(now),
           signOff: "Thank you!",
           annotateTracksInCombined: annotateTracks,
-          siteUrl: "https://cs2do.vercel.app",
+          siteUrl,
           generatedAt: now,
         });
       }
