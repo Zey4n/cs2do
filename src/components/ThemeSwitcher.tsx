@@ -11,18 +11,6 @@ interface ThemeSwitcherProps {
   onSelectTheme: (theme: ThemeId) => void;
 }
 
-function findScrollParent(el: HTMLElement | null): HTMLElement | null {
-  let curr = el?.parentElement ?? null;
-  while (curr) {
-    const overflowY = getComputedStyle(curr).overflowY;
-    if (overflowY === "auto" || overflowY === "scroll") {
-      return curr;
-    }
-    curr = curr.parentElement;
-  }
-  return null;
-}
-
 export function ThemeSwitcher({
   activeTheme,
   onSelectTheme,
@@ -30,36 +18,20 @@ export function ThemeSwitcher({
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const followExpand = () => {
-    const container = containerRef.current;
-    const scrollParent = findScrollParent(container);
-    if (!container || !scrollParent) return;
-
-    const containerRect = container.getBoundingClientRect();
-    const parentRect = scrollParent.getBoundingClientRect();
-    const marginBottom = parentRect.bottom - 12;
-
-    if (containerRect.bottom > marginBottom) {
-      const parsedZoom = parseFloat(getComputedStyle(document.documentElement).zoom);
-      const cssZoom = Number.isFinite(parsedZoom) && parsedZoom > 0 ? parsedZoom : 1;
-      scrollParent.scrollTop += (containerRect.bottom - marginBottom) / cssZoom;
-    }
-  };
-
   const currentDef =
     CS2DO_THEMES.find((t) => t.id === activeTheme) ?? CS2DO_THEMES[0];
 
   return (
-    <div ref={containerRef} className="space-y-1.5">
+    <div ref={containerRef} className="space-y-1">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label="Switch theme"
-        className="flex w-full items-center justify-between gap-2 rounded-[4px] border border-hairline bg-surface px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover active:scale-[0.98]"
+        className="flex w-full items-center justify-between gap-2 rounded-[4px] px-2 py-1.5 text-left text-[13px] font-medium text-ink transition-colors hover:bg-hover active:scale-[0.99]"
       >
-        <span className="flex items-center gap-2">
-          <Palette className="h-3.5 w-3.5 text-accent" />
+        <span className="flex items-center gap-2.5">
+          <Palette className="h-4 w-4 text-ink-muted" />
           <span>Theme</span>
         </span>
         <span className="flex items-center gap-1.5 text-xs text-ink-muted">
@@ -73,7 +45,7 @@ export function ThemeSwitcher({
               style={{ backgroundColor: currentDef.swatches.primary }}
             />
           </span>
-          <span className="text-ink">{currentDef.name}</span>
+          <span>{currentDef.name}</span>
           <ChevronDown
             className={`h-3.5 w-3.5 transition-transform duration-150 ${
               open ? "rotate-180" : ""
@@ -89,12 +61,8 @@ export function ThemeSwitcher({
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            onUpdate={() => {
-              if (open) followExpand();
-            }}
             onAnimationComplete={() => {
               if (open) {
-                followExpand();
                 containerRef.current?.scrollIntoView({
                   behavior: "smooth",
                   block: "nearest",
@@ -114,41 +82,35 @@ export function ThemeSwitcher({
                       onSelectTheme(theme.id);
                       setOpen(false);
                     }}
-                    className={`flex w-full items-start justify-between gap-2 rounded-[4px] border px-2 py-1.5 text-left transition-colors ${
+                    title={theme.description}
+                    aria-pressed={active}
+                    className={`flex w-full items-center gap-2 rounded-[4px] border px-2 py-1 text-left transition-colors ${
                       active
                         ? "border-accent-hairline bg-accent-tint"
                         : "border-transparent hover:bg-hover"
                     }`}
                   >
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2">
+                    <span
+                      className="flex shrink-0 items-center gap-0.5"
+                      aria-hidden="true"
+                    >
+                      {[
+                        theme.swatches.canvas,
+                        theme.swatches.primary,
+                        theme.swatches.accent,
+                      ].map((color) => (
                         <span
-                          className="flex shrink-0 items-center gap-0.5"
-                          aria-hidden="true"
-                        >
-                          <span
-                            className="h-2.5 w-2.5 rounded-full border border-hairline-strong"
-                            style={{ backgroundColor: theme.swatches.canvas }}
-                          />
-                          <span
-                            className="h-2.5 w-2.5 rounded-full border border-hairline-strong"
-                            style={{ backgroundColor: theme.swatches.primary }}
-                          />
-                          <span
-                            className="h-2.5 w-2.5 rounded-full border border-hairline-strong"
-                            style={{ backgroundColor: theme.swatches.accent }}
-                          />
-                        </span>
-                        <span className="text-[12px] font-semibold text-ink">
-                          {theme.name}
-                        </span>
-                      </span>
-                      <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-muted">
-                        {theme.description}
-                      </span>
+                          key={color}
+                          className="h-2.5 w-2.5 rounded-full border border-hairline-strong"
+                          style={{ backgroundColor: color }}
+                        />
+                      ))}
+                    </span>
+                    <span className="flex-1 text-[12px] font-semibold text-ink">
+                      {theme.name}
                     </span>
                     {active && (
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-accent" />
                     )}
                   </button>
                 );
