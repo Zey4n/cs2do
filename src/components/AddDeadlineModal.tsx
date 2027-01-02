@@ -31,6 +31,13 @@ import {
   shiftManilaDateKey,
   time24ToMinutes,
 } from "@/lib/time-utils";
+import {
+  isSameSchedule,
+  toScheduleFields,
+  toScheduleInput,
+  type SavedSchedule,
+  type ScheduleFields,
+} from "@/lib/deadline-schedule";
 import { POPUP_EXIT } from "@/lib/motion";
 import type {
   Course,
@@ -113,19 +120,6 @@ const STEP_META: Record<
   },
 };
 
-function isoToLocalDateInput(iso: string | null | undefined): string {
-  if (!iso) return getManilaDateKey(new Date());
-  return getManilaDateKey(iso);
-}
-
-function isoToLocalTimeInput(
-  iso: string | null | undefined,
-  fallback: string
-): string {
-  if (!iso || iso.length < 16) return fallback;
-  return iso.slice(11, 16);
-}
-
 function parseSectionLabel(raw: string | null | undefined): {
   kind: ClassKind;
   section: string;
@@ -189,6 +183,10 @@ export function AddDeadlineModal({
   const [startDate, setStartDate] = useState("");
   const [startTime, setStartTime] = useState("23:59");
   const [endTime, setEndTime] = useState("19:00");
+  const [original, setOriginal] = useState<{
+    saved: SavedSchedule;
+    fields: ScheduleFields;
+  } | null>(null);
   const [description, setDescription] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -233,14 +231,11 @@ export function AddDeadlineModal({
       setCategory(nextCat);
       setClassKind(parsedSection.kind);
       setSectionText(parsedSection.section);
-      setStartDate(isoToLocalDateInput(source.start_at));
-      setStartTime(
-        isoToLocalTimeInput(
-          source.start_at,
-          nextCat === "exam" ? "17:00" : "23:59"
-        )
-      );
-      setEndTime(isoToLocalTimeInput(source.end_at, "19:00"));
+      const fields = toScheduleFields(source, nextCat);
+      setStartDate(fields.startDate);
+      setStartTime(fields.startTime);
+      setEndTime(fields.endTime);
+      setOriginal({ saved: source, fields });
       setDescription(source.description ?? "");
       setIsAnonymous(
         editingDeadline ? keepEditAnonymous : source.is_anonymous
@@ -255,6 +250,7 @@ export function AddDeadlineModal({
       setStartDate(getManilaDateKey(new Date()));
       setStartTime("23:59");
       setEndTime("19:00");
+      setOriginal(null);
       setDescription("");
       setIsAnonymous(false);
     }
@@ -288,7 +284,11 @@ export function AddDeadlineModal({
     if (nextCat === "exam" && startTime === "23:59") {
       setStartTime("17:00");
       setEndTime("19:00");
-    } else if (nextCat === "task" && startTime === "17:00" && !editingDeadline) {
+    } else if (
+      nextCat === "task" &&
+      startTime === "17:00" &&
+      (!editingDeadline || original?.fields.startTime === "23:59")
+    ) {
       setStartTime("23:59");
     }
   };
@@ -386,22 +386,17 @@ export function AddDeadlineModal({
     return opts;
   }, [editingDeadline]);
 
-  const previewScheduleSummary = useMemo(() => {
-    if (!startDate) return "No date selected";
-    const startAtIso = isCalendarEvent
-      ? `${startDate}T00:00:00+08:00`
-      : `${startDate}T${startTime || "23:59"}:00+08:00`;
-    const endAtIso = isExam
-      ? `${startDate}T${endTime || "19:00"}:00+08:00`
-      : null;
-    return formatDeadlineDateSummary({
-      date_precision: "exact",
-      start_at: startAtIso,
-      end_at: endAtIso,
-      is_all_day: isCalendarEvent,
-      custom_date_text: null,
-    });
-  }, [startDate, startTime, endTime, isExam, isCalendarEvent]);
+  const scheduleFields: ScheduleFields = {
+    category,
+    startDate,
+    startTime,
+    endTime,
+  };
+  const scheduleUntouched =
+    original !== null && isSameSchedule(scheduleFields, original.fields);
+  const previewScheduleSummary = startDate || scheduleUntouched
+    ? formatDeadlineDateSummary(toScheduleInput(scheduleFields, original))
+    : "No date selected";
 
   const validateStep = (targetStep: WizardStep): string | null => {
     if (targetStep === 1) {
@@ -415,8 +410,8 @@ export function AddDeadlineModal({
       return null;
     }
     if (targetStep === 3) {
-      if (!startDate) return "Pick a date first.";
-      if (isExam && endTime <= startTime) {
+      if (!startDate && !scheduleUntouched) return "Pick a date first.";
+      if (isExam && !scheduleUntouched && endTime <= startTime) {
         return "Exam end time must be later than start time.";
       }
       return null;
@@ -490,14 +485,6 @@ export function AddDeadlineModal({
     setErrorMsg(null);
     setSubmitting(true);
 
-    const startAtIso = isCalendarEvent
-      ? `${startDate}T00:00:00+08:00`
-      : `${startDate}T${startTime || "23:59"}:00+08:00`;
-
-    const endAtIso = isExam
-      ? `${startDate}T${endTime || "19:00"}:00+08:00`
-      : null;
-
     const payload: CreateDeadlineInput = {
       semester_id: semesterId,
       course_id: isCampus ? null : courseId,
@@ -509,11 +496,7 @@ export function AddDeadlineModal({
       description: showNotes ? description.trim() || null : null,
       category,
       track: resolvedTrack,
-      date_precision: "exact",
-      start_at: startAtIso,
-      end_at: endAtIso,
-      is_all_day: isCalendarEvent,
-      custom_date_text: null,
+      ...toScheduleInput(scheduleFields, original),
       reference_url: source?.reference_url ?? null,
       is_anonymous: editingDeadline ? editingDeadline.is_anonymous : isAnonymous,
       edit_anonymously: editingDeadline ? isAnonymous : false,

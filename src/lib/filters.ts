@@ -273,6 +273,13 @@ const MANILA_DATE_KEY_FMT = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
+const MANILA_TIME_24_FMT = new Intl.DateTimeFormat("en-GB", {
+  timeZone: MANILA_TZ,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
 const MANILA_SHORT_MONTH_FMT = new Intl.DateTimeFormat("en-US", {
   timeZone: MANILA_TZ,
   month: "short",
@@ -346,6 +353,12 @@ export function getManilaDateKey(input: string | Date): string {
   const m = parts.find((p) => p.type === "month")?.value ?? "01";
   const d = parts.find((p) => p.type === "day")?.value ?? "01";
   return `${y}-${m}-${d}`;
+}
+
+/** Returns HH:mm (24-hour) in Asia/Manila, whatever offset the input uses. */
+export function getManilaTime24(input: string | Date): string {
+  const date = typeof input === "string" ? new Date(input) : input;
+  return MANILA_TIME_24_FMT.format(date);
 }
 
 export function formatManilaDate(
