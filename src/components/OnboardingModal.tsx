@@ -610,14 +610,11 @@ export function OnboardingModal({
                     </div>
 
                     <div className="space-y-5">
-                      {/* Stays in view while choosing, if the screen is tall enough */}
-                      <div className="z-10 -mt-2 mb-3 bg-surface-solid py-2 max-sm:[@media(min-height:640px)]:sticky max-sm:[@media(min-height:640px)]:-top-5 sm:[@media(min-height:860px)]:sticky sm:[@media(min-height:860px)]:-top-5">
-                        <BoardPreview
-                          layout={selectedLayout}
-                          firstName={firstName.trim() || "there"}
-                          courses={previewCourses}
-                        />
-                      </div>
+                      <BoardPreview
+                        layout={selectedLayout}
+                        firstName={firstName.trim() || "there"}
+                        courses={previewCourses}
+                      />
 
                       <div className="space-y-2">
                         <h3
