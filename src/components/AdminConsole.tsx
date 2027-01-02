@@ -1385,6 +1385,7 @@ export function AdminConsole({
       <ConfirmDialog
         open={Boolean(pendingCourseDeletion)}
         title="Remove this subject?"
+        countdownSeconds={5}
         details={
           pendingCourseDeletion ? (
             <div className="space-y-1">

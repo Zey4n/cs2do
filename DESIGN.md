@@ -110,5 +110,5 @@ CS2DO ships two first-class themes selectable in onboarding/profile setup (`src/
 ## Do's and Don'ts
 
 - **Do** use semantic theme tokens (`bg-canvas`, `bg-surface`, `border-hairline`, `text-ink`, `bg-accent`) so future themes adapt automatically via `[data-theme="..."]`.
-- **Do** enforce `tabular-nums` on dates, times, countdowns, and course stamps, and require `ConfirmDialog` for destructive actions, saying plainly whether they can be undone.
+- **Do** enforce `tabular-nums` on dates, times, countdowns, and course stamps, and require `ConfirmDialog` for destructive actions (5s cooldown for course deletion), saying plainly whether they can be undone.
 - **Don't** use drop shadows, native `<select>` elements, gradient text, uppercase eyebrow kickers above headings, emoji UI icons, or `prefers-reduced-motion` animation-disabling media queries.
