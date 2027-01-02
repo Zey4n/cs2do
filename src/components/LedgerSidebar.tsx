@@ -327,8 +327,8 @@ function SidebarContent({
           )}
 
           {showSignOut && onSignOut && (
-            // Set apart on phones, where it is easy to tap by accident.
-            <div className="max-lg:mt-3 max-lg:border-t max-lg:border-hairline max-lg:pt-3">
+            // Set apart so it isn't clicked by accident.
+            <div className="mt-3 border-t border-hairline pt-3">
               <button
                 type="button"
                 onClick={() => {
