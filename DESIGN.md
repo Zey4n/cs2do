@@ -105,10 +105,10 @@ CS2DO ships two first-class themes selectable in onboarding/profile setup (`src/
 - **Two-Column Desktop Workspace (`lg+`):** Collapsible `264px` `#EFECE4` limestone rail (`My Subjects`, `All Tracks`, `Statistical Computing`, `Health Informatics`, colored `Subjects` filter, `Show` checkboxes, `Edit Profile & Subjects`, `Moderation`, and unified `/about` handbook links) + scrollable main ledger workspace.
 - **Display (`profiles.board_layout`):** Chosen in profile setup next to the theme, with a shared live preview (`BoardPreview.tsx`). `Default` shows the PHT Dateplate, view masthead, and summary; `Compact` starts at the category filters and To Do List. Phones keep the 1-line toolbar in both.
 - **Mobile (`< 1024px`):** Reference-counted body scroll-locked drawers/modals (`useBodyScrollLock`), collapsed 1-line toolbar with unified expandable **Controls** panel, compact 2-line ledger rows with full `Month Day, Weekday` dates, and stacked subject subtitles.
-- **Elevation, Controls & Motion:** Zero drop shadows (`shadow-none`). Custom `LedgerSelect` dropdowns (never native `<select>`). Driven by `motion/react` (`LazyMotion features={domMax}`) with `<MotionConfig reducedMotion="never">` so springs (`layoutId` pills, `popLayout` list reflow, drawer/modal springs, view crossfades) remain crisp regardless of OS animation preferences.
+- **Elevation, Controls & Motion:** Zero drop shadows (`shadow-none`). Custom `LedgerSelect` dropdowns (never native `<select>`). Driven by `motion/react` (`LazyMotion features={domMax}`) with `<MotionConfig reducedMotion="never">` so springs (`layoutId` pills, `popLayout` list reflow, drawer/modal springs, view crossfades) remain crisp regardless of OS animation preferences. Pop-ups open with a spring but close with the short `POPUP_EXIT` fade, so they stop blocking taps quickly.
 
 ## Do's and Don'ts
 
 - **Do** use semantic theme tokens (`bg-canvas`, `bg-surface`, `border-hairline`, `text-ink`, `bg-accent`) so future themes adapt automatically via `[data-theme="..."]`.
-- **Do** enforce `tabular-nums` on dates, times, countdowns, and course stamps, and require `ConfirmDialog` for destructive actions (5s cooldown for course deletion).
+- **Do** enforce `tabular-nums` on dates, times, countdowns, and course stamps, and require `ConfirmDialog` for destructive actions, saying plainly whether they can be undone.
 - **Don't** use drop shadows, native `<select>` elements, gradient text, uppercase eyebrow kickers above headings, emoji UI icons, or `prefers-reduced-motion` animation-disabling media queries.

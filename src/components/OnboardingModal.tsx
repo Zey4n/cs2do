@@ -28,6 +28,7 @@ import {
   getGreetingFirstName,
   normalizeBoardLayout,
 } from "@/lib/filters";
+import { POPUP_EXIT } from "@/lib/motion";
 import type {
   BoardLayout,
   Course,
@@ -397,7 +398,7 @@ export function OnboardingModal({
             aria-label="Personalize your CS2DO board"
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98, transition: POPUP_EXIT }}
             transition={{ type: "spring", stiffness: 440, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
             className="relative z-10 flex max-h-[calc(var(--cs2do-vh)*0.9)] w-full max-w-xl flex-col overflow-hidden rounded-[6px] border border-hairline bg-surface-solid"

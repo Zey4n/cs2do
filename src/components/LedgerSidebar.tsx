@@ -8,6 +8,7 @@ import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import { useDialog } from "@/lib/hooks/useDialog";
+import { POPUP_EXIT } from "@/lib/motion";
 import type { Course, ThemeId, TrackTab } from "@/types/cs2do";
 
 interface LedgerSidebarProps {
@@ -394,7 +395,7 @@ export function LedgerSidebar(props: LedgerSidebarProps) {
               aria-label="Track and subject filters"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
+              exit={{ x: "-100%", transition: POPUP_EXIT }}
               transition={{ type: "spring", stiffness: 420, damping: 36 }}
               className="relative z-10 flex h-full w-[292px] max-w-[85vw] flex-col border-r border-hairline bg-rail-solid"
             >

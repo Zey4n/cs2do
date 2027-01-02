@@ -23,6 +23,7 @@ import {
   isModerator,
   parseUpdateHistoryLine,
 } from "@/lib/filters";
+import { POPUP_EXIT } from "@/lib/motion";
 import type { Course, PublicDeadline, UserProfile } from "@/types/cs2do";
 
 interface DeadlineDetailSheetProps {
@@ -89,7 +90,7 @@ export function DeadlineDetailSheet({
             aria-label={deadline.title}
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
-            exit={{ x: "100%" }}
+            exit={{ x: "100%", transition: POPUP_EXIT }}
             transition={{ type: "spring", stiffness: 420, damping: 38 }}
             onClick={(e) => e.stopPropagation()}
             className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-hairline bg-surface-solid"

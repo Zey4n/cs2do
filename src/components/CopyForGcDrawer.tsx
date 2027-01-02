@@ -11,6 +11,7 @@ import {
   formatForGc,
   getManilaGreeting,
 } from "@/lib/gc-formatter";
+import { POPUP_EXIT } from "@/lib/motion";
 import type {
   Course,
   GcTimeframe,
@@ -154,7 +155,7 @@ export function CopyForGcDrawer({
             aria-label="Copy for Announcement"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
-            exit={{ x: "100%" }}
+            exit={{ x: "100%", transition: POPUP_EXIT }}
             transition={{ type: "spring", stiffness: 420, damping: 38 }}
             onClick={(e) => e.stopPropagation()}
             className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-hairline bg-surface-solid"

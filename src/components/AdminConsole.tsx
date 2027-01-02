@@ -381,6 +381,13 @@ export function AdminConsole({
       normalizeCode(c.code) === normalizeCode(courseCode)
   );
 
+  const removedMatch = editingCourse
+    ? undefined
+    : courses.find(
+        (c) =>
+          !c.is_active && normalizeCode(c.code) === normalizeCode(courseCode)
+      );
+
   const handleSaveCourse = async (e: React.FormEvent) => {
     e.preventDefault();
     if (
@@ -393,7 +400,7 @@ export function AdminConsole({
     }
 
     const fields = {
-      id: editingCourse?.id,
+      id: editingCourse?.id ?? removedMatch?.id,
       code: courseCode,
       nickname: courseNickname || null,
       title: courseTitle,
@@ -435,16 +442,16 @@ export function AdminConsole({
   const handleDeleteCourse = async (id: string) => {
     if (isDemo && demoState) {
       setDemoState(deleteDemoCourse(demoState, id));
-      showToast("Course removed");
+      showToast("Subject removed");
       return;
     }
     const res = await deleteCourseAction(id);
     if (res.ok) {
-      showToast("Course removed");
+      showToast("Subject removed");
       announceChange();
       router.refresh();
     } else {
-      showToast(res.error ?? "Delete failed.");
+      showToast(res.error ?? "Remove failed.");
     }
   };
 
@@ -1056,8 +1063,8 @@ export function AdminConsole({
                               <button
                                 type="button"
                                 onClick={() => setPendingCourseDeletion(c)}
-                                title={`Delete ${c.code}`}
-                                aria-label={`Delete ${c.code}`}
+                                title={`Remove ${c.code}`}
+                                aria-label={`Remove ${c.code}`}
                                 className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] text-ink-muted transition-colors hover:bg-accent-tint hover:text-accent"
                               >
                                 <Trash2 className="h-4 w-4" />
@@ -1377,8 +1384,7 @@ export function AdminConsole({
 
       <ConfirmDialog
         open={Boolean(pendingCourseDeletion)}
-        title="Delete major course?"
-        countdownSeconds={5}
+        title="Remove this subject?"
         details={
           pendingCourseDeletion ? (
             <div className="space-y-1">
@@ -1400,9 +1406,9 @@ export function AdminConsole({
             </div>
           ) : null
         }
-        description="Deleting this course permanently removes it from the sidebar and active subjects list. Wait 5 seconds before confirming to prevent accidental deletion."
-        confirmLabel="Delete course"
-        loadingLabel="Deleting..."
+        description="It will be hidden from the sidebar and subject lists. Nothing is deleted: adding the same code again brings it back."
+        confirmLabel="Remove subject"
+        loadingLabel="Removing..."
         busy={isDeletingCourse}
         onCancel={() => {
           if (!isDeletingCourse) setPendingCourseDeletion(null);

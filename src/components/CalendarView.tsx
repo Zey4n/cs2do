@@ -21,6 +21,7 @@ import {
 } from "@/lib/filters";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import { useDialog } from "@/lib/hooks/useDialog";
+import { POPUP_EXIT } from "@/lib/motion";
 import type { Course, PublicDeadline } from "@/types/cs2do";
 
 interface CalendarViewProps {
@@ -806,7 +807,12 @@ export function CalendarView({
               aria-label={`Deadlines for ${formatZoomDateHeading(selectedDayKey)}`}
               initial={{ opacity: 0, y: 24, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.97 }}
+              exit={{
+                opacity: 0,
+                y: 16,
+                scale: 0.97,
+                transition: POPUP_EXIT,
+              }}
               transition={{ type: "spring", stiffness: 440, damping: 34 }}
               className="relative z-10 flex max-h-[82vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[12px] border border-hairline bg-surface shadow-xl sm:rounded-[8px]"
             >
