@@ -415,7 +415,7 @@ export function CalendarView({
                         </span>
                       )}
                     </div>
-                    {dayEvents.length > 0 && isPastDay && (
+                    {isPastDay && (
                       <CS2DOCheck
                         label="Passed"
                         className="h-2 w-auto shrink-0 text-forest min-[360px]:h-2.5 sm:h-3.5"
