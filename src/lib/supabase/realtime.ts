@@ -63,12 +63,3 @@ export function subscribeToBoardSync(
     },
   };
 }
-
-export function broadcastBoardChange(): void {
-  if (!isSupabaseConfigured()) return;
-
-  // Failures are fine: other boards also sync on focus and every 30s.
-  openBoardChannel()
-    .then((board) => board.announce().finally(() => board.close()))
-    .catch(() => {});
-}

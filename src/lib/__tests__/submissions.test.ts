@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createInitialDemoState } from "@/lib/data/demo-seed";
 import {
   buildMySubmissions,
+  findPossibleDuplicates,
   MAX_REJECTION_REASON_LENGTH,
   REJECTION_REASON_PRESETS,
 } from "@/lib/submissions";
@@ -72,5 +73,43 @@ describe("buildMySubmissions", () => {
     for (const reason of REJECTION_REASON_PRESETS) {
       expect(reason.length).toBeLessThanOrEqual(MAX_REJECTION_REASON_LENGTH);
     }
+  });
+});
+
+describe("findPossibleDuplicates", () => {
+  const pending = post({
+    id: "pending",
+    course_id: "course-a",
+    title: "Problem Set #1",
+    section_label: null,
+    start_at: "2027-02-10T15:59:00Z",
+  });
+  const ids = (...approved: Array<Partial<Deadline>>) =>
+    findPossibleDuplicates(
+      pending,
+      approved.map((d, i) => post({ ...pending, id: `board-${i}`, ...d }))
+    ).map((d) => d.id);
+
+  it("flags the same subject on the same day, whatever the title", () => {
+    expect(ids({ title: "PS1", start_at: "2027-02-10T01:00:00Z" })).toEqual([
+      "board-0",
+    ]);
+  });
+
+  it("flags the same title close by, ignoring case and punctuation", () => {
+    const title = "problem set 1";
+    expect(ids({ title, start_at: "2027-02-17T15:59:00Z" })).toHaveLength(1);
+    expect(ids({ title, start_at: null })).toHaveLength(1);
+    expect(ids({ title, start_at: "2027-04-10T15:59:00Z" })).toHaveLength(0);
+  });
+
+  it("ignores other subjects, other sections, and itself", () => {
+    expect(ids({ course_id: "course-b" })).toHaveLength(0);
+    expect(ids({ id: "pending" })).toHaveLength(0);
+    expect(
+      findPossibleDuplicates({ ...pending, section_label: "Lab 1A" }, [
+        post({ ...pending, id: "other", section_label: "Lab 1B" }),
+      ])
+    ).toHaveLength(0);
   });
 });

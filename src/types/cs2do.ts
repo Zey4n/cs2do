@@ -126,7 +126,21 @@ export interface MySubmission extends PublicDeadline {
   reviewed_at: string | null;
 }
 
+/** An approved post that may be the same requirement as a pending one. */
+export type PossibleDuplicate = Pick<
+  PublicDeadline,
+  | "id"
+  | "title"
+  | "section_label"
+  | "date_precision"
+  | "start_at"
+  | "end_at"
+  | "is_all_day"
+  | "custom_date_text"
+>;
+
 export interface ModerationDeadline extends Deadline {
+  possible_duplicates: PossibleDuplicate[];
   author_display_name: string;
   author_email: string;
   author_prestige: number;

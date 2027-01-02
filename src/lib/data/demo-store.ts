@@ -7,6 +7,7 @@ import {
   isModerator,
   isUserTrusted,
 } from "@/lib/filters";
+import { findPossibleDuplicates } from "@/lib/submissions";
 import { UPM_CURRICULUM_PRESETS } from "@/lib/constants/curriculum";
 import { DEFAULT_THEME_ID } from "@/lib/constants/themes";
 import {
@@ -125,6 +126,7 @@ export function projectPublicDeadlines(state: DemoState): PublicDeadline[] {
 
 export function projectModerationDeadlines(state: DemoState): ModerationDeadline[] {
   const profilesById = new Map(state.profiles.map((p) => [p.id, p]));
+  const approved = state.deadlines.filter((d) => d.status === "approved");
   return state.deadlines
     .map((d) => {
       const author = d.created_by ? profilesById.get(d.created_by) : null;
@@ -136,6 +138,8 @@ export function projectModerationDeadlines(state: DemoState): ModerationDeadline
         author_email: author?.email ?? "",
         author_prestige: author?.prestige_score ?? 0,
         author_is_trusted: isUserTrusted(author),
+        possible_duplicates:
+          d.status === "pending" ? findPossibleDuplicates(d, approved) : [],
       };
     })
     .sort((a, b) => {

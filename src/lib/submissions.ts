@@ -1,4 +1,10 @@
-import type { Deadline, MySubmission } from "@/types/cs2do";
+import { getManilaDateKey } from "@/lib/filters";
+import type {
+  Deadline,
+  MySubmission,
+  PossibleDuplicate,
+  PublicDeadline,
+} from "@/types/cs2do";
 
 export const MAX_REJECTION_REASON_LENGTH = 300;
 
@@ -69,4 +75,60 @@ export function buildMySubmissions(
       if (a.status !== b.status) return a.status === "pending" ? -1 : 1;
       return Date.parse(b.created_at) - Date.parse(a.created_at);
     });
+}
+
+/** The same title this many days apart can still be one post with a wrong date. */
+const DUPLICATE_TITLE_DAYS = 14;
+const MAX_DUPLICATES_SHOWN = 3;
+
+const normalizeTitle = (title: string) =>
+  title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * Approved posts that may already cover a pending one: same subject, and either
+ * due the same day or named the same. Posts for two different sections, such as
+ * Lab 1A and Lab 1B, are never duplicates.
+ */
+export function findPossibleDuplicates(
+  post: Pick<
+    Deadline,
+    "id" | "course_id" | "title" | "section_label" | "start_at"
+  >,
+  approved: Array<PossibleDuplicate & Pick<PublicDeadline, "course_id">>
+): PossibleDuplicate[] {
+  const title = normalizeTitle(post.title);
+  const section = post.section_label?.trim().toLowerCase();
+
+  return approved
+    .filter((other) => {
+      if (other.id === post.id || other.course_id !== post.course_id) {
+        return false;
+      }
+      const otherSection = other.section_label?.trim().toLowerCase();
+      if (section && otherSection && section !== otherSection) return false;
+
+      const sameTitle = normalizeTitle(other.title) === title;
+      if (!post.start_at || !other.start_at) return sameTitle;
+      if (
+        post.course_id &&
+        getManilaDateKey(post.start_at) === getManilaDateKey(other.start_at)
+      ) {
+        return true;
+      }
+      const gapMs = Math.abs(
+        Date.parse(post.start_at) - Date.parse(other.start_at)
+      );
+      return sameTitle && gapMs <= DUPLICATE_TITLE_DAYS * DAY_MS;
+    })
+    .slice(0, MAX_DUPLICATES_SHOWN)
+    .map((other) => ({
+      id: other.id,
+      title: other.title,
+      section_label: other.section_label,
+      date_precision: other.date_precision,
+      start_at: other.start_at,
+      end_at: other.end_at,
+      is_all_day: other.is_all_day,
+      custom_date_text: other.custom_date_text,
+    }));
 }

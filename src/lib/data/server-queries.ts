@@ -12,7 +12,11 @@ import {
   projectPublicDeadlines,
 } from "@/lib/data/demo-store";
 import { isModerator, isUserTrusted } from "@/lib/filters";
-import { buildMySubmissions, type MySubmissionRow } from "@/lib/submissions";
+import {
+  buildMySubmissions,
+  findPossibleDuplicates,
+  type MySubmissionRow,
+} from "@/lib/submissions";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
   createSupabasePublicClient,
@@ -215,6 +219,7 @@ export interface AdminSnapshot {
   semester: Semester;
   currentUser: UserProfile | null;
   courses: Course[];
+  /** Posts waiting for review. */
   moderationDeadlines: ModerationDeadline[];
   profiles: UserProfile[];
   allowlist: AllowlistEntry[];
@@ -237,7 +242,7 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
     };
   }
 
-  const [cookieStore, { semester, courses }] = await Promise.all([
+  const [cookieStore, { semester, courses, publicDeadlines }] = await Promise.all([
     cookies(),
     getCachedPublicBoardData(),
   ]);
@@ -301,6 +306,7 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
       .from("deadlines")
       .select("*")
       .eq("semester_id", semester.id)
+      .eq("status", "pending")
       .order("created_at", { ascending: false }),
     supabase
       .from("profiles")
@@ -329,6 +335,7 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
       author_email: author?.email ?? "",
       author_prestige: author?.prestige_score ?? 0,
       author_is_trusted: isUserTrusted(author),
+      possible_duplicates: findPossibleDuplicates(d, publicDeadlines),
     };
   });
 

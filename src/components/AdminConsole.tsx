@@ -5,20 +5,22 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import {
+  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
+  ExternalLink,
   EyeOff,
+  Pencil,
   Plus,
   RotateCcw,
   ShieldCheck,
   Trash2,
-  UserCheck,
   XCircle,
 } from "lucide-react";
+import { AdminMembers } from "@/components/AdminMembers";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LedgerSelect } from "@/components/LedgerSelect";
 import { SiteFooter } from "@/components/SiteFooter";
-import { broadcastBoardChange } from "@/lib/supabase/realtime";
 import {
   deleteCourseAction,
   forgetRemovedMemberAction,
@@ -66,10 +68,15 @@ import {
   formatDeadlineDateSummary,
   formatEntryTimestamp,
   getRoleLabel,
+  getSafeExternalUrl,
   getTrackLabel,
   isAdmin,
   isModerator,
 } from "@/lib/filters";
+import { useLiveRefresh } from "@/lib/hooks/useLiveRefresh";
+import { useMinuteClock } from "@/lib/hooks/useMinuteClock";
+import { buildMemberRows, type MemberRow } from "@/lib/members";
+import { formatNotificationRelativeTime } from "@/lib/notifications";
 import {
   MAX_REJECTION_REASON_LENGTH,
   REJECTION_REASON_PRESETS,
@@ -80,6 +87,7 @@ import type {
   ModerationDeadline,
   RemovedMember,
   Track,
+  UserProfile,
   UserRole,
 } from "@/types/cs2do";
 
@@ -91,6 +99,9 @@ type AdminTab = "queue" | "courses" | "allowlist";
 
 const NO_REMOVED_MEMBERS: RemovedMember[] = [];
 
+const normalizeCode = (code: string) =>
+  code.trim().replace(/\s+/g, " ").toLowerCase();
+
 export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   const router = useRouter();
   const isDemo = initialSnapshot.mode === "demo";
@@ -99,7 +110,17 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>("queue");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
+  const now = useMinuteClock();
+  const announceChange = useLiveRefresh(!isDemo, () => router.refresh());
+  // Posts reviewed here leave the queue at once, before the server confirms.
+  const [reviewedIds, setReviewedIds] = useState<ReadonlySet<string>>(
+    () => new Set()
+  );
+
   // Course form state
+  const [editingCourse, setEditingCourse] = useState<Course | null>(null);
+  const [isSavingCourse, setIsSavingCourse] = useState(false);
+  const courseCodeRef = useRef<HTMLInputElement>(null);
   const [courseCode, setCourseCode] = useState("");
   const [courseNickname, setCourseNickname] = useState("");
   const [courseTitle, setCourseTitle] = useState("");
@@ -129,6 +150,11 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     isRegistered: boolean;
   } | null>(null);
   const [isRemovingAllowlist, setIsRemovingAllowlist] = useState(false);
+  const [pendingRoleChange, setPendingRoleChange] = useState<{
+    profile: UserProfile;
+    role: UserRole;
+  } | null>(null);
+  const [isChangingRole, setIsChangingRole] = useState(false);
   const [pendingForget, setPendingForget] = useState<RemovedMember | null>(
     null
   );
@@ -222,32 +248,32 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
   ]);
 
   const pendingItems = useMemo(
-    () => moderationDeadlines.filter((d) => d.status === "pending"),
-    [moderationDeadlines]
+    () =>
+      moderationDeadlines.filter(
+        (d) => d.status === "pending" && !reviewedIds.has(d.id)
+      ),
+    [moderationDeadlines, reviewedIds]
   );
+
+  // Once the server's list no longer has a reviewed post, stop tracking it.
+  useEffect(() => {
+    setReviewedIds((prev) => {
+      const stillListed = moderationDeadlines.filter((d) => prev.has(d.id));
+      return stillListed.length === prev.size
+        ? prev
+        : new Set(stillListed.map((d) => d.id));
+    });
+  }, [moderationDeadlines]);
 
   const courseById = useMemo(
     () => new Map(courses.map((c) => [c.id, c])),
     [courses]
   );
 
-  const profileByEmail = useMemo(
-    () => new Map(profiles.map((p) => [p.email.toLowerCase(), p])),
-    [profiles]
+  const memberRows = useMemo(
+    () => buildMemberRows(profiles, allowlist),
+    [profiles, allowlist]
   );
-
-  const { signedInAllowlist, pendingAllowlist } = useMemo(() => {
-    const signedIn: typeof allowlist = [];
-    const pending: typeof allowlist = [];
-    for (const entry of allowlist) {
-      if (profileByEmail.has(entry.email.toLowerCase())) {
-        signedIn.push(entry);
-      } else {
-        pending.push(entry);
-      }
-    }
-    return { signedInAllowlist: signedIn, pendingAllowlist: pending };
-  }, [allowlist, profileByEmail]);
 
   const handlePersonaChange = (personaId: DemoPersonaId) => {
     if (!demoState) return;
@@ -280,60 +306,111 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       }
     }
 
-    const res = await reviewDeadlineAction(deadlineId, decision, reason);
+    const setReviewed = (reviewed: boolean) =>
+      setReviewedIds((prev) => {
+        const next = new Set(prev);
+        if (reviewed) next.add(deadlineId);
+        else next.delete(deadlineId);
+        return next;
+      });
+
+    // Rejecting keeps its dialog open until saved, so only approving is instant.
+    if (decision === "approved") setReviewed(true);
+    const res = await reviewDeadlineAction(deadlineId, decision, reason).catch(
+      () => ({ ok: false, error: "Couldn't reach the server. Try again." })
+    );
     if (res.ok) {
+      setReviewed(true);
       showToast(
         decision === "approved" ? "Approved submission" : "Rejected submission"
       );
-      broadcastBoardChange();
+      announceChange();
       router.refresh();
     } else {
+      setReviewed(false);
       showToast(res.error ?? "Review failed.");
     }
     return res.ok;
   };
 
-  const handleAddCourse = async (e: React.FormEvent) => {
+  const resetCourseForm = () => {
+    setEditingCourse(null);
+    setCourseCode("");
+    setCourseNickname("");
+    setCourseTitle("");
+    setCourseTrack("both");
+    setCourseColor("maroon");
+  };
+
+  const handleEditCourse = (course: Course) => {
+    setEditingCourse(course);
+    setCourseCode(course.code);
+    setCourseNickname(course.nickname ?? "");
+    setCourseTitle(course.title);
+    setCourseTrack(course.track);
+    setCourseColor(course.color_token);
+    // On phones the form sits below the list, so bring all of it into view.
+    courseCodeRef.current?.focus({ preventScroll: true });
+    courseCodeRef.current?.form?.scrollIntoView({ block: "nearest" });
+  };
+
+  // Saving over another subject's code would replace that subject's details.
+  // A removed subject can be added again, which brings it back.
+  const courseCodeClash = courses.find(
+    (c) =>
+      c.id !== editingCourse?.id &&
+      (c.is_active || editingCourse !== null) &&
+      normalizeCode(c.code) === normalizeCode(courseCode)
+  );
+
+  const handleSaveCourse = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!courseCode.trim() || !courseTitle.trim()) return;
+    if (
+      !courseCode.trim() ||
+      !courseTitle.trim() ||
+      courseCodeClash ||
+      isSavingCourse
+    ) {
+      return;
+    }
+
+    const fields = {
+      id: editingCourse?.id,
+      code: courseCode,
+      nickname: courseNickname || null,
+      title: courseTitle,
+      track: courseTrack,
+      color_token: courseColor,
+    };
+    const savedMsg = editingCourse ? "Subject updated" : "Subject added";
 
     if (isDemo && demoState) {
       try {
-        const next = upsertDemoCourse(demoState, {
-          code: courseCode,
-          nickname: courseNickname || null,
-          title: courseTitle,
-          track: courseTrack,
-          color_token: courseColor,
-        });
-        setDemoState(next);
-        setCourseCode("");
-        setCourseNickname("");
-        setCourseTitle("");
-        showToast("Course saved");
+        setDemoState(upsertDemoCourse(demoState, fields));
+        resetCourseForm();
+        showToast(savedMsg);
       } catch (err) {
         showToast(err instanceof Error ? err.message : "Save failed.");
       }
       return;
     }
 
-    const res = await upsertCourseAction({
-      semester_id: initialSnapshot.semester.id,
-      code: courseCode,
-      nickname: courseNickname || null,
-      title: courseTitle,
-      track: courseTrack,
-      color_token: courseColor,
-    });
-    if (res.ok) {
-      setCourseCode("");
-      setCourseNickname("");
-      setCourseTitle("");
-      showToast("Course saved");
-      broadcastBoardChange();
-      router.refresh();
-    } else {
-      showToast(res.error ?? "Save failed.");
+    setIsSavingCourse(true);
+    try {
+      const res = await upsertCourseAction({
+        ...fields,
+        semester_id: initialSnapshot.semester.id,
+      });
+      if (res.ok) {
+        resetCourseForm();
+        showToast(savedMsg);
+        announceChange();
+        router.refresh();
+      } else {
+        showToast(res.error ?? "Save failed.");
+      }
+    } finally {
+      setIsSavingCourse(false);
     }
   };
 
@@ -346,7 +423,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     const res = await deleteCourseAction(id);
     if (res.ok) {
       showToast("Course removed");
-      broadcastBoardChange();
+      announceChange();
       router.refresh();
     } else {
       showToast(res.error ?? "Delete failed.");
@@ -358,6 +435,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     setIsDeletingCourse(true);
     try {
       await handleDeleteCourse(pendingCourseDeletion.id);
+      if (editingCourse?.id === pendingCourseDeletion.id) resetCourseForm();
       setPendingCourseDeletion(null);
     } finally {
       setIsDeletingCourse(false);
@@ -410,7 +488,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       if (res.ok) {
         showToast("Loaded curriculum preset");
         setPendingPresetLoad(null);
-        broadcastBoardChange();
+        announceChange();
         router.refresh();
       } else {
         showToast(res.error ?? "Preset import failed.");
@@ -499,7 +577,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       const res = await restoreRemovedMemberAction(member.email);
       if (res.ok) {
         showToast(`${name} is back on the allowlist`);
-        broadcastBoardChange();
+        announceChange();
         router.refresh();
       } else {
         showToast(res.error ?? "Undo failed.");
@@ -567,6 +645,27 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       showToast(res.error ?? "Update failed.");
     }
   };
+
+  const confirmRoleChange = async () => {
+    if (!pendingRoleChange || isChangingRole) return;
+    setIsChangingRole(true);
+    try {
+      await handleRoleChange(
+        pendingRoleChange.profile.id,
+        pendingRoleChange.role
+      );
+      setPendingRoleChange(null);
+    } finally {
+      setIsChangingRole(false);
+    }
+  };
+
+  const handleAskRemoveMember = (row: MemberRow) =>
+    setPendingAllowlistRemoval({
+      email: row.email,
+      displayName: row.profile?.display_name ?? null,
+      isRegistered: Boolean(row.profile),
+    });
 
   const authorized = isModerator(currentUser);
 
@@ -659,7 +758,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                   [
                     ["queue", `Pending Queue (${pendingItems.length})`],
                     ["courses", `Courses (${activeCourses.length})`],
-                    ["allowlist", `Allowlist & Trust (${allowlist.length})`],
+                    ["allowlist", `Members (${memberRows.length})`],
                   ] as Array<[AdminTab, string]>
                 ).map(([tabId, label]) => {
                   const active = activeTab === tabId;
@@ -713,6 +812,9 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                         const token = course
                           ? COLOR_TOKEN_STYLES[course.color_token]
                           : COLOR_TOKEN_STYLES.slate;
+                        const referenceUrl = getSafeExternalUrl(
+                          item.reference_url
+                        );
                         return (
                           <m.div
                             layout="position"
@@ -727,7 +829,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                             className="cs2do-glass-subtle rounded-[6px] border border-hairline bg-surface p-4"
                           >
                             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                              <div className="space-y-1.5">
+                              <div className="min-w-0 space-y-1.5">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <span
                                     className={`rounded-[4px] border px-2 py-0.5 font-mono-tabular text-xs font-medium ${
@@ -769,8 +871,58 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                   </p>
                                 )}
 
+                                {referenceUrl && (
+                                  <a
+                                    href={referenceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-accent hover:underline"
+                                  >
+                                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="break-all">
+                                      {referenceUrl}
+                                    </span>
+                                  </a>
+                                )}
+
+                                {item.possible_duplicates.length > 0 && (
+                                  <div className="flex items-start gap-2 rounded-[4px] border border-warning-border bg-warning-bg px-2.5 py-2 text-xs text-warning-ink">
+                                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                    <div className="min-w-0">
+                                      <div className="font-semibold">
+                                        Might already be on the board
+                                      </div>
+                                      <ul>
+                                        {item.possible_duplicates.map((dup) => (
+                                          <li key={dup.id}>
+                                            {dup.title}
+                                            {dup.section_label
+                                              ? ` · ${dup.section_label}`
+                                              : ""}{" "}
+                                            ({formatDeadlineDateSummary(dup)})
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  </div>
+                                )}
+
                                 <div className="pt-1 text-xs text-ink-muted">
-                                  Real submitter:{" "}
+                                  <span
+                                    suppressHydrationWarning
+                                    title={formatEntryTimestamp(
+                                      item.created_at
+                                    )}
+                                  >
+                                    Sent{" "}
+                                    {formatNotificationRelativeTime(
+                                      item.created_at,
+                                      now
+                                    ).replace(/^(Just|Yesterday)/, (word) =>
+                                      word.toLowerCase()
+                                    )}
+                                  </span>{" "}
+                                  · Real submitter:{" "}
                                   <span className="font-semibold text-ink">
                                     {item.author_display_name}
                                   </span>{" "}
@@ -825,7 +977,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
             {/* TAB 2: COURSES */}
             {activeTab === "courses" && (
               <div className="grid gap-5 lg:grid-cols-5">
-                <div className="space-y-4 lg:col-span-3">
+                <div className="min-w-0 space-y-4 lg:col-span-3">
                   <div className="cs2do-glass-subtle overflow-hidden rounded-[6px] border border-hairline bg-surface">
                     <div className="border-b border-hairline bg-subtle px-4 py-3">
                       <h2 className="font-serif-display text-base font-semibold text-ink">
@@ -838,7 +990,11 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                         return (
                           <div
                             key={c.id}
-                            className="flex items-center justify-between px-4 py-3 transition-colors hover:bg-hover"
+                            className={`flex items-center justify-between gap-2 px-4 py-3 transition-colors ${
+                              editingCourse?.id === c.id
+                                ? "bg-accent-tint"
+                                : "hover:bg-hover"
+                            }`}
                           >
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
@@ -851,18 +1007,30 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                   {getTrackLabel(c.track)}
                                 </span>
                               </div>
-                              <p className="mt-1 truncate text-xs text-ink-muted">
+                              <p className="mt-1 text-xs text-ink-muted">
                                 {c.title}
                               </p>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => setPendingCourseDeletion(c)}
-                              aria-label={`Delete ${c.code}`}
-                              className="rounded-[4px] p-1.5 text-ink-muted transition-colors hover:bg-accent-tint hover:text-accent"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
+                            <div className="flex shrink-0 items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => handleEditCourse(c)}
+                                title={`Edit ${c.code}`}
+                                aria-label={`Edit ${c.code}`}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-ink-muted transition-colors hover:bg-rail hover:text-ink"
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPendingCourseDeletion(c)}
+                                title={`Delete ${c.code}`}
+                                aria-label={`Delete ${c.code}`}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-ink-muted transition-colors hover:bg-accent-tint hover:text-accent"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
                           </div>
                         );
                       })}
@@ -872,16 +1040,20 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
                 <div className="space-y-4 lg:col-span-2">
                   <form
-                    onSubmit={handleAddCourse}
-                    className="cs2do-glass-subtle space-y-3 rounded-[6px] border border-hairline bg-surface p-4"
+                    onSubmit={handleSaveCourse}
+                    className="scroll-my-4 cs2do-glass-subtle space-y-3 rounded-[6px] border border-hairline bg-surface p-4"
                   >
                     <h3 className="font-serif-display text-base font-semibold text-ink">
-                      Add or update major subject
+                      {editingCourse
+                        ? `Edit ${editingCourse.code}`
+                        : "Add major subject"}
                     </h3>
                     <div className="grid grid-cols-2 gap-2">
                       <input
+                        ref={courseCodeRef}
                         type="text"
                         required
+                        aria-label="Subject code"
                         placeholder="Code (e.g. CMSC 125)"
                         value={courseCode}
                         onChange={(e) => setCourseCode(e.target.value)}
@@ -889,6 +1061,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                       />
                       <input
                         type="text"
+                        aria-label="Nickname"
                         placeholder="Nickname (e.g. OS)"
                         value={courseNickname}
                         onChange={(e) => setCourseNickname(e.target.value)}
@@ -898,6 +1071,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     <input
                       type="text"
                       required
+                      aria-label="Full course title"
                       placeholder="Full course title"
                       value={courseTitle}
                       onChange={(e) => setCourseTitle(e.target.value)}
@@ -929,13 +1103,52 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                         }))}
                       />
                     </div>
-                    <button
-                      type="submit"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] bg-accent px-3 py-2 text-xs font-medium text-on-accent transition-colors hover:bg-accent-hover"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>Save subject</span>
-                    </button>
+                    {courseCodeClash && (
+                      <div
+                        role="alert"
+                        className="rounded-[4px] border border-warning-border bg-warning-bg px-2.5 py-2 text-xs text-warning-ink"
+                      >
+                        {courseCodeClash.is_active ? (
+                          <>
+                            {courseCodeClash.code} is already on the list.{" "}
+                            <button
+                              type="button"
+                              onClick={() => handleEditCourse(courseCodeClash)}
+                              className="font-semibold underline"
+                            >
+                              Edit it instead
+                            </button>
+                          </>
+                        ) : (
+                          `${courseCodeClash.code} belongs to a subject that was removed. To bring it back, add it as a new subject.`
+                        )}
+                      </div>
+                    )}
+                    <div className="flex gap-2">
+                      {editingCourse && (
+                        <button
+                          type="button"
+                          onClick={resetCourseForm}
+                          className="rounded-[4px] border border-hairline bg-surface-solid px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                      <button
+                        type="submit"
+                        disabled={isSavingCourse || Boolean(courseCodeClash)}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[4px] bg-accent px-3 py-2 text-xs font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {!editingCourse && <Plus className="h-3.5 w-3.5" />}
+                        <span>
+                          {isSavingCourse
+                            ? "Saving..."
+                            : editingCourse
+                            ? "Save changes"
+                            : "Add subject"}
+                        </span>
+                      </button>
+                    </div>
                   </form>
 
                   <div className="cs2do-glass-subtle space-y-2.5 rounded-[6px] border border-hairline bg-surface p-4">
@@ -980,200 +1193,18 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                 )}
                 <div className="grid gap-5 lg:grid-cols-5">
                   <div className="min-w-0 space-y-4 lg:col-span-3">
-                    <div className="cs2do-glass-subtle overflow-hidden rounded-[6px] border border-hairline bg-surface">
-                      <div className="border-b border-hairline bg-subtle px-4 py-3">
-                        <h2 className="font-serif-display text-base font-semibold text-ink">
-                          Registered block members &amp; Prestige
-                        </h2>
-                      </div>
-                      <div className="divide-y divide-hairline">
-                        {profiles.map((p) => (
-                          <div
-                            key={p.id}
-                            className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
-                          >
-                            <div>
-                              <div className="flex items-center gap-2 text-sm font-medium text-ink">
-                                <span>{p.display_name}</span>
-                                <span className="rounded-[4px] border border-hairline bg-rail px-1.5 py-0.5 font-mono-tabular text-[11px] font-medium text-ink">
-                                  {p.prestige_score} pts
-                                </span>
-                              </div>
-                              <div className="text-xs text-ink-muted">
-                                {p.email}
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                              {p.role === "admin" || p.role === "block_rep" ? (
-                                <span
-                                  title="Admins and Moderators are automatically trusted"
-                                  className="inline-flex items-center gap-1 rounded-[4px] border border-forest-hairline bg-forest-tint px-2 py-1 text-xs font-medium text-forest"
-                                >
-                                  <UserCheck className="h-3.5 w-3.5" />
-                                  <span>Trusted</span>
-                                </span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  disabled={!canManageAdminSettings}
-                                  onClick={() =>
-                                    handleToggleTrust(p.id, p.manual_trusted)
-                                  }
-                                  className={`inline-flex items-center gap-1 rounded-[4px] border px-2 py-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
-                                    p.manual_trusted
-                                      ? "border-forest-hairline bg-forest-tint text-forest"
-                                      : "border-hairline bg-surface-solid text-ink-muted"
-                                  }`}
-                                >
-                                  <UserCheck className="h-3.5 w-3.5" />
-                                  <span>
-                                    {p.manual_trusted
-                                      ? "Manual Trusted"
-                                      : "Trust"}
-                                  </span>
-                                </button>
-                              )}
-
-                              {p.role === "admin" ? (
-                                <span
-                                  title="Admin accounts cannot be demoted"
-                                  className="inline-flex items-center gap-1 rounded-[4px] border border-accent-hairline bg-accent-tint px-2.5 py-1 text-xs font-medium text-accent"
-                                >
-                                  <ShieldCheck className="h-3.5 w-3.5" />
-                                  <span>Admin</span>
-                                </span>
-                              ) : (
-                                <LedgerSelect
-                                  ariaLabel={`Role for ${p.display_name}`}
-                                  size="sm"
-                                  className="w-28"
-                                  menuMinWidth={128}
-                                  value={p.role}
-                                  disabled={!canManageAdminSettings}
-                                  onChange={(val) =>
-                                    handleRoleChange(p.id, val as UserRole)
-                                  }
-                                  options={[
-                                    { value: "student", label: "User" },
-                                    { value: "block_rep", label: "Moderator" },
-                                  ]}
-                                />
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="cs2do-glass-subtle overflow-hidden rounded-[6px] border border-hairline bg-surface">
-                      <div className="border-b border-hairline bg-subtle px-4 py-3">
-                        <h3 className="font-serif-display text-base font-semibold text-ink">
-                          Allowlisted emails ({allowlist.length})
-                        </h3>
-                      </div>
-                      {(() => {
-                        const renderAllowlistRow = (
-                          entry: (typeof allowlist)[number]
-                        ) => {
-                          const matchedProfile = profileByEmail.get(
-                            entry.email.toLowerCase()
-                          );
-                          const effectiveRole =
-                            matchedProfile?.role ?? entry.default_role;
-                          const isSelf =
-                            entry.email.toLowerCase() ===
-                            currentUser?.email.toLowerCase();
-                          const canRemoveEntry =
-                            !isSelf &&
-                            effectiveRole !== "admin" &&
-                            (canManageAdminSettings ||
-                              (authorized && effectiveRole === "student"));
-                          return (
-                            <div
-                              key={entry.email}
-                              className="flex items-center justify-between gap-2 px-4 py-2.5"
-                            >
-                              <div className="min-w-0">
-                                {matchedProfile ? (
-                                  <>
-                                    <div className="truncate font-medium text-ink">
-                                      {matchedProfile.display_name}
-                                    </div>
-                                    <div className="truncate font-mono-tabular text-[11px] text-ink-muted">
-                                      {entry.email}
-                                    </div>
-                                  </>
-                                ) : (
-                                  <div className="truncate font-mono-tabular font-medium text-ink">
-                                    {entry.email}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="flex shrink-0 items-center gap-2.5">
-                                <span className="text-ink-muted">
-                                  {getRoleLabel(effectiveRole)}
-                                </span>
-                                {canRemoveEntry && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setPendingAllowlistRemoval({
-                                        email: entry.email,
-                                        displayName:
-                                          matchedProfile?.display_name ?? null,
-                                        isRegistered: Boolean(matchedProfile),
-                                      })
-                                    }
-                                    title={`Remove ${entry.email}`}
-                                    aria-label={`Remove ${entry.email}`}
-                                    className="rounded-[4px] p-1 text-ink-muted hover:bg-accent-tint hover:text-accent"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        };
-
-                        return (
-                          <div>
-                            <div className="flex items-center justify-between border-b border-hairline bg-subtle px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                              <span>Signed in</span>
-                              <span className="font-mono-tabular">
-                                {signedInAllowlist.length}
-                              </span>
-                            </div>
-                            <div className="divide-y divide-hairline text-xs">
-                              {signedInAllowlist.length > 0 ? (
-                                signedInAllowlist.map(renderAllowlistRow)
-                              ) : (
-                                <div className="px-4 py-3 text-xs text-ink-muted">
-                                  No allowlisted members have signed in yet.
-                                </div>
-                              )}
-                            </div>
-
-                            <div className="flex items-center justify-between border-y border-hairline bg-subtle px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                              <span>Not signed in yet</span>
-                              <span className="font-mono-tabular">
-                                {pendingAllowlist.length}
-                              </span>
-                            </div>
-                            <div className="divide-y divide-hairline text-xs">
-                              {pendingAllowlist.length > 0 ? (
-                                pendingAllowlist.map(renderAllowlistRow)
-                              ) : (
-                                <div className="px-4 py-3 text-xs text-ink-muted">
-                                  Everyone on the allowlist has signed in.
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })()}
-                    </div>
+                    <AdminMembers
+                      rows={memberRows}
+                      currentEmail={currentUser?.email ?? null}
+                      isAdmin={canManageAdminSettings}
+                      onToggleTrust={(p) =>
+                        handleToggleTrust(p.id, p.manual_trusted)
+                      }
+                      onChangeRole={(profile, role) =>
+                        setPendingRoleChange({ profile, role })
+                      }
+                      onRemove={handleAskRemoveMember}
+                    />
 
                     {removedMembers.length > 0 && (
                       <div className="cs2do-glass-subtle overflow-hidden rounded-[6px] border border-hairline bg-surface">
@@ -1401,6 +1432,43 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
           if (!isLoadingPreset) setPendingPresetLoad(null);
         }}
         onConfirm={confirmLoadPreset}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingRoleChange)}
+        title={
+          pendingRoleChange?.role === "block_rep"
+            ? "Make them a Moderator?"
+            : "Remove Moderator access?"
+        }
+        details={
+          pendingRoleChange ? (
+            <div>
+              <div className="font-semibold text-ink">
+                {pendingRoleChange.profile.display_name}
+              </div>
+              <div className="font-mono-tabular text-ink-muted">
+                {pendingRoleChange.profile.email}
+              </div>
+            </div>
+          ) : null
+        }
+        description={
+          pendingRoleChange?.role === "block_rep"
+            ? "They will be able to review posts, see who sent anonymous ones, manage subjects, and add or remove Users."
+            : "They will no longer be able to open this page, review posts, or manage subjects and members."
+        }
+        confirmLabel={
+          pendingRoleChange?.role === "block_rep"
+            ? "Make Moderator"
+            : "Remove access"
+        }
+        loadingLabel="Saving..."
+        busy={isChangingRole}
+        onCancel={() => {
+          if (!isChangingRole) setPendingRoleChange(null);
+        }}
+        onConfirm={confirmRoleChange}
       />
 
       <ConfirmDialog
