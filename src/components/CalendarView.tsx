@@ -240,6 +240,10 @@ export function CalendarView({
 
   const daysInMonth = getDaysInMonth(year, monthIndex);
   const leadingBlanks = getFirstWeekdayOfMonth(year, monthIndex);
+  const todayWeekday =
+    todayKey.slice(0, 7) === monthKey
+      ? (leadingBlanks + Number(todayKey.slice(8, 10)) - 1) % 7
+      : null;
 
   const shiftMonth = (delta: number) => {
     const d = new Date(Date.UTC(year, monthIndex + delta, 1));
@@ -302,10 +306,14 @@ export function CalendarView({
 
         {/* Weekday Row */}
         <div className="grid grid-cols-7 border-b border-hairline bg-rail">
-          {WEEKDAYS.map((day) => (
+          {WEEKDAYS.map((day, idx) => (
             <div
               key={day}
-              className="px-2 py-2 text-center font-mono-tabular text-xs font-medium text-ink-muted"
+              className={`px-2 py-2 text-center font-mono-tabular text-xs ${
+                idx === todayWeekday
+                  ? "font-bold text-accent"
+                  : "font-medium text-ink-muted"
+              }`}
             >
               {day}
             </div>
@@ -338,13 +346,21 @@ export function CalendarView({
               const isToday = todayKey === dayKey;
               const isPastDay = dayKey < todayKey;
 
-              const cellSurfaceClass = isPastDay
+              // Only today has an accent outline, so it never looks like a
+              // selected day or an exam day.
+              const cellSurfaceClass = isToday
+                ? `ring-2 ring-inset ring-accent ${
+                    hasExam
+                      ? "bg-[var(--cs2do-exam-cell)] hover:bg-[var(--cs2do-exam-cell-hover)]"
+                      : "bg-surface hover:bg-hover"
+                  }`
+                : isPastDay
                 ? isSelected
-                  ? "bg-rail ring-1 ring-inset ring-ink/25"
-                  : "bg-subtle/75 hover:bg-hover"
+                  ? "bg-rail ring-2 ring-inset ring-ink/25"
+                  : "bg-rail/70 hover:bg-rail"
                 : hasExam
                 ? isSelected
-                  ? "bg-[var(--cs2do-exam-cell-selected)] ring-2 ring-inset ring-accent/45"
+                  ? "bg-[var(--cs2do-exam-cell-selected)] ring-2 ring-inset ring-forest/40"
                   : "bg-[var(--cs2do-exam-cell)] hover:bg-[var(--cs2do-exam-cell-hover)]"
                 : isSelected
                 ? "bg-canvas ring-2 ring-inset ring-forest/40"
@@ -357,7 +373,13 @@ export function CalendarView({
                   onDoubleClick={() => handleOpenDayZoom(dayKey)}
                   className={`${cellHeightClass} cursor-pointer p-1 transition-colors sm:p-2 ${cellSurfaceClass}`}
                 >
-                  <div className="flex items-center justify-between gap-1">
+                  <div
+                    className={`flex items-center justify-between sm:gap-1 ${
+                      isToday
+                        ? "-mx-1 -mt-1 bg-accent px-1 py-0.5 text-on-accent sm:-mx-2 sm:-mt-2 sm:px-2 sm:py-1"
+                        : ""
+                    }`}
+                  >
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
@@ -370,9 +392,12 @@ export function CalendarView({
                           handleOpenDayZoom(dayKey);
                         }}
                         aria-label={`Select ${dayKey} (double-tap to zoom in)`}
-                        className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-mono-tabular text-xs font-semibold transition-colors ${
+                        aria-current={isToday ? "date" : undefined}
+                        className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-mono-tabular font-semibold transition-colors ${
+                          isToday ? "text-[15px]" : "text-xs"
+                        } ${
                           isToday
-                            ? "bg-accent text-on-accent"
+                            ? "text-on-accent"
                             : isSelected
                             ? "bg-ink text-on-ink"
                             : isPastDay
@@ -383,15 +408,17 @@ export function CalendarView({
                         {dayNum}
                       </button>
                       {isToday && (
-                        <span className="hidden rounded-[3px] border border-accent-hairline bg-accent-tint px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold leading-none text-accent sm:inline-block">
+                        <span className="hidden text-xs font-semibold leading-none sm:inline-block">
                           Today
                         </span>
                       )}
                     </div>
                     {dayEvents.length > 0 && (
                       <span
-                        className={`rounded-full px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold leading-none sm:hidden ${
-                          isPastDay
+                        className={`rounded-full px-1 py-0.5 font-mono-tabular text-[10px] font-semibold leading-none sm:hidden ${
+                          isToday
+                            ? "bg-on-accent text-accent"
+                            : isPastDay
                             ? "bg-past-pill text-ink-muted"
                             : hasExam
                             ? "bg-accent text-on-accent"
