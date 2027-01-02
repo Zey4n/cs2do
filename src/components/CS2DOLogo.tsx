@@ -36,6 +36,28 @@ export function CS2DOIcon({
   );
 }
 
+/** The check from the logo on its own, in the current text color. */
+export function CS2DOCheck({
+  className,
+  label,
+}: {
+  className?: string;
+  label: string;
+}) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="45.7 30 137 104.3"
+      fill="currentColor"
+      role="img"
+      aria-label={label}
+      className={className}
+    >
+      <path d={CS2DO_ICON_PATHS.checkNodes} />
+    </svg>
+  );
+}
+
 interface CS2DOLogoProps {
   size?: "xs" | "sm" | "md";
   variant?: "default" | "inverted";

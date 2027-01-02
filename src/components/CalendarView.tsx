@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { CourseCodePill } from "@/components/CourseCodePill";
+import { CS2DOCheck } from "@/components/CS2DOLogo";
 import { COLOR_TOKEN_STYLES, UPM_PILL_STYLE } from "@/lib/constants/curriculum";
 import {
   formatDeadlineDateSummary,
@@ -414,13 +415,17 @@ export function CalendarView({
                         </span>
                       )}
                     </div>
-                    {dayEvents.length > 0 && (
+                    {dayEvents.length > 0 && isPastDay && (
+                      <CS2DOCheck
+                        label="Passed"
+                        className="h-2 w-auto shrink-0 text-forest min-[360px]:h-2.5 sm:h-3.5"
+                      />
+                    )}
+                    {dayEvents.length > 0 && !isPastDay && (
                       <span
                         className={`rounded-full px-1 py-0.5 font-mono-tabular text-[10px] font-semibold leading-none sm:hidden ${
                           isToday
                             ? "bg-on-accent text-accent"
-                            : isPastDay
-                            ? "bg-past-pill text-ink-muted"
                             : hasExam
                             ? "bg-accent text-on-accent"
                             : "bg-forest-tint text-forest"
