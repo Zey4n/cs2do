@@ -42,6 +42,7 @@ function formatManila(date: Date, options: Intl.DateTimeFormatOptions): string {
 /**
  * Miniature board for the setup window. It uses the same theme tokens as the
  * real board, so it recolors as soon as a theme is applied to the document.
+ * Its height follows the window so it fits with the options without scrolling.
  */
 export function BoardPreview({ layout, firstName, courses }: BoardPreviewProps) {
   const [now] = useState(() => new Date());
@@ -54,7 +55,7 @@ export function BoardPreview({ layout, firstName, courses }: BoardPreviewProps) 
           ? "Preview of the Compact display: filters and To Do List only"
           : "Preview of the Default display: greeting, clock, subject summary, filters and To Do List"
       }
-      className="pointer-events-none h-52 overflow-hidden rounded-[6px] border border-hairline-strong bg-canvas select-none sm:h-60"
+      className="pointer-events-none h-[clamp(8rem,calc(var(--cs2do-vh)*0.9-468px),15rem)] overflow-hidden rounded-[6px] border border-hairline-strong bg-canvas select-none sm:h-[clamp(8rem,calc(var(--cs2do-vh)*0.9-412px),15rem)] sm:[@media(max-height:800px)]:h-[clamp(5.5rem,calc(var(--cs2do-vh)*0.9-352px),15rem)]"
     >
       <div aria-hidden="true">
         <div className="h-[2px] bg-forest" />

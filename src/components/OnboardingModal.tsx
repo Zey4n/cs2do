@@ -71,12 +71,13 @@ const LAYOUT_OPTIONS: Array<{
   },
 ];
 
-type SetupStep = 1 | 2 | 3;
+type SetupStep = 1 | 2 | 3 | 4;
 
 const SETUP_STEPS: Array<{ id: SetupStep; label: string }> = [
   { id: 1, label: "You" },
-  { id: 2, label: "Board look" },
-  { id: 3, label: "Subjects" },
+  { id: 2, label: "Subjects" },
+  { id: 3, label: "Layout" },
+  { id: 4, label: "Theme" },
 ];
 
 const SECTION_PRESETS = ["All", "Lab 1A", "Lab 1B", "Custom"] as const;
@@ -119,9 +120,18 @@ export function OnboardingModal({
   const dialogRef = useDialog<HTMLDivElement>(visible, handleCancel, {
     isBusy: isFirstTime || saving,
   });
+  const showNoSubjectsError = () => {
+    setErrorMsg("Select at least one subject for your board.");
+    setDirection(step > 2 ? -1 : 1);
+    setStep(2);
+  };
   const goToStep = (next: SetupStep) => {
     if (next > 1 && !firstName.trim()) {
       setErrorMsg("Please enter what CS2DO should call you.");
+      return;
+    }
+    if (next > 2 && selectedMap.size === 0) {
+      showNoSubjectsError();
       return;
     }
     setErrorMsg(null);
@@ -133,6 +143,7 @@ export function OnboardingModal({
   };
   useBackToClose(visible && step >= 2, handleBack);
   useBackToClose(visible && step >= 3, handleBack);
+  useBackToClose(visible && step >= 4, handleBack);
   useBodyScrollLock(visible);
 
   const activeCourses = useMemo(
@@ -273,7 +284,7 @@ export function OnboardingModal({
       return;
     }
     if (selectedMap.size === 0) {
-      setErrorMsg("Select at least one subject for your board.");
+      showNoSubjectsError();
       return;
     }
 
@@ -290,7 +301,7 @@ export function OnboardingModal({
       }));
 
     if (enrollments.length === 0) {
-      setErrorMsg("Select at least one subject for your board.");
+      showNoSubjectsError();
       setSaving(false);
       return;
     }
@@ -401,6 +412,14 @@ export function OnboardingModal({
     );
   };
 
+  const boardPreview = (
+    <BoardPreview
+      layout={selectedLayout}
+      firstName={firstName.trim() || "there"}
+      courses={previewCourses}
+    />
+  );
+
   return (
     <AnimatePresence>
       {open && currentUser && (
@@ -428,15 +447,15 @@ export function OnboardingModal({
             className="relative z-10 flex max-h-[calc(var(--cs2do-vh)*0.9)] w-full max-w-xl flex-col overflow-hidden rounded-[6px] border border-hairline bg-surface-solid"
           >
             {/* Top bar */}
-            <div className="flex touch-none items-center justify-between border-b border-hairline bg-subtle px-6 py-4">
+            <div className="flex touch-none items-center justify-between border-b border-hairline bg-subtle px-6 py-4 sm:[@media(max-height:800px)]:py-2.5">
               <div className="flex items-center gap-2.5">
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] border border-accent-hairline bg-accent-tint text-accent">
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                 </span>
                 <span className="font-mono-tabular text-xs font-medium text-ink-muted">
                   {isFirstTime
-                    ? `Step ${step} of 3 · ${semester.name}`
-                    : `Edit Profile & Subjects · Step ${step} of 3`}
+                    ? `Step ${step} of 4 · ${semester.name}`
+                    : `Edit Profile & Subjects · Step ${step} of 4`}
                 </span>
               </div>
               {!isFirstTime && (
@@ -454,7 +473,7 @@ export function OnboardingModal({
             {/* Progress bar, also a shortcut between steps */}
             <div
               aria-label="Setup progress"
-              className="grid shrink-0 grid-cols-3 gap-1.5 px-6 pt-3.5"
+              className="grid shrink-0 grid-cols-4 gap-1.5 px-6 pt-3.5"
             >
               {SETUP_STEPS.map(({ id, label }) => (
                 <button
@@ -491,7 +510,7 @@ export function OnboardingModal({
 
             <div
               ref={scrollRef}
-              className="flex-1 overflow-y-auto overscroll-contain px-6 py-5"
+              className="flex-1 overflow-y-auto overscroll-contain px-6 py-5 sm:[@media(max-height:800px)]:py-3"
             >
               <AnimatePresence
                 mode="wait"
@@ -514,7 +533,7 @@ export function OnboardingModal({
                       <p className="mt-1 text-sm text-ink-muted">
                         {isFirstTime
                           ? "Personalize your board so you only see deadlines for your enrolled subjects."
-                          : "Update your name, track, board look, or subjects anytime."}
+                          : "Update your name, track, subjects, layout, or theme anytime."}
                       </p>
                     </div>
 
@@ -601,137 +620,6 @@ export function OnboardingModal({
                   >
                     <div>
                       <h2 className="font-serif-display text-xl font-semibold text-ink">
-                        How should your board look?
-                      </h2>
-                      <p className="mt-1 text-xs text-ink-muted">
-                        Pick a layout and a theme. The preview updates as you
-                        choose.
-                      </p>
-                    </div>
-
-                    <div className="space-y-5">
-                      <BoardPreview
-                        layout={selectedLayout}
-                        firstName={firstName.trim() || "there"}
-                        courses={previewCourses}
-                      />
-
-                      <div className="space-y-2">
-                        <h3
-                          id="setup-layout-label"
-                          className="text-[13px] font-semibold text-ink"
-                        >
-                          Layout
-                        </h3>
-                        <div
-                          role="group"
-                          aria-labelledby="setup-layout-label"
-                          className="grid grid-cols-2 gap-2.5"
-                        >
-                          {LAYOUT_OPTIONS.map((option) => {
-                            const active = selectedLayout === option.id;
-                            return (
-                              <button
-                                key={option.id}
-                                type="button"
-                                aria-pressed={active}
-                                onClick={() => setSelectedLayout(option.id)}
-                                className={`rounded-[4px] border p-3 text-left transition-colors active:scale-[0.99] ${
-                                  active
-                                    ? "border-accent bg-accent-tint"
-                                    : "border-hairline bg-subtle hover:bg-hover"
-                                }`}
-                              >
-                                <span className="flex items-center justify-between gap-1.5">
-                                  <span className="text-[13px] font-semibold text-ink">
-                                    {option.name}
-                                  </span>
-                                  <span
-                                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                                      active
-                                        ? "border-accent bg-accent text-on-accent"
-                                        : "border-hairline-strong bg-surface-solid"
-                                    }`}
-                                  >
-                                    {active && <Check className="h-2.5 w-2.5" />}
-                                  </span>
-                                </span>
-                                <span className="mt-1 block text-[11px] leading-snug text-ink-muted">
-                                  {option.description}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <h3
-                          id="setup-theme-label"
-                          className="text-[13px] font-semibold text-ink"
-                        >
-                          Theme
-                        </h3>
-                        <div
-                          role="group"
-                          aria-labelledby="setup-theme-label"
-                          className="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
-                        >
-                          {CS2DO_THEMES.map((theme) => {
-                            const active = selectedTheme === theme.id;
-                            return (
-                              <button
-                                key={theme.id}
-                                type="button"
-                                aria-pressed={active}
-                                title={theme.description}
-                                onClick={() => {
-                                  setSelectedTheme(theme.id);
-                                  applyThemeToDocument(theme.id, false);
-                                }}
-                                className={`flex items-center justify-between gap-1.5 rounded-[4px] border px-3 py-2.5 text-left transition-colors active:scale-[0.99] ${
-                                  active
-                                    ? "border-accent bg-accent-tint"
-                                    : "border-hairline bg-subtle hover:bg-hover"
-                                }`}
-                              >
-                                <span className="truncate text-[13px] font-semibold text-ink">
-                                  {theme.name}
-                                </span>
-                                <span
-                                  className="flex shrink-0 items-center gap-1"
-                                  aria-hidden="true"
-                                >
-                                  {[
-                                    theme.swatches.canvas,
-                                    theme.swatches.primary,
-                                    theme.swatches.accent,
-                                  ].map((color) => (
-                                    <span
-                                      key={color}
-                                      className="h-3 w-3 rounded-full border border-hairline-strong"
-                                      style={{ backgroundColor: color }}
-                                    />
-                                  ))}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  </m.div>
-                ) : (
-                  <m.div
-                    key="step-3"
-                    initial={{ opacity: 0, x: direction * 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: direction * -10 }}
-                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                    className="space-y-4"
-                  >
-                    <div>
-                      <h2 className="font-serif-display text-xl font-semibold text-ink">
                         Confirm your subjects ({selectedMap.size} selected)
                       </h2>
                       <p className="mt-1 text-xs text-ink-muted">
@@ -775,6 +663,140 @@ export function OnboardingModal({
                       </div>
                     )}
                   </m.div>
+                ) : step === 3 ? (
+                  <m.div
+                    key="step-3"
+                    initial={{ opacity: 0, x: direction * 10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: direction * -10 }}
+                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-4"
+                  >
+                    <div>
+                      <h2
+                        id="setup-layout-label"
+                        className="font-serif-display text-xl font-semibold text-ink"
+                      >
+                        Choose your layout
+                      </h2>
+                      <p className="mt-1 text-xs text-ink-muted sm:[@media(max-height:800px)]:hidden">
+                        This is how your board opens every time.
+                      </p>
+                    </div>
+
+                    {boardPreview}
+
+                    <div
+                      role="group"
+                      aria-labelledby="setup-layout-label"
+                      className="grid grid-cols-2 gap-2.5"
+                    >
+                      {LAYOUT_OPTIONS.map((option) => {
+                        const active = selectedLayout === option.id;
+                        return (
+                          <button
+                            key={option.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setSelectedLayout(option.id)}
+                            className={`rounded-[4px] border p-3 text-left transition-colors active:scale-[0.99] ${
+                              active
+                                ? "border-accent bg-accent-tint"
+                                : "border-hairline bg-subtle hover:bg-hover"
+                            }`}
+                          >
+                            <span className="flex items-center justify-between gap-1.5">
+                              <span className="text-[13px] font-semibold text-ink">
+                                {option.name}
+                              </span>
+                              <span
+                                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                                  active
+                                    ? "border-accent bg-accent text-on-accent"
+                                    : "border-hairline-strong bg-surface-solid"
+                                }`}
+                              >
+                                {active && <Check className="h-2.5 w-2.5" />}
+                              </span>
+                            </span>
+                            <span className="mt-1 block text-[11px] leading-snug text-ink-muted">
+                              {option.description}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </m.div>
+                ) : (
+                  <m.div
+                    key="step-4"
+                    initial={{ opacity: 0, x: direction * 10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: direction * -10 }}
+                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-4"
+                  >
+                    <div>
+                      <h2
+                        id="setup-theme-label"
+                        className="font-serif-display text-xl font-semibold text-ink"
+                      >
+                        Choose your theme
+                      </h2>
+                      <p className="mt-1 text-xs text-ink-muted sm:[@media(max-height:800px)]:hidden">
+                        The preview changes as you pick.
+                      </p>
+                    </div>
+
+                    {boardPreview}
+
+                    <div
+                      role="group"
+                      aria-labelledby="setup-theme-label"
+                      className="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+                    >
+                      {CS2DO_THEMES.map((theme) => {
+                        const active = selectedTheme === theme.id;
+                        return (
+                          <button
+                            key={theme.id}
+                            type="button"
+                            aria-pressed={active}
+                            title={theme.description}
+                            onClick={() => {
+                              setSelectedTheme(theme.id);
+                              applyThemeToDocument(theme.id, false);
+                            }}
+                            className={`flex items-center justify-between gap-1.5 rounded-[4px] border px-3 py-2.5 text-left transition-colors active:scale-[0.99] ${
+                              active
+                                ? "border-accent bg-accent-tint"
+                                : "border-hairline bg-subtle hover:bg-hover"
+                            }`}
+                          >
+                            <span className="truncate text-[13px] font-semibold text-ink">
+                              {theme.name}
+                            </span>
+                            <span
+                              className="flex shrink-0 items-center gap-1"
+                              aria-hidden="true"
+                            >
+                              {[
+                                theme.swatches.canvas,
+                                theme.swatches.primary,
+                                theme.swatches.accent,
+                              ].map((color) => (
+                                <span
+                                  key={color}
+                                  className="h-3 w-3 rounded-full border border-hairline-strong"
+                                  style={{ backgroundColor: color }}
+                                />
+                              ))}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </m.div>
                 )}
               </AnimatePresence>
 
@@ -786,7 +808,7 @@ export function OnboardingModal({
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between border-t border-hairline bg-subtle px-6 py-4">
+            <div className="flex items-center justify-between border-t border-hairline bg-subtle px-6 py-4 sm:[@media(max-height:800px)]:py-2.5">
               {step > 1 ? (
                 <button
                   type="button"
@@ -808,7 +830,7 @@ export function OnboardingModal({
                 </button>
               )}
 
-              {step < 3 ? (
+              {step < 4 ? (
                 <button
                   type="button"
                   onClick={() => goToStep((step + 1) as SetupStep)}
