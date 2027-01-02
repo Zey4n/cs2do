@@ -32,7 +32,7 @@ const FILTERS: Array<{ id: MemberFilter; label: string }> = [
 ];
 
 const TRUSTED_BADGE_CLASS =
-  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[4px] border border-forest-hairline bg-forest-tint px-2 py-1 text-xs font-medium text-forest";
+  "inline-flex min-h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-[4px] border border-forest-hairline bg-forest-tint px-2 py-1 text-xs font-medium text-forest";
 
 function TrustControl({
   profile,
@@ -60,7 +60,7 @@ function TrustControl({
         className={
           trusted
             ? `${TRUSTED_BADGE_CLASS} transition-opacity hover:opacity-80`
-            : "inline-flex items-center gap-1 rounded-[4px] border border-hairline bg-surface-solid px-2 py-1 text-xs font-medium text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink"
+            : "inline-flex min-h-8 items-center gap-1 rounded-[4px] border border-hairline bg-surface-solid px-2 py-1 text-xs font-medium text-ink-muted transition-colors hover:border-hairline-strong hover:bg-hover hover:text-ink"
         }
       >
         <UserCheck className="h-3.5 w-3.5" />
@@ -136,7 +136,7 @@ export function AdminMembers({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(id)}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors active:scale-[0.97] ${
+                className={`min-h-8 rounded-full border px-3 text-xs font-medium transition-colors active:scale-[0.97] ${
                   active
                     ? "border-accent bg-accent text-on-accent"
                     : "border-hairline bg-surface text-ink hover:border-hairline-strong hover:bg-hover"
@@ -203,7 +203,7 @@ export function AdminMembers({
                   {row.role === "admin" ? (
                     <span
                       title="Admin accounts cannot be demoted"
-                      className="inline-flex items-center gap-1 rounded-[4px] border border-accent-hairline bg-accent-tint px-2.5 py-1 text-xs font-medium text-accent"
+                      className="inline-flex min-h-8 items-center gap-1 rounded-[4px] border border-accent-hairline bg-accent-tint px-2.5 py-1 text-xs font-medium text-accent"
                     >
                       <ShieldCheck className="h-3.5 w-3.5" />
                       <span>Admin</span>
@@ -238,12 +238,12 @@ export function AdminMembers({
                       onClick={() => onRemove(row)}
                       title={`Remove ${name}`}
                       aria-label={`Remove ${name}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-ink-muted transition-colors hover:bg-accent-tint hover:text-accent"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] text-ink-muted transition-colors hover:bg-accent-tint hover:text-accent"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   ) : (
-                    <span aria-hidden="true" className="w-8" />
+                    <span aria-hidden="true" className="w-9" />
                   )}
                 </div>
               </li>

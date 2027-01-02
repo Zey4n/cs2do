@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   CheckCircle2,
+  ChevronDown,
   ExternalLink,
   EyeOff,
   Pencil,
@@ -91,23 +92,27 @@ import type {
   UserRole,
 } from "@/types/cs2do";
 
+export type AdminTab = "queue" | "courses" | "members";
+
 interface AdminConsoleProps {
   initialSnapshot: AdminSnapshot;
+  initialTab: AdminTab;
 }
-
-type AdminTab = "queue" | "courses" | "allowlist";
 
 const NO_REMOVED_MEMBERS: RemovedMember[] = [];
 
 const normalizeCode = (code: string) =>
   code.trim().replace(/\s+/g, " ").toLowerCase();
 
-export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
+export function AdminConsole({
+  initialSnapshot,
+  initialTab,
+}: AdminConsoleProps) {
   const router = useRouter();
   const isDemo = initialSnapshot.mode === "demo";
 
   const [demoState, setDemoState] = useState<DemoState | null>(null);
-  const [activeTab, setActiveTab] = useState<AdminTab>("queue");
+  const [activeTab, setActiveTab] = useState<AdminTab>(initialTab);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const now = useMinuteClock();
@@ -143,6 +148,8 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
   // Allowlist form state
   const [rawEmails, setRawEmails] = useState("");
+  // Phones only: the import form stays folded above the member list.
+  const [importOpen, setImportOpen] = useState(false);
   const [defaultRole, setDefaultRole] = useState<UserRole>("student");
   const [pendingAllowlistRemoval, setPendingAllowlistRemoval] = useState<{
     email: string;
@@ -274,6 +281,17 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     () => buildMemberRows(profiles, allowlist),
     [profiles, allowlist]
   );
+
+  const handleTabChange = (tab: AdminTab) => {
+    setActiveTab(tab);
+    // Kept in the address so a refresh or shared link opens the same tab.
+    // Replaced, not added, so Back still returns to the board.
+    window.history.replaceState(
+      null,
+      "",
+      tab === "queue" ? "/admin" : `/admin?tab=${tab}`
+    );
+  };
 
   const handlePersonaChange = (personaId: DemoPersonaId) => {
     if (!demoState) return;
@@ -511,6 +529,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
       );
       setDemoState(res.nextState);
       setRawEmails("");
+      setImportOpen(false);
       showToast(
         `Added ${res.addedCount} email(s)` +
           (res.skipped.length ? ` · Skipped ${res.skipped.length} non-UP` : "")
@@ -521,6 +540,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
     const res = await importAllowlistAction(rawEmails, "both", defaultRole);
     if (res.ok && res.data) {
       setRawEmails("");
+      setImportOpen(false);
       showToast(`Added ${res.data.addedCount} email(s)`);
       router.refresh();
     } else {
@@ -671,14 +691,12 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
   return (
     <div className="cs2do-page-canvas relative z-10 min-h-[var(--cs2do-svh)]">
-      <header className="cs2do-glass border-b border-hairline bg-[var(--cs2do-header-bg)]">
-        <div className="cs2do-top-ribbon h-[3px] w-full" aria-hidden="true" />
+      <header className="sticky top-0 z-30 border-b border-black/15 bg-accent text-on-accent">
+        <div className="h-[3px] w-full bg-forest" aria-hidden="true" />
         {isDemo && (
           <div className="border-b border-hairline bg-rail px-4 py-1.5 text-xs text-ink-muted sm:px-6">
             <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
-              <span className="font-medium text-ink">
-                Demo mode · Moderator &amp; Admin Console
-              </span>
+              <span className="font-medium text-ink">Demo mode</span>
               <div className="flex items-center gap-2">
                 <LedgerSelect
                   ariaLabel="Demo persona"
@@ -707,25 +725,33 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
           </div>
         )}
 
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-hairline-strong hover:bg-hover"
+              aria-label="Back to board"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[4px] border border-white/25 bg-white/10 px-2.5 text-[13px] font-medium text-on-accent transition-colors hover:border-white/40 hover:bg-white/20 active:scale-[0.98]"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Board</span>
+              <ArrowLeft className="h-4 w-4" />
+              <span className="max-[359px]:hidden">Board</span>
             </Link>
-            <h1 className="font-serif-display flex items-center gap-2 text-xl font-semibold text-ink">
-              <ShieldCheck className="h-4 w-4 text-accent" />
-              <span>Moderator &amp; Admin Console</span>
+            <h1 className="font-serif-display truncate text-lg font-semibold sm:text-xl">
+              Admin Console
             </h1>
           </div>
 
           {currentUser && (
-            <span className="rounded-[4px] border border-hairline bg-rail px-3 py-1.5 text-xs font-medium text-ink">
-              {currentUser.display_name} ({getRoleLabel(currentUser.role)})
-            </span>
+            <div
+              title={`${currentUser.display_name} · ${getRoleLabel(currentUser.role)}`}
+              className="flex min-w-0 shrink-0 items-center gap-2 text-[12.5px] font-medium"
+            >
+              <span className="hidden max-w-[220px] truncate sm:inline">
+                {currentUser.display_name}
+              </span>
+              <span className="rounded-full border border-white/25 bg-white/15 px-2.5 py-1">
+                {getRoleLabel(currentUser.role)}
+              </span>
+            </div>
           )}
         </div>
       </header>
@@ -753,21 +779,25 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
           <>
             {/* Admin Tabs */}
             <LayoutGroup id="admin-tabs">
-              <div className="cs2do-glass-subtle inline-flex flex-wrap rounded-[4px] border border-hairline bg-rail p-1">
+              <nav
+                aria-label="Admin sections"
+                className="cs2do-glass-subtle grid grid-cols-3 rounded-[4px] border border-hairline bg-rail p-1 sm:inline-grid"
+              >
                 {(
                   [
-                    ["queue", `Pending Queue (${pendingItems.length})`],
-                    ["courses", `Courses (${activeCourses.length})`],
-                    ["allowlist", `Members (${memberRows.length})`],
-                  ] as Array<[AdminTab, string]>
-                ).map(([tabId, label]) => {
+                    ["queue", "Queue", pendingItems.length],
+                    ["courses", "Courses", activeCourses.length],
+                    ["members", "Members", memberRows.length],
+                  ] as Array<[AdminTab, string, number]>
+                ).map(([tabId, label, count]) => {
                   const active = activeTab === tabId;
                   return (
                     <button
                       key={tabId}
                       type="button"
-                      onClick={() => setActiveTab(tabId)}
-                      className={`relative rounded-[2px] px-3.5 py-1.5 text-[13.5px] font-medium transition-colors ${
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => handleTabChange(tabId)}
+                      className={`relative min-h-10 rounded-[2px] px-2 text-[13.5px] sm:min-h-9 sm:px-5 font-medium transition-colors ${
                         active
                           ? "text-on-accent"
                           : "text-ink-muted hover:text-ink"
@@ -780,11 +810,16 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                           transition={{ type: "spring", stiffness: 460, damping: 36 }}
                         />
                       )}
-                      <span className="relative z-10">{label}</span>
+                      <span className="relative z-10">
+                        {label}{" "}
+                        <span className="font-mono-tabular opacity-75">
+                          {count}
+                        </span>
+                      </span>
                     </button>
                   );
                 })}
-              </div>
+              </nav>
             </LayoutGroup>
 
             {/* TAB 1: PENDING QUEUE */}
@@ -840,13 +875,10 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                   >
                                     {course ? course.code : "UPM Calendar"}
                                   </span>
-                                  <span className="rounded-[4px] border border-warning-border bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning-ink">
-                                    Pending review
-                                  </span>
                                   {item.is_anonymous && (
                                     <span className="inline-flex items-center gap-1 rounded-[4px] border border-hairline bg-rail px-2 py-0.5 text-xs font-medium text-ink-muted">
                                       <EyeOff className="h-3 w-3" />
-                                      Anonymous publicly
+                                      Anonymous on the board
                                     </span>
                                   )}
                                   <span className="rounded-[4px] border border-hairline bg-surface-solid px-2 py-0.5 text-xs text-ink-muted">
@@ -922,7 +954,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                       word.toLowerCase()
                                     )}
                                   </span>{" "}
-                                  · Real submitter:{" "}
+                                  · From{" "}
                                   <span className="font-semibold text-ink">
                                     {item.author_display_name}
                                   </span>{" "}
@@ -937,13 +969,13 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                 </div>
                               </div>
 
-                              <div className="flex shrink-0 items-center gap-2">
+                              <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex">
                                 <button
                                   type="button"
                                   onClick={() =>
                                     handleReview(item.id, "approved")
                                   }
-                                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-forest px-3 py-2 text-xs font-medium text-on-forest transition-colors hover:opacity-90"
+                                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[4px] bg-forest px-3 sm:min-h-9 text-xs font-medium text-on-forest transition-colors hover:opacity-90"
                                 >
                                   <CheckCircle2 className="h-3.5 w-3.5" />
                                   <span>
@@ -956,7 +988,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                     setRejectionReason("");
                                     setPendingRejectItem(item);
                                   }}
-                                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-accent-hairline bg-accent-tint px-3 py-2 text-xs font-medium text-accent transition-colors hover:bg-accent-tint/80"
+                                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[4px] border border-accent-hairline bg-accent-tint px-3 text-xs sm:min-h-9 font-medium text-accent transition-colors hover:bg-accent-tint/80"
                                 >
                                   <XCircle className="h-3.5 w-3.5" />
                                   <span>
@@ -976,7 +1008,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
             {/* TAB 2: COURSES */}
             {activeTab === "courses" && (
-              <div className="grid gap-5 lg:grid-cols-5">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
                 <div className="min-w-0 space-y-4 lg:col-span-3">
                   <div className="cs2do-glass-subtle overflow-hidden rounded-[6px] border border-hairline bg-surface">
                     <div className="border-b border-hairline bg-subtle px-4 py-3">
@@ -1017,7 +1049,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                 onClick={() => handleEditCourse(c)}
                                 title={`Edit ${c.code}`}
                                 aria-label={`Edit ${c.code}`}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-ink-muted transition-colors hover:bg-rail hover:text-ink"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] text-ink-muted transition-colors hover:bg-rail hover:text-ink"
                               >
                                 <Pencil className="h-4 w-4" />
                               </button>
@@ -1026,7 +1058,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                 onClick={() => setPendingCourseDeletion(c)}
                                 title={`Delete ${c.code}`}
                                 aria-label={`Delete ${c.code}`}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-ink-muted transition-colors hover:bg-accent-tint hover:text-accent"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] text-ink-muted transition-colors hover:bg-accent-tint hover:text-accent"
                               >
                                 <Trash2 className="h-4 w-4" />
                               </button>
@@ -1041,7 +1073,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                 <div className="space-y-4 lg:col-span-2">
                   <form
                     onSubmit={handleSaveCourse}
-                    className="scroll-my-4 cs2do-glass-subtle space-y-3 rounded-[6px] border border-hairline bg-surface p-4"
+                    className="scroll-mb-4 scroll-mt-36 cs2do-glass-subtle space-y-3 rounded-[6px] border border-hairline bg-surface p-4"
                   >
                     <h3 className="font-serif-display text-base font-semibold text-ink">
                       {editingCourse
@@ -1181,8 +1213,8 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
               </div>
             )}
 
-            {/* TAB 3: ALLOWLIST & TRUST */}
-            {activeTab === "allowlist" && (
+            {/* TAB 3: MEMBERS */}
+            {activeTab === "members" && (
               <div className="space-y-4">
                 {!canManageAdminSettings && (
                   <div className="rounded-[4px] border border-warning-border bg-warning-bg px-4 py-3 text-xs text-warning-ink">
@@ -1191,7 +1223,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                     trust.
                   </div>
                 )}
-                <div className="grid gap-5 lg:grid-cols-5">
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
                   <div className="min-w-0 space-y-4 lg:col-span-3">
                     <AdminMembers
                       rows={memberRows}
@@ -1256,7 +1288,7 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
                                     onClick={() => setPendingForget(member)}
                                     title="Delete saved data now"
                                     aria-label={`Delete saved data for ${name}`}
-                                    className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-ink-muted hover:bg-accent-tint hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] text-ink-muted hover:bg-accent-tint hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
@@ -1271,44 +1303,68 @@ export function AdminConsole({ initialSnapshot }: AdminConsoleProps) {
 
                   <form
                     onSubmit={handleImportAllowlist}
-                    className="cs2do-glass-subtle h-fit space-y-3 rounded-[6px] border border-hairline bg-surface p-4 lg:col-span-2"
+                    className="cs2do-glass-subtle order-first h-fit rounded-[6px] border border-hairline bg-surface lg:order-none lg:col-span-2"
                   >
-                    <h3 className="font-serif-display text-base font-semibold text-ink">
-                      Bulk import block emails
-                    </h3>
-                    <p className="text-xs text-ink-muted">
-                      Paste comma, space, or newline-separated classmate emails
-                      (e.g. <code>@up.edu.ph</code>). Invalid formats are
-                      skipped.
-                    </p>
-                    <textarea
-                      rows={5}
-                      value={rawEmails}
-                      onChange={(e) => setRawEmails(e.target.value)}
-                      placeholder="student1@up.edu.ph&#10;student2@up.edu.ph"
-                      className="w-full rounded-[4px] border border-hairline bg-surface-solid p-2.5 font-mono-tabular text-xs text-ink focus:border-accent focus:outline-none"
-                    />
-                    <LedgerSelect
-                      ariaLabel="Default allowlist role"
-                      size="sm"
-                      disabled={!canManageAdminSettings}
-                      value={canManageAdminSettings ? defaultRole : "student"}
-                      onChange={(val) => setDefaultRole(val as UserRole)}
-                      options={
-                        canManageAdminSettings
-                          ? [
-                              { value: "student", label: "Role: User" },
-                              { value: "block_rep", label: "Role: Moderator" },
-                            ]
-                          : [{ value: "student", label: "Role: User" }]
-                      }
-                    />
-                    <button
-                      type="submit"
-                      className="w-full rounded-[4px] bg-accent px-3 py-2 text-xs font-medium text-on-accent transition-colors hover:bg-accent-hover"
+                    <h2 className="font-serif-display text-base font-semibold text-ink">
+                      <button
+                        type="button"
+                        aria-expanded={importOpen}
+                        aria-controls="import-emails"
+                        onClick={() => setImportOpen((open) => !open)}
+                        className="flex min-h-12 w-full items-center justify-between gap-2 px-4 text-left lg:hidden"
+                      >
+                        <span>Add classmates</span>
+                        <ChevronDown
+                          className={`h-4 w-4 text-ink-muted transition-transform ${
+                            importOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                      <span className="hidden px-4 pt-4 lg:block">
+                        Add classmates
+                      </span>
+                    </h2>
+                    <div
+                      id="import-emails"
+                      className={`space-y-3 px-4 pb-4 lg:block lg:pt-3 ${
+                        importOpen ? "" : "hidden"
+                      }`}
                     >
-                      Import to allowlist
-                    </button>
+                      <p className="text-xs text-ink-muted">
+                        Paste comma, space, or newline-separated classmate emails
+                        (e.g. <code>@up.edu.ph</code>). Invalid formats are
+                        skipped.
+                      </p>
+                      <textarea
+                        rows={5}
+                        aria-label="Classmate emails"
+                        value={rawEmails}
+                        onChange={(e) => setRawEmails(e.target.value)}
+                        placeholder="student1@up.edu.ph&#10;student2@up.edu.ph"
+                        className="w-full rounded-[4px] border border-hairline bg-surface-solid p-2.5 font-mono-tabular text-xs text-ink focus:border-accent focus:outline-none"
+                      />
+                      <LedgerSelect
+                        ariaLabel="Default allowlist role"
+                        size="sm"
+                        disabled={!canManageAdminSettings}
+                        value={canManageAdminSettings ? defaultRole : "student"}
+                        onChange={(val) => setDefaultRole(val as UserRole)}
+                        options={
+                          canManageAdminSettings
+                            ? [
+                                { value: "student", label: "Role: User" },
+                                { value: "block_rep", label: "Role: Moderator" },
+                              ]
+                            : [{ value: "student", label: "Role: User" }]
+                        }
+                      />
+                      <button
+                        type="submit"
+                        className="w-full rounded-[4px] bg-accent px-3 py-2 text-xs font-medium text-on-accent transition-colors hover:bg-accent-hover"
+                      >
+                        Import to allowlist
+                      </button>
+                    </div>
                   </form>
                 </div>
               </div>

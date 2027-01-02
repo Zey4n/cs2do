@@ -101,6 +101,7 @@ CS2DO ships two first-class themes selectable in onboarding/profile setup (`src/
 ## Layout & Interaction
 
 - **Top Bookmark Bar & Sticky Header (`56px`):** `3px` UP Maroon bar above `{ ●—●—● } CS2DO`, `// UP Manila · BSCS` comment on desktop (`lg+`), moderator `Copy for Announcement` megaphone button, `+ Add deadline`, user profile trigger (opening Onboarding/Theme setup), and `Log out`.
+- **Admin Console (`/admin`):** Same solid accent header and forest bar as the board. Three equal tabs on one line, kept in the address as `?tab=`. On phones the form for adding classmates folds above the member list.
 - **Two-Column Desktop Workspace (`lg+`):** Collapsible `264px` `#EFECE4` limestone rail (`My Subjects`, `All Tracks`, `Statistical Computing`, `Health Informatics`, colored `Subjects` filter, `Show` checkboxes, `Edit Profile & Subjects`, `Moderation`, and unified `/about` handbook links) + scrollable main ledger workspace.
 - **Display (`profiles.board_layout`):** Chosen in profile setup next to the theme, with a shared live preview (`BoardPreview.tsx`). `Default` shows the PHT Dateplate, view masthead, and summary; `Compact` starts at the category filters and To Do List. Phones keep the 1-line toolbar in both.
 - **Mobile (`< 1024px`):** Reference-counted body scroll-locked drawers/modals (`useBodyScrollLock`), collapsed 1-line toolbar with unified expandable **Controls** panel, compact 2-line ledger rows with full `Month Day, Weekday` dates, and stacked subject subtitles.

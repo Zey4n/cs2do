@@ -105,7 +105,14 @@ export function ConfirmDialog({
           <m.div
             initial={{ opacity: 0, y: 10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            // A spring takes about a second to settle, and the closed pop-up
+            // would keep blocking taps until then.
+            exit={{
+              opacity: 0,
+              y: 8,
+              scale: 0.98,
+              transition: { duration: 0.14, ease: "easeIn" },
+            }}
             transition={{ type: "spring", stiffness: 440, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
             className="relative z-10 w-full max-w-md rounded-[6px] border border-hairline bg-surface-solid p-5"
