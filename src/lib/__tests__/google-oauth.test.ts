@@ -228,7 +228,8 @@ describe("mobile session handoff token", () => {
     );
 
     const [iv, tag, ct] = token.split(".");
-    const tampered = `${iv}.${tag}.${ct?.slice(0, -1)}${ct?.endsWith("A") ? "B" : "A"}`;
+    // Change the first character: the last one can hold only unused base64 bits.
+    const tampered = `${iv}.${tag}.${ct?.startsWith("A") ? "B" : "A"}${ct?.slice(1)}`;
 
     expect(openMobileSessionToken(tampered, secret, baseNow)).toBeNull();
     expect(openMobileSessionToken(token, "wrong-secret", baseNow)).toBeNull();
