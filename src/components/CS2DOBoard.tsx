@@ -88,6 +88,7 @@ import {
   updateDemoUserTheme,
 } from "@/lib/data/demo-store";
 import {
+  DEFAULT_BOARD_LAYOUT,
   DEFAULT_BOARD_SCALE,
   filterCoursesForTab,
   filterDeadlines,
@@ -96,6 +97,7 @@ import {
   groupDeadlinesByUrgency,
   hasDeadlinePassed,
   isModerator,
+  normalizeBoardLayout,
   normalizeBoardScale,
 } from "@/lib/filters";
 import { useMinuteClock } from "@/lib/hooks/useMinuteClock";
@@ -107,6 +109,7 @@ import {
 import { buildMySubmissions } from "@/lib/submissions";
 import { subscribeToBoardSync } from "@/lib/supabase/realtime";
 import type {
+  BoardLayout,
   BoardScale,
   CategoryFilter,
   Course,
@@ -208,6 +211,9 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   );
   const [calendarScale, setCalendarScale] = useState<BoardScale>(() =>
     normalizeBoardScale(initialSnapshot.currentUser?.calendar_scale)
+  );
+  const [boardLayout, setBoardLayout] = useState<BoardLayout>(() =>
+    normalizeBoardLayout(initialSnapshot.currentUser?.board_layout)
   );
   const scaleSaveSeqRef = useRef({ list: 0, calendar: 0 });
   const [listOpen, setListOpen] = useState(true);
@@ -469,6 +475,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
   const currentUserSeenAt = currentUser?.notifications_seen_at ?? null;
   const currentUserListScale = currentUser?.list_scale;
   const currentUserCalendarScale = currentUser?.calendar_scale;
+  const currentUserBoardLayout = currentUser?.board_layout;
 
   useEffect(() => {
     if (!currentUserId) {
@@ -479,6 +486,14 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
     setListScale(normalizeBoardScale(currentUserListScale));
     setCalendarScale(normalizeBoardScale(currentUserCalendarScale));
   }, [currentUserId, currentUserListScale, currentUserCalendarScale]);
+
+  useEffect(() => {
+    setBoardLayout(
+      currentUserId
+        ? normalizeBoardLayout(currentUserBoardLayout)
+        : DEFAULT_BOARD_LAYOUT
+    );
+  }, [currentUserId, currentUserBoardLayout]);
 
   useEffect(() => {
     if (!currentUserId) {
@@ -867,6 +882,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
         const savedTheme = normalizeThemeId(input.theme);
         setActiveTheme(savedTheme);
         applyThemeToDocument(savedTheme, true);
+        if (input.board_layout) setBoardLayout(input.board_layout);
         handleTrackTabChange("my");
         showToast(
           `Saved ${input.enrollments.length} subjects for ${input.first_name}`
@@ -885,6 +901,7 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
       const savedTheme = normalizeThemeId(input.theme);
       setActiveTheme(savedTheme);
       applyThemeToDocument(savedTheme, true);
+      if (input.board_layout) setBoardLayout(input.board_layout);
       handleTrackTabChange("my");
       showToast(`Saved ${input.enrollments.length} subjects`);
       router.refresh();
@@ -1320,14 +1337,17 @@ export function CS2DOBoard({ initialSnapshot, initialNowIso }: CS2DOBoardProps) 
                 )}
               </AnimatePresence>
 
-              <LiveDateplate
-                greetingName={
-                  currentUser ? getGreetingFirstName(currentUser) : null
-                }
-                initialNowIso={initialNowIso}
-              />
+              {boardLayout === "default" && (
+                <LiveDateplate
+                  greetingName={
+                    currentUser ? getGreetingFirstName(currentUser) : null
+                  }
+                  initialNowIso={initialNowIso}
+                />
+              )}
 
               <FilterBar
+                compact={boardLayout === "compact"}
                 mastheadTitle={mastheadTitle}
                 mastheadSubtitle={mastheadSubtitle}
                 mastheadSummary={mastheadSummary}

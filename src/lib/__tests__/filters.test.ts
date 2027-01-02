@@ -19,6 +19,7 @@ import {
   isUserTrusted,
   matchesTrackTab,
   matchesUserSection,
+  normalizeBoardLayout,
   normalizeBoardScale,
   parseUpdateHistoryLine,
 } from "@/lib/filters";
@@ -939,5 +940,15 @@ describe("normalizeBoardScale", () => {
     expect(normalizeBoardScale(undefined)).toBe(DEFAULT_BOARD_SCALE);
     expect(normalizeBoardScale("xl")).toBe(DEFAULT_BOARD_SCALE);
     expect(DEFAULT_BOARD_SCALE).toBe("md");
+  });
+});
+
+describe("normalizeBoardLayout", () => {
+  it("only accepts compact and treats anything else as default", () => {
+    expect(normalizeBoardLayout("compact")).toBe("compact");
+    expect(normalizeBoardLayout("default")).toBe("default");
+    expect(normalizeBoardLayout(null)).toBe("default");
+    expect(normalizeBoardLayout(undefined)).toBe("default");
+    expect(normalizeBoardLayout("tiny")).toBe("default");
   });
 });

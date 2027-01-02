@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
+import { BoardPreview } from "@/components/BoardPreview";
 import { LedgerSelect } from "@/components/LedgerSelect";
 import { COLOR_TOKEN_STYLES } from "@/lib/constants/curriculum";
 import {
@@ -22,8 +23,13 @@ import {
 import { useBackToClose } from "@/lib/hooks/useBackToClose";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import { useDialog } from "@/lib/hooks/useDialog";
-import { getGreetingFirstName } from "@/lib/filters";
+import {
+  DEFAULT_BOARD_LAYOUT,
+  getGreetingFirstName,
+  normalizeBoardLayout,
+} from "@/lib/filters";
 import type {
+  BoardLayout,
   Course,
   SaveOnboardingInput,
   Semester,
@@ -47,6 +53,23 @@ interface OnboardingModalProps {
   ) => Promise<{ ok: boolean; error?: string }>;
 }
 
+const LAYOUT_OPTIONS: Array<{
+  id: BoardLayout;
+  name: string;
+  description: string;
+}> = [
+  {
+    id: "default",
+    name: "Default",
+    description: "Greeting, clock, and subject summary on top",
+  },
+  {
+    id: "compact",
+    name: "Compact",
+    description: "Straight to your filters and to-dos",
+  },
+];
+
 const SECTION_PRESETS = ["All", "Lab 1A", "Lab 1B", "Custom"] as const;
 
 export function OnboardingModal({
@@ -67,6 +90,8 @@ export function OnboardingModal({
   );
   const [selectedTheme, setSelectedTheme] = useState<ThemeId>(DEFAULT_THEME_ID);
   const [initialTheme, setInitialTheme] = useState<ThemeId>(DEFAULT_THEME_ID);
+  const [selectedLayout, setSelectedLayout] =
+    useState<BoardLayout>(DEFAULT_BOARD_LAYOUT);
   const [selectedMap, setSelectedMap] = useState<Map<string, string | null>>(
     new Map()
   );
@@ -130,6 +155,7 @@ export function OnboardingModal({
     const resolvedTheme = normalizeThemeId(currentTheme ?? currentUser.theme);
     setSelectedTheme(resolvedTheme);
     setInitialTheme(resolvedTheme);
+    setSelectedLayout(normalizeBoardLayout(currentUser.board_layout));
 
     if (initialEnrollments.length > 0) {
       const activeIds = new Set(activeCourses.map((c) => c.id));
@@ -180,6 +206,8 @@ export function OnboardingModal({
   const otherCourses = activeCourses.filter(
     (c) => c.track !== selectedTrack && c.track !== "both"
   );
+
+  const previewCourses = activeCourses.filter((c) => selectedMap.has(c.id));
 
   const handleSelectTrack = (nextTrack: Exclude<Track, "both">) => {
     setSelectedTrack(nextTrack);
@@ -247,6 +275,10 @@ export function OnboardingModal({
       first_name: cleanedName,
       track: selectedTrack,
       theme: selectedTheme,
+      board_layout:
+        selectedLayout === normalizeBoardLayout(currentUser?.board_layout)
+          ? undefined
+          : selectedLayout,
       enrollments,
     });
     setSaving(false);
@@ -412,7 +444,7 @@ export function OnboardingModal({
                       <p className="mt-1 text-sm text-ink-muted">
                         {isFirstTime
                           ? "Personalize your board so you only see deadlines for your enrolled subjects."
-                          : "Update your display name, BSCS track, theme, or enrolled subjects anytime."}
+                          : "Update your display name, BSCS track, display, theme, or enrolled subjects anytime."}
                       </p>
                     </div>
 
@@ -487,30 +519,39 @@ export function OnboardingModal({
                       </div>
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <div className="text-xs font-medium text-ink">
-                        Choose your theme
+                        How should your board look?
                       </div>
-                      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                        {CS2DO_THEMES.map((theme) => {
-                          const active = selectedTheme === theme.id;
+
+                      <BoardPreview
+                        layout={selectedLayout}
+                        firstName={firstName.trim() || "there"}
+                        courses={previewCourses}
+                      />
+
+                      <div
+                        role="group"
+                        aria-label="Display"
+                        className="grid grid-cols-2 gap-2.5"
+                      >
+                        {LAYOUT_OPTIONS.map((option) => {
+                          const active = selectedLayout === option.id;
                           return (
                             <button
-                              key={theme.id}
+                              key={option.id}
                               type="button"
-                              onClick={() => {
-                                setSelectedTheme(theme.id);
-                                applyThemeToDocument(theme.id, false);
-                              }}
-                              className={`flex flex-col rounded-[4px] border p-3 text-left transition-colors active:scale-[0.99] ${
+                              aria-pressed={active}
+                              onClick={() => setSelectedLayout(option.id)}
+                              className={`rounded-[4px] border p-3 text-left transition-colors active:scale-[0.99] ${
                                 active
                                   ? "border-accent bg-accent-tint"
                                   : "border-hairline bg-subtle hover:bg-hover"
                               }`}
                             >
-                              <div className="flex items-center justify-between gap-1.5">
-                                <span className="truncate text-[13px] font-semibold text-ink">
-                                  {theme.name}
+                              <span className="flex items-center justify-between gap-1.5">
+                                <span className="text-[13px] font-semibold text-ink">
+                                  {option.name}
                                 </span>
                                 <span
                                   className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
@@ -521,27 +562,57 @@ export function OnboardingModal({
                                 >
                                   {active && <Check className="h-2.5 w-2.5" />}
                                 </span>
-                              </div>
-                              <div className="mt-2 flex items-center gap-1.5">
-                                <span
-                                  className="h-3.5 w-3.5 rounded-full border border-hairline-strong"
-                                  style={{ backgroundColor: theme.swatches.canvas }}
-                                  aria-hidden="true"
-                                />
-                                <span
-                                  className="h-3.5 w-3.5 rounded-full border border-hairline-strong"
-                                  style={{ backgroundColor: theme.swatches.primary }}
-                                  aria-hidden="true"
-                                />
-                                <span
-                                  className="h-3.5 w-3.5 rounded-full border border-hairline-strong"
-                                  style={{ backgroundColor: theme.swatches.accent }}
-                                  aria-hidden="true"
-                                />
-                              </div>
-                              <p className="mt-1.5 text-[10.5px] leading-snug text-ink-muted">
-                                {theme.description}
-                              </p>
+                              </span>
+                              <span className="mt-1 block text-[11px] leading-snug text-ink-muted">
+                                {option.description}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div
+                        role="group"
+                        aria-label="Theme"
+                        className="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+                      >
+                        {CS2DO_THEMES.map((theme) => {
+                          const active = selectedTheme === theme.id;
+                          return (
+                            <button
+                              key={theme.id}
+                              type="button"
+                              aria-pressed={active}
+                              title={theme.description}
+                              onClick={() => {
+                                setSelectedTheme(theme.id);
+                                applyThemeToDocument(theme.id, false);
+                              }}
+                              className={`flex items-center justify-between gap-1.5 rounded-[4px] border px-3 py-2.5 text-left transition-colors active:scale-[0.99] ${
+                                active
+                                  ? "border-accent bg-accent-tint"
+                                  : "border-hairline bg-subtle hover:bg-hover"
+                              }`}
+                            >
+                              <span className="truncate text-[13px] font-semibold text-ink">
+                                {theme.name}
+                              </span>
+                              <span
+                                className="flex shrink-0 items-center gap-1"
+                                aria-hidden="true"
+                              >
+                                {[
+                                  theme.swatches.canvas,
+                                  theme.swatches.primary,
+                                  theme.swatches.accent,
+                                ].map((color) => (
+                                  <span
+                                    key={color}
+                                    className="h-3 w-3 rounded-full border border-hairline-strong"
+                                    style={{ backgroundColor: color }}
+                                  />
+                                ))}
+                              </span>
                             </button>
                           );
                         })}

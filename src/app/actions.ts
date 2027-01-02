@@ -608,6 +608,7 @@ const onboardingSchema = z.object({
   first_name: z.string().trim().min(1, "Enter your first name or nickname.").max(60),
   track: z.enum(["statcomp", "hi"]),
   theme: z.enum(CS2DO_THEME_IDS).optional().default(DEFAULT_THEME_ID),
+  board_layout: z.enum(["default", "compact"]).optional(),
   enrollments: z
     .array(
       z.object({
@@ -645,6 +646,9 @@ export async function saveOnboardingAction(
       first_name: parsed.data.first_name,
       track: parsed.data.track,
       theme: parsed.data.theme,
+      ...(parsed.data.board_layout && {
+        board_layout: parsed.data.board_layout,
+      }),
       onboarding_semester_id: parsed.data.semester_id,
     })
     .eq("id", authData.user.id);

@@ -7,6 +7,7 @@ import {
   projectPublicDeadlines,
   removeDemoAllowlistEntry,
   restoreRemovedDemoMember,
+  saveDemoOnboarding,
   updateDemoDeadline,
   updateDemoUserBoardScale,
 } from "@/lib/data/demo-store";
@@ -146,5 +147,27 @@ describe("updateDemoUserBoardScale", () => {
     const afterCalendar = getActiveDemoUser(withCalendar);
     expect(afterCalendar?.list_scale).toBe("sm");
     expect(afterCalendar?.calendar_scale).toBe("lg");
+  });
+});
+
+describe("saveDemoOnboarding", () => {
+  it("saves the board layout and keeps it when a later save leaves it out", () => {
+    const state = loadDemoState();
+    const input = {
+      semester_id: state.semester.id,
+      first_name: "Ana",
+      track: "hi" as const,
+      enrollments: [{ course_id: state.courses[0].id, section_label: null }],
+    };
+
+    const compact = saveDemoOnboarding(state, {
+      ...input,
+      board_layout: "compact",
+    });
+    expect(getActiveDemoUser(compact)?.board_layout).toBe("compact");
+
+    const renamed = saveDemoOnboarding(compact, { ...input, first_name: "Bea" });
+    expect(getActiveDemoUser(renamed)?.first_name).toBe("Bea");
+    expect(getActiveDemoUser(renamed)?.board_layout).toBe("compact");
   });
 });

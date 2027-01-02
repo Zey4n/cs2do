@@ -11,6 +11,8 @@ import {
 import type { CategoryFilter, TrackTab } from "@/types/cs2do";
 
 interface FilterBarProps {
+  /** Compact display: leaves out the heading, summary, and profile button. */
+  compact?: boolean;
   mastheadTitle: string;
   mastheadSubtitle?: string | null;
   mastheadSummary: string;
@@ -33,6 +35,7 @@ const CATEGORIES: Array<{ id: CategoryFilter; label: string }> = [
 ];
 
 export function FilterBar({
+  compact = false,
   mastheadTitle,
   mastheadSubtitle = null,
   mastheadSummary,
@@ -61,6 +64,15 @@ export function FilterBar({
         { id: "statcomp", label: "Statistical Computing" },
         { id: "hi", label: "Health Informatics" },
       ];
+
+  const fullTitle = mastheadSubtitle
+    ? `${mastheadTitle} · ${mastheadSubtitle}`
+    : mastheadTitle;
+  // With the heading gone, still say so when the board is narrowed to one
+  // subject or switched to another track.
+  const showCompactScope =
+    compact &&
+    (isSubjectView || trackTab !== (hasMySubjects ? "my" : "all"));
 
   const activeFilterCount = selectedCategory !== "exams_deadlines" ? 1 : 0;
 
@@ -209,36 +221,46 @@ export function FilterBar({
 
       {/* Tablet & Desktop (>= 768px): Masthead + Category Toolbar */}
       <div className="hidden space-y-5 md:block">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start sm:gap-2.5">
-            <h1 className="font-serif-display text-[26px] font-semibold leading-tight tracking-tight text-ink sm:text-[28px]">
-              {mastheadSubtitle
-                ? `${mastheadTitle} · ${mastheadSubtitle}`
-                : mastheadTitle}
-            </h1>
-            {showProfileButton && onOpenManageSubjects && (
-              <button
-                type="button"
-                onClick={onOpenManageSubjects}
-                className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-accent/40 hover:bg-hover hover:text-accent active:scale-[0.98]"
-              >
-                <UserCog className="h-3.5 w-3.5" />
-                <span>{profileButtonLabel}</span>
-              </button>
-            )}
+        {compact ? (
+          <h1 className="sr-only">{fullTitle}</h1>
+        ) : (
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start sm:gap-2.5">
+              <h1 className="font-serif-display text-[26px] font-semibold leading-tight tracking-tight text-ink sm:text-[28px]">
+                {fullTitle}
+              </h1>
+              {showProfileButton && onOpenManageSubjects && (
+                <button
+                  type="button"
+                  onClick={onOpenManageSubjects}
+                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-accent/40 hover:bg-hover hover:text-accent active:scale-[0.98]"
+                >
+                  <UserCog className="h-3.5 w-3.5" />
+                  <span>{profileButtonLabel}</span>
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] text-ink-muted">
+              <span className="font-mono-tabular text-[11.5px] tracking-[-0.01em] sm:text-[12.5px] sm:tracking-normal">
+                {mastheadSummary}
+              </span>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] text-ink-muted">
-            <span className="font-mono-tabular text-[11.5px] tracking-[-0.01em] sm:text-[12.5px] sm:tracking-normal">
-              {mastheadSummary}
-            </span>
-          </div>
-        </div>
+        )}
 
         <div className="space-y-3">
           {renderTrackChips("lg:hidden")}
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
             {renderCategoryTabs("desktop")}
+            {showCompactScope && (
+              <span
+                aria-hidden="true"
+                className="truncate text-[13px] font-medium text-ink-muted"
+              >
+                {fullTitle}
+              </span>
+            )}
           </div>
         </div>
       </div>

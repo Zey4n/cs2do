@@ -3,6 +3,7 @@ export type GcTrackScope = "all" | "statcomp" | "hi";
 export type TrackTab = "my" | GcTrackScope;
 export type ViewMode = "list" | "calendar";
 export type BoardScale = "sm" | "md" | "lg";
+export type BoardLayout = "default" | "compact";
 export type ThemeId =
   | "classic"
   | "midnight"
@@ -142,6 +143,7 @@ export interface UserProfile {
   theme?: ThemeId;
   list_scale?: BoardScale;
   calendar_scale?: BoardScale;
+  board_layout?: BoardLayout | null;
   role: UserRole;
   prestige_score: number;
   manual_trusted: boolean;
@@ -160,6 +162,8 @@ export interface SaveOnboardingInput {
   first_name: string;
   track: Exclude<Track, "both">;
   theme?: ThemeId;
+  /** Left out when the student did not change it. */
+  board_layout?: BoardLayout;
   enrollments: UserCourseEnrollment[];
 }
 

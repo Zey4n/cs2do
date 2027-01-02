@@ -1,4 +1,5 @@
 import type {
+  BoardLayout,
   BoardScale,
   CategoryFilter,
   Course,
@@ -21,6 +22,14 @@ export function normalizeBoardScale(
     return value;
   }
   return DEFAULT_BOARD_SCALE;
+}
+
+export const DEFAULT_BOARD_LAYOUT: BoardLayout = "default";
+
+export function normalizeBoardLayout(
+  value: string | null | undefined
+): BoardLayout {
+  return value === "compact" ? "compact" : DEFAULT_BOARD_LAYOUT;
 }
 
 export const PRESTIGE_AUTO_APPROVE_THRESHOLD = 30;

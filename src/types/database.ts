@@ -230,6 +230,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null;
+          board_layout: string | null;
           calendar_scale: string;
           created_at: string;
           display_name: string;
@@ -248,6 +249,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           avatar_url?: string | null;
+          board_layout?: string | null;
           calendar_scale?: string;
           created_at?: string;
           display_name: string;
@@ -265,6 +267,7 @@ export type Database = {
         };
         Update: {
           avatar_url?: string | null;
+          board_layout?: string | null;
           calendar_scale?: string;
           created_at?: string;
           display_name?: string;

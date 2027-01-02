@@ -735,6 +735,7 @@ export function saveDemoOnboarding(
             first_name: input.first_name.trim(),
             track: input.track,
             theme: input.theme ?? p.theme ?? DEFAULT_THEME_ID,
+            board_layout: input.board_layout ?? p.board_layout,
             onboarding_semester_id: input.semester_id,
           }
         : p
